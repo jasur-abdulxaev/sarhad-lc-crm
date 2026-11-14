@@ -61,3 +61,12 @@
 - PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/2 ochiq; base codex/p1-foundation (P1 ustidagi aniq P2 diff), merge qilinmagan.
 - GitHub CI run43602905689 completed/success; job132471289084 logida `Ran 38 tests in 7.191s`, lint/migration drift/deploy settings PASS.
 - 14 Markdown faylda lokal linklar PASS. P2 qabul mezonlari bajarilgan, P3 keyingi. To‘liq CRM, pilot yoki real import yakunlangan deb belgilanmaydi.
+
+## 2026-11-14 — P2dan keyingi pauza
+
+- Natija: barcha P2 kod/hujjatlar saqlangan; foydalanuvchi so‘rovi bo‘yicha vaqtincha to‘xtatildi. P3ga o‘tilmagan.
+- Sabab: foydalanuvchi HAMMASINI SAQLA VA ISHNI VAQTINCHA TOXTAT deb ko‘rsatma berdi.
+- Commit/PR: kod0e4d376de16986b6479b3bc1932dc796782be6e5, checkpointd6c4e1f17c26edd24ea36f57810370a5b810ac82; PR #2 ochiq/baseP1, merge qilinmagan. Pauza holati alohida docs commitda.
+- Tekshiruv:38 test va browser PASS; checkpoint CI43603055038 success. Pauza oldida worktree toza edi; funksional kod o‘zgartirilmadi.
+- To‘siqlar: P3–P8, real import/production tugamagan; yangi blocker yo‘q, foydalanuvchi pauzasi.
+- Keyingi qadam: qaytishda joriy branch/PRni tekshirib, Docker DB va dev serverni ishga tushirish; P3 jadval/session/attendance.

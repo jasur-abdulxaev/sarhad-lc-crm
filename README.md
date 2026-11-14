@@ -6,7 +6,7 @@ O‘quv markazni boshqarish: guruhlar, xonalar, davomat, oylik to‘lov, chegirm
 
 Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish va kelib chiqish](assets/brand/README.md).
 
-**Holat:** 2026-11-14 — ish foydalanuvchining “go maqsad sari” so‘rovi bilan davom ettirildi. P1 tekshirilgan; P2 kurs/xona/guruh/o‘quvchi, vaqtli biriktirish va teacher minimal ko‘rinishlari qurildi, lokal DB va brauzer tekshiruvi o‘tdi. Remote P2 CI holati docs/STATUS.md da. P3–P8 hali bajarilmagan; production va real import yo‘q.
+**Holat:** 2026-11-14 — ish foydalanuvchining “go maqsad sari” so‘rovi bilan davom ettirildi. P1 tekshirilgan; P2 kurs/xona/guruh/o‘quvchi, vaqtli biriktirish va teacher minimal ko‘rinishlari qurildi, lokal DB va brauzer tekshiruvi o‘tdi. Remote P2 CI holati docs/STATUS.md da. P3–P8 hali bajarilmagan; production va real import yo‘q. **Vaqtincha PAUSED — foydalanuvchining oxirgi ko‘rsatmasi; qaytish nuqtasi P3.**
 
 ## O‘qish tartibi
 

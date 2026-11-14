@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-14 — PAUSED (oxirgi ko‘rsatma)
+
+Foydalanuvchi barcha ishlarni saqlab vaqtincha to‘xtatishni so‘radi. P1/P2 saqlangan va tekshirilgan; P3 boshlanmagan. Branch `codex/p2-academics`, ochiq PR #2 (base P1). Kod `0e4d376`, P2 checkpoint `d6c4e1f`; checkpoint CI run43603055038 ham success. Qaytganda git status/PRni tekshirib P3 jadval/session/davomatdan davom etish. Lokal server va loyiha DB konteyneri to‘xtatiladi; Docker volume, .env va ignored demo fayllari saqlanadi.
+
 ## 2026-11-14 — davom ettirildi, P2
 
 Foydalanuvchi “go maqsad sari” deb pauzani bekor qildi. P1 checkpoint CI run43569337718 ham success ekanligi qayta tekshirildi. `codex/p2-academics` P1 branchidan davom etadi; P1 PR #1 hali merge qilinmagan.
