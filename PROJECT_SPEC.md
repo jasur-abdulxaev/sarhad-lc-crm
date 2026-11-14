@@ -1,0 +1,122 @@
+# Sarhad LC — mahsulot talablari
+
+Versiya: 1.0 draft. Sana: 2026-11-14, Asia/Tashkent. Egasi va superadmin: Jasurbek. Holat: ishlab chiqish uchun tayyor boshlang‘ich spetsifikatsiya; quyida taklif deb belgilangan biznes qoidalari markaz bilan pilotdan oldin tasdiqlanadi.
+
+## 1. Maqsad va natija
+
+Kichik o‘quv markaz uchun sodda CRM/SRM: admin kundalik operatsiyalarni dasturchisiz olib boradi; teacher bugungi yo‘qlama va rag‘batni boshqaradi; rahbar moliyani va muhim o‘zgarishlarni ko‘radi. Tuzilish Modme kabi ta’lim markazining ish oqimiga asoslanadi, lekin uning dizayni/kodi yoki barcha funksiyalarini nusxalash talab qilinmaydi.
+
+Muvaffaqiyat: admin kurs → xona → teacher → guruh → jadval → o‘quvchi → to‘lov oqimini mustaqil bajaradi; teacher telefonidan o‘z darsiga yo‘qlama qiladi va boshqa kun/obyektga kira olmaydi; coin hamda pul tarixi izchil tiklanadi; oy hisobotini teacher ko‘rmaydi.
+
+## 2. Talablarning maqomi
+
+**Foydalanuvchi aniq aytgan:** Sarhad LC nomi; kichik loyiha; superadmin, admin, teacher; admin teacher yaratadi, xona biriktiradi, oylik summa va chegirma belgilaydi; teacher darsning o‘z kuni yo‘qlama qiladi, boshqa kun o‘sha darsni belgilay olmaydi; coin istalgan vaqtda; moliyaviy oylik hisobotlar faqat boshqaruvga; admin o‘rgatilgach davom ettiradi; yangi lokal papka, alohida GitHub, Obsidian va Notion; bosqichli to‘liq reja.
+
+**Ishchi talqin:** “oylik summa” o‘quvchi kurs to‘lovi bo‘lishi mumkin; teacher maoshi ham nazarda tutilishi mumkin. Shu sabab ikkisi alohida modelda ko‘zda tutilgan; maoshning avtomatik foiz/KPI hisobini tasdiqsiz qurmaslik. “Dars kuni” kalendar sana deb olinadi; dars boshlanish soatini kutish cheklovi hozir talab qilinmagan.
+
+**Taklif:** bitta markaz/bitta filial, o‘zbekcha responsive web, 3 xodim roli, o‘quvchi/ota-ona loginisiz MVP, UZS hisob, naqd/karta/bank o‘tkazmasini admin qo‘lda qayd etadi. Native mobil app, LMS/video, turniket, Click/Payme, SMS, Telegram, AI, ko‘p filial va lead savdo voronkasi keyingi alohida scope.
+
+## 3. Rollar va vakolatlar
+
+| Amal | Superadmin | Admin | Teacher |
+| --- | --- | --- | --- |
+| Admin yaratish, rol/xavfsizlik sozlash | Ha | Yo‘q | Yo‘q |
+| Teacher yaratish, bloklash, reset jarayoni | Ha | Ha, faqat teacher | Yo‘q |
+| Xona, kurs, guruh, jadval, narx | Ha | Ha | O‘ziga tegishlisini ko‘rish |
+| O‘quvchini yaratish, guruhga biriktirish | Ha | Ha | Minimal profilni ko‘rish |
+| Tarif, chegirma, to‘lov, refund, xarajat | Ha | Ha | Yo‘q |
+| Bugungi dars davomati | Ha | Ha | O‘z guruhida ha |
+| Eski davomatni tuzatish | Ha, sabab bilan | Ha, sabab bilan | Yo‘q |
+| Kelajak darsiga davomat | Yo‘q | Yo‘q | Yo‘q |
+| Coin berish | Ha | Ha | O‘z faol guruhida, istalgan vaqtda |
+| Coin reversal, sovg‘a topshirish | Ha | Ha | Yo‘q |
+| Oylik moliya va maosh hisobotlari/export | Ha | Ha | Yo‘q |
+| Davomat/coin operativ ko‘rinishi | Barcha | Barcha | O‘z guruhlari |
+| Audit jurnali | Barcha | Operativ, maxfiy xavfsizliksiz | O‘z coin tarixi |
+| To‘liq backup/restore, egani boshqarish | Ha | Yo‘q | Yo‘q |
+
+Default deny. Admin o‘zini superadmin qila olmaydi, superadminni o‘chira olmaydi; oxirgi faol superadminni bloklash/rolini tushirish taqiqlanadi. Bloklangan hisobning mavjud sessiyalari ham bekor bo‘ladi. MVPda teacherning shaxsiy maoshi ham ko‘rinmaydi. Teacher o‘quvchining telefoni, qarzi va ota-ona kontaktini default ko‘rmaydi.
+
+## 4. Asosiy ma’lumotlar va oqimlar
+
+### 4.1 Xodim
+
+Admin teacher F.I.Sh., login, kontakt (ixtiyoriy), holat va izohni kiritadi. Invitation yoki bir martalik vaqtinchalik parol alohida kanal bilan beriladi; birinchi kirishda parol almashtiriladi. Shared parol yo‘q. Teacherning guruhlari vaqt oralig‘i bilan biriktiriladi; almashtirish eski davomat/coin muallifini o‘zgartirmaydi. Adminni faqat superadmin yaratadi.
+
+### 4.2 Kurs, xona, guruh
+
+Kurs: nom, tavsif, standart oylik narx, holat. Xona: nom, sig‘im, holat. Guruh: kurs, nom, teacher, boshlanish/tugash sanasi, sig‘im, oylik tarif, holat (draft/active/completed/archived). Xona teacherga doimiy egalik sifatida emas, guruhning dars jadvaliga biriktiriladi; teacher dashboardida shu xona ko‘rinadi.
+
+Jadval: hafta kunlari, boshlanish/tugash soati, xona; amaldagi sanalar. Teacher yoki xonaning kesishuvchi darslarini, teskari vaqt va xona sig‘imidan ortiq guruhni rad etish. Qo‘shni 09:00–10:00 va 10:00–11:00 darslar kesishmaydi. Jadval o‘zgarsa faqat kelajak materializatsiya qilingan, hali o‘tilmagan sessionlar yangilanadi; tarix o‘zgarmaydi. Istisno dars/cancel/reschedule alohida audit bilan. MVPda yarim tundan o‘tuvchi dars rad etiladi.
+
+### 4.3 O‘quvchi va enrollment
+
+Minimal F.I.Sh., markaz ichki ID, telefon/ota-ona kontakti zaruratga qarab, status (active/paused/left/archived), izoh. Bir o‘quvchida bir nechta kurs/guruh bo‘lishi mumkin. Enrollmentda join_date, leave_date, tarif va chegirma sanalari bor. Bir xil guruhga takror faol enrollment taqiqlanadi. Guruh almashtirish oldingi tarixni o‘chirmaydi. Arxivlash login/coin/davomat tarixini buzmaydi.
+
+### 4.4 Dars va davomat — qat’iy qoida
+
+LessonSession aniq sana, vaqt, xona va teacher snapshotiga ega; recurring jadvaldan yaratiladi. Status: scheduled/completed/cancelled. Davomat: unmarked/present/late/absent/excused. Unmarked avtomatik absent emas. Bekor dars foiz denominatoriga kirmaydi. Darsda bo‘lgan o‘quvchilar session rosterida saqlanadi; keyingi guruh tarkibi tarixni o‘zgartirmaydi.
+
+Teacher yozish sharti: active account + active teaching assignment + tegishli session + roster a’zosi + session cancelled emas + `server_now(Asia/Tashkent).date == session.local_date`. Shart har bir request ichida, saqlash transactioni vaqtida tekshiriladi; mijoz yuborgan sana/rol/teacher_id ishonchli emas. Session o‘tmishda yoki kelajakda bo‘lsa 403 `ATTENDANCE_DATE_LOCKED`. Begona obyekt uchun ma’lumot oshkor qilmaydigan 404. Teacher yo‘qlamani shu kun 23:59:59 gacha tahrirlay oladi; ertasi 00:00 dan read-only. Bir martalik bulk yo‘qlama atomik: bittasi invalid bo‘lsa barchasi bekor.
+
+Admin bugun yoki o‘tmishdagi xatoni reason bilan tuzatadi, old/new/actor/server timestamp saqlanadi. Kelajak sanaga admin ham davomat qo‘ymaydi. Parallel tahrirda version conflict (409), jim ustidan yozish yo‘q. Jadvalni orqaga surib teacher vaqt cheklovini aylanib o‘tishiga ruxsat berilmaydi.
+
+Davomat foizi: present+late / (present+late+absent+excused) × 100; unmarked alohida completeness ko‘rsatkichi. Excusedni denominatorga qo‘shish — boshlang‘ich taklif; formula o‘zgarsa reportda versiya yoziladi.
+
+### 4.5 Coin gamifikatsiya
+
+Coin — o‘quv motivatsiyasi birligi; pul, qarzni yopish yoki chegirma emas. Teacher o‘z faol guruhiga kiruvchi o‘quvchiga dam olish kuni/kechasi ham coin beradi. Oldingi darsni o‘zgartirish kerak emas; lesson_id optional, berilgan vaqt har doim server vaqti. Faol assignment tugagach teacher eski o‘quvchiga coin bera olmaydi. Student-level bitta hamyon; har awardda group_id va teacher tarixi saqlanadi.
+
+Taklif kategoriyalar va miqdorlar: uy vazifa +5, faol qatnashish +3, bilim yutug‘i +10, yordam/hamkorlik +5, boshqa — izoh majburiy. Bu summalar namuna; admin sozlaydi. Manual awardda musbat butun son va sabab majburiy; automatic attendance coin MVPda o‘chiq. Teacher uchun vaqt yoki kunlik miqdor limiti default yo‘q; haddan tashqari berish admin uchun signal bo‘ladi, yashirin blok emas. Miqdor oshib ketishi va bot so‘rovlarga qarshi texnik validatsiya/rate limit bor. Siyosat keyinchalik o‘zgarsa ochiq qaror talab qilinadi.
+
+Ledger turlari: earn, redeem, reversal, admin_adjustment. Ledger append-only; balans ledger yig‘indisiga teng. Bir request ikki marta yuborilsa bir marta yoziladi; bir xil key boshqa payload bilan kelsa 409. Teacher coinni o‘chirmaydi/ayirmaydi; xato awardni admin sabab bilan reversal qiladi. Oldin sarflangan award reversalida balans manfiy bo‘lishi mumkin; bu faqat admin ko‘radigan correction debt, teacherga keyingi award ruxsati saqlanadi, yangi redemption esa balans yetmaguncha bloklanadi. Oddiy redeem balansni manfiy qilmaydi.
+
+Minimal mukofot do‘koni: admin sovg‘a nomi, coin narxi, qoldiq, faol holatni boshqaradi; admin o‘quvchiga real topshirganda redemption yaratadi. Balans va stock bir transactionda lock qilinadi. Narx o‘zgarishi oldingi redemptionni o‘zgartirmaydi. Bekor qilishda stock va coin bir marta qaytadi. Teacher katalog va o‘z o‘quvchilari balansini ko‘rishi mumkin; stock yoki redemptionni boshqarmaydi.
+
+Reyting taklifi: guruh ichida joriy oy earn minus tegishli reversal; redeem reytingni tushirmaydi, admin adjustment reytingga kirmaydi. Teng coin — bir xil o‘rin. Guruhga tegishli award bilan hisoblanadi. Hammaga ochiq to‘liq ismli leaderboard yo‘q; o‘quvchi kabineti MVPda yo‘q. Majburiy raqobat/jarima o‘rniga individual o‘sish ko‘rinishi tavsiya etiladi.
+
+### 4.6 Oylik to‘lov va chegirma
+
+Pul butun UZS sifatida saqlanadi, float yo‘q. Guruh standart narxi, enrollment individual narxi va oy invoice snapshoti ajratiladi. Invoice unique(enrollment, billing_month). Tarif/chegirma effective_from/to bilan; chiqarilgan invoice avtomatik qayta yozilmaydi. Correction kredit/debet yozuvi bilan.
+
+Taklif: bitta oyga bitta chegirma — foiz yoki qat’iy summa, ikkalasi qo‘shilmaydi. Foiz 0–100, summa tarifdan oshmaydi; sabab va admin muallifi majburiy. `net = max(0, gross - discount)`. Foiz chegirmasi nearest whole UZS (half-up) yaxlitlanadi; invoice gross, discount, net snapshotni saqlaydi. Masalan 500 000 − 10% = 450 000; 200 000 va 250 000 to‘lovdan so‘ng debt=0. Tariff 500 000, discount 50 000 ham 450 000 beradi. Bu qiymatlar real narx emas.
+
+MVP uchun taklif: enrollment boshlangan oydan to‘liq oylik to‘lov; oyning o‘rtasida kirish/chiqishda avtomatik proration yo‘q, admin sababli bir martalik adjustment qiladi. Dars qoldirish to‘lovni avtomatik kamaytirmaydi. Pause/leave keyingi oy invoice generatsiyasini to‘xtatadi; oldingi qarz saqlanadi. Due-date default oy 10-kuni — pilotdan oldin tasdiqlanadi. Unpaid / partial / paid / overdue statuslari muddat va allocationdan hosil qilinadi.
+
+Admin payment receipt: o‘quvchi, summa>0, usul, qabul sanasi, izoh/reference. Pul invoicega allocation qilinadi; ortiqcha to‘lov unallocated credit bo‘ladi, daromadga ikki marta qo‘shilmaydi. Invoice/credit allocation transactionda; parallel submit duplicate receipt chiqarmaydi. Refund asl receiptga reference, sabab va limit bilan; oldingi refund yig‘indisidan keyin qolgan summadan oshmaydi. Allocation refund bilan mos qaytariladi, invoice debt qayta ochiladi. O‘chirish/receiptni yashirin tahrirlash yo‘q.
+
+Muddati o‘tgan qarz teacherga ko‘rsatilmaydi va coin/davomatga to‘siq bo‘lmaydi. Click/Payme avtoto‘lov hamda fiskal chek integratsiyasi bu MVPda yo‘q; ichki receiptni davlat fiskal cheki deb atamaslik.
+
+### 4.7 Teacher maoshi va xarajatlar
+
+“Oylik” maosh ekanligi tasdiqlansa admin teacher uchun effective-dated fixed monthly salary belgilaydi. Foiz/KPI/per-lesson hisoblash keyingi qaror. Taklif etilgan minimal model: oy+teacher uchun hisoblangan summa snapshoti, bonus/adjustment, paid amount va payment history; teacher ko‘rmaydi. Payroll expense faqat haqiqiy payoutda cash hisobotga kiradi; accrual va payout ikki marta ayirilmaydi. Maosh qoidasi tasdiqlanmasa shu modul blocked-policy bo‘lib qoladi, qolgan CRMni to‘xtatmaydi.
+
+Oddiy xarajat: kategoriya, summa, sana, izoh va actor; reversal bilan tuzatish. To‘lov, xarajat va maosh alohida ruxsatli boshqaruv bo‘limida.
+
+### 4.8 Oylik boshqaruv hisoboti
+
+Faqat admin/superadmin. Oy chegarasi Asia/Tashkent bo‘yicha `[oy boshi, keyingi oy boshi)`, DBda UTC instantlar bilan so‘raladi. Hisobotlar: invoice gross/discount/net; davrda tushgan payment; refund; net cash receipts; xarajat/payout; sof cash harakati; oy oxiridagi qarz; o‘quvchi/guruh kesimi; davomat completeness; berilgan/sarflangan coin va anomal awardlar.
+
+Formulalar: billed net=sum(invoice net + signed invoice adjustments); collected=sum(receipts received in period); net receipts=collected−refunds paid in period; net cash movement=net receipts−cash expenses−payroll payouts. Bu buxgalteriya sof foydasi deb nomlanmaydi. As-of debt har invoice uchun net obligation−as-of valid allocations, minimum 0; unallocated credit alohida. Invoice oyiga tegishli billed va payment sanasiga tegishli cash ko‘rsatkichlari aralashtirilmaydi. Teacher maoshi, refund va chegirma eksportida ham yopiq.
+
+CSV eksport filter, sana, formula versiyasi va yaratilgan vaqt bilan. Foydalanuvchi matnidagi formula injectiondan himoya. Oylik snapshot/freeze va sababli reopen taklif etiladi; eski snapshot o‘chirilmaydi, versiya bilan saqlanadi. Snapshotdan keyingi tuzatish live hisobda ko‘rinadi, snapshotga jim qo‘shilmaydi.
+
+## 5. Ekranlar va foydalanish
+
+Admin: dashboard, o‘quvchilar, teachers, kurs/guruh, xona/jadval, davomat, to‘lov/qarz/chegirma, coin/sovg‘a, hisobot, audit, profil. Superadminda qo‘shimcha adminlar va xavfsizlik sozlamalari. Teacher: bugungi darslar, mening guruhlarim, guruh ro‘yxati, bugungi davomat, coin berish/tarix, profil. Teacherdagi dashboardda moliyaviy KPI yo‘q.
+
+Desktop: sidebar + asosiy content, qidiruv, filter, pagination. Telefon: bugungi dars → guruh → davomatni bulk belgilash → saqlash; coin berish alohida tez amal. O‘zbekcha aniq matn, keyboard focus, label, xato matni, bo‘sh/yuklanish/403/409/server-error holati. Faqat rang bilan status ko‘rsatmaslik. Destructive/reversal amali tasdiq+reason; qayta bosilganda duplicate yo‘q. Moliyaviy ma’lumot browser localStorage yoki offline cachega yozilmaydi.
+
+## 6. Ishlash, maxfiylik va xizmat sifati
+
+Boshlang‘ich sinov profili (real markaz soni emas): 1 000 o‘quvchi, 50 guruh, 20 teacher, 20 parallel foydalanuvchi; list sahifa p95<2s va yozish p95<1s warm stagingda, muhit o‘lchovi bilan. Pagination, DB index va asosli query optimizatsiyasi yetarli; microservice shart emas.
+
+HTTPS, secure/HttpOnly/SameSite cookie, CSRF, password hash va login rate limit; har endpointda RBAC+object scope. Password/loglar sanitizatsiyasi; teacher payloadida pul maydonlari bo‘lmasin. Server xatolari mijozga stack trace bermaydi. Xodim bloklanganda session bekor; superadmin uchun MFA productiondan oldin tanlanib sinovdan o‘tadi. Authenticated va financial response no-store; maxfiy fayllar public URLda emas.
+
+O‘quvchi kontakti va ma’lumotlari minimal yig‘iladi; saqlash muddati va ota-ona/markaz ma’lumot siyosati productiondan oldingi ochiq qaror. Yuridik compliance tasdiqlangan deb da’vo qilinmaydi. Real ma’lumotni GitHub/Notion/Obsidian sessionlarga nusxalamaslik; faqat texnik xulosa. Arxivlangan obyekt bilan aloqalar va audit saqlanadi.
+
+## 7. MVP chegarasi va qabul
+
+MVP: login/rol, teacher/xona/kurs/guruh/o‘quvchi, session jadvali, qat’iy davomat, qo‘lda to‘lov/chegirma/qarz, coin ledger va oddiy sovg‘a redemption, boshqaruv hisobotlari, audit, backup/restore hamda admin qo‘llanma. Maosh — siyosat tasdiqlansa. Qabul sinovlari docs/ACCEPTANCE.md da; bosqichlar docs/ROADMAP.md da.
+
+Productionga o‘tish sharti: RBAC va sana chegarasi testlari, pul/coin concurrency sinovlari, restore sinovi va admin mustaqil walkthrough o‘tgan; yuqori ustuvor bug ochiq emas; ochiq billing/maosh/mukofot qoidalari kelishilgan. Hujjat yaratilgani MVP ishlaydi degani emas.

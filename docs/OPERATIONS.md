@@ -1,0 +1,33 @@
+# Admin bilan ishlash va production topshirish
+
+Bu kelajak ilova uchun runbook; hozir xizmat/server ishga tushirilmagan.
+
+## Dastlabki sozlash
+
+Superadmin admin yaratadi → admin teacher/kurs/xona kiritadi → guruh va jadval tuzadi → o‘quvchilarni biriktiradi → narx/chegirma siyosatini tekshiradi → sinov invoice/payment/coin yozuvlarini sun’iy muhitda bajaradi. Productionga demo ma’lumotni aralashtirmaslik.
+
+## Kundalik
+
+Admin: bugungi jadvaldagi konflikt/cancellation, unmarked davomat, qabul qilingan to‘lovlar, qarzdorlar va anomal coin. Teacher: bugungi dars → roster → davomat → saqlangan holat; coin istalgan vaqtda alohida amal. Xato davomat ertasi kuni admin tomonidan sabab bilan tuzatiladi.
+
+## Oy yakuni
+
+Invoice va receiptlarni markaz manbasi bilan solishtirish → chegirma/credit/refundlarni tekshirish → payroll ishlatilsa payoutni solishtirish → coin ledger/stock reconciliation → boshqaruv hisoboti eksporti → snapshot freeze. Farq topilsa yozuvni o‘chirmasdan correction/reversal. Teacherga moliya eksporti jo‘natilmaydi.
+
+## Admin o‘qitish va qabul mashqi
+
+Admin qo‘llanmani o‘qib yordamsiz: teacher yaratadi, xona/guruh/jadval qo‘shadi, studentni guruhga qo‘shadi, chegirma va qisman payment qayd etadi, noto‘g‘ri paymentni refund bilan tuzatadi, sovg‘a topshiradi, old davomatni sababli tuzatadi va oy hisobotini oladi. Kuzatuvchi qiyin joylarni yozadi; har bir oqim muvaffaqiyatli bo‘lgach topshirish qaydi. O‘qitish sessiyasi hali o‘tkazilmagan.
+
+## Backup va tiklash
+
+Taklif etilgan production maqsadi: kundalik shifrlangan DB backup, alohida storage, saqlash muddati pilotda tanlanadi; RPO<=24soat, RTO<=4soat maqsad, hali o‘lchanmagan. Faqat Git repo DB backup emas. DB, private media va restore uchun zarur config sxemasi qamrab olinadi, credential alohida secret managerda. Avtomatik backup tanlangan hostingda alohida o‘rnatilib, xatosi bildirilishi kerak; bu Markdown uni yoqmaydi.
+
+Restore drill: ishlab turgan DBga yozmasdan yangi muhit → backup hash tekshir → restore → migration holati → superadmin kirish → student/session soni → payment/allocation/refund va coin balans yig‘indisi → smoke → actual vaqt va dalil. Backupning o‘zi tiklash sinovi emas.
+
+## Reliz va rollback
+
+CI green → staging migratsiya → demo+ACCEPTANCE → DB backup → production migration → smoke. Destructive migration faqat alohida kelishuv bilan. Rollbackda eski kod yangi sxemaga mosligi oldindan tekshiriladi; backup restore yangi yozuvlarni yo‘qotishi mumkinligi sabab ma’lumotni ko‘r-ko‘rona orqaga qaytarmaslik. Production real write smoke yozuvlarini ham tarixni buzmasdan izohli reversal qilish.
+
+## Hodisalar
+
+Ruxsatsiz kirish: hisob/sessionni revoke, logni sanitizatsiya bilan saqla, actor scope aniqlanadi. Pul/coin farqi: tegishli mutationni vaqtincha yop, ledger reconciliation, sabab va correction yozuvi. Production muammo, mas’ul shaxs, vaqt va keyingi qadam sessionga yoziladi. Real parol/token yoki student ro‘yxatini chat/Notionga ko‘chirmaslik.
