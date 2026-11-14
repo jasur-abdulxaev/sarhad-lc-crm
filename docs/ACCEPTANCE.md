@@ -65,3 +65,9 @@ Bu umumiy qabul rejasi. P1ning bajarilgan dalili quyidagi qaydda; qolgan modulla
 | F10 | 600000/12×5 enrollment davri; admin hali tasdiqlamagan | Taklif250000; admin tasdig‘idan oldin final invoicega jim yozilmaydi |
 | F11 | Sababsiz absent; keyin excused; so‘ng admin sababli chegirma | Birinchi ikki status narxni avtomatik kamaytirmaydi; faqat admin tasdiqlagan chegirma ta’sir qiladi |
 | F12 | Qat’iy due-date yo‘q; 10-kungacha payment | Overdue yo‘q; avtomatik coin yo‘q; admin qo‘lda award qilsa bitta auditli ledger |
+
+## 2026-11-14 — P2 dalili
+
+A03ning haqiqiy group/student scope qismi PASS: o‘ziga tegishli obyekt ko‘rinadi, begona404, expired/future assignment va enrollment rad. A02 management CRUD va private tariff/contact projection qismi PASS; finance/report/export hali NOT RUN. Arxivdan keyin tarix saqlanishi PASS. S04ning enrollment tarixi qismi PASS; session/coin tarixi P3/P5da tekshiriladi.
+
+Qo‘shimcha P2 testlari: DB exclusion overlap, duplicate enrollment, parallel oxirgi o‘rin, capacity shrink, eski version409, audit rollback, teacher profile version, qidiruv/pagination va CSRF. Lokal suite36 va qo‘shimcha2 regression PASS; remote yakuniy suite natijasi STATUSda. Browser E2E kodi scripts/verify_academics_browser.py.

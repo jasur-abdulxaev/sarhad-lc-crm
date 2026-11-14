@@ -1,0 +1,278 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
+from threading import Barrier
+from unittest.mock import patch
+
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import IntegrityError, close_old_connections, transaction
+from django.http import Http404
+from django.test import Client, TestCase, TransactionTestCase, override_settings
+from django.utils import timezone
+
+from accounts.models import User
+from . import selectors, services
+from .models import AuditEvent, Course, Enrollment, Group, Room, Student, TeachingAssignment
+
+
+class DataMixin:
+    @classmethod
+    def setUpTestData(cls):
+        cls.today = timezone.localdate()
+        cls.start = cls.today - timedelta(days=30)
+        cls.owner = User.objects.create_user(username='owner', role='SUPERADMIN', must_change_password=False)
+        cls.admin = User.objects.create_user(username='admin', role='ADMIN', must_change_password=False)
+        cls.teacher = User.objects.create_user(username='teacher', role='TEACHER', must_change_password=False)
+        cls.other = User.objects.create_user(username='other', role='TEACHER', must_change_password=False)
+        cls.course = Course.objects.create(name='English', monthly_price=713501)
+        cls.group = Group.objects.create(name='English A', course=cls.course, capacity=2,
+                                        start_date=cls.start, monthly_price=681301, status='active')
+        cls.foreign_group = Group.objects.create(name='Foreign', course=cls.course, capacity=2,
+                                                start_date=cls.start, status='active')
+        cls.student = Student.objects.create(internal_code='S001', full_name='Own student', phone='PRIVATE-PHONE',
+                                             parent_contact='PRIVATE-PARENT', notes='PRIVATE-NOTES')
+        cls.foreign = Student.objects.create(internal_code='S002', full_name='Foreign student')
+        TeachingAssignment.objects.create(group=cls.group, teacher=cls.teacher, start_date=cls.start)
+        TeachingAssignment.objects.create(group=cls.foreign_group, teacher=cls.other, start_date=cls.start)
+        Enrollment.objects.create(group=cls.group, student=cls.student, join_date=cls.start, price_override=647301)
+        Enrollment.objects.create(group=cls.foreign_group, student=cls.foreign, join_date=cls.start)
+
+    def login_as(self, user, client=None):
+        client = client or self.client
+        client.force_login(user)
+        session = client.session
+        session['account_version'] = user.session_version
+        session.save()
+        return client
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class AcademicsTests(DataMixin, TestCase):
+    def test_admin_onboarding_create_edit_and_archive(self):
+        self.login_as(self.admin)
+        for kind, data in [
+            ('courses', {'name': 'Mathematics', 'description': 'Basics', 'monthly_price': 400000, 'is_active': 'on'}),
+            ('rooms', {'name': 'Room A', 'capacity': 12, 'is_active': 'on'}),
+            ('students', {'internal_code': 's003', 'full_name': 'New Student', 'status': 'active'}),
+            ('groups', {'name': 'New Group', 'course': self.course.pk, 'capacity': 12,
+                        'start_date': self.today, 'monthly_price': 400000, 'status': 'active'}),
+        ]:
+            response = self.client.post(f'/center/{kind}/new/', data)
+            self.assertEqual(response.status_code, 302, response.content)
+            detail = self.client.get(response.url)
+            self.assertEqual(detail.status_code, 200)
+        self.assertTrue(Student.objects.filter(internal_code='S003').exists())
+        course = Course.objects.get(name='Mathematics')
+        response = self.client.post(f'/center/courses/{course.pk}/edit/', {
+            'name': course.name, 'description': 'Changed', 'monthly_price': 450000,
+            'is_active': 'on', 'expected_version': course.version,
+        })
+        self.assertEqual(response.status_code, 302)
+        course.refresh_from_db()
+        event = AuditEvent.objects.filter(entity_id=course.pk, action='updated').get()
+        self.assertEqual(event.changes['before']['monthly_price'], '400000')
+        self.assertEqual(event.changes['after']['monthly_price'], '450000')
+        response = self.client.post(f'/center/courses/{course.pk}/archive/', {
+            'reason': 'No longer offered', 'expected_version': course.version,
+        })
+        self.assertEqual(response.status_code, 302)
+        course.refresh_from_db()
+        self.assertFalse(course.is_active)
+
+    def test_teacher_management_read_write_denied(self):
+        self.login_as(self.teacher)
+        paths = ['/center/courses/', '/center/courses/new/', '/center/rooms/', '/center/students/',
+                 '/center/teachers/', '/center/audit/', f'/center/students/{self.student.pk}/',
+                 f'/center/teachers/{self.other.pk}/edit/', f'/center/groups/{self.group.pk}/enrollments/add/']
+        for path in paths:
+            self.assertEqual(self.client.get(path).status_code, 403, path)
+            self.assertEqual(self.client.post(path, {}).status_code, 403, path)
+        with self.assertRaises(PermissionDenied):
+            services.save_record(actor=self.teacher, model=Room, data={'name': 'Nope', 'capacity': 8})
+
+    def test_teacher_own_projection_excludes_private_financial_fields(self):
+        self.login_as(self.teacher)
+        response = self.client.get(f'/center/teaching/groups/{self.group.pk}/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.student.full_name)
+        self.assertNotContains(response, self.foreign.full_name)
+        student = self.client.get(f'/center/teaching/students/{self.student.pk}/')
+        self.assertEqual(student.status_code, 200)
+        for secret in ['PRIVATE-PHONE', 'PRIVATE-PARENT', 'PRIVATE-NOTES', '713501', '681301', '647301']:
+            self.assertNotContains(response, secret)
+            self.assertNotContains(student, secret)
+        projection = selectors.teacher_student_detail(self.teacher, self.student.pk)
+        self.assertEqual(set(projection), {'id', 'internal_code', 'full_name', 'status', 'groups'})
+        group = selectors.teacher_group_detail(self.teacher, self.group.pk)
+        self.assertEqual(set(group), {'id', 'name', 'course__name', 'status', 'students'})
+
+    def test_teacher_foreign_ids_are_404(self):
+        self.login_as(self.teacher)
+        self.assertEqual(self.client.get(f'/center/teaching/groups/{self.foreign_group.pk}/').status_code, 404)
+        self.assertEqual(self.client.get(f'/center/teaching/students/{self.foreign.pk}/').status_code, 404)
+
+    def test_expired_assignment_cannot_borrow_other_teachers_current_assignment(self):
+        TeachingAssignment.objects.filter(group=self.group).update(end_date=self.today - timedelta(days=1))
+        TeachingAssignment.objects.create(group=self.group, teacher=self.other, start_date=self.today)
+        self.assertFalse(selectors.current_groups(self.teacher).filter(pk=self.group.pk).exists())
+        with self.assertRaises(Http404):
+            selectors.teacher_student_detail(self.teacher, self.student.pk)
+
+    def test_future_assignment_and_future_enrollment_are_not_visible(self):
+        TeachingAssignment.objects.filter(group=self.group).update(start_date=self.today + timedelta(days=1))
+        self.assertEqual(selectors.teacher_group_rows(self.teacher), [])
+        TeachingAssignment.objects.filter(group=self.group).update(start_date=self.start)
+        Enrollment.objects.filter(group=self.group).update(join_date=self.today + timedelta(days=1))
+        self.assertEqual(selectors.teacher_group_detail(self.teacher, self.group.pk)['students'], [])
+
+    def test_student_other_groups_not_disclosed(self):
+        Enrollment.objects.create(group=self.foreign_group, student=self.student, join_date=self.start)
+        projection = selectors.teacher_student_detail(self.teacher, self.student.pk)
+        self.assertEqual(len(projection['groups']), 1)
+        self.assertEqual(projection['groups'][0]['group_id'], self.group.pk)
+
+    def test_duplicate_enrollment_and_overlap_blocked_in_service_and_database(self):
+        with self.assertRaises(ValidationError):
+            services.add_enrollment(actor=self.admin, group_id=self.group.pk, student=self.student, join_date=self.today)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Enrollment.objects.create(group=self.group, student=self.student, join_date=self.today)
+        self.assertEqual(Enrollment.objects.filter(group=self.group, student=self.student).count(), 1)
+
+    def test_adjacent_periods_preserve_history(self):
+        previous = Enrollment.objects.get(group=self.group, student=self.student)
+        services.close_period(actor=self.admin, model=Enrollment, pk=previous.pk, end_date=self.today,
+                              expected_version=previous.version, reason='Transfer')
+        next_period = services.add_enrollment(actor=self.admin, group_id=self.group.pk, student=self.student,
+                                              join_date=self.today + timedelta(days=1))
+        self.assertNotEqual(previous.pk, next_period.pk)
+        self.assertEqual(Enrollment.objects.filter(group=self.group, student=self.student).count(), 2)
+
+    def test_assignment_requires_active_teacher_and_no_overlap(self):
+        with self.assertRaises(ValidationError):
+            services.add_assignment(actor=self.admin, group_id=self.group.pk, teacher=self.other, start_date=self.today)
+        TeachingAssignment.objects.filter(group=self.foreign_group).delete()
+        with self.assertRaises(ValidationError):
+            services.add_assignment(actor=self.admin, group_id=self.foreign_group.pk, teacher=self.owner, start_date=self.today)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            TeachingAssignment.objects.create(group=self.group, teacher=self.other, start_date=self.today)
+
+    def test_invalid_dates_capacity_and_money_rejected(self):
+        for data in [{'name': 'Bad', 'capacity': 0}, {'name': 'Bad', 'capacity': -1}]:
+            with self.assertRaises(ValidationError):
+                services.save_record(actor=self.admin, model=Room, data=data)
+        with self.assertRaises(ValidationError):
+            services.add_enrollment(actor=self.admin, group_id=self.group.pk, student=self.foreign,
+                                     join_date=self.today, leave_date=self.today - timedelta(days=1))
+        with self.assertRaises(ValidationError):
+            services.save_record(actor=self.admin, model=Course, data={'name': 'Bad', 'monthly_price': -1})
+
+    def test_capacity_and_shrink_guard(self):
+        services.add_enrollment(actor=self.admin, group_id=self.group.pk, student=self.foreign, join_date=self.today)
+        third = Student.objects.create(internal_code='S003', full_name='Third')
+        with self.assertRaises(ValidationError):
+            services.add_enrollment(actor=self.admin, group_id=self.group.pk, student=third, join_date=self.today)
+        with self.assertRaises(ValidationError):
+            services.save_record(actor=self.admin, model=Group, pk=self.group.pk,
+                                 expected_version=self.group.version, data={'capacity': 1})
+
+    def test_archive_preserves_links_and_hides_teacher_scope(self):
+        services.archive_record(actor=self.admin, model=Group, pk=self.group.pk,
+                                expected_version=self.group.version, reason='Finished')
+        self.assertTrue(Enrollment.objects.filter(group=self.group, student=self.student).exists())
+        self.assertTrue(TeachingAssignment.objects.filter(group=self.group).exists())
+        self.assertEqual(selectors.teacher_group_rows(self.teacher), [])
+
+    def test_stale_version_returns_409_and_cannot_overwrite(self):
+        self.login_as(self.admin)
+        data = {'name': self.course.name, 'description': '', 'monthly_price': 100,
+                'is_active': 'on', 'expected_version': self.course.version}
+        self.assertEqual(self.client.post(f'/center/courses/{self.course.pk}/edit/', data).status_code, 302)
+        data['monthly_price'] = 200
+        self.assertEqual(self.client.post(f'/center/courses/{self.course.pk}/edit/', data).status_code, 409)
+        self.course.refresh_from_db()
+        self.assertEqual(self.course.monthly_price, 100)
+
+    def test_audit_failure_rolls_back_business_write(self):
+        with patch('academics.services.AuditEvent.objects.create', side_effect=RuntimeError('test')):
+            with self.assertRaises(RuntimeError):
+                services.save_record(actor=self.admin, model=Room, data={'name': 'Rollback', 'capacity': 10})
+        self.assertFalse(Room.objects.filter(name='Rollback').exists())
+
+    def test_teacher_profile_audit_does_not_copy_contact_or_notes(self):
+        services.save_teacher(actor=self.admin, teacher_id=self.teacher.pk, first_name='Updated', last_name='',
+                              private_contact='PRIVATE-CONTACT', notes='PRIVATE-NOTES', expected_version=0)
+        event = AuditEvent.objects.get(action='teacher.updated')
+        self.assertNotIn('PRIVATE', str(event.changes))
+        with self.assertRaises(services.Conflict):
+            services.save_teacher(actor=self.admin, teacher_id=self.teacher.pk, first_name='Stale', last_name='',
+                                  private_contact='', notes='', expected_version=0)
+
+    def test_case_insensitive_unique_names(self):
+        with self.assertRaises(ValidationError):
+            services.save_record(actor=self.admin, model=Course, data={'name': 'english', 'monthly_price': 0})
+
+    def test_group_course_and_period_history_cannot_be_rewritten(self):
+        another = Course.objects.create(name='Another course')
+        with self.assertRaises(ValidationError):
+            services.save_record(actor=self.admin, model=Group, pk=self.group.pk,
+                                 expected_version=self.group.version, data={'course': another})
+        with self.assertRaises(ValidationError):
+            services.save_record(actor=self.admin, model=Group, pk=self.group.pk,
+                                 expected_version=self.group.version, data={'start_date': self.today})
+        enrollment = Enrollment.objects.get(group=self.group, student=self.student)
+        with self.assertRaises(ValidationError):
+            services.close_period(actor=self.admin, model=Enrollment, pk=enrollment.pk,
+                                  end_date=self.today - timedelta(days=1), expected_version=enrollment.version, reason='Past rewrite')
+
+    def test_teacher_profile_get_does_not_write_and_post_uses_version(self):
+        self.login_as(self.admin)
+        from .models import TeacherProfile
+        page = self.client.get(f'/center/teachers/{self.teacher.pk}/edit/')
+        self.assertEqual(page.status_code, 200)
+        self.assertFalse(TeacherProfile.objects.filter(user=self.teacher).exists())
+        data = {'first_name': 'Updated', 'last_name': '', 'private_contact': 'PRIVATE',
+                'notes': '', 'expected_version': 0}
+        self.assertEqual(self.client.post(f'/center/teachers/{self.teacher.pk}/edit/', data).status_code, 302)
+        self.assertEqual(self.client.post(f'/center/teachers/{self.teacher.pk}/edit/', data).status_code, 409)
+
+    def test_search_pagination_and_archive_filter(self):
+        self.login_as(self.admin)
+        Student.objects.bulk_create([Student(internal_code=f'B{i}', full_name=f'Bulk {i:02}') for i in range(30)])
+        response = self.client.get('/center/students/?q=Bulk')
+        self.assertEqual(len(response.context['page']), 25)
+        self.assertEqual(response.context['page'].paginator.count, 30)
+        self.assertEqual(len(self.client.get('/center/students/?q=Bulk&page=2').context['page']), 5)
+        services.archive_record(actor=self.admin, model=Student, pk=self.student.pk,
+                                expected_version=self.student.version, reason='Left')
+        archived = self.client.get('/center/students/?state=archived')
+        self.assertContains(archived, self.student.full_name)
+
+    def test_csrf_required_and_unauthenticated_redirected(self):
+        self.assertEqual(self.client.get('/center/students/').status_code, 302)
+        client = self.login_as(self.admin, Client(enforce_csrf_checks=True))
+        self.assertEqual(client.post('/center/students/new/', {}).status_code, 403)
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class EnrollmentConcurrencyTests(TransactionTestCase):
+    def test_two_admins_cannot_claim_last_seat(self):
+        today = timezone.localdate()
+        course = Course.objects.create(name='Course')
+        group = Group.objects.create(name='Last seat', course=course, start_date=today, capacity=1, status='active')
+        admins = [User.objects.create_user(username=f'admin{i}', role='ADMIN') for i in range(2)]
+        students = [Student.objects.create(internal_code=f'S{i}', full_name=f'Student{i}') for i in range(2)]
+        barrier = Barrier(2)
+
+        def enroll(i):
+            close_old_connections()
+            barrier.wait(timeout=10)
+            try:
+                services.add_enrollment(actor=admins[i], group_id=group.pk, student=students[i], join_date=today)
+                return 'saved'
+            except ValidationError:
+                return 'full'
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertCountEqual(list(pool.map(enroll, range(2))), ['saved', 'full'])
+        self.assertEqual(Enrollment.objects.filter(group=group).count(), 1)

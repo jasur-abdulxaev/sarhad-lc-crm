@@ -12,7 +12,7 @@ Muvaffaqiyat: admin kurs → xona → teacher → guruh → jadval → o‘quvch
 
 **Foydalanuvchi aniq aytgan:** Sarhad LC nomi; kichik loyiha; superadmin, admin, teacher; admin teacher yaratadi, xona biriktiradi, oylik summa va chegirma belgilaydi; teacher darsning o‘z kuni yo‘qlama qiladi, boshqa kun o‘sha darsni belgilay olmaydi; coin istalgan vaqtda; moliyaviy oylik hisobotlar faqat boshqaruvga; admin o‘rgatilgach davom ettiradi; yangi lokal papka, alohida GitHub, Obsidian va Notion; bosqichli to‘liq reja.
 
-**Ishchi talqin:** 2026-11-14 shu sessiyada foydalanuvchi “oylik summa” kurs to‘lovi ham, teacher maoshi ham ekanini tasdiqladi. Ikkisi alohida modelda; maoshning fixed/foiz/darsbay formulasi ochiq, avtomatik foiz/KPI hisobini tasdiqsiz qurmaslik. “Dars kuni” kalendar sana deb olinadi; dars boshlanish soatini kutish cheklovi hozir talab qilinmagan.
+**Ishchi talqin:** 2026-11-14 shu sessiyada foydalanuvchi “oylik summa” kurs to‘lovi ham, teacher maoshi ham ekanini tasdiqladi. Ikkisi alohida modelda; maoshning fixed/foiz/darsbay formulasi ochiq, avtomatik foiz/KPI hisobini tasdiqsiz qurmaslik. “Dars kuni” kalendar sana; 2026-11-14 foydalanuvchi shu kuni istalgan soatda davomatni tasdiqladi, dars boshlanishini kutish sharti yo‘q.
 
 **2026-11-14 tasdiqlangan ko‘lam:** bitta filial, 400 tadan kam o‘quvchi, 10 tadan kam teacher; hozir daftar + Excel, CRMga ko‘chirish kerak. Aniq sonlar va import fayllari hali olinmagan.
 
@@ -49,7 +49,7 @@ Admin teacher F.I.Sh., login, kontakt (ixtiyoriy), holat va izohni kiritadi. Inv
 
 Kurs: nom, tavsif, standart oylik narx, holat. Xona: nom, sig‘im, holat. Guruh: kurs, nom, teacher, boshlanish/tugash sanasi, sig‘im, oylik tarif, holat (draft/active/completed/archived). Xona teacherga doimiy egalik sifatida emas, guruhning dars jadvaliga biriktiriladi; teacher dashboardida shu xona ko‘rinadi.
 
-Jadval: hafta kunlari, boshlanish/tugash soati, xona; amaldagi sanalar. Teacher yoki xonaning kesishuvchi darslarini, teskari vaqt va xona sig‘imidan ortiq guruhni rad etish. Qo‘shni 09:00–10:00 va 10:00–11:00 darslar kesishmaydi. Jadval o‘zgarsa faqat kelajak materializatsiya qilingan, hali o‘tilmagan sessionlar yangilanadi; tarix o‘zgarmaydi. Istisno dars/cancel/reschedule alohida audit bilan. MVPda yarim tundan o‘tuvchi dars rad etiladi.
+Jadval: hafta kunlari, boshlanish/tugash soati, xona; amaldagi sanalar. Teacher yoki xonaning kesishuvchi darslarini, teskari vaqt va xona sig‘imidan ortiq guruhni rad etish. Qo‘shni 09:00–10:00 va 10:00–11:00 darslar kesishmaydi. Jadval o‘zgarsa faqat kelajak materializatsiya qilingan, hali o‘tilmagan sessionlar yangilanadi; tarix o‘zgarmaydi. Istisno dars/cancel/reschedule alohida audit bilan. 2026-11-14 tasdiq: bekor bo‘lgan dars boshqa kuni o‘tib beriladi; eski session va makeup aloqasi saqlanadi. Jadvalni admin/superadmin boshqaradi. MVPda yarim tundan o‘tuvchi dars rad etiladi.
 
 ### 4.3 O‘quvchi va enrollment
 

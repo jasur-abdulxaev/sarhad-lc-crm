@@ -10,7 +10,7 @@ Sana: 2026-11-14. User-stated talablar PROJECT_SPEC.md §2 da. Bu jadvaldagi tak
 | Q04 | O‘z vaqtida kelish uchun avtomatik coin kerakmi? | Yo‘q; teacher manual award | P5 |
 | Q05 | Coin miqdorlari va sovg‘a ta’minoti? | Admin sozlaydi, namunalar production policy emas | P5/pilot |
 | Q06 | Teacherga vaqt limiti bo‘lmagan coin, miqdor limiti ham yo‘qmi? | Vaqt limiti yo‘q; miqdor default cheklanmaydi, anomal signal | P5 |
-| Q07 | Teacher darsdan oldin o‘sha kuni yo‘qlama qilishi mumkinmi? | Ha, kalendar kun ichida; alohida soat cheklovi yo‘q | P3 |
+| Q07 | YOPILDI: teacher shu kuni istalgan soatda belgilaydi | 2026-11-14 foydalanuvchi tasdiqladi; server Asia/Tashkent sanasi | P3 |
 | Q08 | Individual kelishilgan foiz, amalda tushgan puldan — TASDIQLANDI | Faqat admin/superadmin ko‘radi; period/credit/refund/teacher almashishi ochiq | P6 payroll |
 | Q09 | Ko‘lam tasdiqlandi; hosting budjeti ochiq | 1 filial, <400 o‘quvchi, <10 teacher; daftar+Excel → CRM (2026-11-14, foydalanuvchi) | Import/staging |
 | Q10 | Ma’lumot saqlash muddati va mas’ul admin kim? | Egasi tayinlaydi; ism/kontakt o‘ylab topilmaydi | Production |
@@ -40,3 +40,7 @@ Qo‘shimcha ochiq gate: Q13 — kechikkan payment maosh davri; Q14 — unalloca
 2026-11-14 foydalanuvchi: qat’iy to‘lov muddati yo‘q, to‘lov oylik. Erta to‘lov uchun coin aksiyasini admin qo‘lda boshqaradi, tizim avtomatik coin qo‘ymaydi. Misoldagi 10-kun va 10 coin sozlama uchun tasdiqlangan default emas.
 
 Q15ning asosiy formulasi tasdiqlandi: oylik narx / oydagi rejalashtirilgan darslar × enrollment davriga hisobga olinadigan darslar; CRM hisoblaydi, admin tasdiqlaydi. Sababsiz absent to‘liq pullik; kasallik/sababli holatda admin individual chegirma beradi. Cancel/reschedule, pause sanasi va roundingning chekka holatlari P3/P4da aniqlashtiriladi. Excused status o‘zi summani o‘zgartirmaydi.
+
+## D06 — P3 uchun davomat va ko‘chirilgan dars
+
+2026-11-14, qaytish sessiyasida foydalanuvchi: davomat shu kuni istalgan soatda; dars boshlanishini kutish shart emas. Bekor bo‘lgan dars boshqa kuni teacher tomonidan o‘tib beriladi. Jadval mutation vakolati admin/superadminda qoladi; bu javob teacherga reschedule qilish huquqini bermaydi. Eski session cancelled bo‘lib saqlanadi, yangi session bilan makeup bog‘lanishi va audit bo‘ladi. Makeupning oylararo invoice ulanishi P4da aniqlashtiriladi; avtomatik discount taxmin qilinmaydi.

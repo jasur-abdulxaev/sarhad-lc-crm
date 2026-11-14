@@ -77,3 +77,9 @@ Unauthorized401/login redirect, denied403, foreign object404, invalid422 yoki fo
 Unit: fee/discount/report formulas/date policy. Integration: haqiqiy PostgreSQL constraints, row locks, transaction isolation, object access, duplicate submit. Browser E2E: uch rol, mobil davomat, admin onboarding. CI: lint, tests, migration drift, dependency scan; test uchun sun’iy seed. SQLite concurrency dalili sifatida qabul qilinmaydi.
 
 Production topologiya: TLS reverse proxy → WSGI/ASGI web → private PostgreSQL; static assets public, uploads private. Development debug productionda o‘chiq, env secretlari deploy tizimida, migration alohida release step. Hosting vendor va hajmi hali tanlanmagan. Observability: health/readiness, structured sanitized errors, DB backup va failure signal; xodim/o‘quvchi kontaktlari logda yo‘q.
+
+## P2 amaliy aniqliklar — 2026-11-14
+
+TeachingAssignment/Enrollment end sanasi inclusive; `daterange(start,end,[])` GiST exclusion constraint bilan bir guruhdagi ustma-ust davrlar rad etiladi (enrollmentda student ham teng). Group row lock capacity yozuvlarini turli adminlarda serializatsiya qiladi. Teacher querysi assignment oralig‘ini bitta correlated EXISTS bilan tekshiradi; boshqa teacherning joriy assignmenti eski teacherga ruxsat bermaydi. Teacherga model obyektlari emas, minimal dict projection beriladi.
+
+P2da operativ AuditEvent academicsda turadi; credentials/contacts/student full payload auditga ko‘chirilmaydi. Before/after faqat safe maydonlar; archive/close reason bilan. Billing/coin auditlari keyingi modullarda atomik shu shaklda bog‘lanadi. Django admin sayti hozir umuman ulanmagan; custom management ekranlari ishlaydi. `btree_gist` extensionini migratsiyada yaratish yoki oldindan o‘rnatish zarur.

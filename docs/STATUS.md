@@ -1,5 +1,20 @@
 # Joriy holat
 
+## 2026-11-14 — davom ettirildi, P2
+
+Foydalanuvchi “go maqsad sari” deb pauzani bekor qildi. P1 checkpoint CI run43569337718 ham success ekanligi qayta tekshirildi. `codex/p2-academics` P1 branchidan davom etadi; P1 PR #1 hali merge qilinmagan.
+
+- P2: Course/Room/Group/Student CRUD/arxiv; teacher profil tahriri; vaqtli TeachingAssignment/Enrollment va davrni yakunlash; qidiruv/filter/pagination; operativ audit.
+- Teacher uchun alohida `.values` projectionlar: faqat faol sana doirasidagi guruh/roster/student; kontakt/ichki izoh/tarif yo‘q. Begona obyekt404, management amallari403.
+- DB: btree_gist exclusionlar davr overlapini bloklaydi; capacity group-row lock bilan saqlanadi. Arxiv va davr yakuni tarixni o‘chirmaydi. Tahrirda optimistic version409 va atomik audit bor.
+- Lokal umumiy suite36 test PASS; qo‘shimcha ikki regressiya testi alohida PASS (jami38 test mavjud). Lint/migration drift PASS. Yakuniy umumiy suite remote CIda tekshiriladi.
+- Edge P2 admin onboarding → teacher mobile/privacy → direct URL403 → archive/404 PASS. Arxivlangan guruh bazada: enrollments1, assignments1, tarix saqlangan. Mobil390×844 va desktop1440 ekranlar ko‘rib chiqildi.
+- P2 remote CI hali kutilmoqda. P3–P8 NOT STARTED; real import va production yo‘q.
+
+Keyingi qadam: P2ni GitHubda tekshirish, keyin P3 jadval/session/davomat. Tasdiqlandi: davomat shu kuni istalgan soatda; cancelled dars boshqa kuni o‘tib beriladi. Makeupning oylararo billing aloqasi P4da ochiq.
+
+Quyida oldingi sessiyalarning tarixiy holati saqlangan.
+
 2026-11-14: **PAUSED — foydalanuvchi tushlikdan keyin davom ettiradi. P1 lokal va remote CI tekshirildi.** PostgreSQL 18.7, Python 3.13.18, Django 5.2.19. Login/logout, custom user, uch rol, xodim yaratish/bloklash/reset, majburiy parol almashtirish, login throttle va session revoke bor. P2–P8 NOT STARTED. Production va real import yo‘q.
 
 - `scripts/dev.ps1 test --noinput`: 16 test PASS, haqiqiy PostgreSQL; parallel last-owner testi ham bor.

@@ -6,7 +6,7 @@ O‘quv markazni boshqarish: guruhlar, xonalar, davomat, oylik to‘lov, chegirm
 
 Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish va kelib chiqish](assets/brand/README.md).
 
-**Holat:** 2026-11-14 — P1 lokal poydevor yaratildi: PostgreSQL, login, rollar, xodim hisoblari va xavfsizlik. 16 DB testi va brauzer oqimi o‘tdi. To‘liq CRM hali tayyor emas; P2–P8 bajarilmagan. Foydalanuvchi so‘rovi bilan PAUSED; davom etish nuqtasi docs/STATUS.md da.
+**Holat:** 2026-11-14 — ish foydalanuvchining “go maqsad sari” so‘rovi bilan davom ettirildi. P1 tekshirilgan; P2 kurs/xona/guruh/o‘quvchi, vaqtli biriktirish va teacher minimal ko‘rinishlari qurildi, lokal DB va brauzer tekshiruvi o‘tdi. Remote P2 CI holati docs/STATUS.md da. P3–P8 hali bajarilmagan; production va real import yo‘q.
 
 ## O‘qish tartibi
 
@@ -19,11 +19,11 @@ Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish
 7. [docs/DECISIONS.md](docs/DECISIONS.md) — taxminlar va aniqlashtiriladigan qarorlar.
 8. [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) — GitHub, Obsidian va Notion manzillari.
 
-## Hozirgi ish: rejalashtirish
+## Joriy yo‘nalish
 
 2026-11-14 kungi so‘rov bo‘yicha avval [batafsil reja](docs/PLANNING.md) va [mahsulotlar tadqiqoti](docs/RESEARCH.md) ko‘rib chiqiladi. P0ning keyingi modullarga tegishli savollari ochiq. Foydalanuvchining davom ettirish ko‘rsatmasi bilan P1 qurildi. Bitta filial, 400 tadan kam o‘quvchi, 10 tadan kam teacher; daftar + Exceldan migratsiya kerak. Kurs to‘lovi ham, teacher maoshi ham qamrovda; maosh har teacher uchun individual foizda, amalda tushgan puldan; period/refund chekka qoidalari ochiq.
 
-## P1ga o‘tilganda Codex uchun topshiriq
+## Tarixiy P1 boshlang‘ich topshirig‘i
 
 > AGENTS.md va README.md dagi hujjatlarni o‘qi. docs/ROADMAP.md dagi 1-bosqichni bajar: loyiha skeleti, lokal ishga tushirish, PostgreSQL, kirish va uch rolni serverda tekshirish. PROJECT_SPEC.md dagi tasdiqlangan qoidalarni saqla. Taklif etilgan stackdan foydalan; birinchi bosqichga to‘sqinlik qilmaydigan ochiq biznes savollari uchun ishni to‘xtatma. Natijani haqiqiy test bilan tekshir, docs/STATUS.md ni yangila va loyiha sessiyasini Obsidian/Notion tartibida saqla. Keyingi bosqichni boshlashdan oldin joriy bosqich qabul mezonlarini yakunla.
 
@@ -67,3 +67,19 @@ Ixtiyoriy, faqat sun’iy lokal demo va Edge bilan brauzer sinovi:
 Demo parollari ignored `.local/demo-credentials.json`ga tasodifiy yaratiladi. Sinov yangi sun’iy teacher hisobini yaratib bloklaydi; real bazada ishlatmang. `seed_demo` qayta ishga tushirilganda mavjud hisoblarni almashtirmaydi. DB to‘xtatish: `docker compose stop`; volume saqlanadi. `docker compose down -v` ma’lumotlarni o‘chiradi va odatiy ish tartibida qo‘llanmaydi.
 
 Framework manbalari (2026-11-14 tekshirildi): [Django support](https://www.djangoproject.com/download/), [Python compatibility](https://docs.djangoproject.com/en/5.2/releases/5.2/), [PostgreSQL support](https://www.postgresql.org/support/versioning/). Dependencylar `requirements.txt`da aniq pin qilingan; yangilash alohida test bilan bajariladi.
+
+## Markaz ma’lumotlari (P2)
+
+Admin dashboardidan kurslar → xonalar → o‘qituvchilar → guruhlar → o‘quvchilar oqimini bajaring. Guruh kartasida teacher biriktirish va o‘quvchi qo‘shish amallari bor. Ro‘yxatlar qidiruv, holat filtri va 25 tadan sahifalash bilan ishlaydi. Arxiv yozuvlarni o‘chirmaydi.
+
+Biriktirishning oxirgi sanasi ham faol kun hisoblanadi. Teacher almashganda eski davrni yakunlab, keyingi kundan yangi teacher biriktiring. Enrollment ham alohida tarixiy davrlar bilan yuritiladi; turli guruhlarda o‘qish mumkin. Student statusini o‘zgartirish enrollment sanasini avtomatik o‘zgartirmaydi; guruhdan chiqishda tegishli davrni ham yakunlang.
+
+Teacher “Mening guruhlarim”da faqat server sanasiga mos faol biriktirishlarni ko‘radi. Narx, kontakt, ota-ona kontakti va ichki izoh teacher ko‘rinishiga uzatilmaydi. Davomat/coin keyingi bosqichlarda ulanadi. Xona guruh egasi sifatida emas, P3 dars jadvaliga biriktiriladi.
+
+P2 migratsiyasi PostgreSQL `btree_gist` extensionini o‘rnatadi. Production migration roli uchun extension yaratish vakolati yoki administrator tomonidan oldindan o‘rnatish talab qilinadi; runtime foydalanuvchiga doimiy superuser berilmaydi.
+
+P2 brauzer sinovi (faqat lokal sun’iy bazada, server ishlayotganida):
+
+```powershell
+.\.venv\Scripts\python.exe scripts/verify_academics_browser.py
+```

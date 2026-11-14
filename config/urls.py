@@ -1,7 +1,8 @@
-from django.urls import path
+from django.urls import include, path
 from accounts import views
 
 urlpatterns = [
+    path('center/', include('academics.urls')),
     path('health/live/', views.health_live, name='health-live'),
     path('health/ready/', views.health_ready, name='health-ready'),
     path('login/', views.sign_in, name='login'),

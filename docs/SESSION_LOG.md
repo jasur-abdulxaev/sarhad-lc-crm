@@ -43,3 +43,14 @@
 - Tekshiruv: 16 PostgreSQL testi PASS; Edge E2E PASS; migration drift/lint/deploy settings PASS; yakuniy kod uchun GitHub CI run43569223773 success. P2–P8 NOT STARTED, real import va production yo‘q.
 - To‘siqlar: yangi blocker yo‘q. Payrollning kechikkan tushum/credit/refund/teacher almashishi va jadval cancel/reschedule chekka qoidalari tegishli modul oldidan aniqlanadi.
 - Keyingi qadam: foydalanuvchi qaytgach joriy worktree/PRni tekshirish va P2ni boshlash. Goal foydalanuvchi talabi bo‘yicha PAUSED.
+
+## 2026-11-14 — qaytish va P2 akademik boshqaruv
+
+- Natija: pauza foydalanuvchi tomonidan bekor qilindi; P2 course/room/group/student CRUD/arxiv, teacher profil tahriri, assignment/enrollment tarixi, qidiruv/pagination va minimal teacher projection qurildi.
+- Sabab: markazni bosqichma-bosqich to‘liq CRMga o‘tkazish maqsadiga qaytish. P1 checkpoint remote CI43569337718 success bilan qayta tekshirildi.
+- Commit/PR: P2 hali commit qilinmagan, codex/p2-academics P1 ustida; haqiqiy SHA/PR keyingi dalil qaydida yoziladi. P1 PR #1 ochiq, main bilan aralashtirilmagan.
+- Tekshiruv: lokal umumiy36 test PASS, qo‘shimcha2 regressiya PASS; lint/migration drift PASS. Edge admin course/room/student/group/assignment/enrollment → teacher mobile/privacy → 403 → archive/404 PASS. DB arxivdan keyin enrollment1/assignment1 saqlanishi tekshirildi. Remote P2 CI kutilmoqda.
+- To‘siqlar: P2 lokal blocker yo‘q. P3+ hali bajarilmagan, billing/payroll chekka qarorlari va real import/production ochiq.
+- Keyingi qadam: P2 PR/CI dalili, keyin jadval/session/attendance. Davomat soat cheklovi va cancelled dars billing qoidasi so‘raldi; tasdiqsiz taxmin qo‘shilmaydi.
+
+- Sessiya davomida javob: teacher davomatni shu kuni istalgan soatda qiladi; cancelled dars boshqa kuni o‘tib beriladi. Admin reschedule vakolati saqlanadi, oylararo billing P4 gate.
