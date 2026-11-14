@@ -127,3 +127,7 @@ Import ketma-ketligi:
 6. Admin tasdiqlagan migration report va backupdan so‘ng real import; takrorlash/rollback yo‘li tekshiriladi. Excel/daftarga parallel yozish muddati va yakun sanasi pilotda kelishiladi.
 
 Import vositasi P2 ma’lumot modeli va P4/P5 opening ledgerlari tayyor bo‘lgach quriladi; real migratsiya P7/P8 gate. Hozir hech qanday ma’lumot import qilinmadi.
+
+## 10. 2026-11-14 — keyingi kelishuvlar va P1
+
+Oldingi “P1 bu sessiyada boshlanmaydi” cheklovi dastlabki rejalashtirish sessiyasiga tegishli. Foydalanuvchining butun jarayonni davom ettirish ko‘rsatmasidan keyin P1 qurildi; joriy dalil STATUSda. Maosh individual kelishilgan foiz, amalda tushgan puldan va faqat admin/superadminga ochiq. Qat’iy due-date yo‘q. Proratsiya formulasining asosiy ko‘rinishi tasdiqlandi; sababli kelmaslikda admin chegirma beradi, sababsiz absent to‘liq pullik. Erta to‘lov coinini admin qo‘lda beradi. Eski optional/fixed salary va 10-kun default takliflari joriy talab emas.

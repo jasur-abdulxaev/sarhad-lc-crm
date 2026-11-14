@@ -3,6 +3,7 @@ from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, connection, transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -59,6 +60,8 @@ def change_password(request):
     if request.method == 'POST' and form.is_valid():
         with transaction.atomic():
             user = User.objects.select_for_update().get(pk=request.user.pk)
+            if not user.is_active or user.session_version != request.session.get('account_version'):
+                raise PermissionDenied
             user.set_password(form.cleaned_data['new_password1'])
             user.must_change_password = False
             user.session_version += 1
