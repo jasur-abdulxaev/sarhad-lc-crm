@@ -1,17 +1,17 @@
 # Joriy holat
 
-2026-11-14: **P1 lokal funksiyalar tekshirildi; remote CI dalili kutilmoqda.** PostgreSQL 18.7, Python 3.13.18, Django 5.2.19. Login/logout, custom user, uch rol, xodim yaratish/bloklash/reset, majburiy parol almashtirish, login throttle va session revoke bor. P2–P8 NOT STARTED. Production va real import yo‘q.
+2026-11-14: **PAUSED — foydalanuvchi tushlikdan keyin davom ettiradi. P1 lokal va remote CI tekshirildi.** PostgreSQL 18.7, Python 3.13.18, Django 5.2.19. Login/logout, custom user, uch rol, xodim yaratish/bloklash/reset, majburiy parol almashtirish, login throttle va session revoke bor. P2–P8 NOT STARTED. Production va real import yo‘q.
 
 - `scripts/dev.ps1 test --noinput`: 16 test PASS, haqiqiy PostgreSQL; parallel last-owner testi ham bor.
 - `makemigrations --check --dry-run`: PASS; `ruff check .`: PASS.
 - `check --deploy --fail-level WARNING` DEBUG=0: PASS; bu production o‘rnatilgani degani emas.
 - Edge/Playwright: login → teacher yaratish → majburiy parol o‘zgarishi → mobil sahifa → staff 403 → bloklash/session rad → admin faqat TEACHER yaratishi PASS.
 - Mobil 390×844 sahifa ko‘rib chiqildi; gorizontal overflow yo‘q; mavjud Sarhad asset oq fonda ishlatilgan.
-- CI konfiguratsiya yozilgan; GitHub Actions yakuniy natijasi hali olinmagan.
+- GitHub Actions `43569223773`: completed/success, kod commiti `2b548178ad5fb6c5525f8824eb162cec1128e52e`; toza checkout, PostgreSQL test, migration drift/lint va deploy settings PASS.
 - P1 scope helper tekshirildi; real guruh/enrollment object authorization P2/P3da sinovdan o‘tadi. Finance endpointlari hali yo‘q; to‘liq finance isolation dalili P4/P6da olinadi.
 - P0da qolgan savollar modul gate bo‘yicha davom etadi. Teacher individual foizi/maoshi faqat boshqaruvga. Proration CRMda, admin tasdig‘i bilan; qat’iy due-date yo‘q; sababsiz absent pullik; sababli chegirma va erta to‘lov coinini admin qo‘lda beradi.
 
-Keyingi ish: remote CI va toza checkoutni tekshirish, keyin P2 kurs/xona/guruh/enrollment. Payroll period/refund/teacher almashishi, jadval cancellation va import mappingi tegishli gate oldidan aniqlanadi. Commit/PR dalili SESSION_LOGda.
+Davom etish nuqtasi: `codex/p1-foundation`, ochiq PR #1. P1 kod tekshiruvlari tugagan; P2 boshlanmagan. Qaytganda git status va PR holatini o‘qib, P2 kurs/xona/guruh/enrollmentni boshlash. Payroll period/refund/teacher almashishi, jadval cancellation va import mappingi tegishli gate oldidan aniqlanadi. Commit/PR dalili SESSION_LOGda.
 
 Quyidagi qaydlar tarixiy boshlang‘ich holatni aks ettiradi.
 
@@ -30,3 +30,7 @@ Quyidagi qaydlar tarixiy boshlang‘ich holatni aks ettiradi.
 - Foydalanuvchi tasdiqladi: bitta filial, <400 o‘quvchi, <10 teacher, daftar+Excel; kurs to‘lovi ham, teacher maoshi ham kerak. Maosh formulasi ochiq.
 - P0 to‘liq yopilmadi: jarayon savollari va walkthrough qolgan. P1–P8 NOT STARTED; biznes testlari NOT RUN.
 - Yangi commit/PR yaratilmagan; o‘zgarishlar lokal ishchi daraxtda. Tekshiruv natijasi SESSION_LOGda.
+
+## Pauza va qaytish — 2026-11-14
+
+Foydalanuvchi barcha ishlarni GitHub, Obsidian va Notionga saqlab, tushlikdan keyin davom ettirish uchun pauza so‘radi. Yangi modul boshlanmaydi. Lokal dev server yopiladi; PostgreSQL Docker volume saqlanadi. Qaytishda `docker compose up -d --wait`, keyin `scripts/dev.ps1 runserver 127.0.0.1:8000`. Demo loginlar `.local/demo-credentials.json`da; real credentiallar remote hujjatlarga yuborilmaydi. `.env` va lokal DB Git backupi emas; hozir bazada faqat sun’iy sinov hisoblari bor. Production/real import amalga oshirilmagan.

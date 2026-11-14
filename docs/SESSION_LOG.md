@@ -26,3 +26,20 @@
 - Tekshiruv: PostgreSQLda 16 test PASS (parallel last-owner bilan); migration drift/lint/deploy settings PASS; Edge browser zanjiri PASS, mobile screenshot ko‘rildi. Remote CI hali kutilmoqda. Barcha 41 biznes ssenariysi bajarilgan deb da’vo qilinmaydi.
 - To‘siqlar: lokal P1ga to‘siq yo‘q; P2+ modullar, payroll chekka qoidalari, haqiqiy import, pilot va production hali bajarilmagan.
 - Keyingi qadam: branch/PR va CI dalili, keyin P2. Maqsad ACTIVE; to‘liq CRM tugamagan.
+
+### P1 GitHub dalili
+
+- Amalga oshirish commiti: `64018d83e3cb58586cc526b509fdb859f55a872d`; remote branch SHA bilan tengligi tekshirildi.
+- Qo‘shimcha sessiya himoyasi: `2b54817`; lokal 16 DB testi qayta PASS. Django createsuperuser o‘rniga xavfsiz bootstrap_owner yo‘li majburiy.
+- PR: https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/1 (ochiq, merge qilinmagan).
+- `64018d8` uchun GitHub Actions run `43569127380`: completed/success, toza Linux/PostgreSQL muhiti. Keyingi kod HEAD `2b548178ad5fb6c5525f8824eb162cec1128e52e` uchun run `43569223773` ham completed/success.
+- 14 Markdown lokal havolalari PASS. Lokal development: http://127.0.0.1:8000/; real o‘quvchi ma’lumoti yo‘q. Demo parollari faqat ignored lokal faylda.
+
+## 2026-11-14 — foydalanuvchi so‘ragan pauza
+
+- Natija: P1 kod va xavfsizlik tekshiruvlari GitHubda saqlandi; qolgan qabul ssenariylari, payroll va to‘lov kelishuvlari hujjatlashtirildi. Yangi bosqich boshlanmagan.
+- Sabab: foydalanuvchi tushlikdan so‘ng aynan shu nuqtadan davom ettirish uchun barcha manbalarga saqlashni so‘radi.
+- Commit/PR: P1 `64018d83e3cb58586cc526b509fdb859f55a872d`, himoya tuzatishi `2b548178ad5fb6c5525f8824eb162cec1128e52e`; ochiq PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/1, merge qilinmagan. Pauza hujjatlari alohida commit bilan saqlanadi.
+- Tekshiruv: 16 PostgreSQL testi PASS; Edge E2E PASS; migration drift/lint/deploy settings PASS; yakuniy kod uchun GitHub CI run43569223773 success. P2–P8 NOT STARTED, real import va production yo‘q.
+- To‘siqlar: yangi blocker yo‘q. Payrollning kechikkan tushum/credit/refund/teacher almashishi va jadval cancel/reschedule chekka qoidalari tegishli modul oldidan aniqlanadi.
+- Keyingi qadam: foydalanuvchi qaytgach joriy worktree/PRni tekshirish va P2ni boshlash. Goal foydalanuvchi talabi bo‘yicha PAUSED.

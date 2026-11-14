@@ -10,7 +10,7 @@ Sana: 2026-11-14. Bu ketma-ket reja; vaqt/budjet majburiyati emas. Har bosqichda
 | P3 | Recurring jadval, session roster, collision, davomat, audit | P2 | Bugun/kecha/ertaga/midnight va jadval o‘zgarish ssenariylari o‘tadi; telefon demo |
 | P4 | Tarif, discount, invoice, payment allocation, credit/refund | P2 | 500k/10%/partial/refund misoli reconciliation; duplicate va parallel payment test; teacher 403 |
 | P5 | Coin ledger, sabab kategoriyasi, hamyon, guruh reytingi, sodda shop | P2 | Dars bo‘lmagan kuni award; concurrent redeem stock/balance to‘g‘ri; reversal izchil |
-| P6 | Oylik boshqaruv hisoboti, CSV, xarajat; maosh siyosati tasdiqlansa payroll | P3–P5 | CSV/UI teng; oy chegarasi/refund/credit hisobi mos; teacherda yashirin API/export ham yopiq |
+| P6 | Oylik boshqaruv hisoboti, CSV, xarajat; individual foizli payroll (period/refund qoidalari kelishilgach) | P3–P5 | CSV/UI teng; oy chegarasi/refund/credit hisobi mos; teacherda yashirin API/export ham yopiq |
 | P7 | UX yakun, regression, staging, backup/restore, admin mashqi | P1–P6 | Real PostgreSQL testlari, xavfsizlik va restore checklist, admin yordamsiz walkthrough |
 | P8 | Production joylash, smoke, pilot va topshirish | P7 va production qarorlari | Kirish→guruh→davomat→coin→to‘lov→hisobot zanjiri haqiqiy muhitda ishlaydi; rollback tayyor |
 

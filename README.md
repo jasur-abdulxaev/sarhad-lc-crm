@@ -6,7 +6,7 @@ O‘quv markazni boshqarish: guruhlar, xonalar, davomat, oylik to‘lov, chegirm
 
 Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish va kelib chiqish](assets/brand/README.md).
 
-**Holat:** 2026-11-14 — P1 lokal poydevor yaratildi: PostgreSQL, login, rollar, xodim hisoblari va xavfsizlik. 16 DB testi va brauzer oqimi o‘tdi. To‘liq CRM hali tayyor emas; P2–P8 bajarilmagan.
+**Holat:** 2026-11-14 — P1 lokal poydevor yaratildi: PostgreSQL, login, rollar, xodim hisoblari va xavfsizlik. 16 DB testi va brauzer oqimi o‘tdi. To‘liq CRM hali tayyor emas; P2–P8 bajarilmagan. Foydalanuvchi so‘rovi bilan PAUSED; davom etish nuqtasi docs/STATUS.md da.
 
 ## O‘qish tartibi
 

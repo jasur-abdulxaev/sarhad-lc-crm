@@ -1,6 +1,6 @@
 # Qabul sinovlari
 
-Hozir faqat sinov rejasi; barchasi NOT RUN. Har bajarilganda commit, muhit, buyruq/amal va actual natija qayd etilsin. Faqat UI skrinshot authorization dalili emas.
+Bu umumiy qabul rejasi. P1ning bajarilgan dalili quyidagi qaydda; qolgan modullar NOT RUN. Har bajarilganda commit, muhit, buyruq/amal va actual natija qayd etilsin. Faqat UI skrinshot authorization dalili emas.
 
 | ID | Ssenariy | Kutilgan natija |
 | --- | --- | --- |
@@ -48,8 +48,20 @@ Hozir faqat sinov rejasi; barchasi NOT RUN. Har bajarilganda commit, muhit, buyr
 
 ## Sun’iy demo to‘plami
 
-1 superadmin, 1 admin, 2 teacher; 2 xona; 2 kurs; 3 guruh (bittasi archived); guruhlar kesishishi tekshiruvi; 12 sun’iy student; kecha/bugun/ertaga/cancelled session; partial/paid/overdue va credit invoice holatlari; stock0/stock1 sovg‘a. Login sirlarini hujjatga qo‘ymaslik.
+1 superadmin, 1 admin, 2 teacher; 2 xona; 2 kurs; 3 guruh (bittasi archived); guruhlar kesishishi tekshiruvi; 12 sun’iy student; kecha/bugun/ertaga/cancelled session; partial/paid va credit invoice holatlari; qat’iy due-date bo‘lmagani uchun overdue avtomatik yaratilmaydi; stock0/stock1 sovg‘a. Login sirlarini hujjatga qo‘ymaslik.
 
 ## Natija qaydi
 
-Hozir: dastur mavjud emas, biznes sinovlari bajarilmagan. P1dan boshlab har release evidence docs/STATUS.md da actual PASS/FAIL/NOT RUN bilan yoziladi.
+2026-11-14 P1: A01 va A04 PASS; A05ning bloklash/parallel bloklash qismi PASS (rol tushirish endpointi yo‘q). A02ning staff boshqaruv qismi PASS, moliya/export hali NOT RUN. A03 uchun faqat scope helper tekshirildi, real academics obyektlari NOT RUN. Qolgan modullar NOT RUN. Dalil: accounts/tests.py, scripts/verify_browser.py, docs/STATUS.md.
+
+## Yangi kelishuvlar uchun qo‘shimcha ssenariylar — NOT RUN
+
+| ID | Ssenariy | Kutilgan natija |
+| --- | --- | --- |
+| P01 | Ikki teacherning foizi turlicha; har biriga tegishli amaldagi payment | Har teacher o‘z kelishuv foizida hisoblanadi; invoice grossdan emas, kelishilgan receipt/allocation bazasidan |
+| P02 | Teacher o‘z/boshqa teacher salary/foiz sahifasi, payload va CSVga kiradi | Server rad; miqdor/foiz/metadatada moliya sizishi yo‘q |
+| P03 | Gross500000, net450000, cash200000, kelishuv30% (sun’iy) | Kelishilgan ulush bazasi200000; ulush60000, 150000 yoki135000 emas |
+| P04 | Kechikkan payment, credit allocation, refund va teacher almashishi | Tasdiqlangan period/ownership siyosati bo‘yicha; double accrual/payout yo‘q |
+| F10 | 600000/12×5 enrollment davri; admin hali tasdiqlamagan | Taklif250000; admin tasdig‘idan oldin final invoicega jim yozilmaydi |
+| F11 | Sababsiz absent; keyin excused; so‘ng admin sababli chegirma | Birinchi ikki status narxni avtomatik kamaytirmaydi; faqat admin tasdiqlagan chegirma ta’sir qiladi |
+| F12 | Qat’iy due-date yo‘q; 10-kungacha payment | Overdue yo‘q; avtomatik coin yo‘q; admin qo‘lda award qilsa bitta auditli ledger |
