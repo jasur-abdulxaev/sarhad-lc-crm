@@ -9,9 +9,9 @@ Foydalanuvchi “go maqsad sari” deb pauzani bekor qildi. P1 checkpoint CI run
 - DB: btree_gist exclusionlar davr overlapini bloklaydi; capacity group-row lock bilan saqlanadi. Arxiv va davr yakuni tarixni o‘chirmaydi. Tahrirda optimistic version409 va atomik audit bor.
 - Lokal umumiy suite36 test PASS; qo‘shimcha ikki regressiya testi alohida PASS (jami38 test mavjud). Lint/migration drift PASS. Yakuniy umumiy suite remote CIda tekshiriladi.
 - Edge P2 admin onboarding → teacher mobile/privacy → direct URL403 → archive/404 PASS. Arxivlangan guruh bazada: enrollments1, assignments1, tarix saqlangan. Mobil390×844 va desktop1440 ekranlar ko‘rib chiqildi.
-- P2 remote CI hali kutilmoqda. P3–P8 NOT STARTED; real import va production yo‘q.
+- P2 remote CI run43602905689 completed/success, kod0e4d376de16986b6479b3bc1932dc796782be6e5. GitHub logida `Ran 38 tests in 7.191s`, migration drift/lint/deploy settings PASS. P2 qabul mezonlari shu scope uchun bajarildi. P3–P8 NOT STARTED; real import va production yo‘q.
 
-Keyingi qadam: P2ni GitHubda tekshirish, keyin P3 jadval/session/davomat. Tasdiqlandi: davomat shu kuni istalgan soatda; cancelled dars boshqa kuni o‘tib beriladi. Makeupning oylararo billing aloqasi P4da ochiq.
+Keyingi qadam: P3 jadval/session/davomat. P2 PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/2 ochiq, base codex/p1-foundation; main ga merge qilinmagan. Tasdiqlandi: davomat shu kuni istalgan soatda; cancelled dars boshqa kuni o‘tib beriladi. Makeupning oylararo billing aloqasi P4da ochiq.
 
 Quyida oldingi sessiyalarning tarixiy holati saqlangan.
 

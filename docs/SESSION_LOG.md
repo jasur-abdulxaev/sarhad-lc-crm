@@ -54,3 +54,10 @@
 - Keyingi qadam: P2 PR/CI dalili, keyin jadval/session/attendance. Davomat soat cheklovi va cancelled dars billing qoidasi so‘raldi; tasdiqsiz taxmin qo‘shilmaydi.
 
 - Sessiya davomida javob: teacher davomatni shu kuni istalgan soatda qiladi; cancelled dars boshqa kuni o‘tib beriladi. Admin reschedule vakolati saqlanadi, oylararo billing P4 gate.
+
+### P2 yakuniy dalil
+
+- Kod commiti `0e4d376de16986b6479b3bc1932dc796782be6e5`, remote branch SHA bilan tengligi tekshirildi.
+- PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/2 ochiq; base codex/p1-foundation (P1 ustidagi aniq P2 diff), merge qilinmagan.
+- GitHub CI run43602905689 completed/success; job132471289084 logida `Ran 38 tests in 7.191s`, lint/migration drift/deploy settings PASS.
+- 14 Markdown faylda lokal linklar PASS. P2 qabul mezonlari bajarilgan, P3 keyingi. To‘liq CRM, pilot yoki real import yakunlangan deb belgilanmaydi.
