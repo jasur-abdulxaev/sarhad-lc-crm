@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<section class="card narrow"><a href="{% url 'dashboard' %}">← Bosh sahifa</a><h1>{{ title }}</h1><form method="post">{% csrf_token %}{{ form.as_p }}<button>Saqlash</button></form></section>{% endblock %}

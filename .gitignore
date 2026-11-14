@@ -13,3 +13,7 @@ backups/
 *.log
 .DS_Store
 .idea/
+
+.local/
+staticfiles/
+.ruff_cache/

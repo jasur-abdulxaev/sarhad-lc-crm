@@ -1,0 +1,141 @@
+from django.contrib import messages
+from django.contrib.auth import login, logout, update_session_auth_hash
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, connection, transaction
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
+from . import services
+from .forms import LoginForm, ResetForm, StaffForm, StateForm
+from .models import SecurityEvent, User
+from .policies import is_management, management_required
+
+
+@require_GET
+def health_live(request):
+    return JsonResponse({'status': 'ok'})
+
+
+@require_GET
+def health_ready(request):
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT 1')
+    except Exception:
+        return JsonResponse({'status': 'unavailable'}, status=503)
+    return JsonResponse({'status': 'ready'})
+
+
+@require_http_methods(['GET', 'POST'])
+def sign_in(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    form = LoginForm(request.POST or None)
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        user, throttled = services.attempt_login(request, **form.cleaned_data)
+        if user is not None:
+            login(request, user)
+            request.session['account_version'] = user.session_version
+            return redirect('password-change' if user.must_change_password else 'dashboard')
+        status = 429 if throttled else 200
+        form.add_error(None, 'Kirish vaqtincha cheklangan. Keyinroq urinib ko‘ring.' if throttled else 'Login yoki parol noto‘g‘ri.')
+    return render(request, 'accounts/login.html', {'form': form}, status=status)
+
+
+@require_POST
+def sign_out(request):
+    logout(request)
+    return redirect('login')
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def change_password(request):
+    form = PasswordChangeForm(request.user, request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        with transaction.atomic():
+            user = User.objects.select_for_update().get(pk=request.user.pk)
+            user.set_password(form.cleaned_data['new_password1'])
+            user.must_change_password = False
+            user.session_version += 1
+            user.save(update_fields=['password', 'must_change_password', 'session_version'])
+            SecurityEvent.objects.create(actor=user, target=user, action='password.changed')
+        update_session_auth_hash(request, user)
+        request.session['account_version'] = user.session_version
+        return redirect('dashboard')
+    return render(request, 'accounts/form.html', {'form': form, 'title': 'Parolni almashtirish'})
+
+
+@login_required
+@require_GET
+def dashboard(request):
+    # Explicit role projection: never serialize a User or a finance model for teachers.
+    return render(request, 'accounts/dashboard.html', {
+        'management': is_management(request.user),
+        'display_name': request.user.first_name or request.user.username,
+        'role_label': request.user.get_role_display(),
+    })
+
+
+def _staff_scope(actor):
+    qs = User.objects.order_by('first_name', 'username')
+    if actor.role == User.Role.ADMIN:
+        qs = qs.filter(role=User.Role.TEACHER)
+    return qs
+
+
+@management_required
+@require_GET
+def staff_list(request):
+    return render(request, 'accounts/staff.html', {'staff': _staff_scope(request.user)})
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def staff_create(request):
+    form = StaffForm(request.POST or None, actor=request.user)
+    if request.method == 'POST' and form.is_valid():
+        try:
+            services.create_staff(actor=request.user, **form.cleaned_data)
+        except ValidationError as exc:
+            form.add_error(None, exc)
+        except IntegrityError:
+            form.add_error('username', 'Bu login band.')
+        else:
+            messages.success(request, 'Hisob yaratildi. Vaqtinchalik parolni xavfsiz alohida kanal orqali bering.')
+            return redirect('staff-list')
+    return render(request, 'accounts/form.html', {'form': form, 'title': 'Xodim yaratish'})
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def staff_state(request, user_id):
+    target = get_object_or_404(_staff_scope(request.user), pk=user_id)
+    form = StateForm(request.POST or None, initial={'active': '1' if target.is_active else '0'})
+    if request.method == 'POST' and form.is_valid():
+        try:
+            services.change_account_state(actor=request.user, target_id=target.pk, **form.cleaned_data)
+        except ValidationError as exc:
+            form.add_error(None, exc)
+        else:
+            return redirect('staff-list')
+    return render(request, 'accounts/form.html', {'form': form, 'title': f'Hisob holati: {target.username}'})
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def staff_reset(request, user_id):
+    target = get_object_or_404(_staff_scope(request.user), pk=user_id)
+    form = ResetForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        try:
+            services.reset_password(actor=request.user, target_id=target.pk, **form.cleaned_data)
+        except ValidationError as exc:
+            form.add_error(None, exc)
+        else:
+            return redirect('staff-list')
+    return render(request, 'accounts/form.html', {'form': form, 'title': f'Parolni tiklash: {target.username}'})

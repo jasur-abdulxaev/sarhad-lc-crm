@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block content %}<p class="eyebrow">{{ role_label }}</p><h1>Salom, {{ display_name }}</h1><p class="muted">Sarhad Learning Center ish maydoni.</p>
+{% if management %}<div class="grid"><a class="card action" href="{% url 'staff-list' %}"><h2>Xodimlar</h2><p>Hisoblar, kirish va faol holatni boshqaring.</p><span>Ro‘yxatni ochish →</span></a><section class="card"><h2>Markazni tayyorlash</h2><p>Keyingi bosqich: kurslar, xonalar va guruhlar.</p><span class="badge">Hali ulanmagan</span></section></div>
+{% else %}<section class="card"><h2>Mening darslarim</h2><p>Guruhlar va bugungi darslar keyingi bosqichda ulanadi.</p><span class="badge">Hozircha darslar yo‘q</span></section>{% endif %}{% endblock %}

@@ -1,0 +1,6 @@
+{% load static %}<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Sarhad LC{% endblock %}</title><link rel="stylesheet" href="{% static 'app.css' %}"></head>
+<body><header><a class="brand" href="{% url 'dashboard' %}"><img src="{% static 'brand/sarhad-logo-4k-white.png' %}" alt="Sarhad Learning Center"><span>SARHAD <small>Learning Center</small></span></a>
+{% if user.is_authenticated %}<nav><a href="{% url 'dashboard' %}">Bosh sahifa</a><a href="{% url 'password-change' %}">Parol</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="secondary">Chiqish</button></form></nav>{% endif %}</header>
+<main>{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}{% block content %}{% endblock %}</main><footer>Sarhad LC · Markaz boshqaruvi</footer></body></html>

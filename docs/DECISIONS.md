@@ -4,15 +4,15 @@ Sana: 2026-11-14. User-stated talablar PROJECT_SPEC.md §2 da. Bu jadvaldagi tak
 
 | ID | Savol | Boshlang‘ich taklif | Qachon zarur |
 | --- | --- | --- | --- |
-| Q01 | Oylik summa kurs to‘lovimi, teacher maoshimi yoki ikkisi? | To‘lov MVPda; fixed maosh alohida optional | P4/payroll oldidan |
-| Q02 | Oy o‘rtasida kirish/chiqish va pause qanday hisoblanadi? | To‘liq oy + sababli manual adjustment | P4 pilot oldidan |
-| Q03 | To‘lov muddati va chegirma turlari? | Oy10; bitta foiz/yoki fixed discount | P4 |
+| Q01 | YOPILDI: kurs to‘lovi ham, teacher maoshi ham | Foydalanuvchi 2026-11-14 shu chatda tasdiqladi; formula Q08da ochiq | P4/P6 |
+| Q02 | CRM darslar soniga qarab hisoblaydi, admin tasdiqlaydi — TASDIQLANDI | Aniq denominator, absent/cancel va rounding ochiq | P4 |
+| Q03 | Chegirma foiz yoki summa; qat’iy to‘lov sanasi yo‘q — TASDIQLANDI | Erta to‘lov coinini admin qo‘lda beradi; avtomatik award yo‘q | P4/P5 |
 | Q04 | O‘z vaqtida kelish uchun avtomatik coin kerakmi? | Yo‘q; teacher manual award | P5 |
 | Q05 | Coin miqdorlari va sovg‘a ta’minoti? | Admin sozlaydi, namunalar production policy emas | P5/pilot |
 | Q06 | Teacherga vaqt limiti bo‘lmagan coin, miqdor limiti ham yo‘qmi? | Vaqt limiti yo‘q; miqdor default cheklanmaydi, anomal signal | P5 |
 | Q07 | Teacher darsdan oldin o‘sha kuni yo‘qlama qilishi mumkinmi? | Ha, kalendar kun ichida; alohida soat cheklovi yo‘q | P3 |
-| Q08 | Maosh fixed, foiz yoki dars soniga bog‘liqmi? | Siyosat tasdiqlanmaguncha avtomatik formula yo‘q | Payroll |
-| Q09 | Filial/student/teacher soni va real hosting budget? | Bir filial; test hajmi real son emas | Staging |
+| Q08 | Individual kelishilgan foiz, amalda tushgan puldan — TASDIQLANDI | Faqat admin/superadmin ko‘radi; period/credit/refund/teacher almashishi ochiq | P6 payroll |
+| Q09 | Ko‘lam tasdiqlandi; hosting budjeti ochiq | 1 filial, <400 o‘quvchi, <10 teacher; daftar+Excel → CRM (2026-11-14, foydalanuvchi) | Import/staging |
 | Q10 | Ma’lumot saqlash muddati va mas’ul admin kim? | Egasi tayinlaydi; ism/kontakt o‘ylab topilmaydi | Production |
 | Q11 | Domain, hosting, backup joyi va MFA usuli? | Vendor tanlanmagan, xarid qilinmagan | Production |
 | Q12 | Reyting va excuse foizi markazga mosmi? | Guruh/oy earn reytingi; excused denominator ichida | Pilot |
@@ -24,3 +24,19 @@ Taklif, hali kod yozilmagan. Django/PostgreSQL + templates. Sabab va variantlar 
 ## D02 — loyiha mustaqil
 
 Foydalanuvchi 2026-11-14 kuni Sarhad LC ni asosiy loyiha deb belgiladi. Yangi papka/repo va bitta mapped Notion hub. Boshqa loyihalar tarixi va kodiga tegilmaydi. GitHub repo private default, real o‘quvchi ma’lumoti kiritilmaydi.
+
+## D03 — avval rejalashtirish va migratsiya tayyorgarligi
+
+2026-11-14 foydalanuvchi avval rejani chuqurlashtirish va analoglarni o‘rganishni so‘radi. P1 bu sessiyada boshlanmaydi. Maosh qamrovga kirdi; formula alohida aniqlanadi. Importda kontaktlar minimal, dublikatlar, guruhlar, boshlang‘ich qarz/credit/coin va kesish sanasi tekshiriladi. Haqiqiy Excel fayllari repoga yoki sessiya qaydlariga qo‘shilmaydi.
+
+## D04 — 2026-11-14 hisoblash bo‘yicha suhbat natijasi
+
+Tasdiq: maosh har teacherga turlicha kelishilgan foiz; baza — amaldagi tushum. Barcha teacherga bir xil foiz haqidagi oldingi javob bekor. Teacher hech kimning maoshi/foizini, shu jumladan o‘zinikini, ko‘rmaydi. CRM darslar bo‘yicha proratsiyani hisoblaydi, admin tasdiqlaydi. Admin chegirma turini foiz yoki summadan tanlaydi. Maqsad — markaz ishini avtomatlashtirish; alohida bugungi muammo o‘ylab topilmaydi.
+
+Qo‘shimcha ochiq gate: Q13 — kechikkan payment maosh davri; Q14 — unallocated credit, refund, teacher almashganda ulush va rounding; Q15 — darslar formula denominator/absence/cancellation. Bular P4/P6 oldidan kelishiladi; P1ga dependency emas. Foydalanuvchi butun jarayonni davom ettirishni va GitHub repo ochish mumkinligini aytdi; mavjud private sarhad-lc-crm saqlanadi. Avvalgi “bu sessiyada kod yozilmaydi” qaydi tarixiy; joriy davom ettirish ko‘rsatmasi bo‘yicha P1 boshlandi.
+
+## D05 — to‘lov sanasi, dars qoldirish va rag‘bat
+
+2026-11-14 foydalanuvchi: qat’iy to‘lov muddati yo‘q, to‘lov oylik. Erta to‘lov uchun coin aksiyasini admin qo‘lda boshqaradi, tizim avtomatik coin qo‘ymaydi. Misoldagi 10-kun va 10 coin sozlama uchun tasdiqlangan default emas.
+
+Q15ning asosiy formulasi tasdiqlandi: oylik narx / oydagi rejalashtirilgan darslar × enrollment davriga hisobga olinadigan darslar; CRM hisoblaydi, admin tasdiqlaydi. Sababsiz absent to‘liq pullik; kasallik/sababli holatda admin individual chegirma beradi. Cancel/reschedule, pause sanasi va roundingning chekka holatlari P3/P4da aniqlashtiriladi. Excused status o‘zi summani o‘zgartirmaydi.

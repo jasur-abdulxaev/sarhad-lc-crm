@@ -1,0 +1,15 @@
+from django.urls import path
+from accounts import views
+
+urlpatterns = [
+    path('health/live/', views.health_live, name='health-live'),
+    path('health/ready/', views.health_ready, name='health-ready'),
+    path('login/', views.sign_in, name='login'),
+    path('logout/', views.sign_out, name='logout'),
+    path('password/', views.change_password, name='password-change'),
+    path('', views.dashboard, name='dashboard'),
+    path('staff/', views.staff_list, name='staff-list'),
+    path('staff/create/', views.staff_create, name='staff-create'),
+    path('staff/<uuid:user_id>/state/', views.staff_state, name='staff-state'),
+    path('staff/<uuid:user_id>/reset/', views.staff_reset, name='staff-reset'),
+]

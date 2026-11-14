@@ -14,7 +14,11 @@ Sana: 2026-11-14. Bu ketma-ket reja; vaqt/budjet majburiyati emas. Har bosqichda
 | P7 | UX yakun, regression, staging, backup/restore, admin mashqi | P1–P6 | Real PostgreSQL testlari, xavfsizlik va restore checklist, admin yordamsiz walkthrough |
 | P8 | Production joylash, smoke, pilot va topshirish | P7 va production qarorlari | Kirish→guruh→davomat→coin→to‘lov→hisobot zanjiri haqiqiy muhitda ishlaydi; rollback tayyor |
 
-## Birinchi ish paketi: P1
+## Joriy ish paketi: P0ni chuqurlashtirish
+
+Foydalanuvchi 2026-11-14 kuni avval mukammal reja va analoglarni o‘rganishni tanladi. [PLANNING](PLANNING.md) P0.1–P0.6 paketlari, yozma ekran oqimlari, talablar bog‘lanishi va modul gate’larini belgilaydi. P0 to‘liq yopilmagan; P1–P8 boshlanmagan.
+
+## Keyingi texnik ish paketi: P1
 
 1. Supported Python/Django/PostgreSQL versiyalarini rasmiy manbadan tekshir; lock va `.env.example` (faqat placeholder) yarat.
 2. Config va accounts modulini yarat; custom user modelni birinchi migrationdan oldin tanla.

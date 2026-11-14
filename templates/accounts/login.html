@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block title %}Kirish · Sarhad LC{% endblock %}
+{% block content %}<section class="card narrow"><p class="eyebrow">Xush kelibsiz</p><h1>Hisobingizga kiring</h1><p class="muted">Markaz tomonidan berilgan login va paroldan foydalaning.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Kirish</button></form></section>{% endblock %}

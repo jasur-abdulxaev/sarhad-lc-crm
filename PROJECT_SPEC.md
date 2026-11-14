@@ -12,9 +12,11 @@ Muvaffaqiyat: admin kurs → xona → teacher → guruh → jadval → o‘quvch
 
 **Foydalanuvchi aniq aytgan:** Sarhad LC nomi; kichik loyiha; superadmin, admin, teacher; admin teacher yaratadi, xona biriktiradi, oylik summa va chegirma belgilaydi; teacher darsning o‘z kuni yo‘qlama qiladi, boshqa kun o‘sha darsni belgilay olmaydi; coin istalgan vaqtda; moliyaviy oylik hisobotlar faqat boshqaruvga; admin o‘rgatilgach davom ettiradi; yangi lokal papka, alohida GitHub, Obsidian va Notion; bosqichli to‘liq reja.
 
-**Ishchi talqin:** “oylik summa” o‘quvchi kurs to‘lovi bo‘lishi mumkin; teacher maoshi ham nazarda tutilishi mumkin. Shu sabab ikkisi alohida modelda ko‘zda tutilgan; maoshning avtomatik foiz/KPI hisobini tasdiqsiz qurmaslik. “Dars kuni” kalendar sana deb olinadi; dars boshlanish soatini kutish cheklovi hozir talab qilinmagan.
+**Ishchi talqin:** 2026-11-14 shu sessiyada foydalanuvchi “oylik summa” kurs to‘lovi ham, teacher maoshi ham ekanini tasdiqladi. Ikkisi alohida modelda; maoshning fixed/foiz/darsbay formulasi ochiq, avtomatik foiz/KPI hisobini tasdiqsiz qurmaslik. “Dars kuni” kalendar sana deb olinadi; dars boshlanish soatini kutish cheklovi hozir talab qilinmagan.
 
-**Taklif:** bitta markaz/bitta filial, o‘zbekcha responsive web, 3 xodim roli, o‘quvchi/ota-ona loginisiz MVP, UZS hisob, naqd/karta/bank o‘tkazmasini admin qo‘lda qayd etadi. Native mobil app, LMS/video, turniket, Click/Payme, SMS, Telegram, AI, ko‘p filial va lead savdo voronkasi keyingi alohida scope.
+**2026-11-14 tasdiqlangan ko‘lam:** bitta filial, 400 tadan kam o‘quvchi, 10 tadan kam teacher; hozir daftar + Excel, CRMga ko‘chirish kerak. Aniq sonlar va import fayllari hali olinmagan.
+
+**Taklif:** o‘zbekcha responsive web, 3 xodim roli, o‘quvchi/ota-ona loginisiz MVP, UZS hisob, naqd/karta/bank o‘tkazmasini admin qo‘lda qayd etadi. Native mobil app, LMS/video, turniket, Click/Payme, SMS, Telegram, AI, ko‘p filial va lead savdo voronkasi keyingi alohida scope.
 
 ## 3. Rollar va vakolatlar
 
@@ -79,9 +81,9 @@ Reyting taklifi: guruh ichida joriy oy earn minus tegishli reversal; redeem reyt
 
 Pul butun UZS sifatida saqlanadi, float yo‘q. Guruh standart narxi, enrollment individual narxi va oy invoice snapshoti ajratiladi. Invoice unique(enrollment, billing_month). Tarif/chegirma effective_from/to bilan; chiqarilgan invoice avtomatik qayta yozilmaydi. Correction kredit/debet yozuvi bilan.
 
-Taklif: bitta oyga bitta chegirma — foiz yoki qat’iy summa, ikkalasi qo‘shilmaydi. Foiz 0–100, summa tarifdan oshmaydi; sabab va admin muallifi majburiy. `net = max(0, gross - discount)`. Foiz chegirmasi nearest whole UZS (half-up) yaxlitlanadi; invoice gross, discount, net snapshotni saqlaydi. Masalan 500 000 − 10% = 450 000; 200 000 va 250 000 to‘lovdan so‘ng debt=0. Tariff 500 000, discount 50 000 ham 450 000 beradi. Bu qiymatlar real narx emas.
+2026-11-14 tasdiq: admin chegirmani foiz yoki qat’iy summadan tanlay oladi. Bitta oyga bitta tur; ikkisini qo‘shmaslik — boshlang‘ich taklif. Foiz 0–100, summa tarifdan oshmaydi; sabab va admin muallifi majburiy. `net = max(0, gross - discount)`. Foiz chegirmasi nearest whole UZS (half-up) yaxlitlanadi; invoice gross, discount, net snapshotni saqlaydi. Masalan 500 000 − 10% = 450 000; 200 000 va 250 000 to‘lovdan so‘ng debt=0. Tariff 500 000, discount 50 000 ham 450 000 beradi. Bu qiymatlar real narx emas.
 
-MVP uchun taklif: enrollment boshlangan oydan to‘liq oylik to‘lov; oyning o‘rtasida kirish/chiqishda avtomatik proration yo‘q, admin sababli bir martalik adjustment qiladi. Dars qoldirish to‘lovni avtomatik kamaytirmaydi. Pause/leave keyingi oy invoice generatsiyasini to‘xtatadi; oldingi qarz saqlanadi. Due-date default oy 10-kuni — pilotdan oldin tasdiqlanadi. Unpaid / partial / paid / overdue statuslari muddat va allocationdan hosil qilinadi.
+2026-11-14 foydalanuvchi tasdiqladi: oy o‘rtasida kirish/chiqish yoki tanaffusda CRM darslar soniga qarab summani hisoblaydi, admin tekshirib tasdiqlaydi. Oldingi to‘liq oy + qo‘lda hisob taklifi almashtirildi. Aniq denominator, hisobga olinadigan darslar, bekor/ko‘chirilgan dars va yaxlitlash hali kelishiladi. Tasdiqlangan invoice jim qayta hisoblanmaydi. 2026-11-14 tasdiq: sababsiz dars qoldirishda to‘liq haq olinadi. Kasallik kabi haqiqiy sababda admin sababli individual chegirma beradi; excused status avtomatik discount emas. Pause/leave keyingi oy invoice generatsiyasini to‘xtatadi; oldingi qarz saqlanadi. 2026-11-14 tasdiq: to‘lov har oy uchun, qat’iy due-date yo‘q; invoice due nullable. Muddat bo‘lmasa overdue hisoblanmaydi. 10-kungacha to‘lov kabi aksiyada coin berishni admin qo‘lda bajaradi; avtomatik payment→coin yo‘q. “10 coin” suhbatdagi misol, majburiy miqdor emas. Unpaid / partial / paid / overdue statuslari muddat va allocationdan hosil qilinadi.
 
 Admin payment receipt: o‘quvchi, summa>0, usul, qabul sanasi, izoh/reference. Pul invoicega allocation qilinadi; ortiqcha to‘lov unallocated credit bo‘ladi, daromadga ikki marta qo‘shilmaydi. Invoice/credit allocation transactionda; parallel submit duplicate receipt chiqarmaydi. Refund asl receiptga reference, sabab va limit bilan; oldingi refund yig‘indisidan keyin qolgan summadan oshmaydi. Allocation refund bilan mos qaytariladi, invoice debt qayta ochiladi. O‘chirish/receiptni yashirin tahrirlash yo‘q.
 
@@ -89,9 +91,13 @@ Muddati o‘tgan qarz teacherga ko‘rsatilmaydi va coin/davomatga to‘siq bo�
 
 ### 4.7 Teacher maoshi va xarajatlar
 
-“Oylik” maosh ekanligi tasdiqlansa admin teacher uchun effective-dated fixed monthly salary belgilaydi. Foiz/KPI/per-lesson hisoblash keyingi qaror. Taklif etilgan minimal model: oy+teacher uchun hisoblangan summa snapshoti, bonus/adjustment, paid amount va payment history; teacher ko‘rmaydi. Payroll expense faqat haqiqiy payoutda cash hisobotga kiradi; accrual va payout ikki marta ayirilmaydi. Maosh qoidasi tasdiqlanmasa shu modul blocked-policy bo‘lib qoladi, qolgan CRMni to‘xtatmaydi.
+2026-11-14 foydalanuvchi tasdiqladi: maosh har bir teacher bilan kelishilgan **individual foiz** asosida, **amalda kelib tushgan to‘lovdan** hisoblanadi. Oldingi “barcha teacherga bir xil foiz” javobi keyingi aniq tuzatish bilan bekor qilingan. Foiz va maoshni faqat admin/superadmin ko‘radi; teacher o‘zining ham, boshqalarning ham foizi yoki maoshini API/HTML/export orqali ko‘rmaydi.
 
-Oddiy xarajat: kategoriya, summa, sana, izoh va actor; reversal bilan tuzatish. To‘lov, xarajat va maosh alohida ruxsatli boshqaruv bo‘limida.
+SalaryAgreement: teacher, foiz, effective_from/to, admin muallifi va audit. Foiz o‘zgarsa tarixiy hisob qayta yozilmaydi. Payroll allocationning qaysi guruh/teacher/oyga tegishliligini saqlaydi; ikki marta hisoblashga unique source bog‘lanishi zarur. Aniq foizlar haqiqiy kelishuvda admin tomonidan kiritiladi, demo qiymatlar siyosat emas.
+
+Ochiq hisob qoidalari: avvalgi oy qarzining keyingi oyda to‘lanishi qaysi maosh oyiga kirishi; unallocated credit qachon ulushga aylanishi; teacher almashganda ulush; refund oldin hisoblangan/payout qilingan ulushni qanday tuzatishi; foiz yaxlitlash. Takliflar DECISIONSda kelishiladi. P6 payroll qabulida bular yopiladi. Foiz teacherga hech qanday moliyaviy kirish huquqi bermaydi.
+
+Payroll va payout alohida. Hisoblangan ulush cash xarajat emas; cash hisobotga faqat haqiqiy payout kiradi. Xato hisob o‘chirilmaydi, sababli correction/reversal bilan tuzatiladi. Oddiy xarajat: kategoriya, summa, sana, izoh va actor; reversal bilan tuzatish.
 
 ### 4.8 Oylik boshqaruv hisoboti
 
@@ -117,6 +123,6 @@ O‘quvchi kontakti va ma’lumotlari minimal yig‘iladi; saqlash muddati va ot
 
 ## 7. MVP chegarasi va qabul
 
-MVP: login/rol, teacher/xona/kurs/guruh/o‘quvchi, session jadvali, qat’iy davomat, qo‘lda to‘lov/chegirma/qarz, coin ledger va oddiy sovg‘a redemption, boshqaruv hisobotlari, audit, backup/restore hamda admin qo‘llanma. Maosh — siyosat tasdiqlansa. Qabul sinovlari docs/ACCEPTANCE.md da; bosqichlar docs/ROADMAP.md da.
+MVP: login/rol, teacher/xona/kurs/guruh/o‘quvchi, session jadvali, qat’iy davomat, qo‘lda to‘lov/chegirma/qarz, coin ledger va oddiy sovg‘a redemption, boshqaruv hisobotlari, audit, backup/restore hamda admin qo‘llanma. Maosh ham qamrovda; uning hisoblash siyosati hali kelishiladi. Qabul sinovlari docs/ACCEPTANCE.md da; bosqichlar docs/ROADMAP.md da.
 
 Productionga o‘tish sharti: RBAC va sana chegarasi testlari, pul/coin concurrency sinovlari, restore sinovi va admin mustaqil walkthrough o‘tgan; yuqori ustuvor bug ochiq emas; ochiq billing/maosh/mukofot qoidalari kelishilgan. Hujjat yaratilgani MVP ishlaydi degani emas.

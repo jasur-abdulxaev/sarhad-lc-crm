@@ -29,13 +29,13 @@ Har entityda UUID yoki xavfsiz ichki ID, created_at/updated_at. Instant UTC; o�
 | SessionRoster | session, enrollment, snapshot name/id | Unique session/enrollment |
 | Attendance | roster, status, marked_by, version | Unique roster; server date gate |
 | Discount | enrollment, type, value, effective dates, reason | Oyda bitta siyosat; 0–100% yoki <=gross |
-| Invoice | enrollment, month, gross, discount, net, due | Unique enrollment/month; immutable snapshot |
+| Invoice | enrollment, month, gross, discount, net, nullable due | Unique enrollment/month; immutable snapshot |
 | InvoiceAdjustment | invoice, signed_amount, reason, actor | Old amount overwrite yo‘q |
 | Payment | student, amount, method, received_at, request_key | Positive; unique idempotency key |
 | Allocation | payment, invoice, amount | Same student; payment/invoice limitlari |
 | Refund | payment, amount, paid_at, reason, key | Refund total<=receipt; allocation reversal |
 | Expense | category, amount, paid_at, reversal_of | Append history; double reversal yo‘q |
-| SalaryAgreement | teacher, fixed_amount, effective dates | Siyosat tasdiqlansa; admin only |
+| SalaryAgreement | teacher, percentage, effective dates | Individual foiz; faqat admin/superadmin |
 | Payroll/Payout | teacher, month, accrual snapshot/payment | Unique monthly payroll; payout ledger alohida |
 | CoinWallet | student, cached_balance, version | Balance ledger yig‘indisiga teng |
 | CoinTransaction | wallet, signed_amount, kind, group, actor, reason, reversal_of, key | Append-only; unique key/reversal |
