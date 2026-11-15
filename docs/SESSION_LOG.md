@@ -85,3 +85,12 @@
 - Kod `dee1e210133215c10fa20d93d3bb8949a6926acf` remote SHA bilan teng. PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/3 ochiq, base codex/p2-academics; merge qilinmagan.
 - GitHub Actions run43687779271 completed/success; PostgreSQL test, lint, migration va production configuration tekshiruvlari o‘tdi. Lokal51 test va Edge oqimi dalili yuqorida. 12 asosiy Markdown fayldagi lokal havolalar PASS, broken=0.
 - P3 qabul mezonlari shu scope uchun tekshirildi. Keyingi P4; barcha CRM yoki production tugadi deb belgilanmaydi.
+
+## 2026-11-15 — P4 hisob va to‘lovlar
+
+- Natija: tarif/chegirma, admin invoice preview/confirm, immutable snapshot, proratsiya, muddatli muzlatish, signed correction, payment/allocation/credit/refund va append-only DB triggerlari qurildi.
+- Sabab: foydalanuvchi “qilamiz” bilan P4ni boshlashni so‘radi; makeup asl oyda bir marta, freeze inclusive kunlari bepul va yakuniy half-upni tasdiqladi.
+- Commit/PR: hozir lokal; haqiqiy SHA/PR yakuniy dalilda. P3 base saqlangan.
+- Tekshiruv: umumiy71 test PASS, oxirgi2 regressiya bilan billing22 test PASS; migration drift/lint PASS. Edge to‘lov/refund/freeze/reprice/mobile/privacy oqimi PASS; yangi calculation snapshotdan keyin qayta E2E ham PASS; deploy settings PASS. Remote CI hali yo‘q.
+- To‘siq: P4 lokal blocker yo‘q; P6 payroll period/refund/credit/teacher almashishi ochiq. Production/real import yo‘q.
+- Keyingi: P4 remote CI dalili, so‘ng P5 coin ledger va mukofotlar.

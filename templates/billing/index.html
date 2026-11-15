@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block content %}{% include 'academics/nav.html' %}
+<h1>To‘lovlar va hisoblar</h1><p><a href="{% url 'billing:issue' %}">Invoice hisoblash</a> · <a href="{% url 'billing:payment-create' %}">To‘lov qabul qilish</a></p>
+<form method="get"><label for="q">O‘quvchi ismi yoki ID</label><input id="q" name="q" value="{{ query }}"><button>Qidirish</button></form>
+<h2>O‘quvchi va tarif</h2><div class="grid">{% for row in enrollments %}<a class="card" href="{% url 'billing:enrollment' row.id %}">{{ row.student }} · {{ row.group.name }}</a>{% empty %}<p>Yozuv yo‘q.</p>{% endfor %}</div>
+<p>{% if enrollments.has_previous %}<a href="?q={{ query|urlencode }}&page={{ enrollments.previous_page_number }}">← Oldingi</a>{% endif %} {{ enrollments.number }}/{{ enrollments.paginator.num_pages }} {% if enrollments.has_next %}<a href="?q={{ query|urlencode }}&page={{ enrollments.next_page_number }}">Keyingi →</a>{% endif %}</p>
+<h2>Invoicelar</h2><div class="grid">{% for row in invoices %}<a class="card" href="{% url 'billing:invoice' row.id %}">{{ row.enrollment.student }} · {{ row.billing_month|date:'Y-m' }} · {{ row.net }} so‘m</a>{% empty %}<p>Invoice yo‘q.</p>{% endfor %}</div>
+<p>{% if invoices.has_previous %}<a href="?q={{ query|urlencode }}&invoices={{ invoices.previous_page_number }}">← Oldingi</a>{% endif %} {{ invoices.number }}/{{ invoices.paginator.num_pages }} {% if invoices.has_next %}<a href="?q={{ query|urlencode }}&invoices={{ invoices.next_page_number }}">Keyingi →</a>{% endif %}</p>
+<h2>To‘lovlar</h2><div class="grid">{% for row in payments %}<a class="card" href="{% url 'billing:payment' row.id %}">{{ row.student }} · {{ row.amount }} so‘m · {{ row.received_at }}</a>{% empty %}<p>To‘lov yo‘q.</p>{% endfor %}</div>
+<p>{% if payments.has_previous %}<a href="?q={{ query|urlencode }}&payments={{ payments.previous_page_number }}">← Oldingi</a>{% endif %} {{ payments.number }}/{{ payments.paginator.num_pages }} {% if payments.has_next %}<a href="?q={{ query|urlencode }}&payments={{ payments.next_page_number }}">Keyingi →</a>{% endif %}</p>
+{% endblock %}

@@ -1,5 +1,14 @@
 # Joriy holat
 
+## 2026-11-15 — P4 lokal tekshirildi
+
+Branch `codex/p4-billing`, P3 ustida. Tarif/chegirma davrlari, invoice preview/confirm/fingerprint, dars proratsiyasi, inclusive muzlatish, invoice adjustment, payment/allocation/avans/refund va DB append-only himoyasi yaratildi. Teacher barcha billing ekran/POSTlardan403 oladi. No-store middleware saqlangan.
+
+Lokal umumiy71 test PASS; oxirgi2 xavfsizlik/davomat regressiyasi bilan billing22 test PASS (jami73 test mavjud; yakuniy to‘liq suite remote CIda tekshiriladi). Lint/migration drift PASS. Edge terms → invoice preview/confirm →200k+250k →50k refund → freeze/reprice → mobile390×844 → teacher403 PASS. Mobil/desktop screenshot ko‘rildi. Yakuniy reprice snapshot qo‘shilgach E2E qayta PASS; deploy settings ham PASS. Remote CI va commit/PR dalili yakunda.
+
+Tasdiqlangan D07: makeup asl oyda bir marta, freeze sanalari bepul, yakuniy half-up. Payroll chekka qarorlari P6da ochiq. P5–P8, real import va production yo‘q.
+
+
 ## 2026-11-15 — P3 tekshirildi
 
 Foydalanuvchi “davom et” deb pauzani bekor qildi. Branch `codex/p3-attendance`, P2 ustida. Haftalik jadval, atomik materializatsiya, dars/teacher/xona snapshoti, session roster, collision serialization, kelajak jadval replacement, cancel/makeup va attendance audit/version yaratildi. Teacher uchun alohida minimal values projection; server Asia/Tashkent sanasi transactionda tekshiriladi.

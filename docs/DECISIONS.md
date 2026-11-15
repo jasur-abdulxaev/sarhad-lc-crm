@@ -44,3 +44,13 @@ Q15ning asosiy formulasi tasdiqlandi: oylik narx / oydagi rejalashtirilgan darsl
 ## D06 — P3 uchun davomat va ko‘chirilgan dars
 
 2026-11-14, qaytish sessiyasida foydalanuvchi: davomat shu kuni istalgan soatda; dars boshlanishini kutish shart emas. Bekor bo‘lgan dars boshqa kuni teacher tomonidan o‘tib beriladi. Jadval mutation vakolati admin/superadminda qoladi; bu javob teacherga reschedule qilish huquqini bermaydi. Eski session cancelled bo‘lib saqlanadi, yangi session bilan makeup bog‘lanishi va audit bo‘ladi. Makeupning oylararo invoice ulanishi P4da aniqlashtiriladi; avtomatik discount taxmin qilinmaydi.
+
+## D07 — P4 hisob siyosati, 2026-11-15
+
+Foydalanuvchi tasdiqladi: boshqa oyga makeup qilingan dars asl oyda bir marta hisoblanadi; makeupga ikkinchi haq yozilmaydi. O‘qishni muddatli muzlatish qo‘llanadi: admin aniq boshlanish/tugash sanasi va sabab kiritadi, ikkala chegara kunidagi darslar ham bepul. Muddat tugagach hisob davom etadi. Bu absent/excused emas; ular narxni avtomatik kamaytirmaydi.
+
+Yaxlitlash: yakuniy proratsiya summasi eng yaqin butun so‘mga half-up (0,5 dan past pastga, 0,5 va yuqori tepaga). Foiz chegirmasi ham butun UZS half-up. Formula: oylik tarif × enrollment/muzlatishdan keyingi darslar / oydagi asl rejalashtirilgan darslar. Admin to‘liq jadval va previewni tekshirib invoice chiqaradi; preview eskirsa409. Jadval replacementida superseded dars denominatorga kirmaydi; odatiy cancelled dars makeup kutilayotgan asl majburiyat sifatida qoladi.
+
+Amaliy tanlovlar: bitta davrga bitta faol tarif/chegirma; ikki tur qo‘shilmaydi. Qat’iy chegirma proratsiya grossidan katta bo‘lsa, admin siyosatni to‘g‘rilamaguncha invoice rad etiladi. Tariflar oy chegaralarida; replacement eski siyosatni o‘chirmaydi. Muzlatish enrollmentga tegishli, boshqa guruhlarga avtomatik ta’sir qilmaydi. Mavjud invoicega freeze/tarif o‘zgarishi jim yozilmaydi: admin qayta hisob previewidan signed adjustmentni tasdiqlaydi. Ortiqcha ajratma ledger reversal bilan avansga aylanadi; real pul chiqishi faqat alohida refundda. Refund avval avansdan, keyin oxirgi ajratmalardan yechiladi.
+
+P6 payroll period/refund/teacher ownership savollari hali ochiq. Yuqoridagi D07 billing siyosati payroll javobi emas.

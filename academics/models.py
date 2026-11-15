@@ -179,6 +179,7 @@ class LessonSchedule(Record):
 
 
 class LessonSession(Record):
+    billing_superseded = models.BooleanField(default=False)
     schedule = models.ForeignKey(LessonSchedule, on_delete=models.PROTECT, null=True, blank=True)
     group = models.ForeignKey(Group, on_delete=models.PROTECT, related_name='lessons')
     teacher = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)

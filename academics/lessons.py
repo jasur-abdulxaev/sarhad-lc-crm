@@ -33,6 +33,7 @@ def create_schedule(*, actor, group_id, room_id, weekday, start_date, end_date, 
             raise ValidationError('Belgilangan darslar o‘zgarmaydi.')
         for session in future:
             cancel_session(actor=actor, session_id=session.pk, expected_version=session.version, reason=reason)
+            LessonSession.objects.filter(pk=session.pk).update(billing_superseded=True)
         old.is_active = False
         old.version += 1
         old.save()
@@ -84,7 +85,7 @@ def create_session(*, actor, group_id, room_id, local_date, starts_at, ends_at, 
     original = None
     if makeup_for:
         original = LessonSession.objects.select_for_update().get(pk=makeup_for)
-        if (original.status != 'cancelled' or original.group_id != group.pk
+        if (original.status != 'cancelled' or original.billing_superseded or original.group_id != group.pk
                 or original.local_date > local_date or hasattr(original, 'makeup')):
             raise ValidationError('Makeup uchun shu guruhning bekor qilingan darsi kerak.')
     session = LessonSession.objects.create(group=group, teacher=teacher, room=room,

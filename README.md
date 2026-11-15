@@ -6,7 +6,7 @@ O‘quv markazni boshqarish: guruhlar, xonalar, davomat, oylik to‘lov, chegirm
 
 Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish va kelib chiqish](assets/brand/README.md).
 
-**Holat:** 2026-11-15 — ish davom ettirildi. P1/P2 tekshirilgan; P3 haftalik jadval, dars/roster, collision va server sanali davomat lokal tekshirildi (51 PostgreSQL testi va Edge mobil oqimi PASS). Remote CI dalili docs/STATUS.md da. P4–P8, production va real import hali bajarilmagan.
+**Holat:** 2026-11-15 — ish davom ettirildi. P1/P2 tekshirilgan; P3 haftalik jadval, dars/roster, collision va server sanali davomat lokal tekshirildi (51 PostgreSQL testi va Edge mobil oqimi PASS). Remote CI dalili docs/STATUS.md da. P4 billing lokal qurildi; dalillar docs/STATUS.md da. P5–P8, production va real import hali bajarilmagan.
 
 ## O‘qish tartibi
 
@@ -100,3 +100,22 @@ Faqat lokal sun’iy bazada, server ishlayotganida:
 ```
 
 Brauzer skripti demo-teacher uchun 14:00–15:00 va ertadan haftalik 16:00–17:00 darslarini yaratadi; bu vaqtlar oldindan band bo‘lmasin. Qayta ishga tushirish mavjud darslarni o‘chirmaydi.
+
+## To‘lov va hisoblar (P4)
+
+Admin “To‘lovlar” bo‘limida o‘quvchi/guruhni tanlaydi, oylar oralig‘iga tarif va bitta turdagi chegirma kiritadi. “Invoice hisoblash” → oyning birinchi sanasi → preview → tasdiqlash. Oyning to‘liq dars jadvali kiritilgan bo‘lsin; nol darsda invoice rad etiladi. Darslar bo‘yicha proratsiya va foiz chegirmasi butun UZS half-up; fixed discount proratsiya summasidan oshmaydi. Ko‘chirilgan dars asl oyda bir marta hisoblanadi.
+
+“O‘qishni muzlatish” ikkala chegara sanasidagi darslarni bepul qiladi. Enrollment/guruh tarixi va o‘rin saqlanadi; boshqa guruhlarga ta’sir qilmaydi. Oldin invoice chiqarilgan bo‘lsa “Hisobni qayta ko‘rib chiqish” → sabab → tasdiqlash orqali farq yoziladi. Asl invoice va yangi hisob asosi saqlanadi. Tarif/freeze xatosi tarixni o‘chirmasdan bekor qilish/almashtirish bilan tuzatiladi.
+
+“To‘lov qabul qilish”da receipt, usul, Toshkent sanasi/vaqti va ixtiyoriy invoice tanlanadi; qarzdan ortgani avans. “Avansni invoicega ajratish” yangi pul tushumi emas. Refund avval avansdan, keyin oxirgi allocationlardan qaytaradi va qarzni qayta ochadi. Invoice kamaytirilganda ortiqcha allocation avansga aylanadi; naqd pul qaytgan deb hisoblanmaydi. Ichki receipt davlat fiskal cheki emas. Due-date bo‘sh bo‘lsa overdue yo‘q; to‘lov coin bermaydi.
+
+Barcha billing sahifalari teacher uchun serverda403; read response no-store/private. Pul yozuvlari transaction/audit/idempotency bilan; bir kalit boshqa payload uchun409. PostgreSQL triggerlari invoice/payment/allocation/refund/adjustment tarixining UPDATE/DELETE amallarini rad etadi. Tarif va freeze faqat tarixni saqlab deactivate qilinadi.
+
+Faqat lokal sun’iy demo bazada:
+
+```powershell
+.\scripts\dev.ps1 shell -c "exec(open('scripts/seed_billing_demo.py', encoding='utf-8').read())"
+.\.venv\Scripts\python.exe scripts/verify_billing_browser.py
+```
+
+Seed12 ta sun’iy tarixiy dars yaratadi; haqiqiy import emas. Demo secretlari ignored lokal faylda qoladi.

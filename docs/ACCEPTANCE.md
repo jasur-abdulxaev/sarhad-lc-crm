@@ -75,3 +75,9 @@ Qo‘shimcha P2 testlari: DB exclusion overlap, duplicate enrollment, parallel o
 ## 2026-11-15 — P3 lokal dalili
 
 51 test PASS; academics/test_lessons.py da S01–S04, D01–D06 va D07 hisob helperi uchun regressiyalar bor. S01 parallel ikki admin va bo‘sh slotda tekshirildi. D03 UTC 18:59:59 →19:00:00 (Tashkent midnight) orqali tekshirildi. S03 weekly schedule revision eski bugungi attendance/rosterni saqlashi va collision butun generatorni rollback qilishi bilan PASS. D07 helper unmarkedni absentga aylantirmaydi va cancelledni chiqaradi; umumiy oylik report P6da. Mobil oqim scripts/verify_lessons_browser.py bilan PASS. Finance/coin/payroll/import/production shu dalilga kirmaydi.
+
+## 2026-11-15 — P4 lokal dalili
+
+Billing22 test PASS: F01–F07ning invoice/payment/allocation/refund/discount/snapshot/idempotency/parallel qismlari, F08/F10 muzlatish/join proratsiyasi, F09 limit, F11 absent/excused mustaqilligi, F12 nullable due va coin triggeri yo‘qligi. A02 barcha billing sahifalari va POSTlari403, maxfiy qiymatlar responsega chiqmasligi PASS. Signed preview token tampering va CSRF rad; audit xatosida pul+key rollback; DB UPDATE/DELETE himoyasi PASS. Makeup boshqa oyda ikki marta hisoblanmasligi va superseded jadval darslari denominatorga kirmasligi PASS. To‘langan invoice freeze bilan kamayganda avans qaytishi, so‘ng refundda qarz jim o‘zgarmasligi PASS.
+
+Brauzer: scripts/verify_billing_browser.py terms→450k invoice→200k+250k→50k refund→freeze/reprice→mobile→teacher403. Oylik report/as-of payroll reconciliation P6da; bu dalil ularni bajarilgan deb belgilamaydi.

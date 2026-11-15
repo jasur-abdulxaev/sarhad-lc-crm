@@ -126,3 +126,7 @@ O‘quvchi kontakti va ma’lumotlari minimal yig‘iladi; saqlash muddati va ot
 MVP: login/rol, teacher/xona/kurs/guruh/o‘quvchi, session jadvali, qat’iy davomat, qo‘lda to‘lov/chegirma/qarz, coin ledger va oddiy sovg‘a redemption, boshqaruv hisobotlari, audit, backup/restore hamda admin qo‘llanma. Maosh ham qamrovda; uning hisoblash siyosati hali kelishiladi. Qabul sinovlari docs/ACCEPTANCE.md da; bosqichlar docs/ROADMAP.md da.
 
 Productionga o‘tish sharti: RBAC va sana chegarasi testlari, pul/coin concurrency sinovlari, restore sinovi va admin mustaqil walkthrough o‘tgan; yuqori ustuvor bug ochiq emas; ochiq billing/maosh/mukofot qoidalari kelishilgan. Hujjat yaratilgani MVP ishlaydi degani emas.
+
+## 2026-11-15 — P4 tasdiqlangan aniqliklar
+
+D07 asosida: makeup asli hisoblangan oyda bir marta; muddatli muzlatish sanalaridagi darslar bepul (boshlanish/tugash inclusive); yakuniy proratsiya summasi butun UZS half-up. Admin previewni tekshirib tasdiqlaydi. Chiqarilgan invoice o‘zgarmaydi; freeze/tarif tuzatishi signed adjustment bilan, ortiqcha ajratma avansga qaytariladi. Excused/absent narxni o‘zgartirmaydi. Muzlatish bir enrollment doirasida; guruhdagi o‘rin va tarix saqlanadi. Payrollning ochiq savollari alohida qoladi.
