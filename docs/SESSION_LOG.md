@@ -70,3 +70,12 @@
 - Tekshiruv:38 test va browser PASS; checkpoint CI43603055038 success. Pauza oldida worktree toza edi; funksional kod o‘zgartirilmadi.
 - To‘siqlar: P3–P8, real import/production tugamagan; yangi blocker yo‘q, foydalanuvchi pauzasi.
 - Keyingi qadam: qaytishda joriy branch/PRni tekshirib, Docker DB va dev serverni ishga tushirish; P3 jadval/session/attendance.
+
+## 2026-11-15 — P3 jadval va davomat
+
+- Natija: recurring jadval, sanali dars/roster snapshotlari, collision, sababli kelajak replacement/cancel, makeup havolasi, atomik bulk attendance va optimistic version/audit yaratildi.
+- Sabab: foydalanuvchi pauzadan so‘ng davom ettirishni so‘radi; dependency P2 tekshirilgan edi.
+- Commit/PR: ushbu qayd vaqtida lokal; yakuniy SHA/PR pastda qayd qilinadi.
+- Tekshiruv: 51 PostgreSQL testi, migration drift va lint PASS; Edge admin create → teacher mobile save → admin readback → private projection/403 → weekly schedule PASS. Screenshotlar ko‘rildi; lokal 0002/0003 migration bajarildi. Remote CI kutilmoqda.
+- To‘siq: P3 lokal blocker yo‘q; P4 rounding/pause/makeup billing va payroll chekka qoidalari ochiq. Production/real import yo‘q.
+- Keyingi qadam: remote PR/CI dalili; P4 hisob siyosati va invoice/payment/refund.

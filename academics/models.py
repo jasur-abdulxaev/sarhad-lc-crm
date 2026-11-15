@@ -158,3 +158,62 @@ class AuditEvent(models.Model):
 
     class Meta:
         ordering = ['-created_at', '-pk']
+
+
+class LessonSchedule(Record):
+    group = models.ForeignKey(Group, on_delete=models.PROTECT)
+    room = models.ForeignKey(Room, on_delete=models.PROTECT)
+    weekday = models.PositiveSmallIntegerField()
+    start_date = models.DateField()
+    end_date = models.DateField()
+    starts_at = models.TimeField()
+    ends_at = models.TimeField()
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(weekday__lte=6), name='schedule_weekday'),
+            models.CheckConstraint(condition=Q(end_date__gte=F('start_date')), name='schedule_dates'),
+            models.CheckConstraint(condition=Q(ends_at__gt=F('starts_at')), name='schedule_times'),
+        ]
+
+
+class LessonSession(Record):
+    schedule = models.ForeignKey(LessonSchedule, on_delete=models.PROTECT, null=True, blank=True)
+    group = models.ForeignKey(Group, on_delete=models.PROTECT, related_name='lessons')
+    teacher = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    room = models.ForeignKey(Room, on_delete=models.PROTECT)
+    local_date = models.DateField()
+    starts_at = models.TimeField()
+    ends_at = models.TimeField()
+    status = models.CharField(max_length=12, default='scheduled', choices=[
+        ('scheduled', 'Rejalashtirilgan'), ('completed', 'O‘tilgan'), ('cancelled', 'Bekor qilingan'),
+    ])
+    makeup_for = models.OneToOneField('self', on_delete=models.PROTECT, null=True, blank=True,
+                                      related_name='makeup')
+
+    class Meta:
+        ordering = ['local_date', 'starts_at', 'id']
+        constraints = [
+            models.CheckConstraint(condition=Q(ends_at__gt=F('starts_at')), name='lesson_valid_times'),
+            models.CheckConstraint(condition=Q(status__in=['scheduled', 'completed', 'cancelled']), name='lesson_valid_status'),
+        ]
+
+
+class SessionRoster(models.Model):
+    class Mark(models.TextChoices):
+        UNMARKED = 'unmarked', 'Belgilanmagan'
+        PRESENT = 'present', 'Keldi'
+        LATE = 'late', 'Kechikdi'
+        ABSENT = 'absent', 'Kelmadi'
+        EXCUSED = 'excused', 'Sababli'
+
+    session = models.ForeignKey(LessonSession, on_delete=models.PROTECT, related_name='roster')
+    student = models.ForeignKey(Student, on_delete=models.PROTECT)
+    mark = models.CharField(max_length=10, choices=Mark.choices, default=Mark.UNMARKED)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['session', 'student'], name='unique_session_student'),
+            models.CheckConstraint(condition=Q(mark__in=['unmarked', 'present', 'late', 'absent', 'excused']), name='roster_valid_mark'),
+        ]

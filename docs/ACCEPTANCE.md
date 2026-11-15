@@ -71,3 +71,7 @@ Bu umumiy qabul rejasi. P1ning bajarilgan dalili quyidagi qaydda; qolgan modulla
 A03ning haqiqiy group/student scope qismi PASS: o‘ziga tegishli obyekt ko‘rinadi, begona404, expired/future assignment va enrollment rad. A02 management CRUD va private tariff/contact projection qismi PASS; finance/report/export hali NOT RUN. Arxivdan keyin tarix saqlanishi PASS. S04ning enrollment tarixi qismi PASS; session/coin tarixi P3/P5da tekshiriladi.
 
 Qo‘shimcha P2 testlari: DB exclusion overlap, duplicate enrollment, parallel oxirgi o‘rin, capacity shrink, eski version409, audit rollback, teacher profile version, qidiruv/pagination va CSRF. Lokal suite36 va qo‘shimcha2 regression PASS; remote yakuniy suite natijasi STATUSda. Browser E2E kodi scripts/verify_academics_browser.py.
+
+## 2026-11-15 — P3 lokal dalili
+
+51 test PASS; academics/test_lessons.py da S01–S04, D01–D06 va D07 hisob helperi uchun regressiyalar bor. S01 parallel ikki admin va bo‘sh slotda tekshirildi. D03 UTC 18:59:59 →19:00:00 (Tashkent midnight) orqali tekshirildi. S03 weekly schedule revision eski bugungi attendance/rosterni saqlashi va collision butun generatorni rollback qilishi bilan PASS. D07 helper unmarkedni absentga aylantirmaydi va cancelledni chiqaradi; umumiy oylik report P6da. Mobil oqim scripts/verify_lessons_browser.py bilan PASS. Finance/coin/payroll/import/production shu dalilga kirmaydi.

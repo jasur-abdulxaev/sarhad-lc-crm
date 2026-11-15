@@ -1,0 +1,192 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, time, timedelta, timezone as dt_timezone
+from threading import Barrier
+from unittest.mock import patch
+
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.http import Http404
+from django.db import close_old_connections
+from django.test import TestCase, TransactionTestCase, override_settings
+from django.urls import reverse
+
+from . import lessons
+from .models import AuditEvent, Enrollment, LessonSchedule, LessonSession, Room, SessionRoster
+from .services import Conflict
+from .tests import DataMixin
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class LessonTests(DataMixin, TestCase):
+    def setUp(self):
+        self.room = Room.objects.create(name='A', capacity=4)
+        self.session = self.create()
+
+    def create(self, **kwargs):
+        return lessons.create_session(**{'actor': self.admin, 'group_id': self.group.pk,
+            'room_id': self.room.pk, 'local_date': self.today,
+            'starts_at': time(9), 'ends_at': time(10), **kwargs})
+
+    def mark(self, **kwargs):
+        return lessons.mark_attendance(**{'actor': self.teacher, 'session_id': self.session.pk,
+            'expected_version': 1, 'marks': {str(self.student.pk): 'present'}, **kwargs})
+
+    def test_today_edit_conflict_audit(self):
+        self.mark()
+        self.assertEqual(SessionRoster.objects.get(session=self.session).mark, 'present')
+        with self.assertRaises(Conflict):
+            self.mark()
+        self.mark(expected_version=2, marks={str(self.student.pk): 'late'})
+        event = AuditEvent.objects.filter(action='attendance.saved').first()
+        self.assertEqual(event.changes['before'][str(self.student.pk)], 'present')
+        self.assertEqual(event.changes['after'][str(self.student.pk)], 'late')
+
+    def test_yesterday_tomorrow_and_midnight(self):
+        for offset in [-1, 1]:
+            LessonSession.objects.filter(pk=self.session.pk).update(local_date=self.today + timedelta(days=offset))
+            with self.assertRaises(PermissionDenied):
+                self.mark()
+        LessonSession.objects.filter(pk=self.session.pk).update(local_date=self.today)
+        before = datetime.combine(self.today, time(18, 59, 59), dt_timezone.utc)
+        with patch('academics.lessons.timezone.now', return_value=before):
+            self.mark()
+        with patch('academics.lessons.timezone.now', return_value=before + timedelta(seconds=1)):
+            with self.assertRaises(PermissionDenied):
+                self.mark(expected_version=2)
+
+    def test_scope_and_bulk_atomicity(self):
+        with self.assertRaises(Http404):
+            self.mark(actor=self.other)
+        with self.assertRaises(ValidationError):
+            self.mark(marks={str(self.student.pk): 'present', str(self.foreign.pk): 'absent'})
+        self.assertEqual(SessionRoster.objects.get(session=self.session).mark, 'unmarked')
+        with self.assertRaises(ValidationError):
+            self.mark(marks={str(self.student.pk): 'invalid'})
+        self.teacher.is_active = False
+        self.teacher.save()
+        with self.assertRaises(Http404):
+            self.mark()
+
+    def test_admin_reason_past_and_future(self):
+        LessonSession.objects.filter(pk=self.session.pk).update(local_date=self.today - timedelta(days=1))
+        with self.assertRaises(ValidationError):
+            self.mark(actor=self.admin)
+        self.mark(actor=self.admin, reason='Daftardagi xatoni tuzatish')
+        LessonSession.objects.filter(pk=self.session.pk).update(local_date=self.today + timedelta(days=1))
+        with self.assertRaises(PermissionDenied):
+            self.mark(actor=self.admin, expected_version=2, reason='Kelajak')
+
+    def test_cancel_makeup_roster_history(self):
+        lessons.cancel_session(actor=self.admin, session_id=self.session.pk, expected_version=1, reason='Ko‘chirish')
+        with self.assertRaises(PermissionDenied):
+            self.mark(expected_version=2)
+        makeup = self.create(local_date=self.today + timedelta(days=1), makeup_for=self.session.pk)
+        Enrollment.objects.filter(group=self.group).update(leave_date=self.today)
+        self.assertEqual(makeup.roster.get().student_id, self.student.pk)
+        with self.assertRaises(ValidationError):
+            self.create(local_date=self.today + timedelta(days=2), makeup_for=self.session.pk)
+
+    def test_collisions_adjacent_and_validation(self):
+        with self.assertRaises(ValidationError):
+            self.create(starts_at=time(9, 30), ends_at=time(10, 30))
+        self.create(starts_at=time(10), ends_at=time(11))
+        for data in [{'starts_at': time(23), 'ends_at': time(1)},
+                     {'local_date': self.today - timedelta(days=1)}, {'actor': self.teacher}]:
+            with self.assertRaises((ValidationError, PermissionDenied)):
+                self.create(**data)
+
+    def test_teacher_and_room_collisions_independent_of_group(self):
+        from .models import TeachingAssignment
+        second_room = Room.objects.create(name='B', capacity=4)
+        TeachingAssignment.objects.filter(group=self.foreign_group).update(teacher=self.teacher)
+        with self.assertRaises(ValidationError):
+            self.create(group_id=self.foreign_group.pk, room_id=second_room.pk)
+        TeachingAssignment.objects.filter(group=self.foreign_group).update(teacher=self.other)
+        with self.assertRaises(ValidationError):
+            self.create(group_id=self.foreign_group.pk)
+        self.create(group_id=self.foreign_group.pk, room_id=second_room.pk)
+
+    def test_capacity_and_assignment_checks(self):
+        self.room.capacity = 1
+        self.room.save()
+        with self.assertRaises(ValidationError):
+            self.create(starts_at=time(11), ends_at=time(12))
+        self.room.capacity = 4
+        self.room.save()
+        self.group.assignments.update(end_date=self.today - timedelta(days=1))
+        with self.assertRaises(Http404):
+            self.mark()
+        with self.assertRaises(ValidationError):
+            self.create(starts_at=time(11), ends_at=time(12))
+
+    def test_schedule_revision_preserves_today_and_roster(self):
+        schedule = lessons.create_schedule(actor=self.admin, group_id=self.group.pk, room_id=self.room.pk,
+            weekday=self.today.weekday(), start_date=self.today, end_date=self.today + timedelta(days=14),
+            starts_at=time(11), ends_at=time(12))
+        original = LessonSession.objects.get(schedule=schedule, local_date=self.today)
+        lessons.mark_attendance(actor=self.teacher, session_id=original.pk, expected_version=1,
+            marks={str(self.student.pk): 'present'})
+        lessons.create_schedule(actor=self.admin, group_id=self.group.pk, room_id=self.room.pk,
+            weekday=self.today.weekday(), start_date=self.today + timedelta(days=1),
+            end_date=self.today + timedelta(days=14), starts_at=time(12), ends_at=time(13),
+            replace_id=schedule.pk, expected_version=1, reason='Yangi vaqt')
+        original.refresh_from_db()
+        self.assertEqual(original.starts_at, time(11))
+        self.assertEqual(original.roster.get().mark, 'present')
+        self.assertEqual(LessonSession.objects.filter(schedule=schedule, status='cancelled').count(), 2)
+
+    def test_schedule_collision_rolls_back_all_dates(self):
+        self.create(local_date=self.today + timedelta(days=7), starts_at=time(11), ends_at=time(12))
+        with self.assertRaises(ValidationError):
+            lessons.create_schedule(actor=self.admin, group_id=self.group.pk, room_id=self.room.pk,
+                weekday=self.today.weekday(), start_date=self.today, end_date=self.today + timedelta(days=14),
+                starts_at=time(11), ends_at=time(12))
+        self.assertEqual(LessonSchedule.objects.count(), 0)
+        self.assertEqual(LessonSession.objects.filter(local_date=self.today, starts_at=time(11)).count(), 0)
+
+    def test_summary_unmarked_and_cancelled(self):
+        self.assertEqual(lessons.attendance_summary(self.session)['unmarked'], 1)
+        self.mark(marks={str(self.student.pk): 'excused'})
+        self.assertEqual(lessons.attendance_summary(self.session)['percent'], 0)
+        self.session.status = 'cancelled'
+        self.assertIsNone(lessons.attendance_summary(self.session)['percent'])
+
+    def test_views_private_projection_and_post(self):
+        self.login_as(self.teacher)
+        url = reverse('academics:lesson-detail', args=[self.session.pk])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        for private in ['PRIVATE-PHONE', 'PRIVATE-PARENT', 'PRIVATE-NOTES', '647301', '681301']:
+            self.assertNotContains(response, private)
+        self.assertEqual(self.client.post(url, {'expected_version': 1, str(self.student.pk): 'present'}).status_code, 302)
+        self.assertEqual(self.client.post(url, {'expected_version': 1, str(self.student.pk): 'late'}).status_code, 409)
+        self.assertEqual(self.client.get(reverse('academics:lesson-create')).status_code, 403)
+        self.login_as(self.other)
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+
+class ParallelLessonsTests(DataMixin, TransactionTestCase):
+    def setUp(self):
+        self.setUpTestData()
+
+    def test_parallel_empty_slot_allows_only_one(self):
+        from accounts.models import User
+        room = Room.objects.create(name='Parallel', capacity=4)
+        barrier = Barrier(2)
+
+        def create(actor_id):
+            close_old_connections()
+            try:
+                actor = User.objects.get(pk=actor_id)
+                barrier.wait(timeout=10)
+                lessons.create_session(actor=actor, group_id=self.group.pk, room_id=room.pk,
+                    local_date=self.today, starts_at=time(9), ends_at=time(10))
+                return 'saved'
+            except ValidationError:
+                return 'blocked'
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(create, [self.owner.pk, self.admin.pk]))
+        self.assertCountEqual(results, ['saved', 'blocked'])
+        self.assertEqual(LessonSession.objects.count(), 1)

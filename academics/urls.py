@@ -1,8 +1,15 @@
 from django.urls import path
 from . import views
+from . import lesson_views
 
 app_name = 'academics'
 urlpatterns = [
+    path('lessons/', lesson_views.lesson_list, name='lessons'),
+    path('lessons/new/', lesson_views.lesson_create, name='lesson-create'),
+    path('schedules/new/', lesson_views.schedule_edit, name='schedule-create'),
+    path('schedules/<uuid:pk>/replace/', lesson_views.schedule_edit, name='schedule-replace'),
+    path('lessons/<uuid:pk>/cancel/', lesson_views.lesson_cancel, name='lesson-cancel'),
+    path('lessons/<uuid:pk>/', lesson_views.lesson_detail, name='lesson-detail'),
     path('teachers/', views.teachers, name='teachers'),
     path('teachers/<uuid:pk>/edit/', views.teacher_edit, name='teacher-edit'),
     path('audit/', views.audit_list, name='audit'),

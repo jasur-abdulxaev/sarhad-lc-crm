@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block content %}
+<h1>Darslar va davomat</h1>
+{% if user.role != 'TEACHER' %}<p><a href="{% url 'academics:lesson-create' %}">Dars yaratish</a> · <a href="{% url 'academics:schedule-create' %}">Haftalik jadval</a></p>{% endif %}
+<div class="grid">{% for row in page %}<section class="card"><a href="{% url 'academics:lesson-detail' row.id %}"><h2>{{ row.group__name }}</h2><p>{{ row.local_date }} · {{ row.starts_at }}–{{ row.ends_at }}</p></a><p>{{ row.room__name }} · {{ row.status }}</p>{% if user.role != 'TEACHER' %}{% if row.status == 'scheduled' %}<p><a href="{% url 'academics:lesson-cancel' row.id %}">Bekor qilish</a></p>{% endif %}{% if row.schedule_id %}<a href="{% url 'academics:schedule-replace' row.schedule_id %}">Jadvalni almashtirish</a>{% endif %}{% endif %}</section>{% empty %}<p>Hozircha dars yo‘q.</p>{% endfor %}</div>
+{% include 'academics/pagination.html' %}{% endblock %}

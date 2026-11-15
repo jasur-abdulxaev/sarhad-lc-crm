@@ -6,7 +6,7 @@ O‘quv markazni boshqarish: guruhlar, xonalar, davomat, oylik to‘lov, chegirm
 
 Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish va kelib chiqish](assets/brand/README.md).
 
-**Holat:** 2026-11-14 — ish foydalanuvchining “go maqsad sari” so‘rovi bilan davom ettirildi. P1 tekshirilgan; P2 kurs/xona/guruh/o‘quvchi, vaqtli biriktirish va teacher minimal ko‘rinishlari qurildi, lokal DB va brauzer tekshiruvi o‘tdi. Remote P2 CI holati docs/STATUS.md da. P3–P8 hali bajarilmagan; production va real import yo‘q. **Vaqtincha PAUSED — foydalanuvchining oxirgi ko‘rsatmasi; qaytish nuqtasi P3.**
+**Holat:** 2026-11-15 — ish davom ettirildi. P1/P2 tekshirilgan; P3 haftalik jadval, dars/roster, collision va server sanali davomat lokal tekshirildi (51 PostgreSQL testi va Edge mobil oqimi PASS). Remote CI dalili docs/STATUS.md da. P4–P8, production va real import hali bajarilmagan.
 
 ## O‘qish tartibi
 
@@ -83,3 +83,20 @@ P2 brauzer sinovi (faqat lokal sun’iy bazada, server ishlayotganida):
 ```powershell
 .\.venv\Scripts\python.exe scripts/verify_academics_browser.py
 ```
+
+## Darslar va davomat (P3)
+
+“Darslar va davomat” → alohida dars yoki haftalik jadval yarating. Haftaning har kuni uchun alohida qoida kiritiladi; jadval sanalari majburiy va oralig‘i ko‘pi bilan 366 kun. Barcha darslar bir transactionda yaratiladi: bitta collision bo‘lsa butun jadval rad etiladi. Xona, teacher va guruh to‘qnashuvlari tekshiriladi; qo‘shni vaqtlar ruxsat.
+
+Jadvalni almashtirish faqat ertadan va sabab bilan: eski kelajakdagi belgilanmagan darslar cancelled holatida saqlanadi, yangi qoida alohida yoziladi. Bugungi/eski roster, vaqt va davomat qayta yozilmaydi. P2 enrollment/assignment o‘zgarishi mavjud roster snapshotini avtomatik o‘zgartirmaydi; kelajak darslari kerak bo‘lsa jadvalni almashtiring.
+
+Bekor qilish → yangi dars yaratishdagi “O‘rniga o‘tiladigan bekor dars” orqali makeup bog‘lanadi. Bitta bekor darsga bitta makeup; tarix o‘chirilmaydi. Teacher bugungi o‘z darsi rosterini belgilaydi; boshqa kun read-only va backend ATTENDANCE_DATE_LOCKED bilan rad etadi. Admin o‘tgan/bugungi davomatni sabab bilan tuzatadi; kelajakka hech kim belgilamaydi. Eski version 409; bulk atomik.
+
+Faqat lokal sun’iy bazada, server ishlayotganida:
+
+```powershell
+.\scripts\dev.ps1 shell -c "exec(open('scripts/seed_lessons_demo.py', encoding='utf-8').read())"
+.\.venv\Scripts\python.exe scripts/verify_lessons_browser.py
+```
+
+Brauzer skripti demo-teacher uchun 14:00–15:00 va ertadan haftalik 16:00–17:00 darslarini yaratadi; bu vaqtlar oldindan band bo‘lmasin. Qayta ishga tushirish mavjud darslarni o‘chirmaydi.
