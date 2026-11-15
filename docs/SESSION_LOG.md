@@ -131,3 +131,12 @@
 - Kod `a10610c3327a72ec684aee353dce00b377b6d962` remote SHA bilan teng. PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/6 ochiq/baseP5; merge qilinmagan.
 - GitHub CI43751463209 completed/success;111 test, lint/migration/deploy checks PASS. Final Tashkent local render/mobile PASS.12 asosiy Markdown lokal havolalari broken0.
 - P5 CI43749354768 ham success, kod9a6ae25/checkpoint2420a55/PR#5. P5/P6 qabul mezonlari tekshirildi; P7/P8 va production/restore hali bajarilgan emas.
+
+## 2026-11-16 — foydalanuvchi so‘ragan yakuniy pauza
+
+- Natija: P1–P6 kod/hujjatlari saqlangan; README/STATUSga PAUSED va P7 qaytish nuqtasi yozildi. Server va loyiha DB to‘xtatildi, volume/config/demo fayllari saqlandi.
+- Sabab: foydalanuvchi hamma joyga yozish, GitHubga push qilish va hozircha yakunlashni so‘radi.
+- Commit/PR: funksional koda10610c3327a72ec684aee353dce00b377b6d962, checkpoint29276b046e6d7d1f259986ab2491a790cfa39e01; PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/6 ochiq/baseP5, merge qilinmagan. Pauza hujjatlari alohida commitga saqlanadi.
+- Tekshiruv: kod CI43751463209 success111 test; checkpoint CI43751671611 ham success. Pauzada funksional kod o‘zgarmadi. 8000 listener0, db Exited0. Lokal ignored dump175678 byte, archive list358 qator va SHA256 manifest; restore NOT RUN. Secret/dump remote hujjatlarga kiritilmaydi.
+- To‘siq: foydalanuvchi pauzasi; P7/P8, staging/performance/restore/admin pilot, real import va production ochiq.
+- Keyingi: foydalanuvchi qaytgach P7. Notion delivery outboxda readback/ack bilan tekshiriladi.

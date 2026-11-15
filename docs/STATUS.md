@@ -1,5 +1,15 @@
 # Joriy holat
 
+## 2026-11-16 — PAUSED, foydalanuvchining oxirgi ko‘rsatmasi
+
+Barcha ishlarni saqlash, GitHubga push qilish va hozircha yakunlash so‘raldi. P1–P6 tekshirilgan; funksional kod `a10610c3327a72ec684aee353dce00b377b6d962`, checkpoint `29276b046e6d7d1f259986ab2491a790cfa39e01`. Checkpoint CI43751671611 ham success; oldingi kod CI43751463209 logida111 test PASS. PR#6 ochiq/baseP5; oldingi PRlar ham merge qilinmagan.
+
+Lokal server to‘xtatildi (8000 listener0), faqat loyiha DB konteyneri to‘xtatildi (Exited0). Docker volume, .env va demo credential fayli saqlangan. Ignored `.local/backups/sarhad-pause-20261116.dump` olindi:175678 byte, pg_restore --list358 qator; SHA256 manifest yonida. Bu faqat lokal sun’iy DB nusxasi; credential/dump GitHub/Notionga yuborilmaydi. Restore amalda hali sinovdan o‘tmagan; P7 gate qoladi.
+
+Qaytishda: `git status`, docs/STATUS.md va SESSION_LOG, branch/PR holatini tekshirish; `docker compose up -d --wait`, `scripts/dev.ps1 runserver 127.0.0.1:8000`. Keyingi P7: UX/regression, backup/restore, staging performance va admin mustaqil walkthrough. Yangi modul bu pauzada boshlanmaydi. P7/P8 va production/real import bajarilmagan.
+
+Quyidagi faol bosqich holatlari tarixiy.
+
 ## 2026-11-16 — P6 tekshirildi
 
 Branch `codex/p6-reporting`, P5 ustida. Monthly report/CSV/versioned snapshot, individual dated SalaryAgreement, idempotent source payroll/position/immutable lines, manual correction, actual expense/payout/reversal yaratildi. D08 va D09 qoidalari foydalanuvchi tomonidan tasdiqlangan. Barcha report/payroll/CSV teacher uchun403; no-store saqlangan.
