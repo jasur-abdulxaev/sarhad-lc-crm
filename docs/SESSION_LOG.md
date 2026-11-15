@@ -125,3 +125,9 @@
 - Tekshiruv:110 umumiy PostgreSQL testi PASS; yakuniy reporting19 test PASS, yangi parallel coin-award/payroll FK-lock regressiyasi bilan jami111. Lint/drift/deploy checks PASS. Edge rates→accrual→payout/expense→snapshot/CSV→mobile→teacher403 PASS. DB source/position/line/reversal hamda cash reconciliation PASS.
 - To‘siq: P6 lokal blocker yo‘q; remote CI kutilmoqda. P7/P8, staging/performance/restore/real import/production bajarilmagan.
 - Keyingi: remote CI, GitHub/Obsidian/Notion session, keyin P7.
+
+### P6 GitHub yakuniy dalili
+
+- Kod `a10610c3327a72ec684aee353dce00b377b6d962` remote SHA bilan teng. PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/6 ochiq/baseP5; merge qilinmagan.
+- GitHub CI43751463209 completed/success;111 test, lint/migration/deploy checks PASS. Final Tashkent local render/mobile PASS.12 asosiy Markdown lokal havolalari broken0.
+- P5 CI43749354768 ham success, kod9a6ae25/checkpoint2420a55/PR#5. P5/P6 qabul mezonlari tekshirildi; P7/P8 va production/restore hali bajarilgan emas.

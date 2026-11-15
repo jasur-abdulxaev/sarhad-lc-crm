@@ -93,3 +93,5 @@ P01–P04: individual30%/50%, receipt200kdan60k, ikki teacherga dars bo‘yicha3
 R01: Tashkent oy chegarasida cash va as-of credit; R02: accrual cash emas/payout haqiqiy xarajat; R03: snapshotv1 saqlanib correctiondan keyin v2; R04: CSV formula injection va UI summary parity PASS. A02/P02 report/payroll/cash/agreements/snapshot/export GET/POST403, xizmat qatlamida teacher deny; CSRF/no-store PASS. Missing rate atomic rollback, DB history UPDATE/DELETE deny, parallel sync/payout duplicate yo‘qligi va coin-award bilan FK-deadlock regressiyasi PASS. Lokal full110 + yakuniy reporting19 PASS (jami111); remote final hali kutilmoqda.
 
 Edge scripts/verify_reporting_browser.py va .local DB reconciliationda200000→30000+50000, actual payout50000→payable0, original/revised report body/CSV mosligi tekshirildi. O01 staging restore va O02 real admin mashqi hali NOT RUN — P7.
+
+P6 remote yakun: CI43751463209 completed/success, yakuniy111 test PASS. Kod a10610c, PR#6. Lokal full110/reporting19 natijalaridan tashqari toza Linux/PostgreSQL suite dalili olindi.

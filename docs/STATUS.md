@@ -1,10 +1,10 @@
 # Joriy holat
 
-## 2026-11-16 — P6 lokal tekshirildi
+## 2026-11-16 — P6 tekshirildi
 
 Branch `codex/p6-reporting`, P5 ustida. Monthly report/CSV/versioned snapshot, individual dated SalaryAgreement, idempotent source payroll/position/immutable lines, manual correction, actual expense/payout/reversal yaratildi. D08 va D09 qoidalari foydalanuvchi tomonidan tasdiqlangan. Barcha report/payroll/CSV teacher uchun403; no-store saqlangan.
 
-Lokal umumiy110 test PASS; yakuniy reporting19 test PASS (coin↔payroll FK-deadlock regressiyasi bilan jami111 test mavjud). Lint/drift/deploy checks PASS. Edge individual rates→2-teacher accrual→payout/expense→snapshot/CSV parity→mobile390×844→teacher403 PASS. DB200000→30000+50000, payout50000→payable0 va barcha position/source/reversal/line yig‘indilari mos. Mobil screenshot ko‘rildi. Remote CI va aniq commit/PR yakuniy dalilda.
+Lokal umumiy110 test PASS; yakuniy reporting19 test PASS (coin↔payroll FK-deadlock regressiyasi bilan jami111 test mavjud). Lint/drift/deploy checks PASS. Edge individual rates→2-teacher accrual→payout/expense→snapshot/CSV parity→mobile390×844→teacher403 PASS. DB200000→30000+50000, payout50000→payable0 va barcha position/source/reversal/line yig‘indilari mos. Mobil screenshot ko‘rildi. Kod `a10610c3327a72ec684aee353dce00b377b6d962` remote SHA bilan teng. GitHub CI43751463209 completed/success: yakuniy111 test, lint/migration/deploy checks PASS. PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/6 ochiq, base P5; merge qilinmagan.
 
 Chegaralar: report read snapshot, eski sanali keyin kiritilgan yozuvlar live natijani o‘zgartiradi; saved snapshot immutable. Unknown allocation sanasi/foiz/dars asosi bo‘lmasa payroll bloklanadi. Tashqi buxgalteriya yoki production da’vosi yo‘q. P7–P8, real import, staging/performance va restore hali bajarilmagan. Keyingi: P6 remote CI va session saqlash, keyin P7 UX/regression/restore/admin mashqi.
 
