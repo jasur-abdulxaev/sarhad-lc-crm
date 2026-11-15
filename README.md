@@ -6,7 +6,7 @@ O‘quv markazni boshqarish: guruhlar, xonalar, davomat, oylik to‘lov, chegirm
 
 Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish va kelib chiqish](assets/brand/README.md).
 
-**Holat:** 2026-11-15 — ish davom ettirildi. P1/P2 tekshirilgan; P3 haftalik jadval, dars/roster, collision va server sanali davomat lokal tekshirildi (51 PostgreSQL testi va Edge mobil oqimi PASS). Remote CI dalili docs/STATUS.md da. P4 billing lokal qurildi; dalillar docs/STATUS.md da. P5 coin va mukofotlar lokal tekshirildi; dalillar docs/STATUS.md da. P6–P8, production va real import hali bajarilmagan.
+**Holat:** 2026-11-15 — ish davom ettirildi. P1/P2 tekshirilgan; P3 haftalik jadval, dars/roster, collision va server sanali davomat lokal tekshirildi (51 PostgreSQL testi va Edge mobil oqimi PASS). Remote CI dalili docs/STATUS.md da. P4 billing lokal qurildi; dalillar docs/STATUS.md da. P5 coin va mukofotlar lokal tekshirildi; dalillar docs/STATUS.md da. P6 report/payroll lokal tekshirildi; dalillar docs/STATUS.md da. P7–P8, production va real import hali bajarilmagan.
 
 ## O‘qish tartibi
 
@@ -138,3 +138,26 @@ Faqat lokal sun’iy bazada:
 ```
 
 Seed dars yaratmaydi; admin demo sovg‘a yaratib, teacher100coin beradi, admin80coinlik sovg‘a topshirib bekor qiladi. Bu production reward siyosati emas.
+
+## Boshqaruv hisobotlari va maosh (P6)
+
+“Hisobot/maosh” faqat admin/superadmin uchun. Teacher hatto o‘z foizi, maoshi yoki CSVga kira olmaydi. Avval individual foiz kelishuvlarini dars sanalariga mos kiriting; eski foiz overwrite qilinmaydi. Almashtirishda davrni yakunlab, keyingi kundan yangi kelishuv kiriting.
+
+“Maosh hisobini yangilash” billing manbalarini idempotent qayta ishlaydi. Invoicega ajratilgan real tushum eligible asl darslarga bo‘linadi; dars teacher snapshoti va sana foizi qo‘llanadi. Makeup asl teacherda qoladi. Foiz yoki lesson snapshot yetishmasa butun sync rad etiladi; partial payroll chiqmaydi. Yangi manbalar hali qayta ishlanmagan bo‘lsa report ogohlantiradi; payoutdan oldin sync avtomatik bajariladi.
+
+Har sourcega immutable maosh satrlari va before/after/foiz/dars snapshotlari bor. Refund, invoice reprice yoki kelajak foiz almashishi farqi yangi correction satridir; asl ulush/payout o‘zgarmaydi. Avans invoicega keyin ajratilsa o‘sha allocation oyiga kiradi. Pul receipt bilan darhol ajratilgan bo‘lsa received_at oyiga kiradi. Rounding aniq ratsional va largest-remainder usulida; tafsilot D09da.
+
+“Xarajat/maosh to‘lovi” faqat haqiqiy pul chiqqanda. Hisoblangan ulush avtomatik cash xarajat emas. To‘lov hali berilmagan ulushdan oshmaydi; pul haqiqatda qaytsa alohida reversal. Xarajat/payout, payroll journal va report snapshotlar PostgreSQL UPDATE/DELETEdan himoyalangan.
+
+Oy chegaralari Asia/Tashkent `[oy boshi,keyingi oy boshi)`. Live billed invoice oyiga; cash payment/refund/expense/payout haqiqiy sanasiga. Qarz invoice billing_month<=tanlangan oy uchun, shu davrgacha ma’lum adjustment va effective allocation/reversal bilan; avans alohida. Keyin kiritilgan eski sanali hujjatlar live o‘tmish natijasini yangilashi mumkin. Saqlangan nusxalar o‘zgarmaydi; yangi sabab yangi versiya yaratadi. Report bir repeatable-read DB snapshotida yig‘iladi.
+
+CSV aynan shu report bodydan; snapshot CSVsi ham o‘sha saqlangan bodydan. Formula boshlovchi ism/kodlar apostrof bilan himoyalanadi. Bu buxgalteriya sof foydasi deb atalmaydi. Performance profili, staging/restore va real import P7da hali tekshirilmagan.
+
+Faqat lokal sun’iy bazada:
+
+```powershell
+.\scripts\dev.ps1 shell -c "exec(open('scripts/seed_reporting_demo.py', encoding='utf-8').read())"
+.\.venv\Scripts\python.exe scripts/verify_reporting_browser.py
+```
+
+Demo12 dars/2 teacher/200000 real-simulyatsiya receipt yaratadi;30% va50% faqat sun’iy sinov, production kelishuv emas. Oldingi allocation sanalari faqat idempotency dalili bo‘lsa migrationda backfill qilinadi; noma’lum manba sanasi taxmin qilinmaydi va payrollni bloklaydi.

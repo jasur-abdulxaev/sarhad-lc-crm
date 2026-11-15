@@ -76,6 +76,7 @@ class Allocation(models.Model):
     payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name='allocations')
     invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name='allocations')
     amount = models.PositiveBigIntegerField()
+    effective_at = models.DateTimeField(null=True, blank=True)
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
 

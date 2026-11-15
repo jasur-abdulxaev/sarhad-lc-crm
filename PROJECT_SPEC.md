@@ -130,3 +130,7 @@ Productionga o‘tish sharti: RBAC va sana chegarasi testlari, pul/coin concurre
 ## 2026-11-15 — P4 tasdiqlangan aniqliklar
 
 D07 asosida: makeup asli hisoblangan oyda bir marta; muddatli muzlatish sanalaridagi darslar bepul (boshlanish/tugash inclusive); yakuniy proratsiya summasi butun UZS half-up. Admin previewni tekshirib tasdiqlaydi. Chiqarilgan invoice o‘zgarmaydi; freeze/tarif tuzatishi signed adjustment bilan, ortiqcha ajratma avansga qaytariladi. Excused/absent narxni o‘zgartirmaydi. Muzlatish bir enrollment doirasida; guruhdagi o‘rin va tarix saqlanadi. Payrollning ochiq savollari alohida qoladi.
+
+## 2026-11-16 — P6 tasdiqlangan aniqliklar
+
+D08/D09: kechikkan payment ulushi pul tushgan oyga; ajratilmagan avans invoicega ajratilganda ulushga kiradi. Teacher almashishida invoice eligible darslari va har asl dars sanasidagi individual foiz ishlatiladi. Makeupni boshqa teacher o‘tsa ham ulush asl teacherda qoladi. Refund/chegirma farqi tuzatish oyiga yangi manfiy/musbat journal satri, oldingi accrual/payout overwrite emas. Haqiqiy payout cash xarajat; accrualning o‘zi xarajat emas. Oylik snapshotlar versiyalanadi va CSV UI bilan bir xil bodydan olinadi.

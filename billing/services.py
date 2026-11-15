@@ -95,7 +95,7 @@ def receive_payment(*, actor, student_id, amount, method, received_at, key, refe
             raise ValidationError('To‘lov va invoice o‘quvchisi bir xil bo‘lsin.')
         amount_to_allocate = min(amount, invoice_state(invoice)['debt'])
         if amount_to_allocate:
-            Allocation.objects.create(payment=payment, invoice=invoice, amount=amount_to_allocate, actor=actor)
+            Allocation.objects.create(payment=payment, invoice=invoice, amount=amount_to_allocate, actor=actor, effective_at=received_at)
     return finish(actor, 'payment', key, payload, payment)
 
 
@@ -113,7 +113,7 @@ def allocate_credit(*, actor, payment_id, invoice_id, amount, key):
     if (invoice.enrollment.student_id != payment.student_id or amount > available(payment)
             or amount > invoice_state(invoice)['debt']):
         raise ValidationError('O‘quvchi mos emas, bo‘sh to‘lov yoki invoice qarzi yetarli emas.')
-    allocation = Allocation.objects.create(payment=payment, invoice=invoice, amount=amount, actor=actor)
+    allocation = Allocation.objects.create(payment=payment, invoice=invoice, amount=amount, actor=actor, effective_at=timezone.now())
     return finish(actor, 'allocate', key, payload, allocation)
 
 

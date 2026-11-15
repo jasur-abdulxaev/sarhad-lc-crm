@@ -85,3 +85,11 @@ Brauzer: scripts/verify_billing_browser.py terms→450k invoice→200k+250k→50
 ## 2026-11-15 — P5 lokal dalili
 
 C01–C09: dars bo‘lmagan yakshanba kechasi award, expired/future/foreign/blocked scope, duplicate/mismatch key, invalid amount/reason, parallel wallet va stock1, sarflangan award reversalining correction debt ko‘rinishi, cancel stock/coinni bir marta qaytarishi, monthly/group reyting va Tashkent oy chegarasi testlari PASS. Qo‘shimcha: archive category, snapshot price/name, catalog version409, audit rollback, DB ledger UPDATE/DELETE rad, teacher private projection/history/CSRF va management403. Lokal umumiy91 test; assignment midnight test ham PASS. Browser scripts/verify_coins_browser.py bilan teacher mobile award va admin shop zanjiri PASS.
+
+## 2026-11-16 — P6 lokal dalili
+
+P01–P04: individual30%/50%, receipt200kdan60k, ikki teacherga dars bo‘yicha30k+50k; avans allocationdan oldin ulush bermasligi, kechikkan receipt received oyiga, partial refund rounding drift yo‘qligi, payoutdan keyingi manfiy correction debt va keyingi tushum bilan yopilishi PASS. Makeup asl teacherda qolishi PASS. Freeze/reprice o‘zgargan lesson vaznlarini yangi correctionlarda tiklashi va eski PayrollLine saqlanishi PASS.
+
+R01: Tashkent oy chegarasida cash va as-of credit; R02: accrual cash emas/payout haqiqiy xarajat; R03: snapshotv1 saqlanib correctiondan keyin v2; R04: CSV formula injection va UI summary parity PASS. A02/P02 report/payroll/cash/agreements/snapshot/export GET/POST403, xizmat qatlamida teacher deny; CSRF/no-store PASS. Missing rate atomic rollback, DB history UPDATE/DELETE deny, parallel sync/payout duplicate yo‘qligi va coin-award bilan FK-deadlock regressiyasi PASS. Lokal full110 + yakuniy reporting19 PASS (jami111); remote final hali kutilmoqda.
+
+Edge scripts/verify_reporting_browser.py va .local DB reconciliationda200000→30000+50000, actual payout50000→payable0, original/revised report body/CSV mosligi tekshirildi. O01 staging restore va O02 real admin mashqi hali NOT RUN — P7.

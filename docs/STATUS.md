@@ -1,5 +1,14 @@
 # Joriy holat
 
+## 2026-11-16 — P6 lokal tekshirildi
+
+Branch `codex/p6-reporting`, P5 ustida. Monthly report/CSV/versioned snapshot, individual dated SalaryAgreement, idempotent source payroll/position/immutable lines, manual correction, actual expense/payout/reversal yaratildi. D08 va D09 qoidalari foydalanuvchi tomonidan tasdiqlangan. Barcha report/payroll/CSV teacher uchun403; no-store saqlangan.
+
+Lokal umumiy110 test PASS; yakuniy reporting19 test PASS (coin↔payroll FK-deadlock regressiyasi bilan jami111 test mavjud). Lint/drift/deploy checks PASS. Edge individual rates→2-teacher accrual→payout/expense→snapshot/CSV parity→mobile390×844→teacher403 PASS. DB200000→30000+50000, payout50000→payable0 va barcha position/source/reversal/line yig‘indilari mos. Mobil screenshot ko‘rildi. Remote CI va aniq commit/PR yakuniy dalilda.
+
+Chegaralar: report read snapshot, eski sanali keyin kiritilgan yozuvlar live natijani o‘zgartiradi; saved snapshot immutable. Unknown allocation sanasi/foiz/dars asosi bo‘lmasa payroll bloklanadi. Tashqi buxgalteriya yoki production da’vosi yo‘q. P7–P8, real import, staging/performance va restore hali bajarilmagan. Keyingi: P6 remote CI va session saqlash, keyin P7 UX/regression/restore/admin mashqi.
+
+
 ## 2026-11-15 — P5 tekshirildi
 
 Branch `codex/p5-coins`, P4 ustida. CoinWallet+append-only CoinEntry, kategoriyalar, admin reward CRUD/version, award/reversal/adjustment, atomik redeem/cancel, guruh/oy reytingi va safe teacher projectionlar qurildi. Award attendance sanasiga bog‘lanmagan. Student/group/teacher vakolati transaction ichida tekshiriladi; teacher actor lock tartibi P2 group→teacher tartibiga mos.

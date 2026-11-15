@@ -60,3 +60,11 @@ P6 payroll period/refund/teacher ownership savollari hali ochiq. Yuqoridagi D07 
 Foydalanuvchi tasdiqladi: eski oy qarzi keyin to‘lansa ulush pul tushgan oy maoshiga kiradi. Invoicega ajratilmagan avans ulush bermaydi; invoicega ajratilganda ulushga kiradi. Teacher almashgan oyda invoicega ajratilgan tushum eligible darslar soniga bo‘linadi, har darsning teacher snapshoti va shu sanaga tegishli individual foiz ishlatiladi. Refund/chegirma oldin hisoblangan ulushni kamaytirsa farq tuzatish yuz bergan oyga manfiy correction sifatida kiradi. Oldingi accrual yoki payout jim o‘zgartirilmaydi.
 
 Pulning receipt sanasi va allocationning qayd sanasi alohida: dastlab receipt bilan birga ajratilgan pul receipt oyiga; oldindan kelgan avans keyin ajratilsa keyingi allocation oyiga. Reversal asl ulushni bir martalik manfiy satrlar bilan tuzatadi. Payout alohida real cash hodisasi; accrual cash xarajat emas.
+
+## D09 — makeup teacherining maosh ulushi, 2026-11-16
+
+Foydalanuvchi: makeupni boshqa teacher o‘tsa ham ulush asl teacherda qoladi; ularning o‘zaro kelishuvi CRMda avtomatik qayta taqsimlanmaydi. Shuning uchun payroll invoice eligible_ids dagi asl dars teacher snapshoti va asl sana foiziga tayanadi. Makeup yangi ikkinchi billing/payroll manbasi emas.
+
+P6 amaliy hisob: per-allocation qolgan tushum har eligible darsga teng og‘irlikda bo‘linadi; har darsga tegishli teacher foizi qo‘llanadi. Kasrlar aniq Fraction bilan; umumiy ulush half-up, teacherlar orasidagi butun so‘mlik qoldiq largest-remainder va UUID tartibida deterministik tarqatiladi. Bu yig‘indi tushumdan oshib ketishini va partial refundlarda rounding driftni oldini oladi.
+
+Invoice reprice eligible darslarni o‘zgartirsa, payroll eski satrlarni saqlab yangi taqsimotgacha farqlarni tuzatish oyiga yozadi. Kelishuv foizi immutable; davri faqat bugungi/kelajak sanaga qisqartiriladi, keyingi foiz yangi kelishuvda. Foiz yetishmasa payroll butun transactionni rad etadi. Maosh to‘lovi berilmagan hisobdan oshmaydi; keyingi refund manfiy qoldiq bersa kelajak ulush bilan yopiladi.

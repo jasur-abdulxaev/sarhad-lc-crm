@@ -116,3 +116,12 @@
 - Kod9a6ae259c0db83651719dd2586aa78c5b6e1e5e9 remote SHA bilan teng. PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/5 ochiq/baseP4.
 - GitHub CI43749354768 completed/success; yakuniy92 test, lint/migration/deploy checks PASS. Docker vaqtincha to‘xtaganidan keyin volume saqlanib qayta ishga tushirildi; assignment-midnight regression lokal PASS.
 - P5 qabul mezonlari tekshirildi. Foydalanuvchi P6 qoidalarini D08 bo‘yicha tasdiqladi; keyingi P6 report/payroll.
+
+## 2026-11-16 — P6 hisobot va maosh
+
+- Natija: oylik report/CSV/snapshot versiyalari, individual foizlar, manbali payroll ledger/position, actual xarajat/payout/reversal va immutable DB himoyasi yaratildi.
+- Sabab: foydalanuvchi keyingi bosqichni so‘radi; D08 davr/credit/refund/teacher split va D09 makeup asl teacherda qolishini tasdiqladi.
+- Commit/PR: hozir lokal P6; aniq SHA/PR yakunda. P5 kod9a6ae25 va checkpoint2420a55/PR#5 saqlangan.
+- Tekshiruv:110 umumiy PostgreSQL testi PASS; yakuniy reporting19 test PASS, yangi parallel coin-award/payroll FK-lock regressiyasi bilan jami111. Lint/drift/deploy checks PASS. Edge rates→accrual→payout/expense→snapshot/CSV→mobile→teacher403 PASS. DB source/position/line/reversal hamda cash reconciliation PASS.
+- To‘siq: P6 lokal blocker yo‘q; remote CI kutilmoqda. P7/P8, staging/performance/restore/real import/production bajarilmagan.
+- Keyingi: remote CI, GitHub/Obsidian/Notion session, keyin P7.

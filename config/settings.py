@@ -11,7 +11,7 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 INSTALLED_APPS = [
     'django.contrib.auth', 'django.contrib.contenttypes', 'django.contrib.sessions',
-    'django.contrib.messages', 'django.contrib.staticfiles', 'django.contrib.postgres', 'accounts', 'academics', 'billing', 'gamification',
+    'django.contrib.messages', 'django.contrib.staticfiles', 'django.contrib.postgres', 'accounts', 'academics', 'billing', 'gamification', 'reporting',
 ]
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

@@ -1,0 +1,244 @@
+from collections import defaultdict
+from decimal import Decimal
+from fractions import Fraction
+from uuid import uuid5
+
+from django.core.exceptions import ValidationError
+from django.db import connection, transaction
+from django.db.models import Max, Q, Sum
+from django.utils import timezone
+
+from accounts.models import User
+from academics.lessons import tashkent_today
+from academics.models import AuditEvent, LessonSession, Student
+from academics.services import _actor, _version
+from billing import services as billing
+from billing.models import Allocation, AllocationReversal, InvoiceAdjustment
+from .models import CashEntry, PayrollLine, PayrollPosition, PayrollSource, SalaryAgreement
+
+
+def lock_reporting(actor):
+    actor = _actor(actor)
+    with connection.cursor() as cursor:
+        cursor.execute('SELECT pg_advisory_xact_lock(73420601)')
+    return actor
+
+
+@transaction.atomic
+def create_agreement(*, actor, teacher_id, percentage, start_date, end_date, reason, key):
+    actor = lock_reporting(actor)
+    payload = dict(teacher_id=str(teacher_id), percentage=str(percentage), start_date=start_date, end_date=end_date, reason=reason)
+    key, result = billing.request_result(actor, 'salary-agreement', key, payload, SalaryAgreement)
+    if result:
+        return result
+    if not User.objects.filter(pk=teacher_id, role='TEACHER').exists() or not reason.strip():
+        raise ValidationError('Teacher va sabab kerak.')
+    agreement = SalaryAgreement(teacher_id=teacher_id, percentage=percentage, start_date=start_date,
+        end_date=end_date, actor=actor, reason=reason)
+    agreement.full_clean()
+    agreement.save()
+    return billing.finish(actor, 'salary-agreement', key, payload, agreement, reason)
+
+
+@transaction.atomic
+def close_agreement(*, actor, agreement_id, end_date, expected_version, reason, key):
+    actor = lock_reporting(actor)
+    payload = dict(agreement_id=str(agreement_id), end_date=end_date, expected_version=expected_version, reason=reason)
+    key, result = billing.request_result(actor, 'salary-close', key, payload, SalaryAgreement)
+    if result:
+        return result
+    agreement = SalaryAgreement.objects.get(pk=agreement_id)
+    _version(agreement, expected_version)
+    before = {'end_date': str(agreement.end_date) if agreement.end_date else None, 'version': agreement.version}
+    if (not reason.strip() or end_date < tashkent_today() or end_date < agreement.start_date
+            or (agreement.end_date and end_date > agreement.end_date)):
+        raise ValidationError('Sabab va bugungi/kelajakdagi to‘g‘ri yakun sanasi kerak. Foiz va tarix o‘zgarmaydi.')
+    agreement.end_date = end_date
+    agreement.version += 1
+    agreement.full_clean()
+    agreement.save(update_fields=['end_date', 'version', 'updated_at'])
+    return billing.finish(actor, 'salary-close', key, payload, agreement, reason,
+        changes={'before': before, 'after': {'end_date': str(end_date), 'version': agreement.version}})
+
+
+def weights_for(calculation):
+    ids = calculation.get('eligible_ids')
+    if ids is None:
+        raise ValidationError('Invoice dars snapshoti yo‘q; payrollni qo‘lda tekshirish kerak.')
+    lessons = {str(row.pk): row for row in LessonSession.objects.filter(pk__in=ids).select_related('teacher')}
+    if len(lessons) != len(ids):
+        raise ValidationError('Payroll dars tarixi to‘liq emas.')
+    result = []
+    for lesson_id in ids:
+        lesson = lessons[lesson_id]
+        agreement = SalaryAgreement.objects.filter(teacher_id=lesson.teacher_id, start_date__lte=lesson.local_date).filter(
+            Q(end_date__isnull=True) | Q(end_date__gte=lesson.local_date)).first()
+        if agreement is None:
+            name = lesson.teacher.get_full_name() or lesson.teacher.username
+            raise ValidationError(f'{lesson.local_date} sanasi uchun {name} foizi kiritilmagan.')
+        result.append({'lesson': lesson_id, 'teacher': str(lesson.teacher_id), 'rate': str(agreement.percentage),
+            'agreement': str(agreement.pk)})
+    return result
+
+
+def shares_for(base, weights):
+    if not base:
+        return {}
+    if not weights:
+        raise ValidationError('Ajratilgan tushum bor, lekin pullik dars snapshoti yo‘q.')
+    raw = defaultdict(Fraction)
+    for weight in weights:
+        raw[weight['teacher']] += Fraction(base) * Fraction(Decimal(weight['rate'])) / (100 * len(weights))
+    shares = {teacher: value.numerator // value.denominator for teacher, value in raw.items()}
+    exact = sum(raw.values(), Fraction())
+    target = (2 * exact.numerator + exact.denominator) // (2 * exact.denominator)
+    for teacher in sorted(raw, key=lambda teacher: (-(raw[teacher] - shares[teacher]), teacher))[:target - sum(shares.values())]:
+        shares[teacher] += 1
+    return {teacher: value for teacher, value in shares.items() if value}
+
+
+def set_position(source, position, remaining, weights):
+    target = shares_for(remaining, weights)
+    for teacher in sorted(set(position.shares) | set(target)):
+        delta = target.get(teacher, 0) - position.shares.get(teacher, 0)
+        if delta:
+            PayrollLine.objects.create(source=source, allocation_id=position.allocation_id, teacher_id=teacher, amount=delta)
+    position.remaining, position.weights, position.shares = remaining, weights, target
+    position.save()
+
+
+def sync_locked(actor):
+    # Existing billing writers also lock Student. Stable order and cutoff keep
+    # multi-query event collection consistent while new writes wait.
+    list(Student.objects.select_for_update().order_by('pk').values_list('pk', flat=True))
+    cutoff = timezone.now()
+    events = []
+    for allocation in Allocation.objects.select_related('invoice').filter(created_at__lte=cutoff):
+        events.append((allocation.created_at, 0, 'allocation', allocation.pk, allocation))
+    for reversal in AllocationReversal.objects.select_related('refund', 'adjustment').filter(created_at__lte=cutoff):
+        events.append((reversal.created_at, 1, 'reversal', reversal.pk, reversal))
+    for adjustment in InvoiceAdjustment.objects.filter(created_at__lte=cutoff).exclude(calculation={}):
+        last = adjustment.reversals.aggregate(value=Max('created_at'))['value']
+        events.append((last or adjustment.created_at, 2, 'reprice', adjustment.pk, adjustment))
+    for agreement in SalaryAgreement.objects.filter(created_at__lte=cutoff):
+        events.append((agreement.updated_at, 3, 'policy', uuid5(agreement.pk, str(agreement.version)), agreement))
+    count = 0
+    for _, _, kind, source_id, obj in sorted(events, key=lambda item: (item[0], item[1], str(item[3]))):
+        if PayrollSource.objects.filter(kind=kind, source_id=source_id).exists():
+            continue
+        if kind == 'allocation' and obj.effective_at is None:
+            raise ValidationError('Allocation sanasining tasdiqlangan manbasi yo‘q; importni tekshiring.')
+        effective = obj.effective_at if kind == 'allocation' else (
+            obj.refund.paid_at if kind == 'reversal' and obj.refund_id else obj.created_at)
+        if kind == 'policy':
+            effective = obj.updated_at
+        updates = []
+        if kind == 'allocation':
+            calculation = obj.invoice.calculation
+            amendment = obj.invoice.adjustments.filter(created_at__lt=obj.created_at).exclude(calculation={}).order_by('-created_at').first()
+            if amendment:
+                calculation = amendment.calculation
+            weights = weights_for(calculation)
+            position = PayrollPosition(allocation=obj, remaining=0, weights=[], shares={})
+            updates.append((position, obj.amount, weights))
+        elif kind == 'reversal':
+            position = PayrollPosition.objects.get(allocation_id=obj.allocation_id)
+            if position.remaining < obj.amount:
+                raise ValidationError('Payroll allocation qoldig‘i manbaga mos emas.')
+            updates.append((position, position.remaining - obj.amount, position.weights))
+        elif kind == 'reprice':
+            for position in PayrollPosition.objects.filter(allocation__invoice_id=obj.invoice_id):
+                updates.append((position, position.remaining, weights_for(obj.calculation)))
+        elif kind == 'policy':
+            for position in PayrollPosition.objects.filter(remaining__gt=0):
+                weights = weights_for({'eligible_ids': [weight['lesson'] for weight in position.weights]})
+                updates.append((position, position.remaining, weights))
+        details = [{'allocation': str(position.allocation_id), 'before': position.shares,
+            'after': shares_for(remaining, weights), 'remaining': remaining, 'weights': weights}
+            for position, remaining, weights in updates]
+        source = PayrollSource.objects.create(kind=kind, source_id=source_id, effective_at=effective,
+            actor=actor, reason='Manba bo‘yicha payroll hisoblash', details={'positions': details})
+        for position, remaining, weights in updates:
+            set_position(source, position, remaining, weights)
+        count += 1
+    AuditEvent.objects.create(actor=actor, action='payroll.sync', entity='payrollsource',
+        entity_id=actor.pk, changes={'new_sources': count})
+    return count
+
+
+@transaction.atomic
+def sync_payroll(*, actor):
+    return sync_locked(lock_reporting(actor))
+
+
+def pending_sources():
+    done = set(PayrollSource.objects.values_list('kind', 'source_id'))
+    ids = [('allocation', pk) for pk in Allocation.objects.values_list('pk', flat=True)]
+    ids += [('reversal', pk) for pk in AllocationReversal.objects.values_list('pk', flat=True)]
+    ids += [('reprice', pk) for pk in InvoiceAdjustment.objects.exclude(calculation={}).values_list('pk', flat=True)]
+    ids += [('policy', uuid5(obj.pk, str(obj.version))) for obj in SalaryAgreement.objects.all()]
+    return sum(item not in done for item in ids)
+
+
+@transaction.atomic
+def manual_correction(*, actor, teacher_id, amount, reason, key):
+    actor = lock_reporting(actor)
+    payload = dict(teacher_id=str(teacher_id), amount=amount, reason=reason)
+    key, result = billing.request_result(actor, 'payroll-correction', key, payload, PayrollSource)
+    if result:
+        return result
+    billing.whole(amount, signed=True)
+    if not reason.strip() or len(reason) > 300 or not User.objects.filter(pk=teacher_id, role='TEACHER').exists():
+        raise ValidationError('Teacher va sabab kerak.')
+    source = PayrollSource.objects.create(kind='manual', source_id=uuid5(actor.pk, str(key)), effective_at=timezone.now(),
+        actor=actor, reason=reason, details={'teacher': str(teacher_id), 'amount': amount})
+    PayrollLine.objects.create(source=source, teacher_id=teacher_id, amount=amount)
+    return billing.finish(actor, 'payroll-correction', key, payload, source, reason)
+
+
+def payable(teacher_id, at):
+    accrual = PayrollLine.objects.filter(teacher_id=teacher_id, source__effective_at__lte=at).aggregate(value=Sum('amount'))['value'] or 0
+    paid = CashEntry.objects.filter(kind='payout', teacher_id=teacher_id, paid_at__lte=at).aggregate(value=Sum('amount'))['value'] or 0
+    return accrual - paid
+
+
+@transaction.atomic
+def record_cash(*, actor, kind, amount, paid_at, category, reason, key, teacher_id=None):
+    actor = lock_reporting(actor)
+    payload = dict(kind=kind, amount=amount, paid_at=paid_at, category=category, reason=reason,
+        teacher_id=str(teacher_id) if teacher_id else None)
+    key, result = billing.request_result(actor, 'cash-entry', key, payload, CashEntry)
+    if result:
+        return result
+    billing.whole(amount)
+    billing.instant(paid_at)
+    if not reason.strip() or len(reason) > 300 or not category.strip() or len(category) > 100:
+        raise ValidationError('Kategoriya va sabab kerak.')
+    if kind not in ('expense', 'payout') or (kind == 'expense' and teacher_id):
+        raise ValidationError('Xarajat turi noto‘g‘ri.')
+    if kind == 'payout':
+        if not User.objects.filter(pk=teacher_id, role='TEACHER').exists():
+            raise ValidationError('Teacher kerak.')
+        sync_locked(actor)
+        if amount > payable(teacher_id, paid_at):
+            raise ValidationError('Hisoblangan, hali to‘lanmagan maosh yetarli emas.')
+    entry = CashEntry.objects.create(kind=kind, teacher_id=teacher_id, amount=amount, paid_at=paid_at,
+        category=category, reason=reason, actor=actor)
+    return billing.finish(actor, 'cash-entry', key, payload, entry, reason)
+
+
+@transaction.atomic
+def reverse_cash(*, actor, entry_id, paid_at, reason, key):
+    actor = lock_reporting(actor)
+    payload = dict(entry_id=str(entry_id), paid_at=paid_at, reason=reason)
+    key, result = billing.request_result(actor, 'cash-reversal', key, payload, CashEntry)
+    if result:
+        return result
+    billing.instant(paid_at)
+    original = CashEntry.objects.get(pk=entry_id)
+    if (original.amount <= 0 or paid_at < original.paid_at or not reason.strip() or len(reason) > 300
+            or CashEntry.objects.filter(reversal_of=original).exists()):
+        raise ValidationError('Faqat qaytarilmagan chiqimni sabab bilan, asl sanadan keyin qaytarish mumkin.')
+    entry = CashEntry.objects.create(kind=original.kind, teacher_id=original.teacher_id,
+        amount=-original.amount, category=original.category, paid_at=paid_at, reason=reason, actor=actor, reversal_of=original)
+    return billing.finish(actor, 'cash-reversal', key, payload, entry, reason)

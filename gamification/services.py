@@ -70,7 +70,9 @@ def award(*, actor, group_id, student_id, amount, reason, key, category_id=None)
         group = Group.objects.select_for_update().filter(pk=group_id).first()
         if group is None:
             raise Http404
-        actor = User.objects.select_for_update().get(pk=actor.pk)
+        # Keep role/active updates blocked while allowing FK references from
+        # concurrent payroll journals (FOR KEY SHARE).
+        actor = User.objects.select_for_update(no_key=True).get(pk=actor.pk)
     else:
         actor = _actor(actor)
         group = Group.objects.select_for_update().get(pk=group_id)
