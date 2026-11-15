@@ -79,3 +79,9 @@
 - Tekshiruv: 51 PostgreSQL testi, migration drift va lint PASS; Edge admin create → teacher mobile save → admin readback → private projection/403 → weekly schedule PASS. Screenshotlar ko‘rildi; lokal 0002/0003 migration bajarildi. Remote CI kutilmoqda.
 - To‘siq: P3 lokal blocker yo‘q; P4 rounding/pause/makeup billing va payroll chekka qoidalari ochiq. Production/real import yo‘q.
 - Keyingi qadam: remote PR/CI dalili; P4 hisob siyosati va invoice/payment/refund.
+
+### P3 GitHub dalili
+
+- Kod `dee1e210133215c10fa20d93d3bb8949a6926acf` remote SHA bilan teng. PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/3 ochiq, base codex/p2-academics; merge qilinmagan.
+- GitHub Actions run43687779271 completed/success; PostgreSQL test, lint, migration va production configuration tekshiruvlari o‘tdi. Lokal51 test va Edge oqimi dalili yuqorida. 12 asosiy Markdown fayldagi lokal havolalar PASS, broken=0.
+- P3 qabul mezonlari shu scope uchun tekshirildi. Keyingi P4; barcha CRM yoki production tugadi deb belgilanmaydi.

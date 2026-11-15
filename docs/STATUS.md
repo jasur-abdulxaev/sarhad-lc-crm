@@ -1,12 +1,12 @@
 # Joriy holat
 
-## 2026-11-15 — P3 lokal tekshirildi
+## 2026-11-15 — P3 tekshirildi
 
 Foydalanuvchi “davom et” deb pauzani bekor qildi. Branch `codex/p3-attendance`, P2 ustida. Haftalik jadval, atomik materializatsiya, dars/teacher/xona snapshoti, session roster, collision serialization, kelajak jadval replacement, cancel/makeup va attendance audit/version yaratildi. Teacher uchun alohida minimal values projection; server Asia/Tashkent sanasi transactionda tekshiriladi.
 
-Tekshiruv: 51 PostgreSQL testi PASS (13 yangi P3 testi, parallel bo‘sh slot, midnight, scope, rollback va jadval tarixi bilan); migration drift/lint PASS. Edge admin dars → teacher mobile save → admin readback → privacy/403 → haftalik jadval PASS. 390×844 va desktop screenshotlar ko‘rildi. Remote CI hali kutilmoqda; commit/PR yakuniy dalilda.
+Tekshiruv: 51 PostgreSQL testi PASS (13 yangi P3 testi, parallel bo‘sh slot, midnight, scope, rollback va jadval tarixi bilan); migration drift/lint PASS. Edge admin dars → teacher mobile save → admin readback → privacy/403 → haftalik jadval PASS. 390×844 va desktop screenshotlar ko‘rildi. Remote CI43687779271 completed/success; kod `dee1e210133215c10fa20d93d3bb8949a6926acf`. PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/3 ochiq, base P2; merge qilinmagan. Lokal/remote SHA tengligi tekshirildi.
 
-Chegara: bir haftalik qoida bitta weekday; ko‘p kun uchun alohida qoidalar. Materializatsiya cheklangan aniq sana oralig‘ida, background generator yo‘q. P4–P8, real import va production bajarilmagan. Keyingi gate: P3 remote CI, keyin P4 proratsiya rounding/pause va oylararo makeup billing qarorlari.
+Chegara: bir haftalik qoida bitta weekday; ko‘p kun uchun alohida qoidalar. Materializatsiya cheklangan aniq sana oralig‘ida, background generator yo‘q. P4–P8, real import va production bajarilmagan. Keyingi gate: P4 proratsiya rounding/pause va oylararo makeup billing qarorlari.
 
 Quyidagi pauza va oldingi holatlar tarixiy.
 
