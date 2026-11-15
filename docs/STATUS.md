@@ -1,5 +1,14 @@
 # Joriy holat
 
+## 2026-11-15 — P5 lokal tekshirildi
+
+Branch `codex/p5-coins`, P4 ustida. CoinWallet+append-only CoinEntry, kategoriyalar, admin reward CRUD/version, award/reversal/adjustment, atomik redeem/cancel, guruh/oy reytingi va safe teacher projectionlar qurildi. Award attendance sanasiga bog‘lanmagan. Student/group/teacher vakolati transaction ichida tekshiriladi; teacher actor lock tartibi P2 group→teacher tartibiga mos.
+
+Lokal91 umumiy test PASS; qo‘shimcha assignment-midnight lock regressiyasi PASS (jami92 test mavjud). Lint/migration drift PASS. Edge admin katalog→teacher no-lesson/mobile award→admin redeem/cancel→teacher readback/privacy/403 PASS;390×844 screenshot ko‘rildi. Remote CI va haqiqiy commit/PR yakuniy dalilda.
+
+Chegaralar: kategoriyalar/miqdorlar admin tomonidan kiritiladi; default production siyosati yo‘q. Texnik60 award/minut va1 milliard/request, kunlik amount cap yo‘q. Manfiy correction debt teacherga berilmaydi. Keyingi P6 report/CSV/xarajat va payroll; payroll period/refund/credit/teacher ownership qoidalari foydalanuvchi tomonidan tasdiqlandi (D08). Production/real import yo‘q.
+
+
 ## 2026-11-15 — P4 tekshirildi
 
 Branch `codex/p4-billing`, P3 ustida. Tarif/chegirma davrlari, invoice preview/confirm/fingerprint, dars proratsiyasi, inclusive muzlatish, invoice adjustment, payment/allocation/avans/refund va DB append-only himoyasi yaratildi. Teacher barcha billing ekran/POSTlardan403 oladi. No-store middleware saqlangan.

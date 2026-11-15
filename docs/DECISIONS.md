@@ -54,3 +54,9 @@ Yaxlitlash: yakuniy proratsiya summasi eng yaqin butun so‘mga half-up (0,5 dan
 Amaliy tanlovlar: bitta davrga bitta faol tarif/chegirma; ikki tur qo‘shilmaydi. Qat’iy chegirma proratsiya grossidan katta bo‘lsa, admin siyosatni to‘g‘rilamaguncha invoice rad etiladi. Tariflar oy chegaralarida; replacement eski siyosatni o‘chirmaydi. Muzlatish enrollmentga tegishli, boshqa guruhlarga avtomatik ta’sir qilmaydi. Mavjud invoicega freeze/tarif o‘zgarishi jim yozilmaydi: admin qayta hisob previewidan signed adjustmentni tasdiqlaydi. Ortiqcha ajratma ledger reversal bilan avansga aylanadi; real pul chiqishi faqat alohida refundda. Refund avval avansdan, keyin oxirgi ajratmalardan yechiladi.
 
 P6 payroll period/refund/teacher ownership savollari hali ochiq. Yuqoridagi D07 billing siyosati payroll javobi emas.
+
+## D08 — P6 payroll davrlari, 2026-11-15
+
+Foydalanuvchi tasdiqladi: eski oy qarzi keyin to‘lansa ulush pul tushgan oy maoshiga kiradi. Invoicega ajratilmagan avans ulush bermaydi; invoicega ajratilganda ulushga kiradi. Teacher almashgan oyda invoicega ajratilgan tushum eligible darslar soniga bo‘linadi, har darsning teacher snapshoti va shu sanaga tegishli individual foiz ishlatiladi. Refund/chegirma oldin hisoblangan ulushni kamaytirsa farq tuzatish yuz bergan oyga manfiy correction sifatida kiradi. Oldingi accrual yoki payout jim o‘zgartirilmaydi.
+
+Pulning receipt sanasi va allocationning qayd sanasi alohida: dastlab receipt bilan birga ajratilgan pul receipt oyiga; oldindan kelgan avans keyin ajratilsa keyingi allocation oyiga. Reversal asl ulushni bir martalik manfiy satrlar bilan tuzatadi. Payout alohida real cash hodisasi; accrual cash xarajat emas.

@@ -101,3 +101,12 @@
 - GitHub CI43689115052 completed/success: yakuniy73 test, lint/migration/deploy checks PASS. So‘nggi reprice snapshot bilan Edge E2E qayta PASS. 12 asosiy Markdown lokal havolalari PASS.
 - Haqiqiy lokal demo DB reconciliation: receipts450000 − refunds50000 = allocated225000 + credit175000; asl invoice450000/12dars va tuzatishdagi225000/6dars snapshoti saqlangan. Real mijoz ma’lumoti yo‘q.
 - P4 qabul mezonlari tekshirildi. Keyingi P5 coin/mukofotlar; P6 payroll savollari hali ochiq.
+
+## 2026-11-15 — P5 coin va mukofotlar
+
+- Natija: coin hamyoni/append-only ledger, kategoriyalar, reward katalogi, award/reversal/adjustment, snapshotli redeem/cancel va guruh/oy reytingi yaratildi. Teacher safe projection va admin-only correction debt saqlanadi.
+- Sabab: foydalanuvchi “go”, so‘ng “davom et keyingi qadam” bilan P5ni yakunlab keyingi bosqichga o‘tishni so‘radi.
+- Commit/PR: hozir lokal; aniq SHA/PR yakunda.
+- Tekshiruv:91 umumiy PostgreSQL testi PASS; qo‘shimcha midnight assignment testi PASS. Lint/drift PASS. Edge admin catalog→teacher mobile/no-lesson award→redeem/cancel→readback/privacy/403 PASS. Mobil screenshot ko‘rildi. Remote CI hali yo‘q.
+- To‘siqlar: P5 lokal blocker yo‘q. P6 payrollning eski qarz/avans/refund/teacher almashishi qoidalari D08da tasdiqlandi; real import/production yo‘q.
+- Keyingi: P5 remoteCI/qaydlar; keyin P6.

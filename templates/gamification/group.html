@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}<a href="{% url 'coins:index' %}">← Coin</a><h1>{{ group.name }} · Coin</h1>
+<h2>O‘quvchilar hamyoni</h2>{% for row in students %}<p>{{ row.full_name }} ({{ row.internal_code }}) · {{ row.coin_balance }} coin{% if management %} · <a href="{% url 'coins:adjust' row.id %}">Tuzatish</a>{% endif %}</p>{% empty %}<p>Faol o‘quvchi yo‘q.</p>{% endfor %}
+<section class="card form-card"><h2>Coin berish</h2><p>Dars bo‘lmagan kuni ham berish mumkin. Sabab va miqdorni tekshiring.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button>Coin berish</button></form></section>
+<h2>Joriy oy reytingi</h2><p>Shu guruhdagi awardlar va ularning reversallari. Sovg‘aga sarflash o‘rinni pasaytirmaydi.</p>{% for row in ranking %}<p>{{ row.rank }}. {{ row.wallet__student__full_name }} · {{ row.score }} coin</p>{% empty %}<p>Bu oy award yo‘q.</p>{% endfor %}{% endblock %}

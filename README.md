@@ -6,7 +6,7 @@ O‘quv markazni boshqarish: guruhlar, xonalar, davomat, oylik to‘lov, chegirm
 
 Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish va kelib chiqish](assets/brand/README.md).
 
-**Holat:** 2026-11-15 — ish davom ettirildi. P1/P2 tekshirilgan; P3 haftalik jadval, dars/roster, collision va server sanali davomat lokal tekshirildi (51 PostgreSQL testi va Edge mobil oqimi PASS). Remote CI dalili docs/STATUS.md da. P4 billing lokal qurildi; dalillar docs/STATUS.md da. P5–P8, production va real import hali bajarilmagan.
+**Holat:** 2026-11-15 — ish davom ettirildi. P1/P2 tekshirilgan; P3 haftalik jadval, dars/roster, collision va server sanali davomat lokal tekshirildi (51 PostgreSQL testi va Edge mobil oqimi PASS). Remote CI dalili docs/STATUS.md da. P4 billing lokal qurildi; dalillar docs/STATUS.md da. P5 coin va mukofotlar lokal tekshirildi; dalillar docs/STATUS.md da. P6–P8, production va real import hali bajarilmagan.
 
 ## O‘qish tartibi
 
@@ -119,3 +119,22 @@ Faqat lokal sun’iy demo bazada:
 ```
 
 Seed12 ta sun’iy tarixiy dars yaratadi; haqiqiy import emas. Demo secretlari ignored lokal faylda qoladi.
+
+## Coin va mukofotlar (P5)
+
+“Coin va mukofotlar” → guruh → faol o‘quvchi → musbat butun coin va sabab. Dars, davomat oynasi, tuition qarzi yoki muzlatish bu amal uchun talab emas; teacherning joriy assignmenti, enrollment va student faol bo‘lsin. Award vaqti serverdan; mijoz sanasi yo‘q. Bir kalit qayta yuborilsa bitta yozuv, o‘zgargan payload409.
+
+Sabab kategoriyalari va tavsiya miqdorini admin yaratadi; avtomatik default reward siyosati yo‘q. Kategoriyasiz ham sababli award mumkin. Texnik himoya: bir so‘rovda1–1 milliard coin, teacherda60 yangi award/minut; kunlik coin summasi cheklanmagan. Eng katta10 award boshqaruvda tekshirish signali sifatida ko‘rinadi, yashirin blok emas.
+
+Admin sovg‘a narxi/qoldig‘ini kiritadi; haqiqatan topshirganda coin va stock bir transactionda kamayadi. Narx va nom snapshoti saqlanadi. Bekor qilish coin va stockni aynan bir marta qaytaradi. Award reversal ham append-only: sarflangan awarddan tuzatish qarzi hosil bo‘lsa, faqat boshqaruv raw manfiy balansni ko‘radi. Teacher balansda0 ko‘radi va keyingi awardni bera oladi; yangi redemption balans yetmaguncha rad etiladi.
+
+Reyting: joriy Toshkent oyida guruhdagi earn minus o‘sha earnning reversali; redeem/admin adjustment kirmaydi. Teng score bir xil o‘rin (1,1,3). Teacher faqat joriy doirasidagi faol o‘quvchilarni va o‘z award tarixini ko‘radi; maxfiy profil va pul maydonlari projectionga kirmaydi. Coin ledger va redemptionlar DBda UPDATE/DELETEdan himoyalangan.
+
+Faqat lokal sun’iy bazada:
+
+```powershell
+.\scripts\dev.ps1 shell -c "exec(open('scripts/seed_coins_demo.py', encoding='utf-8').read())"
+.\.venv\Scripts\python.exe scripts/verify_coins_browser.py
+```
+
+Seed dars yaratmaydi; admin demo sovg‘a yaratib, teacher100coin beradi, admin80coinlik sovg‘a topshirib bekor qiladi. Bu production reward siyosati emas.
