@@ -110,3 +110,9 @@
 - Tekshiruv:91 umumiy PostgreSQL testi PASS; qo‘shimcha midnight assignment testi PASS. Lint/drift PASS. Edge admin catalog→teacher mobile/no-lesson award→redeem/cancel→readback/privacy/403 PASS. Mobil screenshot ko‘rildi. Remote CI hali yo‘q.
 - To‘siqlar: P5 lokal blocker yo‘q. P6 payrollning eski qarz/avans/refund/teacher almashishi qoidalari D08da tasdiqlandi; real import/production yo‘q.
 - Keyingi: P5 remoteCI/qaydlar; keyin P6.
+
+### P5 GitHub dalili
+
+- Kod9a6ae259c0db83651719dd2586aa78c5b6e1e5e9 remote SHA bilan teng. PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/5 ochiq/baseP4.
+- GitHub CI43749354768 completed/success; yakuniy92 test, lint/migration/deploy checks PASS. Docker vaqtincha to‘xtaganidan keyin volume saqlanib qayta ishga tushirildi; assignment-midnight regression lokal PASS.
+- P5 qabul mezonlari tekshirildi. Foydalanuvchi P6 qoidalarini D08 bo‘yicha tasdiqladi; keyingi P6 report/payroll.

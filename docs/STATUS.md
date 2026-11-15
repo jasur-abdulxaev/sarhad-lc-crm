@@ -1,10 +1,10 @@
 # Joriy holat
 
-## 2026-11-15 — P5 lokal tekshirildi
+## 2026-11-15 — P5 tekshirildi
 
 Branch `codex/p5-coins`, P4 ustida. CoinWallet+append-only CoinEntry, kategoriyalar, admin reward CRUD/version, award/reversal/adjustment, atomik redeem/cancel, guruh/oy reytingi va safe teacher projectionlar qurildi. Award attendance sanasiga bog‘lanmagan. Student/group/teacher vakolati transaction ichida tekshiriladi; teacher actor lock tartibi P2 group→teacher tartibiga mos.
 
-Lokal91 umumiy test PASS; qo‘shimcha assignment-midnight lock regressiyasi PASS (jami92 test mavjud). Lint/migration drift PASS. Edge admin katalog→teacher no-lesson/mobile award→admin redeem/cancel→teacher readback/privacy/403 PASS;390×844 screenshot ko‘rildi. Remote CI va haqiqiy commit/PR yakuniy dalilda.
+Lokal91 umumiy test PASS; qo‘shimcha assignment-midnight lock regressiyasi PASS (jami92 test mavjud). Lint/migration drift PASS. Edge admin katalog→teacher no-lesson/mobile award→admin redeem/cancel→teacher readback/privacy/403 PASS;390×844 screenshot ko‘rildi. Kod `9a6ae259c0db83651719dd2586aa78c5b6e1e5e9`, remote SHA teng. GitHub CI43749354768 completed/success; yakuniy92 test PASS. PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/5 ochiq, base P4; merge qilinmagan.
 
 Chegaralar: kategoriyalar/miqdorlar admin tomonidan kiritiladi; default production siyosati yo‘q. Texnik60 award/minut va1 milliard/request, kunlik amount cap yo‘q. Manfiy correction debt teacherga berilmaydi. Keyingi P6 report/CSV/xarajat va payroll; payroll period/refund/credit/teacher ownership qoidalari foydalanuvchi tomonidan tasdiqlandi (D08). Production/real import yo‘q.
 
