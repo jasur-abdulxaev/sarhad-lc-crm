@@ -94,3 +94,10 @@
 - Tekshiruv: umumiy71 test PASS, oxirgi2 regressiya bilan billing22 test PASS; migration drift/lint PASS. Edge to‘lov/refund/freeze/reprice/mobile/privacy oqimi PASS; yangi calculation snapshotdan keyin qayta E2E ham PASS; deploy settings PASS. Remote CI hali yo‘q.
 - To‘siq: P4 lokal blocker yo‘q; P6 payroll period/refund/credit/teacher almashishi ochiq. Production/real import yo‘q.
 - Keyingi: P4 remote CI dalili, so‘ng P5 coin ledger va mukofotlar.
+
+### P4 yakuniy dalil
+
+- Kod `1f7c1173c7ff647b7535ce8f0365635a84542610` remote SHA bilan teng. PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/4 ochiq, base codex/p3-attendance; merge qilinmagan.
+- GitHub CI43689115052 completed/success: yakuniy73 test, lint/migration/deploy checks PASS. So‘nggi reprice snapshot bilan Edge E2E qayta PASS. 12 asosiy Markdown lokal havolalari PASS.
+- Haqiqiy lokal demo DB reconciliation: receipts450000 − refunds50000 = allocated225000 + credit175000; asl invoice450000/12dars va tuzatishdagi225000/6dars snapshoti saqlangan. Real mijoz ma’lumoti yo‘q.
+- P4 qabul mezonlari tekshirildi. Keyingi P5 coin/mukofotlar; P6 payroll savollari hali ochiq.

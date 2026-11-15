@@ -1,10 +1,10 @@
 # Joriy holat
 
-## 2026-11-15 — P4 lokal tekshirildi
+## 2026-11-15 — P4 tekshirildi
 
 Branch `codex/p4-billing`, P3 ustida. Tarif/chegirma davrlari, invoice preview/confirm/fingerprint, dars proratsiyasi, inclusive muzlatish, invoice adjustment, payment/allocation/avans/refund va DB append-only himoyasi yaratildi. Teacher barcha billing ekran/POSTlardan403 oladi. No-store middleware saqlangan.
 
-Lokal umumiy71 test PASS; oxirgi2 xavfsizlik/davomat regressiyasi bilan billing22 test PASS (jami73 test mavjud; yakuniy to‘liq suite remote CIda tekshiriladi). Lint/migration drift PASS. Edge terms → invoice preview/confirm →200k+250k →50k refund → freeze/reprice → mobile390×844 → teacher403 PASS. Mobil/desktop screenshot ko‘rildi. Yakuniy reprice snapshot qo‘shilgach E2E qayta PASS; deploy settings ham PASS. Remote CI va commit/PR dalili yakunda.
+Lokal umumiy71 test PASS; oxirgi2 regressiya bilan billing22 test PASS. Yakuniy to‘liq73 test remote CIda PASS. Lint/migration drift PASS. Edge terms → invoice preview/confirm →200k+250k →50k refund → freeze/reprice → mobile390×844 → teacher403 PASS. Mobil/desktop screenshot ko‘rildi. Yakuniy reprice snapshot qo‘shilgach E2E qayta PASS; deploy settings ham PASS. Kod `1f7c1173c7ff647b7535ce8f0365635a84542610` remote SHA bilan teng. GitHub CI43689115052 completed/success; toza Linux/PostgreSQLda yakuniy73 test o‘tdi. PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/4 ochiq, base P3; merge qilinmagan.
 
 Tasdiqlangan D07: makeup asl oyda bir marta, freeze sanalari bepul, yakuniy half-up. Payroll chekka qarorlari P6da ochiq. P5–P8, real import va production yo‘q.
 
