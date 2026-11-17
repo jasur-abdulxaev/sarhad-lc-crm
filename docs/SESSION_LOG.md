@@ -162,3 +162,12 @@ Quyidagi qaydlar tarixiy.
 GitHub CI44076352628 completed/success, commit eaed4c7612ffdcc322ab6d4468889585af768bf8: `Ran 115 tests in 16.975s`; lint/migrations/production static/deploy checks PASS.
 
 PR#7 draft, O02 inson mashqi pending.
+
+## 2026-11-17 — o‘qituvchi profil/kabinet ko‘rinishi
+
+- Natija: shaxsiy profil, teacher dashboarddagi bugungi darslar, guruhdagi yaqin dars/o‘quvchilar, Bugun/Barcha darslar filtri va coin formasi yangilandi. Alohida sun’iy teacher preview va ssenariy qo‘shildi.
+- Sabab: foydalanuvchi teacher tarafining qanday ishlashini ham ko‘rib bilishni so‘radi.
+- Commit/PR: kod99d83a4, codex/p7-verification, draft PR#7 baseP6; push bajarildi, merge yo‘q.
+- Tekshiruv:116 PostgreSQL testi, lint va training ledger integrity39 model PASS. Teacher6 sahifa1440/390; bugungi attendance save/readback, kecha/ertaga read-only, coin5+history, finance/staff403, foreign group/student/lesson404 va private field/overflow yo‘qligi PASS. Privacy regressionidagi explicit safe projection ro‘yxati yangi yaqin-dars maydonlari uchun yangilandi.
+- To‘siqlar: O02 haqiqiy admin mashqi PENDING; teacher avtomatik demo uni yopmaydi. Production/real import boshlanmagan.
+- Keyingi qadam: foydalanuvchi training saytida preview-teacher bilan profil/guruh/dars/coinni ko‘radi; feedback, remote CI va P7 gate ko‘rigi. Credentiallar faqat ignored lokal faylda, mavjud admin yozuvlari reset qilinmadi.
