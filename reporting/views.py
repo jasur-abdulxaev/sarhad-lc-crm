@@ -45,6 +45,8 @@ def index(request):
     except ValidationError as exc:
         return _error(request, exc)
     return render(request, 'reporting/report.html', {'body': body,
+        'student_page': Paginator(body['students'], 50).get_page(request.GET.get('student_page')),
+        'group_page': Paginator(body['groups'], 25).get_page(request.GET.get('group_page')),
         'metrics': [(label, body['summary'][key]) for key, label in LABELS],
         'form': forms.MonthForm(initial={'month': body['month']}), 'key': uuid.uuid4(),
         'generated_at': datetime.fromisoformat(body['generated_at']), 'as_of': datetime.fromisoformat(body['as_of']),

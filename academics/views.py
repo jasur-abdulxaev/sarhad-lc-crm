@@ -20,6 +20,13 @@ KINDS = {
     'students': (Student, forms.StudentForm, 'O‘quvchilar', ['full_name', 'internal_code']),
 }
 
+GUIDANCE = {
+    'courses': ('Kurs', 'Kurs — ta’lim yo‘nalishi', 'Bu yerda yo‘nalish va standart narx yaratiladi. O‘qituvchi, o‘quvchi va jadval guruhga biriktiriladi.', 'Kursni saqlang, so‘ng Guruhlar bo‘limida shu kurs uchun guruh oching.'),
+    'rooms': ('Xona', 'Dars o‘tiladigan joy', 'Xona sig‘imi jadvaldagi guruh sig‘imiga mos bo‘lishi kerak.', 'Guruh dars jadvalida xonani tanlang.'),
+    'groups': ('Guruh', 'Birga o‘qiydigan o‘quvchilar', 'Kurs, muddat va tarifni belgilang. O‘qituvchi va o‘quvchilar saqlashdan keyin biriktiriladi.', 'Guruhga o‘qituvchi va o‘quvchilarni qo‘shing, keyin dars jadvalini tuzing.'),
+    'students': ('O‘quvchi', 'O‘quvchi ma’lumotlari', 'Ichki ID takrorlanmas bo‘lishi kerak. Kontaktlar faqat boshqaruv uchun ko‘rinadi.', 'O‘quvchini guruhga qo‘shing va qo‘shilgan sanasini belgilang.'),
+}
+
 
 def _config(kind):
     from django.http import Http404
@@ -60,7 +67,8 @@ def record_list(request, kind):
         qs = qs.filter(condition)
     page = Paginator(qs, 25).get_page(request.GET.get('page'))
     return render(request, 'academics/list.html', {'page': page, 'title': title, 'kind': kind,
-                                                  'query': query, 'state': state})
+                                                  'query': query, 'state': state, 'create_label': GUIDANCE[kind][0] + ' yaratish',
+                                                  'description': GUIDANCE[kind][2]})
 
 
 @management_required
@@ -82,7 +90,9 @@ def record_edit(request, kind, pk=None):
             return redirect('academics:detail', kind=kind, pk=obj.pk)
     elif request.method == 'POST':
         status = 400
-    return render(request, 'academics/form.html', {'form': form, 'title': title + (' · Tahrirlash' if pk else ' · Yaratish'),
+    singular, guidance_title, guidance_text, next_hint = GUIDANCE[kind]
+    return render(request, 'academics/form.html', {'form': form, 'title': singular + (' tahrirlash' if pk else ' yaratish'),
+                                                  'guidance_title': guidance_title, 'guidance_text': guidance_text, 'next_hint': next_hint,
                                                   'back': reverse('academics:list', kwargs={'kind': kind})}, status=status)
 
 

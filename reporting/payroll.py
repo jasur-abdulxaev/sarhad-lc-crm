@@ -1,4 +1,5 @@
 from collections import defaultdict
+from contextvars import ContextVar
 from decimal import Decimal
 from fractions import Fraction
 from uuid import uuid5
@@ -15,6 +16,8 @@ from academics.services import _actor, _version
 from billing import services as billing
 from billing.models import Allocation, AllocationReversal, InvoiceAdjustment
 from .models import CashEntry, PayrollLine, PayrollPosition, PayrollSource, SalaryAgreement
+
+_batch_lookup = ContextVar('payroll_batch_lookup', default=None)
 
 
 def lock_reporting(actor):
@@ -65,14 +68,20 @@ def weights_for(calculation):
     ids = calculation.get('eligible_ids')
     if ids is None:
         raise ValidationError('Invoice dars snapshoti yo‘q; payrollni qo‘lda tekshirish kerak.')
-    lessons = {str(row.pk): row for row in LessonSession.objects.filter(pk__in=ids).select_related('teacher')}
+    lookup = _batch_lookup.get()
+    lessons = ({key: lookup['lessons'][key] for key in ids if key in lookup['lessons']} if lookup else
+        {str(row.pk): row for row in LessonSession.objects.filter(pk__in=ids).select_related('teacher')})
     if len(lessons) != len(ids):
         raise ValidationError('Payroll dars tarixi to‘liq emas.')
     result = []
     for lesson_id in ids:
         lesson = lessons[lesson_id]
-        agreement = SalaryAgreement.objects.filter(teacher_id=lesson.teacher_id, start_date__lte=lesson.local_date).filter(
-            Q(end_date__isnull=True) | Q(end_date__gte=lesson.local_date)).first()
+        if lookup:
+            agreement = next((item for item in lookup['agreements'].get(lesson.teacher_id, [])
+                if item.start_date <= lesson.local_date and (item.end_date is None or item.end_date >= lesson.local_date)), None)
+        else:
+            agreement = SalaryAgreement.objects.filter(teacher_id=lesson.teacher_id, start_date__lte=lesson.local_date).filter(
+                Q(end_date__isnull=True) | Q(end_date__gte=lesson.local_date)).first()
         if agreement is None:
             name = lesson.teacher.get_full_name() or lesson.teacher.username
             raise ValidationError(f'{lesson.local_date} sanasi uchun {name} foizi kiritilmagan.')
@@ -112,19 +121,36 @@ def sync_locked(actor):
     # multi-query event collection consistent while new writes wait.
     list(Student.objects.select_for_update().order_by('pk').values_list('pk', flat=True))
     cutoff = timezone.now()
+    agreements = defaultdict(list)
+    for agreement in SalaryAgreement.objects.all():
+        agreements[agreement.teacher_id].append(agreement)
+    token = _batch_lookup.set({'lessons': {str(row.pk): row for row in LessonSession.objects.select_related('teacher')},
+        'agreements': agreements})
+    try:
+        return sync_events(actor, cutoff)
+    finally:
+        _batch_lookup.reset(token)
+
+
+def sync_events(actor, cutoff):
     events = []
+    done = set(PayrollSource.objects.values_list('kind', 'source_id'))
+    amendments = defaultdict(list)
     for allocation in Allocation.objects.select_related('invoice').filter(created_at__lte=cutoff):
         events.append((allocation.created_at, 0, 'allocation', allocation.pk, allocation))
     for reversal in AllocationReversal.objects.select_related('refund', 'adjustment').filter(created_at__lte=cutoff):
         events.append((reversal.created_at, 1, 'reversal', reversal.pk, reversal))
     for adjustment in InvoiceAdjustment.objects.filter(created_at__lte=cutoff).exclude(calculation={}):
+        amendments[adjustment.invoice_id].append(adjustment)
         last = adjustment.reversals.aggregate(value=Max('created_at'))['value']
         events.append((last or adjustment.created_at, 2, 'reprice', adjustment.pk, adjustment))
     for agreement in SalaryAgreement.objects.filter(created_at__lte=cutoff):
         events.append((agreement.updated_at, 3, 'policy', uuid5(agreement.pk, str(agreement.version)), agreement))
     count = 0
+    for rows in amendments.values():
+        rows.sort(key=lambda row: row.created_at, reverse=True)
     for _, _, kind, source_id, obj in sorted(events, key=lambda item: (item[0], item[1], str(item[3]))):
-        if PayrollSource.objects.filter(kind=kind, source_id=source_id).exists():
+        if (kind, source_id) in done:
             continue
         if kind == 'allocation' and obj.effective_at is None:
             raise ValidationError('Allocation sanasining tasdiqlangan manbasi yo‘q; importni tekshiring.')
@@ -135,7 +161,7 @@ def sync_locked(actor):
         updates = []
         if kind == 'allocation':
             calculation = obj.invoice.calculation
-            amendment = obj.invoice.adjustments.filter(created_at__lt=obj.created_at).exclude(calculation={}).order_by('-created_at').first()
+            amendment = next((row for row in amendments[obj.invoice_id] if row.created_at < obj.created_at), None)
             if amendment:
                 calculation = amendment.calculation
             weights = weights_for(calculation)
@@ -152,7 +178,8 @@ def sync_locked(actor):
         elif kind == 'policy':
             for position in PayrollPosition.objects.filter(remaining__gt=0):
                 weights = weights_for({'eligible_ids': [weight['lesson'] for weight in position.weights]})
-                updates.append((position, position.remaining, weights))
+                if weights != position.weights:
+                    updates.append((position, position.remaining, weights))
         details = [{'allocation': str(position.allocation_id), 'before': position.shares,
             'after': shares_for(remaining, weights), 'remaining': remaining, 'weights': weights}
             for position, remaining, weights in updates]

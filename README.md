@@ -6,7 +6,7 @@ O‘quv markazni boshqarish: guruhlar, xonalar, davomat, oylik to‘lov, chegirm
 
 Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish va kelib chiqish](assets/brand/README.md).
 
-**Holat:** 2026-11-16 — foydalanuvchi so‘rovi bilan **PAUSED**. P1–P6 tekshirildi:111 PostgreSQL testi va GitHub CI PASS. Branch `codex/p6-reporting`; PR#6 ochiq/baseP5, merge qilinmagan. Davom etish nuqtasi — P7 UX/regression/backup-restore/admin mashqi. Lokal server va DB to‘xtatildi, volume/config saqlandi; lokal DB dump olindi (restore hali tekshirilmagan). P7–P8, staging/performance/admin pilot, real import va production hali bajarilmagan.
+**Holat:** 2026-11-17 — P7 faol. UI qayta ishlandi; lokal PostgreSQL regression, izolyatsiyalangan restore va HTTPS performance tekshiruvlari o‘tdi. Branch `codex/p7-verification`, P6 ustida; oldingi PRlar merge qilinmagan. Adminning yordamsiz mashqi PENDING, foydalanuvchi o‘zi bajaradi. [P7 dalil va Docker runner](docs/P7_VERIFICATION.md), [admin mashqi](docs/ADMIN_PRACTICE.md). Training http://127.0.0.1:8001/ . P7 hali yopilmagan; P8, real import va production boshlanmagan.
 
 ## O‘qish tartibi
 

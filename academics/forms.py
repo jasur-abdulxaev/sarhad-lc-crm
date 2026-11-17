@@ -20,12 +20,27 @@ class RecordForm(forms.ModelForm):
 
 
 class CourseForm(RecordForm):
+    is_active = forms.BooleanField(
+        required=False, initial=True, label='Foydalanish holati',
+        widget=forms.Select(choices=[(True, 'Faol — yangi guruhlar uchun ochiq'), (False, 'Faol emas — yangi guruhlar uchun yopiq')]),
+        help_text='Faol kursdan yangi faol guruh ochishda foydalaniladi. Faol emas holati avvalgi guruhlar va to‘lov tarixini o‘chirmaydi.',
+    )
+
     class Meta:
         model = Course
         fields = ['name', 'description', 'monthly_price', 'is_active']
+        labels = {'name': 'Kurs nomi', 'description': 'Qisqa tavsif', 'monthly_price': 'Standart oylik narx (so‘m)'}
+        widgets = {'name': forms.TextInput(attrs={'placeholder': 'Masalan, Ingliz tili'}),
+                   'description': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Kurs kimlar uchun va nimalar o‘rgatiladi?'}),
+                   'monthly_price': forms.NumberInput(attrs={'placeholder': 'Masalan, 500000'})}
+        help_texts = {'monthly_price': 'Yangi guruh tarifi uchun asosiy narx. Bepul kurs bo‘lsa 0 kiriting. Bu yerda to‘lov yoki hisob-faktura yaratilmaydi.'}
 
 
 class RoomForm(RecordForm):
+    is_active = forms.BooleanField(required=False, initial=True, label='Foydalanish holati',
+        widget=forms.Select(choices=[(True, 'Faol — darslar uchun ochiq'), (False, 'Faol emas — foydalanilmaydi')]),
+        help_text='Faol emas xona yangi jadval uchun ishlatilmaydi. Oldingi darslar tarixi saqlanadi.')
+
     class Meta:
         model = Room
         fields = ['name', 'capacity', 'is_active']

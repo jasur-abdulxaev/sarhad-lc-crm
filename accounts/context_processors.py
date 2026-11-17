@@ -1,0 +1,41 @@
+from django.urls import reverse
+
+from .policies import is_management
+
+
+def workspace(request):
+    user = request.user
+    if not user.is_authenticated:
+        return {'workspace': None}
+    sections = [('Ish maydoni', [
+        ('Bosh sahifa', 'dashboard', None, 'home', ['/']),
+        ('Darslar va davomat', 'academics:lessons', None, 'calendar', ['/center/lessons/', '/center/schedules/']),
+        ('Coin va mukofotlar', 'coins:index', None, 'coin', ['/coins/']),
+    ])]
+    if is_management(user):
+        sections.extend([('Markaz', [
+            ('Guruhlar', 'academics:list', ['groups'], 'groups', ['/center/groups/', '/center/periods/']),
+            ('O‘quvchilar', 'academics:list', ['students'], 'users', ['/center/students/']),
+            ('O‘qituvchilar', 'academics:teachers', None, 'teacher', ['/center/teachers/']),
+            ('Kurslar', 'academics:list', ['courses'], 'book', ['/center/courses/']),
+            ('Xonalar', 'academics:list', ['rooms'], 'room', ['/center/rooms/']),
+        ]), ('Boshqaruv', [
+            ('To‘lovlar', 'billing:index', None, 'wallet', ['/billing/']),
+            ('Hisobot va maosh', 'reports:index', None, 'chart', ['/reports/']),
+            ('Xodimlar', 'staff-list', None, 'shield', ['/staff/']),
+            ('Amallar tarixi', 'academics:audit', None, 'history', ['/center/audit/']),
+        ])])
+    else:
+        sections[0][1].insert(1, ('Mening guruhlarim', 'academics:teaching-groups', None, 'groups', ['/center/teaching/']))
+    navigation, current = [], 'Sarhad LC'
+    for heading, items in sections:
+        links = []
+        for label, route, args, icon, prefixes in items:
+            active = any(request.path == prefix if prefix == '/' else request.path.startswith(prefix) for prefix in prefixes)
+            links.append({'label': label, 'url': reverse(route, args=args), 'icon': icon, 'active': active})
+            if active:
+                current = label
+        navigation.append({'heading': heading, 'items': links})
+    name = user.get_full_name() or user.username
+    return {'workspace': {'navigation': navigation, 'current': current, 'name': name,
+        'initial': name[:1].upper(), 'role': user.get_role_display()}}

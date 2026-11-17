@@ -47,6 +47,20 @@ class DataMixin:
 
 @override_settings(SECURE_SSL_REDIRECT=False)
 class AcademicsTests(DataMixin, TestCase):
+    def test_course_status_select_saves_inactive_without_deleting_history(self):
+        self.login_as(self.admin)
+        response = self.client.get(f'/center/courses/{self.course.pk}/edit/')
+        self.assertContains(response, 'Foydalanish holati')
+        self.assertContains(response, 'yangi faol guruh')
+        response = self.client.post(f'/center/courses/{self.course.pk}/edit/', {
+            'name': self.course.name, 'monthly_price': self.course.monthly_price,
+            'is_active': 'False', 'expected_version': self.course.version,
+        })
+        self.assertEqual(response.status_code, 302)
+        self.course.refresh_from_db()
+        self.assertFalse(self.course.is_active)
+        self.assertTrue(Group.objects.filter(pk=self.group.pk, course=self.course).exists())
+
     def test_admin_onboarding_create_edit_and_archive(self):
         self.login_as(self.admin)
         for kind, data in [

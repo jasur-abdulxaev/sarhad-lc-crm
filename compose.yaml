@@ -1,4 +1,55 @@
 services:
+  runner:
+    profiles: [tools]
+    build: .
+    image: sarhad-lc-local:latest
+    env_file: .env
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PYTHONIOENCODING: utf-8
+      RUFF_CACHE_DIR: /tmp/ruff
+    volumes:
+      - .:/app:ro
+      - ./.local:/app/.local
+    depends_on:
+      db:
+        condition: service_healthy
+  training:
+    profiles: [training]
+    image: sarhad-lc-local:latest
+    env_file:
+      - .env
+      - path: .local/training.env
+        required: false
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      DJANGO_DEBUG: "1"
+      SARHAD_ISOLATED_DB_KIND: training
+    ports: ["127.0.0.1:8001:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+  stage:
+    profiles: [stage]
+    image: sarhad-lc-local:latest
+    env_file:
+      - .env
+      - path: .local/stage.env
+        required: false
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      DJANGO_DEBUG: "0"
+      SARHAD_ISOLATED_DB_KIND: bench
+    volumes:
+      - ./.local/tls:/tls:ro
+    ports: ["127.0.0.1:8443:8443"]
+    command: [gunicorn, "config.wsgi:application", --bind, "0.0.0.0:8443", --workers, "4", --threads, "5", --certfile, /tls/cert.pem, --keyfile, /tls/key.pem]
+    depends_on:
+      db:
+        condition: service_healthy
   db:
     image: postgres:18.7
     environment:

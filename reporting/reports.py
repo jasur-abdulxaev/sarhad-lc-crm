@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 from django.core.exceptions import ValidationError
 from django.db import connection, transaction
-from django.db.models import Max
+from django.db.models import Count, Max, Q, Sum
 from django.utils import timezone
 
 from accounts.models import User
@@ -34,75 +34,89 @@ def collect(month):
     start, end = bounds(month)
     now = timezone.now()
     cutoff = min(end, now)
-    invoices = list(Invoice.objects.filter(billing_month__lte=month).select_related('enrollment__student', 'enrollment__group'))
+    invoices = Invoice.objects.filter(billing_month__lte=month).values_list('id', 'billing_month', 'gross', 'discount', 'net',
+        'enrollment__student_id', 'enrollment__student__full_name', 'enrollment__student__internal_code',
+        'enrollment__group_id', 'enrollment__group__name')
     adjustments = defaultdict(int)
-    for row in InvoiceAdjustment.objects.filter(created_at__lt=cutoff):
-        adjustments[row.invoice_id] += row.amount
+    for invoice_id, amount in InvoiceAdjustment.objects.filter(created_at__lt=cutoff).values_list('invoice_id', 'amount'):
+        adjustments[invoice_id] += amount
     allocated = defaultdict(int)
     by_payment = defaultdict(int)
-    from django.db.models import Q
     allocations = Allocation.objects.filter(Q(effective_at__lt=cutoff) | Q(effective_at__isnull=True, created_at__lt=cutoff))
-    for row in allocations:
-        allocated[row.invoice_id] += row.amount
-        by_payment[row.payment_id] += row.amount
+    for invoice_id, payment_id, amount in allocations.values_list('invoice_id', 'payment_id', 'amount'):
+        allocated[invoice_id] += amount
+        by_payment[payment_id] += amount
     reversals = AllocationReversal.objects.filter(Q(refund__paid_at__lt=cutoff) | Q(adjustment__created_at__lt=cutoff)).select_related('allocation')
-    for row in reversals:
-        allocated[row.allocation.invoice_id] -= row.amount
-        by_payment[row.allocation.payment_id] -= row.amount
+    for invoice_id, payment_id, amount in reversals.values_list('allocation__invoice_id', 'allocation__payment_id', 'amount'):
+        allocated[invoice_id] -= amount
+        by_payment[payment_id] -= amount
     refunded = defaultdict(int)
-    for row in Refund.objects.filter(paid_at__lt=cutoff):
-        refunded[row.payment_id] += row.amount
+    for payment_id, amount in Refund.objects.filter(paid_at__lt=cutoff).values_list('payment_id', 'amount'):
+        refunded[payment_id] += amount
     students, groups = {}, {}
     summary = dict(gross=0, discount=0, billed_net=0, collected=0, refunds=0, net_receipts=0,
         expenses=0, payouts=0, net_cash_movement=0, debt=0, credit=0)
-    for invoice in invoices:
-        student, group = invoice.enrollment.student, invoice.enrollment.group
-        students.setdefault(str(student.pk), {'id': str(student.pk), 'name': student.full_name,
-            'code': student.internal_code, 'debt': 0, 'credit': 0, 'billed_net': 0})
-        groups.setdefault(str(group.pk), {'id': str(group.pk), 'name': group.name, 'debt': 0, 'billed_net': 0})
-        obligation = invoice.net + adjustments[invoice.pk]
-        debt = max(0, obligation - allocated[invoice.pk])
+    for invoice_id, invoice_month, gross, discount, net, student_id, student_name, code, group_id, group_name in invoices:
+        student_id, group_id = str(student_id), str(group_id)
+        students.setdefault(student_id, {'id': student_id, 'name': student_name,
+            'code': code, 'debt': 0, 'credit': 0, 'billed_net': 0})
+        groups.setdefault(group_id, {'id': group_id, 'name': group_name, 'debt': 0, 'billed_net': 0})
+        obligation = net + adjustments[invoice_id]
+        debt = max(0, obligation - allocated[invoice_id])
         summary['debt'] += debt
-        students[str(student.pk)]['debt'] += debt
-        groups[str(group.pk)]['debt'] += debt
-        if invoice.billing_month == month:
-            summary['gross'] += invoice.gross
-            summary['discount'] += invoice.discount
+        students[student_id]['debt'] += debt
+        groups[group_id]['debt'] += debt
+        if invoice_month == month:
+            summary['gross'] += gross
+            summary['discount'] += discount
             summary['billed_net'] += obligation
-            students[str(student.pk)]['billed_net'] += obligation
-            groups[str(group.pk)]['billed_net'] += obligation
-    for payment in Payment.objects.filter(received_at__lt=cutoff).select_related('student'):
-        credit = max(0, payment.amount - refunded[payment.pk] - by_payment[payment.pk])
+            students[student_id]['billed_net'] += obligation
+            groups[group_id]['billed_net'] += obligation
+    for payment_id, amount, received_at, student_id, student_name, code in Payment.objects.filter(
+        received_at__lt=cutoff).values_list('id', 'amount', 'received_at', 'student_id', 'student__full_name', 'student__internal_code'):
+        credit = max(0, amount - refunded[payment_id] - by_payment[payment_id])
         summary['credit'] += credit
-        student = payment.student
-        students.setdefault(str(student.pk), {'id': str(student.pk), 'name': student.full_name,
-            'code': student.internal_code, 'debt': 0, 'credit': 0, 'billed_net': 0})
-        students[str(student.pk)]['credit'] += credit
-        if payment.received_at >= start:
-            summary['collected'] += payment.amount
+        student_id = str(student_id)
+        students.setdefault(student_id, {'id': student_id, 'name': student_name,
+            'code': code, 'debt': 0, 'credit': 0, 'billed_net': 0})
+        students[student_id]['credit'] += credit
+        if received_at >= start:
+            summary['collected'] += amount
     summary['refunds'] = billing.total(Refund.objects.filter(paid_at__gte=start, paid_at__lt=cutoff))
     summary['net_receipts'] = summary['collected'] - summary['refunds']
     cash = CashEntry.objects.filter(paid_at__gte=start, paid_at__lt=cutoff)
-    summary['expenses'] = billing.total(cash.filter(kind='expense'))
-    summary['payouts'] = billing.total(cash.filter(kind='payout'))
+    cash_totals = cash.aggregate(expenses=Sum('amount', filter=Q(kind='expense')),
+        payouts=Sum('amount', filter=Q(kind='payout')))
+    summary['expenses'] = cash_totals['expenses'] or 0
+    summary['payouts'] = cash_totals['payouts'] or 0
     summary['net_cash_movement'] = summary['net_receipts'] - summary['expenses'] - summary['payouts']
     payroll = []
+    # Group once instead of four aggregate round trips for every teacher.
+    accrued_by_teacher = {row['teacher_id']: row for row in PayrollLine.objects.filter(
+        source__effective_at__lt=cutoff).values('teacher_id').annotate(
+            to_date=Sum('amount'), period=Sum('amount', filter=Q(source__effective_at__gte=start)))}
+    paid_by_teacher = {row['teacher_id']: row for row in CashEntry.objects.filter(
+        kind='payout', paid_at__lt=cutoff).values('teacher_id').annotate(
+            to_date=Sum('amount'), period=Sum('amount', filter=Q(paid_at__gte=start)))}
     for teacher in User.objects.filter(role='TEACHER').order_by('username'):
-        lines = PayrollLine.objects.filter(teacher=teacher)
-        accrued = billing.total(lines.filter(source__effective_at__gte=start, source__effective_at__lt=cutoff))
-        paid = billing.total(cash.filter(kind='payout', teacher=teacher))
-        accrued_to_date = billing.total(lines.filter(source__effective_at__lt=cutoff))
-        paid_to_date = billing.total(CashEntry.objects.filter(kind='payout', teacher=teacher, paid_at__lt=cutoff))
+        accrued_totals = accrued_by_teacher.get(teacher.pk, {})
+        paid_totals = paid_by_teacher.get(teacher.pk, {})
+        accrued = accrued_totals.get('period') or 0
+        paid = paid_totals.get('period') or 0
+        accrued_to_date = accrued_totals.get('to_date') or 0
+        paid_to_date = paid_totals.get('to_date') or 0
         payroll.append({'id': str(teacher.pk), 'name': teacher.get_full_name() or teacher.username,
             'accrued': accrued, 'paid': paid, 'payable': accrued_to_date - paid_to_date})
     roster = SessionRoster.objects.filter(session__local_date__gte=month,
         session__local_date__lt=end.date(), session__local_date__lte=timezone.localtime(cutoff, ZoneInfo('Asia/Tashkent')).date()).exclude(session__status='cancelled')
-    attendance = {mark: roster.filter(mark=mark).count() for mark in SessionRoster.Mark.values}
+    marks = {row['mark']: row['count'] for row in roster.order_by().values('mark').annotate(count=Count('pk'))}
+    attendance = {mark: marks.get(mark, 0) for mark in SessionRoster.Mark.values}
     marked = sum(value for mark, value in attendance.items() if mark != 'unmarked')
     attendance['completeness'] = round(marked * 100 / sum(attendance.values()), 1) if sum(attendance.values()) else None
     attendance['percent'] = round((attendance['present'] + attendance['late']) * 100 / marked, 1) if marked else None
     entries = CoinEntry.objects.filter(created_at__gte=start, created_at__lt=cutoff)
-    coins = {kind: billing.total(entries.filter(kind=kind)) for kind in CoinEntry.Kind.values}
+    coin_totals = {row['kind']: row['amount'] for row in entries.order_by().values('kind').annotate(amount=Sum('amount'))}
+    coins = {kind: coin_totals.get(kind, 0) for kind in CoinEntry.Kind.values}
     largest = list(entries.filter(kind='earn').order_by('-amount', 'id').values(
         'amount', 'actor__username', 'wallet__student__full_name', 'group__name')[:10])
     pending = pending_sources()
