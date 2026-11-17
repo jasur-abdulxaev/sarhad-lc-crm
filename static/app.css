@@ -190,3 +190,4 @@ dd{margin-bottom:12px}
 }
 
 .report-metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:24px}.report-metrics h2{font-size:12px;color:var(--muted);font-weight:500}.report-metrics p{font-size:23px;font-weight:650;margin:8px 0 0;letter-spacing:-.5px}.report-page>h2{margin-top:32px}.report-page>.card{margin-top:12px}.report-page>p{font-size:13px;color:#667184}.report-page .filters p{margin:0;min-width:180px}.report-page .form-card button{margin-top:16px}@media(max-width:640px){.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.report-metrics .card{padding:16px}.report-metrics p{font-size:18px}}
+.profile-heading{display:flex;align-items:center;gap:16px}.profile-heading .account-avatar{display:grid;width:52px;height:52px;font-size:20px}.profile-heading h2{margin-bottom:6px}.teacher-today{margin:24px 0}.teacher-today .heading{margin-bottom:12px}

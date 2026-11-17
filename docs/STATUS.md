@@ -1,5 +1,11 @@
 # Joriy holat
 
+## 2026-11-17 — teacher kabineti ham tayyorlandi
+
+Foydalanuvchi teacher tarafini ham ko‘rib bilish uchun tayyorlashni so‘radi. Mening profilim, bugungi darsli dashboard, guruh/yaqin dars/o‘quvchi kartasi, Bugun/Barcha darslar filtri va ixcham coin formasi qo‘shildi. Teacher projectionida moliya/kontakt/ichki izoh yo‘q. Backenddagi same-day va object-scope saqlangan.
+
+116 PostgreSQL testi va lint PASS. Teacher6 sahifa1440/390 viewportda PASS; bugungi attendance save/readback, kecha/ertaga read-only, coin5+history, finance/staff403 va begona group/student/lesson404 PASS. Sinov faqat training bazada; oldingi admin yozuvlari saqlangan. [Teacher ko‘rish ssenariysi](TEACHER_PREVIEW.md). Login/parol ignored lokal faylda; hujjatlarga secret yozilmaydi. P7/O02 inson mashqi hanuz PENDING.
+
 ## 2026-11-17 — P7 faol: UI, restore va lokal yuklama tekshirildi
 
 Pauza foydalanuvchining davom etish ko‘rsatmasi bilan bekor qilingan. Kod `2a1cb9c5f838a74490eb479814275e70d0aaf26e` GitHubga push qilindi, remote SHA teng. Branch `codex/p7-verification`, [draft PR#7](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/7) baseP6; merge qilinmagan.

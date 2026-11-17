@@ -47,6 +47,19 @@ class DataMixin:
 
 @override_settings(SECURE_SSL_REDIRECT=False)
 class AcademicsTests(DataMixin, TestCase):
+    def test_teacher_profile_and_filtered_lessons_do_not_expose_foreign_data(self):
+        self.login_as(self.teacher)
+        response = self.client.get('/profile/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.teacher.username)
+        self.assertNotContains(response, 'PRIVATE-PHONE')
+        response = self.client.get(f'/center/lessons/?group={self.foreign_group.pk}&day=today')
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'Foreign')
+        self.assertNotContains(response, 'To‘lovlar')
+        self.assertNotContains(response, 'Hisobot va maosh')
+        self.assertEqual(self.client.get('/center/lessons/?group=invalid').status_code, 200)
+
     def test_course_status_select_saves_inactive_without_deleting_history(self):
         self.login_as(self.admin)
         response = self.client.get(f'/center/courses/{self.course.pk}/edit/')
@@ -117,7 +130,7 @@ class AcademicsTests(DataMixin, TestCase):
         projection = selectors.teacher_student_detail(self.teacher, self.student.pk)
         self.assertEqual(set(projection), {'id', 'internal_code', 'full_name', 'status', 'groups'})
         group = selectors.teacher_group_detail(self.teacher, self.group.pk)
-        self.assertEqual(set(group), {'id', 'name', 'course__name', 'status', 'students'})
+        self.assertEqual(set(group), {'id', 'name', 'course__name', 'status', 'students', 'lessons'})
 
     def test_teacher_foreign_ids_are_404(self):
         self.login_as(self.teacher)

@@ -77,11 +77,26 @@ def change_password(request):
 @require_GET
 def dashboard(request):
     # Explicit role projection: never serialize a User or a finance model for teachers.
+    teacher_lessons = []
+    if request.user.role == User.Role.TEACHER:
+        from academics.lessons import tashkent_today, visible_sessions
+        teacher_lessons = list(visible_sessions(request.user).filter(local_date=tashkent_today()).values(
+            'id', 'group__name', 'room__name', 'starts_at', 'ends_at', 'status'))
     return render(request, 'accounts/dashboard.html', {
+        'teacher_lessons': teacher_lessons,
         'management': is_management(request.user),
         'display_name': request.user.first_name or request.user.username,
         'role_label': request.user.get_role_display(),
     })
+
+
+@login_required
+@require_GET
+def profile(request):
+    return render(request, 'accounts/profile.html', {'profile': {
+        'name': request.user.get_full_name() or request.user.username,
+        'username': request.user.username, 'role': request.user.get_role_display(),
+    }})
 
 
 def _staff_scope(actor):

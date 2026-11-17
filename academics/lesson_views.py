@@ -83,10 +83,21 @@ def lesson_cancel(request, pk):
 @login_required
 @require_GET
 def lesson_list(request):
-    rows = lessons.visible_sessions(request.user).values(
+    sessions = lessons.visible_sessions(request.user)
+    if request.GET.get('day') == 'today':
+        sessions = sessions.filter(local_date=lessons.tashkent_today())
+    group_id = request.GET.get('group')
+    if group_id:
+        from uuid import UUID
+        try:
+            sessions = sessions.filter(group_id=UUID(group_id))
+        except ValueError:
+            sessions = sessions.none()
+    rows = sessions.values(
         'id', 'group__name', 'room__name', 'local_date', 'starts_at', 'ends_at', 'status', 'schedule_id',
     )
-    return render(request, 'academics/lessons.html', {'page': Paginator(rows, 25).get_page(request.GET.get('page'))})
+    return render(request, 'academics/lessons.html', {'page': Paginator(rows, 25).get_page(request.GET.get('page')),
+        'today': lessons.tashkent_today(), 'today_only': request.GET.get('day') == 'today', 'group_filter': group_id or ''})
 
 
 @management_required
@@ -143,4 +154,6 @@ def lesson_detail(request, pk):
         status = 400
     return render(request, 'academics/form.html', {'form': form, 'title': f"{session['group__name']} · {session['local_date']}",
         'hint': f"{session['room__name']} · {session['starts_at']}–{session['ends_at']} · {session['status']}",
-        'back': reverse('academics:lessons'), 'read_only': read_only}, status=status)
+        'back': reverse('academics:lessons'), 'read_only': read_only,
+        'guidance_title': 'Davomatni belgilash',
+        'guidance_text': 'O‘qituvchi davomatni faqat darsning o‘z sanasida, Toshkent vaqti bo‘yicha saqlaydi. Boshqa sanadagi dars faqat ko‘rish uchun ochiladi. Coin berish dars kuniga bog‘liq emas.'}, status=status)

@@ -11,6 +11,7 @@ urlpatterns = [
     path('login/', views.sign_in, name='login'),
     path('logout/', views.sign_out, name='logout'),
     path('password/', views.change_password, name='password-change'),
+    path('profile/', views.profile, name='profile'),
     path('', views.dashboard, name='dashboard'),
     path('staff/', views.staff_list, name='staff-list'),
     path('staff/create/', views.staff_create, name='staff-create'),

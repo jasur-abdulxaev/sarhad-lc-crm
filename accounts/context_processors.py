@@ -27,6 +27,7 @@ def workspace(request):
         ])])
     else:
         sections[0][1].insert(1, ('Mening guruhlarim', 'academics:teaching-groups', None, 'groups', ['/center/teaching/']))
+        sections.append(('Hisob', [('Mening profilim', 'profile', None, 'teacher', ['/profile/'])]))
     navigation, current = [], 'Sarhad LC'
     for heading, items in sections:
         links = []

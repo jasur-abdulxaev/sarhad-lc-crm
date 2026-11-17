@@ -30,6 +30,9 @@ def teacher_group_detail(user, group_id):
     ).filter(Q(leave_date__isnull=True) | Q(leave_date__gte=today)).order_by('student__full_name').values(
         'student_id', 'student__internal_code', 'student__full_name', 'student__status',
     ))
+    from .lessons import visible_sessions
+    group['lessons'] = list(visible_sessions(user).filter(group_id=group_id, local_date__gte=today).values(
+        'id', 'local_date', 'starts_at', 'ends_at', 'room__name', 'status')[:5])
     return group
 
 
