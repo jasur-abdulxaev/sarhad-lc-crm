@@ -1,5 +1,15 @@
 # Joriy holat
 
+## 2026-11-17 — PAUSED, foydalanuvchi vaqtincha to‘xtatdi
+
+Kritik tekshiruv davomida ish to‘xtatildi. Yangi test yoki tuzatish davom ettirilmaydi. Training/stage va loyiha PostgreSQL konteynerlari to‘xtatildi; volume, bazalar va lokal credentiallar saqlangan.
+
+Qilingan, lekin audit to‘liq yopilmagan: guruhsiz o‘quvchi avansini qidirish; teacher dars scopeida guruh sanalari; querystringni saqlovchi pagination; kurs→guruh narxi va guruh→jadval prefill; aniq form/CSRF xabarlari; mobil uzun matn va kontrast; billing ro‘yxati jadvallari.119 test PASS; keyingi CSRF matni asserti1 test PASS. Brauzer read-only crawl: superadmin110/admin110/teacher15 sahifa, HTTP/label/overflow muammosi topilmadi (depth3/cap110, exhaustive audit emas).
+
+**Qolgan ish:** `scripts/verify_ux_fixes.py` yakuniy qayta tekshiruvi PASS emas: ASCII konsol xabarini tuzatishda selectorlar ham `Keyingi ->`ga aylangan, UI esa `Keyingi →`; resume avval selectorlarni to‘g‘rilaydi. Oldingi urinish assertionsdan o‘tib konsol Unicode printida yiqilgan. Yangi yuklama sinovi hali boshlanmagan. Oxirgi kod uchun remote CI tekshirilmagan. O02 haqiqiy admin mashqi PENDING, P7 yopilmadi.
+
+Davom: shu branch `codex/p7-verification`, mavjud draft PR#7 https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/7. Resume Docker db/training/stage start, yuqoridagi test selector, yakuniy UX/teacher regression, performance va CI; so‘ng audit xulosasi. Pause uchun yangi DB dump olinmadi; Docker volume backup o‘rnini bosmaydi. Oldingi restore dalili tarixiy P7 hujjatida.
+
 ## 2026-11-17 — teacher kabineti ham tayyorlandi
 
 Foydalanuvchi teacher tarafini ham ko‘rib bilish uchun tayyorlashni so‘radi. Mening profilim, bugungi darsli dashboard, guruh/yaqin dars/o‘quvchi kartasi, Bugun/Barcha darslar filtri va ixcham coin formasi qo‘shildi. Teacher projectionida moliya/kontakt/ichki izoh yo‘q. Backenddagi same-day va object-scope saqlangan.

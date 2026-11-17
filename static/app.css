@@ -19,7 +19,7 @@ small{display:block;color:var(--muted);font-size:12px}
 .workspace-body{margin-left:244px}
 .workspace-nav{display:block}
 .nav-section{margin-bottom:22px}
-.nav-heading{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#9097a4;padding:0 14px;margin:0 0 8px}
+.nav-heading{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#6b7485;padding:0 14px;margin:0 0 8px}
 .nav-link{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;color:#647084;text-decoration:none;font-size:13px;font-weight:500;margin:3px 0}
 .nav-link:hover{background:#f7f8fa;color:#222b3b}
 .nav-link.is-active{background:#fbeef0;color:var(--red);font-weight:650}
@@ -28,7 +28,7 @@ small{display:block;color:var(--muted);font-size:12px}
 .status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#32966a;margin-right:5px}
 .topbar{height:78px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 32px;background:#fff;border-bottom:1px solid var(--line)}
 .topbar-location,.account-controls{display:flex;align-items:center;gap:14px;font-size:13px}
-.location-parent{color:#969ca7}
+.location-parent{color:#6b7485}
 .location-parent span{margin-left:14px}
 .location-current{font-weight:600}
 .account-controls form{margin:0}
@@ -37,7 +37,7 @@ small{display:block;color:var(--muted);font-size:12px}
 .account-name strong{display:block;font-size:12px}
 .account-name a{font-size:10px;color:var(--muted);text-decoration:none}
 .content-area{max-width:1480px;margin:auto;padding:32px;min-height:calc(100vh - 144px)}
-.app-footer{display:flex;justify-content:space-between;gap:16px;padding:20px 32px;color:#949ba7;font-size:11px;border-top:1px solid var(--line)}
+.app-footer{display:flex;justify-content:space-between;gap:16px;padding:20px 32px;color:#6b7485;font-size:11px;border-top:1px solid var(--line)}
 h1{font-size:28px;line-height:1.25;letter-spacing:-.7px;margin:8px 0 12px}
 h2{font-size:19px;line-height:1.35;margin:0 0 12px}
 h3{font-size:16px}
@@ -59,7 +59,7 @@ h3{font-size:16px}
 .filters>div:nth-child(2){max-width:240px}
 label{display:block;font-size:13px;font-weight:600;margin:0 0 7px}
 input,select,textarea{width:100%;min-width:0;border:1px solid #d7dce4;background:#fff;border-radius:7px;padding:11px 12px;font-size:14px;color:#273043;min-height:44px}
-input::placeholder,textarea::placeholder{color:#a1a8b4}
+input::placeholder,textarea::placeholder{color:#697588}
 textarea{min-height:100px;resize:vertical}
 input[type=checkbox],input[type=radio]{width:18px;min-height:18px;accent-color:var(--red)}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #d4777f;outline-offset:3px}
@@ -67,7 +67,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .form-card{width:100%;margin:0}
 .form-fields{display:grid;gap:22px}
 .field-help,.helptext{font-size:12px;color:var(--muted);margin-top:7px}
-.optional{font-size:10px;font-weight:400;color:#969ca7;margin-left:8px}
+.optional{font-size:10px;font-weight:400;color:#6b7485;margin-left:8px}
 .form-footer{display:flex;gap:12px;align-items:center;padding-top:24px;margin-top:26px;border-top:1px solid var(--line)}
 .form-guidance{padding:20px 4px;color:var(--muted);font-size:13px}
 .form-guidance h2{font-size:15px;color:#414d60}
@@ -84,7 +84,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .table-wrap{overflow:auto;margin-top:18px;padding:8px 20px}
 table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}
 th,td{padding:16px 12px;border-bottom:1px solid #edf0f4}
-th{color:#87909e;font-weight:600;font-size:11px}
+th{color:#687386;font-weight:600;font-size:11px}
 tbody tr:last-child td{border-bottom:0}
 tbody tr:hover{background:#fafbfc}
 td a{font-weight:600;text-decoration:none;color:#354258}
@@ -191,3 +191,5 @@ dd{margin-bottom:12px}
 
 .report-metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:24px}.report-metrics h2{font-size:12px;color:var(--muted);font-weight:500}.report-metrics p{font-size:23px;font-weight:650;margin:8px 0 0;letter-spacing:-.5px}.report-page>h2{margin-top:32px}.report-page>.card{margin-top:12px}.report-page>p{font-size:13px;color:#667184}.report-page .filters p{margin:0;min-width:180px}.report-page .form-card button{margin-top:16px}@media(max-width:640px){.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.report-metrics .card{padding:16px}.report-metrics p{font-size:18px}}
 .profile-heading{display:flex;align-items:center;gap:16px}.profile-heading .account-avatar{display:grid;width:52px;height:52px;font-size:20px}.profile-heading h2{margin-bottom:6px}.teacher-today{margin:24px 0}.teacher-today .heading{margin-bottom:12px}
+
+h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}.topbar-location{min-width:0}.location-current{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.account-name{min-width:0;max-width:160px}.account-name strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.login-help{font-size:12px}input:disabled,select:disabled,textarea:disabled{background:#f3f5f8;color:#677286;cursor:not-allowed}.form-alert p{margin-bottom:8px}.form-alert ul:empty{display:none}

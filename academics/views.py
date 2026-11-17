@@ -56,6 +56,8 @@ def record_list(request, kind):
     if model == Group:
         qs = qs.select_related('course')
     state = request.GET.get('state', 'current')
+    if state not in ('current', 'archived', 'all'):
+        state = 'current'
     if state == 'current':
         qs = qs.filter(is_active=True) if model in (Course, Room) else qs.exclude(status='archived')
     elif state == 'archived':
@@ -76,7 +78,17 @@ def record_list(request, kind):
 def record_edit(request, kind, pk=None):
     model, form_class, title, _ = _config(kind)
     obj = get_object_or_404(model, pk=pk) if pk else None
-    form = form_class(request.POST if request.method == 'POST' else None, instance=obj)
+    initial = {}
+    if kind == 'groups' and not pk and request.method == 'GET' and request.GET.get('course'):
+        from uuid import UUID
+        from django.http import Http404
+        try:
+            course_id = UUID(request.GET['course'])
+        except ValueError:
+            raise Http404 from None
+        course = get_object_or_404(Course, pk=course_id, is_active=True)
+        initial = {'course': course, 'monthly_price': course.monthly_price}
+    form = form_class(request.POST if request.method == 'POST' else None, instance=obj, initial=initial)
     status = 200
     if request.method == 'POST' and form.is_valid():
         data = form.cleaned_data.copy()

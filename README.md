@@ -6,7 +6,7 @@ O‘quv markazni boshqarish: guruhlar, xonalar, davomat, oylik to‘lov, chegirm
 
 Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish va kelib chiqish](assets/brand/README.md).
 
-**Holat:** 2026-11-17 — P7 faol. UI qayta ishlandi; lokal PostgreSQL regression, izolyatsiyalangan restore va HTTPS performance tekshiruvlari o‘tdi. Branch `codex/p7-verification`, P6 ustida; oldingi PRlar merge qilinmagan. Adminning yordamsiz mashqi PENDING, foydalanuvchi o‘zi bajaradi. [P7 dalil va Docker runner](docs/P7_VERIFICATION.md), [admin mashqi](docs/ADMIN_PRACTICE.md), [teacher kabinetini ko‘rish](docs/TEACHER_PREVIEW.md). Training http://127.0.0.1:8001/ . P7 hali yopilmagan; P8, real import va production boshlanmagan.
+**Holat:** 2026-11-17 — foydalanuvchi so‘rovi bilan PAUSED. Kritik audit WIP, oxirgi UX tekshiruvida test-selector muammosi ochiq.119 test va alohida CSRF testi PASS; to‘liq audit/P7 tugamagan. Davom nuqtasi docs/STATUS.md. Docker konteynerlari to‘xtatildi, volume va lokal hisoblar saqlandi. Branch `codex/p7-verification`, draft PR#7.
 
 ## O‘qish tartibi
 

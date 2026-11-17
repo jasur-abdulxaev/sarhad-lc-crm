@@ -40,6 +40,8 @@ class ScheduleForm(LessonForm):
 def schedule_edit(request, pk=None):
     old = get_object_or_404(LessonSchedule, pk=pk) if pk else None
     initial = {key: getattr(old, key) for key in ScheduleForm.base_fields if hasattr(old, key)} if old else {}
+    if not old:
+        initial['group_id'] = request.GET.get('group')
     if old:
         initial['expected_version'] = old.version
     form = ScheduleForm(request.POST if request.method == 'POST' else None, initial=initial)
@@ -103,7 +105,7 @@ def lesson_list(request):
 @management_required
 @require_http_methods(['GET', 'POST'])
 def lesson_create(request):
-    form = LessonForm(request.POST if request.method == 'POST' else None)
+    form = LessonForm(request.POST if request.method == 'POST' else None, initial={'group_id': request.GET.get('group')})
     status = 200
     if request.method == 'POST' and form.is_valid():
         data = form.cleaned_data.copy()

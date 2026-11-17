@@ -173,3 +173,15 @@ PR#7 draft, O02 inson mashqi pending.
 - Keyingi qadam: foydalanuvchi training saytida preview-teacher bilan profil/guruh/dars/coinni ko‘radi; feedback, remote CI va P7 gate ko‘rigi. Credentiallar faqat ignored lokal faylda, mavjud admin yozuvlari reset qilinmadi.
 
 Teacher kod99d83a4e891c2dc8e37627e07fb8e37ba131c75a: GitHub CI44078939307 completed/success;116 test, lint/migration/static/deploy checks PASS.
+
+## 2026-11-17 — PAUSED, foydalanuvchi vaqtincha to‘xtatdi
+
+Kritik tekshiruv davomida ish to‘xtatildi. Yangi test yoki tuzatish davom ettirilmaydi. Training/stage va loyiha PostgreSQL konteynerlari to‘xtatildi; volume, bazalar va lokal credentiallar saqlangan.
+
+Qilingan, lekin audit to‘liq yopilmagan: guruhsiz o‘quvchi avansini qidirish; teacher dars scopeida guruh sanalari; querystringni saqlovchi pagination; kurs→guruh narxi va guruh→jadval prefill; aniq form/CSRF xabarlari; mobil uzun matn va kontrast; billing ro‘yxati jadvallari.119 test PASS; keyingi CSRF matni asserti1 test PASS. Brauzer read-only crawl: superadmin110/admin110/teacher15 sahifa, HTTP/label/overflow muammosi topilmadi (depth3/cap110, exhaustive audit emas).
+
+**Qolgan ish:** `scripts/verify_ux_fixes.py` yakuniy qayta tekshiruvi PASS emas: ASCII konsol xabarini tuzatishda selectorlar ham `Keyingi ->`ga aylangan, UI esa `Keyingi →`; resume avval selectorlarni to‘g‘rilaydi. Oldingi urinish assertionsdan o‘tib konsol Unicode printida yiqilgan. Yangi yuklama sinovi hali boshlanmagan. Oxirgi kod uchun remote CI tekshirilmagan. O02 haqiqiy admin mashqi PENDING, P7 yopilmadi.
+
+Davom: shu branch `codex/p7-verification`, mavjud draft PR#7 https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/7. Resume Docker db/training/stage start, yuqoridagi test selector, yakuniy UX/teacher regression, performance va CI; so‘ng audit xulosasi. Pause uchun yangi DB dump olinmadi; Docker volume backup o‘rnini bosmaydi. Oldingi restore dalili tarixiy P7 hujjatida.
+
+Sabab: foydalanuvchi hamma ishni vaqtincha to‘xtatishni so‘radi.

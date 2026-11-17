@@ -47,6 +47,13 @@ class DataMixin:
 
 @override_settings(SECURE_SSL_REDIRECT=False)
 class AcademicsTests(DataMixin, TestCase):
+    def test_course_to_group_prefills_price_and_rejects_invalid_course(self):
+        self.login_as(self.admin)
+        response = self.client.get('/center/groups/new/', {'course': self.course.pk})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['form']['monthly_price'].value(), self.course.monthly_price)
+        self.assertEqual(response.context['form']['course'].value(), self.course.pk)
+        self.assertEqual(self.client.get('/center/groups/new/?course=invalid').status_code, 404)
     def test_teacher_profile_and_filtered_lessons_do_not_expose_foreign_data(self):
         self.login_as(self.teacher)
         response = self.client.get('/profile/')

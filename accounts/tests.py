@@ -135,7 +135,10 @@ class AccountsTests(TestCase):
 
     def test_csrf_required_for_login_and_mutations(self):
         client = Client(enforce_csrf_checks=True)
-        self.assertEqual(client.post('/login/', {'username': 'owner', 'password': PASSWORD}).status_code, 403)
+        failed = client.post('/login/', {'username': 'owner', 'password': PASSWORD})
+        self.assertEqual(failed.status_code, 403)
+        self.assertContains(failed, 'Ma’lumot saqlanmadi', status_code=403)
+        self.assertNotContains(failed, 'CSRF cookie not set', status_code=403)
         client.get('/login/')
         token = client.cookies['csrftoken'].value
         response = client.post('/login/', {'username': 'owner', 'password': PASSWORD, 'csrfmiddlewaretoken': token})

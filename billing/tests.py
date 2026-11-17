@@ -49,6 +49,17 @@ class BillingTests(BillingMixin, TestCase):
     def setUp(self):
         self.fixture()
 
+    def test_payment_search_finds_unenrolled_student_credit(self):
+        from academics.models import Student
+        student = Student.objects.create(internal_code='ADVANCE-ONLY', full_name='Advance before enrollment')
+        payment = self.pay(student_id=student.pk, amount=100000)
+        self.login_as(self.admin)
+        for query in ['ADVANCE-ONLY', 'Advance before enrollment']:
+            response = self.client.get('/billing/', {'q': query})
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, str(payment.pk))
+            self.assertNotContains(response, str(self.enrollment.pk))
+
     def test_partial_payment_refund_reconciliation(self):
         self.terms()
         invoice = self.issue()

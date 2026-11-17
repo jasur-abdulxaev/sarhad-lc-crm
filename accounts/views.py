@@ -15,6 +15,10 @@ from .models import SecurityEvent, User
 from .policies import is_management, management_required
 
 
+def csrf_failure(request, reason=''):
+    return render(request, 'csrf_failure.html', status=403)
+
+
 @require_GET
 def health_live(request):
     return JsonResponse({'status': 'ok'})

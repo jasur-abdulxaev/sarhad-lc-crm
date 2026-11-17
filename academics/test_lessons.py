@@ -40,6 +40,16 @@ class LessonTests(DataMixin, TestCase):
         self.assertEqual(event.changes['before'][str(self.student.pk)], 'present')
         self.assertEqual(event.changes['after'][str(self.student.pk)], 'late')
 
+    def test_teacher_cannot_access_lessons_outside_group_active_dates(self):
+        self.login_as(self.teacher)
+        for dates in [{'end_date': self.today - timedelta(days=1)},
+                      {'start_date': self.today + timedelta(days=1), 'end_date': None}]:
+            type(self.group).objects.filter(pk=self.group.pk).update(**dates)
+            self.assertEqual(self.client.get(reverse('academics:lesson-detail', args=[self.session.pk])).status_code, 404)
+            with self.assertRaises(Http404):
+                self.mark()
+        self.assertEqual(SessionRoster.objects.get(session=self.session).mark, 'unmarked')
+
     def test_yesterday_tomorrow_and_midnight(self):
         for offset in [-1, 1]:
             LessonSession.objects.filter(pk=self.session.pk).update(local_date=self.today + timedelta(days=offset))

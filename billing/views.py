@@ -28,7 +28,7 @@ def index(request):
     payments = Payment.objects.select_related('student')
     if query:
         invoices = invoices.filter(enrollment__in=enrollments)
-        payments = payments.filter(student_id__in=enrollments.values('student_id'))
+        payments = payments.filter(Q(student__full_name__icontains=query) | Q(student__internal_code__icontains=query))
     return render(request, 'billing/index.html', {'query': query,
         'enrollments': Paginator(enrollments, 25).get_page(request.GET.get('page')),
         'invoices': Paginator(invoices, 25).get_page(request.GET.get('invoices')),

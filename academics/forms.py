@@ -15,6 +15,8 @@ class RecordForm(forms.ModelForm):
         if self.instance.pk:
             self.fields['expected_version'].initial = self.instance.version
         for name, field in self.fields.items():
+            if isinstance(field.widget, forms.Textarea):
+                field.widget.attrs['rows'] = 3
             if isinstance(field, forms.DateField):
                 field.widget = forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')
 
@@ -50,6 +52,8 @@ class GroupForm(RecordForm):
     class Meta:
         model = Group
         fields = ['name', 'course', 'capacity', 'start_date', 'end_date', 'monthly_price', 'status']
+        help_texts = {'monthly_price': 'Shu guruhning oylik tarifi. Kurs kartasidan guruh ochilganda standart narx olinadi; saqlashdan oldin tekshiring.',
+                      'status': 'Faol guruhga o‘qituvchi va o‘quvchilar biriktiriladi. Tayyorlanayotgan guruh o‘qituvchi kabinetida ko‘rinmaydi.'}
 
 
 class StudentForm(RecordForm):
@@ -94,4 +98,4 @@ class TeacherForm(forms.Form):
     first_name = forms.CharField(label='Ism', max_length=150)
     last_name = forms.CharField(label='Familiya', max_length=150, required=False)
     private_contact = forms.CharField(label='Kontakt (ixtiyoriy)', max_length=120, required=False)
-    notes = forms.CharField(label='Ichki izoh', max_length=2000, widget=forms.Textarea, required=False)
+    notes = forms.CharField(label='Ichki izoh', max_length=2000, widget=forms.Textarea(attrs={'rows': 3}), required=False)

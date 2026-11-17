@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from accounts.policies import is_management
-from .models import AuditEvent, Enrollment, Group, LessonSchedule, LessonSession, Room, SessionRoster, TeachingAssignment
+from .models import AuditEvent, Enrollment, Group, LessonSchedule, LessonSession, Room, SessionRoster
 from .services import _actor, _version
 
 
@@ -119,11 +119,8 @@ def visible_sessions(actor):
         return LessonSession.objects.all()
     if actor.role != User.Role.TEACHER:
         return LessonSession.objects.none()
-    today = tashkent_today()
-    groups = TeachingAssignment.objects.filter(teacher=actor, start_date__lte=today).filter(
-        Q(end_date__isnull=True) | Q(end_date__gte=today)
-    ).values('group_id')
-    return LessonSession.objects.filter(teacher=actor, group_id__in=groups, group__status='active')
+    from .selectors import current_groups
+    return LessonSession.objects.filter(teacher=actor, group__in=current_groups(actor))
 
 
 @transaction.atomic
