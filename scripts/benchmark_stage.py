@@ -116,4 +116,3 @@ results['targets_pass'] = all(row['p95_ms'] < 2000 for row in results['reads'].v
 Path('.local/p7-performance.json').write_text(json.dumps(results, indent=2), encoding='utf-8')
 print(json.dumps(results))
 raise SystemExit(0 if results['targets_pass'] else 1)
-

@@ -1,5 +1,19 @@
 # Joriy holat
 
+## 2026-11-17 — P7 faol: UI, restore va lokal yuklama tekshirildi
+
+Pauza foydalanuvchining davom etish ko‘rsatmasi bilan bekor qilingan. Kod `2a1cb9c5f838a74490eb479814275e70d0aaf26e` GitHubga push qilindi, remote SHA teng. Branch `codex/p7-verification`, [draft PR#7](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/7) baseP6; merge qilinmagan.
+
+- UI: yagona desktop yon menyu/mobil menyu, login/dashboard, kurs/xona holati selecti va izohlari, ixcham formalar, ro‘yxat/bo‘sh holat va report pagination. Asl brend saqlandi. Kurs yo‘nalish ekani, teacher/jadval/o‘quvchi guruhga biriktirilishi tushuntirildi.
+- Yakuniy lokal115 PostgreSQL testi PASS; lint/drift/deploy checks PASS.9 sahifa1440/390px PASS, viewport overflow yo‘q.1000 o‘quvchi reporti20 sahifaga bo‘linishi va CSVda barcha1000×3 satr qolishi PASS.
+- Restore: source saqlanib, yangi restore bazaga to‘liq tiklandi;39 model fingerprinti teng, money/coin/payroll integrity, migrations va sun’iy login PASS. Restore64.779s; production/offsite RTO/RPO dalili emas.
+- Lokal HTTPS stage:1000 o‘quvchi/50 guruh/20 teacher/20 parallel, har route120 sample. P95 students202.98ms, billing512.63ms, reports1527.17ms; coin POST+redirect645.13ms — chegaralar PASS. Secure/HttpOnly session, HSTS/nosniff/no-store, CSRF403 va teacher finance/export403 PASS. Oldingi urinishlar FAIL; oxirgi optimizatsiya va DB connection reuse bilan yuqoridagi natija olindi. Muqobil tashqi hosting sinalmagan.
+- Host psycopg DLL policy bilan bloklangan; policy o‘zgartirilmadi, Linux Docker runner ishlatildi. Training va benchmark source bazadan izolyatsiyalangan. Mavjud training yozuvlari saqlangan.
+
+**Ochiq:** O02 yordamsiz haqiqiy admin mashqini foydalanuvchi o‘zi bajaradi; hali PASS emas. P7 yopilmadi. P8/production/real import boshlanmagan; hosting/domain/offsite backup/pilot qarorlari ochiq. Keyingi qadam: http://127.0.0.1:8001/ da [admin mashqi](ADMIN_PRACTICE.md), feedbackni tuzatish va P7 gate ko‘rigi. Login ignored lokal faylda; hujjatlarga credential kiritilmaydi. Batafsil [P7 dalil](P7_VERIFICATION.md).
+
+Quyidagi qaydlar tarixiy.
+
 ## 2026-11-16 — PAUSED, foydalanuvchining oxirgi ko‘rsatmasi
 
 Barcha ishlarni saqlash, GitHubga push qilish va hozircha yakunlash so‘raldi. P1–P6 tekshirilgan; funksional kod `a10610c3327a72ec684aee353dce00b377b6d962`, checkpoint `29276b046e6d7d1f259986ab2491a790cfa39e01`. Checkpoint CI43751671611 ham success; oldingi kod CI43751463209 logida111 test PASS. PR#6 ochiq/baseP5; oldingi PRlar ham merge qilinmagan.
