@@ -50,3 +50,7 @@ Versiyalar ushbu sessiyada rasmiy manbalardan tekshirildi: [Gunicorn27.0.1](http
 ## Ulanish sozlamasi
 
 WSGI DEBUG=0 uchun DB ulanishi60 sekund qayta ishlatiladi, health-check yoqilgan; DEBUG=1 da eski0 holati saqlanadi. Bu qo‘shimcha servis/pool talab qilmaydi. [Django5.2 persistent connections](https://docs.djangoproject.com/en/5.2/ref/databases/#persistent-connections). Stage4×5 worker/thread va training2×10 ulanishlari uchun DB sig‘imi hisobga olinadi. ASGIga o‘tilsa ulanish strategiyasi qayta ko‘riladi.
+
+## Remote CI
+
+GitHub CI44076352628 completed/success, commit eaed4c7612ffdcc322ab6d4468889585af768bf8: `Ran 115 tests in 16.975s`; lint/migrations/production static/deploy checks PASS.

@@ -156,3 +156,9 @@ Pauza foydalanuvchining davom etish ko‘rsatmasi bilan bekor qilingan. Kod `2a1
 Quyidagi qaydlar tarixiy.
 
 - Sabab: foydalanuvchi kurs yaratish/holat va umumiy UI noaniqligini ko‘rsatdi, davom etish va uch joyga saqlashni so‘radi.
+
+### P7 remote tekshiruv
+
+GitHub CI44076352628 completed/success, commit eaed4c7612ffdcc322ab6d4468889585af768bf8: `Ran 115 tests in 16.975s`; lint/migrations/production static/deploy checks PASS.
+
+PR#7 draft, O02 inson mashqi pending.

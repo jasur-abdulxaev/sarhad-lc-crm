@@ -10,6 +10,8 @@ Pauza foydalanuvchining davom etish ko‘rsatmasi bilan bekor qilingan. Kod `2a1
 - Lokal HTTPS stage:1000 o‘quvchi/50 guruh/20 teacher/20 parallel, har route120 sample. P95 students202.98ms, billing512.63ms, reports1527.17ms; coin POST+redirect645.13ms — chegaralar PASS. Secure/HttpOnly session, HSTS/nosniff/no-store, CSRF403 va teacher finance/export403 PASS. Oldingi urinishlar FAIL; oxirgi optimizatsiya va DB connection reuse bilan yuqoridagi natija olindi. Muqobil tashqi hosting sinalmagan.
 - Host psycopg DLL policy bilan bloklangan; policy o‘zgartirilmadi, Linux Docker runner ishlatildi. Training va benchmark source bazadan izolyatsiyalangan. Mavjud training yozuvlari saqlangan.
 
+GitHub CI44076352628 completed/success, commit eaed4c7612ffdcc322ab6d4468889585af768bf8: `Ran 115 tests in 16.975s`; lint/migrations/production static/deploy checks PASS.
+
 **Ochiq:** O02 yordamsiz haqiqiy admin mashqini foydalanuvchi o‘zi bajaradi; hali PASS emas. P7 yopilmadi. P8/production/real import boshlanmagan; hosting/domain/offsite backup/pilot qarorlari ochiq. Keyingi qadam: http://127.0.0.1:8001/ da [admin mashqi](ADMIN_PRACTICE.md), feedbackni tuzatish va P7 gate ko‘rigi. Login ignored lokal faylda; hujjatlarga credential kiritilmaydi. Batafsil [P7 dalil](P7_VERIFICATION.md).
 
 Quyidagi qaydlar tarixiy.
