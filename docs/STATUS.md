@@ -122,3 +122,5 @@ Quyidagi qaydlar tarixiy boshlang‘ich holatni aks ettiradi.
 ## Pauza va qaytish — 2026-11-14
 
 Foydalanuvchi barcha ishlarni GitHub, Obsidian va Notionga saqlab, tushlikdan keyin davom ettirish uchun pauza so‘radi. Yangi modul boshlanmaydi. Lokal dev server yopiladi; PostgreSQL Docker volume saqlanadi. Qaytishda `docker compose up -d --wait`, keyin `scripts/dev.ps1 runserver 127.0.0.1:8000`. Demo loginlar `.local/demo-credentials.json`da; real credentiallar remote hujjatlarga yuborilmaydi. `.env` va lokal DB Git backupi emas; hozir bazada faqat sun’iy sinov hisoblari bor. Production/real import amalga oshirilmagan.
+
+Teacher kod99d83a4e891c2dc8e37627e07fb8e37ba131c75a: GitHub CI44078939307 completed/success;116 test, lint/migration/static/deploy checks PASS.

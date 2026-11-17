@@ -171,3 +171,5 @@ PR#7 draft, O02 inson mashqi pending.
 - Tekshiruv:116 PostgreSQL testi, lint va training ledger integrity39 model PASS. Teacher6 sahifa1440/390; bugungi attendance save/readback, kecha/ertaga read-only, coin5+history, finance/staff403, foreign group/student/lesson404 va private field/overflow yo‘qligi PASS. Privacy regressionidagi explicit safe projection ro‘yxati yangi yaqin-dars maydonlari uchun yangilandi.
 - To‘siqlar: O02 haqiqiy admin mashqi PENDING; teacher avtomatik demo uni yopmaydi. Production/real import boshlanmagan.
 - Keyingi qadam: foydalanuvchi training saytida preview-teacher bilan profil/guruh/dars/coinni ko‘radi; feedback, remote CI va P7 gate ko‘rigi. Credentiallar faqat ignored lokal faylda, mavjud admin yozuvlari reset qilinmadi.
+
+Teacher kod99d83a4e891c2dc8e37627e07fb8e37ba131c75a: GitHub CI44078939307 completed/success;116 test, lint/migration/static/deploy checks PASS.
