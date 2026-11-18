@@ -82,6 +82,16 @@ class AcademicsTests(DataMixin, TestCase):
         services.add_enrollment(actor=self.admin, group_id=self.group.pk, student=legacy, join_date=self.today)
         self.assertTrue(Enrollment.objects.filter(student=legacy).exists())
 
+    def test_teacher_does_not_receive_legacy_freeform_contact_notes(self):
+        Student.objects.filter(pk=self.student.pk).update(parent_contact='LEGACY-FREEFORM-NOTE')
+        self.login_as(self.teacher)
+        for path in [f'/center/teaching/students/{self.student.pk}/', f'/center/teaching/groups/{self.group.pk}/']:
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200)
+            self.assertNotContains(response, 'LEGACY-FREEFORM-NOTE')
+        self.student.refresh_from_db()
+        self.assertEqual(self.student.parent_contact, 'LEGACY-FREEFORM-NOTE')
+
     def test_group_setup_guides_teacher_students_then_schedule(self):
         self.login_as(self.admin)
         group = Group.objects.create(name='Setup group', course=self.course, capacity=2,

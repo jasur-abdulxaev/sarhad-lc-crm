@@ -3,6 +3,7 @@ from django.http import Http404
 from django.utils import timezone
 
 from .models import Enrollment, Group, Student, TeachingAssignment
+from .contacts import valid_contact_phone
 
 
 def current_groups(user):
@@ -31,6 +32,9 @@ def teacher_group_detail(user, group_id):
         'student_id', 'student__internal_code', 'student__full_name', 'student__status',
         'student__parent_contact', 'student__parent_contact_name',
     ))
+    for row in group['students']:
+        if not valid_contact_phone(row['student__parent_contact']):
+            row['student__parent_contact'] = ''
     from .lessons import visible_sessions
     group['lessons'] = list(visible_sessions(user).filter(group_id=group_id, local_date__gte=today).values(
         'id', 'local_date', 'starts_at', 'ends_at', 'room__name', 'status')[:5])
@@ -48,5 +52,7 @@ def teacher_student_detail(user, student_id):
     ).first()
     if student is None:
         raise Http404
+    if not valid_contact_phone(student['parent_contact']):
+        student['parent_contact'] = ''
     student['groups'] = list(enrollments.values('group_id', 'group__name'))
     return student
