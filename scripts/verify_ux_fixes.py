@@ -51,7 +51,7 @@ with sync_playwright() as p:
     stage.goto(base + "/billing/?q=Synthetic&page=2&invoices=2&payments=2")
     href = (
         stage.get_by_role("navigation", name="To‘lov sahifalari")
-        .get_by_role("link", name="Keyingi ->")
+        .get_by_role("link", name="Keyingi \u2192")
         .get_attribute("href")
     )
     assert parse_qs(urlsplit(href).query) == {
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     stage.goto(base + "/reports/?student_page=2&group_page=2")
     href = (
         stage.get_by_role("navigation", name="O‘quvchilar sahifalari")
-        .get_by_role("link", name="Keyingi ->")
+        .get_by_role("link", name="Keyingi \u2192")
         .get_attribute("href")
     )
     assert parse_qs(urlsplit(href).query)["group_page"] == ["2"]
