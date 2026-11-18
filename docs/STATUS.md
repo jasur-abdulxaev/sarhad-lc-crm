@@ -1,5 +1,13 @@
 # Joriy holat
 
+## 2026-11-18 — guruh UI/UX soddalashtirildi
+
+Foydalanuvchining guruh kartasi chalkashligi haqidagi screenshot feedbacki asosida: o‘qituvchi→o‘quvchilar→jadval tayyorlash qadamlar, current va history ajratilgan3 bo‘lim, settings ichida arxiv/tahrir, yangi student create→guruhga qaytish va native date yonida dd.mm.yyyy preview qurildi. Summalar guruhlangan, mobil tab va sidebar yaxshilandi. Ma’lumot/formulalar va backend authorization saqlangan.
+
+Kod d4b29c062ee2413639685bcd26a5c2cf33a8dbec push, mavjud draft PR#7 baseP6, merge yo‘q.124 umumiy test PASS, draft/arxiv qo‘shimcha assertlari bilan academics42 PASS; lint/drift/deploy PASS. Group end-to-end va empty/students/schedule/history ×320/390/768/1440 PASS, mavjud UX targeted/admin9/teacher6 regressionlar PASS. [Batafsil dalil](GROUP_WORKSPACE.md). Remote CI natijasi sessiya oxirida qayd etiladi.
+
+Foydalanuvchining haqiqiy training guruhi/yozuvlari saqlangan. Training8001 yangi ko‘rinishda ochiq; qaytishda shu guruhni refresh qilib “O‘qituvchi tanlash”dan davom etadi. O02 insonning yordamsiz admin mashqi pending, P7 hali yopilmadi. Quyida oldingi sessiya dalillari.
+
 2026-11-18 D10: foydalanuvchi so‘rovi bilan parol minimumi8 belgi qilindi; staff/reset forma yordam matni mos. Accounts17 test va lint PASS; yaratish/reset/change8 qabul,7 rad. Kod 847771b99dfa86741a559f61ad5da7d1eaa018d1 push, mavjud draft PR#7. To‘liq yangi CI natijasi hali tekshirilmagan.
 
 ## 2026-11-18 — davom ettirildi, texnik auditning ochiq tekshiruvlari yopildi

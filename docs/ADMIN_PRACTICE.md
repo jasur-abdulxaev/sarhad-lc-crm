@@ -16,9 +16,9 @@ Mashq natijasini haqiqiy foydalanuvchi bajargandan keyingina O02 PASS deb yozami
 2. “Kurslar”da `Sinov kursi`, oylik narx `500000` yarating.
 3. “Xonalar”da `Sinov xona`, sig‘im `20` yarating.
 4. “Guruhlar”da `Sinov guruhi`, shu kurs, sig‘im20, narx500000, boshlanish bugun va holat “Faol” bo‘lsin.
-5. Guruh kartasida teacher `sinov-teacher`ni bugundan biriktiring.
+5. Guruh kartasidagi “O‘qituvchi tanlash” orqali `sinov-teacher`ni bugundan biriktiring.
 6. “O‘quvchilar”da `SINOV-001`, ism `Sinov o‘quvchisi` yarating, kontaktlarni bo‘sh qoldiring.
-7. Guruh kartasida o‘quvchini bugundan qo‘shing. Qidiruv orqali guruh/o‘quvchini qayta toping.
+7. Guruh kartasidagi keyingi “O‘quvchi qo‘shish” qadamida o‘quvchini bugundan qo‘shing. Yangi o‘quvchini shu forma ichidagi havoladan yaratib qaytish ham mumkin. Qidiruv orqali guruh/o‘quvchini qayta toping.
 
 ## 2. Teacher va davomat
 
@@ -63,3 +63,5 @@ Shu shaklda yozing; maxfiy parol yoki haqiqiy ma’lumot qo‘shmang:
 - Tushunarsiz tugma, atama yoki ortiqcha qadam bormi?
 
 Foydalanuvchining amaldagi natijasi hali olinmagan. Avtomatik brauzer tekshiruvi bu mashqning o‘rnini bosmaydi.
+
+Guruhning yangilangan ko‘rinishi: [Guruh ish maydoni](GROUP_WORKSPACE.md). Darslar alohida “Jadval va davomat”, oldingi biriktirishlar “Tarix”, tahrir/arxiv esa “Guruh sozlamalari”da.

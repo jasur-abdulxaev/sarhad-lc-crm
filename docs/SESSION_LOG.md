@@ -200,3 +200,12 @@ Sabab: foydalanuvchi hamma ishni vaqtincha to‘xtatishni so‘radi.
 
 2026-11-18 D10: foydalanuvchi so‘rovi bilan parol minimumi8 belgi qilindi; staff/reset forma yordam matni mos. Accounts17 test va lint PASS; yaratish/reset/change8 qabul,7 rad. Kod 847771b99dfa86741a559f61ad5da7d1eaa018d1 push, mavjud draft PR#7. To‘liq yangi CI natijasi hali tekshirilmagan.
 Sabab: foydalanuvchi admin mashqining3-qadamida12 belgini qiyin deb8 ni tanladi. Training/stage image yangilandi, ma’lumot/parollar reset qilinmadi. Keyingi: foydalanuvchi o‘qituvchi yaratishni davom ettiradi. O02 yo‘riqnoma bilan mashq davomida, P7 yopilmagan.
+
+## 2026-11-18 — guruh workspace va responsive UX
+
+- Natija: current teacher/student ko‘rinishi,3 bosqichli onboarding,3 ish bo‘limi va alohida tarix/settings. Student yaratishdan shu guruhga qaytish, date preview, grouping va mobil yaxshilanishlar.
+- Sabab: foydalanuvchi guruhi screenshotida teacher yo‘q paytda jadval CTA va tarixlar chalkashligini bildirdi, tuzatishni boshlashni so‘radi.
+- Commit/PR: d4b29c062ee2413639685bcd26a5c2cf33a8dbec push, draft PR#7 baseP6. Branch codex/p7-verification; merge yo‘q.
+- Tekshiruv:124 umumiy PostgreSQL testi va keyingi draft/arxiv asserts bilan academics42 PASS; lint/drift/deploy PASS. Group E2E teacher→new student roundtrip→enrollment→schedule,4 states×4 viewport/date/settings/JS/overflow PASS. UX targeted+admin9+teacher6 regression PASS. History row count va teacher403 tests PASS.
+- To‘siq: O02 yordamsiz real admin mashqi pending, user hozir qo‘llanma bilan sinayapti; P7/P8 production va real import yakunlangan deb belgilanmaydi. Native sana ko‘rinishi brauzerga bog‘liq, yonida aniq sana preview bor.
+- Keyingi: user mavjud guruhni refresh qilib teacher tanlashdan davom etadi, qolgan real feedback va P7 gate ko‘rigi. Runtime refresh bazani reset qilmadi. Remote CI natijasi keyin qayd etiladi.
