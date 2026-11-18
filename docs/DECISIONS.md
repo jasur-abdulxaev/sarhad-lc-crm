@@ -76,3 +76,8 @@ Foydalanuvchi o‘qituvchi yaratish mashqida12 belgini qiyin deb, kamida8 belgi 
 ## D11 — ota-ona kontakti, 2026-11-18
 
 Foydalanuvchi o‘quvchi biriktirishda ota yoki onadan bittasining telefon raqami va kontakt egasining ism-familiyasini majburiy belgiladi. Keyingi aniq ko‘rsatma: o‘z guruhidagi teacher ham to‘g‘ridan-to‘g‘ri bog‘lanish uchun shu ma’lumotlarni ko‘radi. Qo‘ng‘iroq tugmasi kerak emas — faqat raqam va ism matn. Bu avvalgi default parent-contact privacy talqinini shu ikki maydon uchun almashtiradi; o‘quvchining o‘z telefoni, notes va finance teacherga ochilmaydi. Tarixiy bo‘sh kontaktga taxminiy ism/raqam yozilmaydi; yangi enrollmentdan avval to‘ldiriladi.
+
+
+## D12 — bir nechta hafta kuni, 2026-11-18
+
+User haftada uch kunlik darsni birga kiritish zarurligini bildirdi. Bitta yaratish formasida bir nechta kun, umumiy xona/vaqt va inclusive sana oralig‘i qo‘llanadi. Barcha kunlar bitta transactionda saqlanadi. Har hafta kuni alohida LessonSchedule bo‘lib qoladi; revision faqat tanlangan bitta jadvalga tegishli. Oxirgi sana dars yaratish chegarasi, guruhni yopish amali emas. Turli kunlarda turli vaqt kerak bo‘lsa alohida jadval yaratiladi.

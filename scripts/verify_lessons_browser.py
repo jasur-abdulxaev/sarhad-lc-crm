@@ -50,7 +50,7 @@ with sync_playwright() as p:
     admin.goto(BASE + '/center/schedules/new/')
     for name in ['group_id', 'room_id']:
         admin.locator(f'[name={name}]').select_option(fixture[name.removesuffix('_id')])
-    admin.locator('[name=weekday]').select_option(str(tomorrow.weekday()))
+    admin.locator(f'[name=weekdays][value="{tomorrow.weekday()}"]').check()
     admin.locator('[name=start_date]').fill(tomorrow.isoformat())
     admin.locator('[name=end_date]').fill((tomorrow + timedelta(days=7)).isoformat())
     admin.locator('[name=starts_at]').fill('16:00')

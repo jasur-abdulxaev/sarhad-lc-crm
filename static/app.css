@@ -197,3 +197,15 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 .form-alternative{padding-bottom:20px;margin-bottom:22px;border-bottom:1px solid var(--line)}.date-format-help{font-size:11px;margin-top:7px}.date-preview{display:block;font-size:12px;color:#414d60;margin-top:4px;min-height:0}.date-preview:empty{display:none}
 .app-sidebar{scrollbar-width:thin;scrollbar-color:#d5dae2 transparent}@media(max-width:640px){.group-tabs{gap:10px}.group-tabs>a{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;text-align:center;white-space:normal;font-size:12px}.group-tabs a span{flex-shrink:0;margin-left:0}}
 .guardian-contact{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);display:grid;gap:3px;font-size:12px;color:var(--muted)}.guardian-contact strong,.contact-number{color:#273043;font-size:14px;user-select:text;overflow-wrap:anywhere}.contact-missing{color:#a32832}
+
+/* Weekly scheduling: explicit multiple selection with comfortable touch targets. */
+.weekday-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.weekday-options label {display:flex;align-items:center;gap:10px;min-height:44px;padding:10px;border:1px solid var(--border,#dce1ea);border-radius:8px;cursor:pointer}
+.weekday-options label:has(input:checked) {background:#fceef0;border-color:#bb2438}
+.weekday-options input {width:18px;height:18px;flex:none}
+.field fieldset {border:0;margin:0;padding:0;min-width:0}
+.field legend {margin-bottom:10px;font-weight:600}
+.weekday-presets {display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.weekday-presets button {font-size:13px;padding:8px 10px;min-height:40px}
+.schedule-preview {display:block;margin-top:16px;padding:12px;background:#f1f5fa;border-radius:8px}
+@media(min-width:768px){.schedule-form .form-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.schedule-form .field-weekdays,.schedule-form .field-reason {grid-column:1/-1}}

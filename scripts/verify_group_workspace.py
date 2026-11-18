@@ -2,7 +2,7 @@
 
 import json
 import secrets
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from playwright.sync_api import expect, sync_playwright
@@ -80,12 +80,19 @@ with sync_playwright() as p:
     expect(page.get_by_role("link", name=student_name, exact=True)).to_be_visible()
     page.get_by_role("link", name="Jadval tuzish", exact=True).click()
     page.locator("[name=room_id]").select_option(room_id)
-    page.locator("[name=weekday]").select_option(str(today.weekday()))
+    page.get_by_role('button', name='Dush / Chor / Jum', exact=True).click()
+    assert page.locator('[name=weekdays]:checked').count() == 3
     page.locator("[name=start_date]").fill(today.isoformat())
-    page.locator("[name=end_date]").fill(today.isoformat())
+    page.locator("[name=end_date]").fill((today + timedelta(days=13)).isoformat())
     page.locator("[name=starts_at]").fill("22:00")
     page.locator("[name=ends_at]").fill("22:45")
+    expect(page.locator('.schedule-preview')).to_contain_text('6 ta dars')
+    for width in [320, 390, 768, 1440]:
+        page.set_viewport_size({'width': width, 'height': 1000})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+        page.screenshot(path=f'.local/weekly-schedule-{width}.png', full_page=True)
     save()
+    assert '/lessons' in page.url, page.url
     page.goto(group_url)
     expect(page.locator(".group-ready")).to_be_visible()
     assert page.locator("[data-setup-step]").count() == 0
@@ -93,7 +100,7 @@ with sync_playwright() as p:
     page.get_by_role("navigation", name="Guruh bo‘limlari").get_by_role(
         "link", name="Jadval va davomat", exact=True
     ).click()
-    expect(page.get_by_role("link", name="Davomatni ochish", exact=True)).to_be_visible()
+    expect(page.get_by_role("link", name="Davomatni ochish", exact=True).first).to_be_visible()
     responsive("schedule")
     page.get_by_role("navigation", name="Guruh bo‘limlari").get_by_role(
         "link", name="Tarix", exact=True

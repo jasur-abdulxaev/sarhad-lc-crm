@@ -27,30 +27,47 @@ class LessonForm(forms.Form):
 class ScheduleForm(LessonForm):
     local_date = None
     makeup_for = None
-    weekday = forms.TypedChoiceField(label='Hafta kuni', coerce=int, choices=list(enumerate(
-        ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba'])))
-    start_date = forms.DateField(label='Birinchi sana', widget=forms.DateInput(attrs={'type': 'date'}))
-    end_date = forms.DateField(label='Oxirgi sana', widget=forms.DateInput(attrs={'type': 'date'}))
+    weekdays = forms.TypedMultipleChoiceField(label='Dars bo‘ladigan hafta kunlari', coerce=int,
+        choices=list(enumerate(['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba'])),
+        widget=forms.CheckboxSelectMultiple(attrs={'class': 'weekday-options'}),
+        help_text='Bir yoki bir nechta kunni tanlang. Tanlangan kunlarda xona va dars vaqti bir xil bo‘ladi.')
+    start_date = forms.DateField(label='Jadval boshlanadigan sana', widget=forms.DateInput(attrs={'type': 'date'}),
+        help_text='Darslar shu sanadan boshlab tanlangan hafta kunlarida yaratiladi.')
+    end_date = forms.DateField(label='Jadval amal qiladigan oxirgi sana', widget=forms.DateInput(attrs={'type': 'date'}),
+        help_text='Bu sana ham kiradi. Shu kungacha darslar yaratiladi; guruh yopilmaydi. Oraliq ko‘pi bilan 366 kun.')
     expected_version = forms.IntegerField(widget=forms.HiddenInput, required=False)
-    reason = forms.CharField(label='Almashtirish sababi', max_length=300, required=False)
+    reason = forms.CharField(label='Izoh', max_length=300, required=False)
+
+
+class ScheduleReplacementForm(ScheduleForm):
+    weekdays = None
+    weekday = forms.TypedChoiceField(label='Almashtiriladigan hafta kuni', coerce=int,
+        choices=ScheduleForm.base_fields['weekdays'].choices)
+    reason = forms.CharField(label='Almashtirish sababi', max_length=300)
 
 
 @management_required
 @require_http_methods(['GET', 'POST'])
 def schedule_edit(request, pk=None):
     old = get_object_or_404(LessonSchedule, pk=pk) if pk else None
-    initial = {key: getattr(old, key) for key in ScheduleForm.base_fields if hasattr(old, key)} if old else {}
+    form_class = ScheduleReplacementForm if old else ScheduleForm
+    initial = {key: getattr(old, key) for key in form_class.base_fields if hasattr(old, key)} if old else {}
     if not old:
         initial['group_id'] = request.GET.get('group')
     if old:
         initial['expected_version'] = old.version
-    form = ScheduleForm(request.POST if request.method == 'POST' else None, initial=initial)
+    posted = request.POST.copy() if request.method == 'POST' else None
+    if posted is not None and not old and 'weekdays' not in posted and 'weekday' in posted:
+        posted.setlist('weekdays', posted.getlist('weekday'))
+    form = form_class(posted, initial=initial)
     status = 200
     if request.method == 'POST' and form.is_valid():
         data = form.cleaned_data.copy()
         data['group_id'], data['room_id'] = data['group_id'].pk, data['room_id'].pk
         try:
-            lessons.create_schedule(actor=request.user, replace_id=pk, **data)
+            if old:
+                data['weekdays'] = [data.pop('weekday')]
+            lessons.create_schedules(actor=request.user, replace_id=pk, **data)
         except (ValidationError, IntegrityError, Conflict) as exc:
             status = _errors(form, exc)
         else:
@@ -58,7 +75,9 @@ def schedule_edit(request, pk=None):
     elif request.method == 'POST':
         status = 400
     return render(request, 'academics/form.html', {'form': form, 'title': 'Haftalik jadval',
-        'hint': 'Har hafta tanlangan kuni dars yaratiladi. Almashtirish faqat ertadan; tarix saqlanadi.',
+        'hint': ('Faqat ushbu hafta kuni jadvali almashtiriladi. Boshqa kunlar o‘zgarmaydi; tarix saqlanadi.' if old else
+                 'Haftada 3 kun bo‘lsa, uchalasini belgilang. Barcha kunlar birgalikda saqlanadi.'),
+        'form_class': 'schedule-form',
         'back': reverse('academics:lessons')}, status=status)
 
 

@@ -153,6 +153,44 @@ class LessonTests(DataMixin, TestCase):
         self.assertEqual(LessonSchedule.objects.count(), 0)
         self.assertEqual(LessonSession.objects.filter(local_date=self.today, starts_at=time(11)).count(), 0)
 
+    def test_multi_weekday_schedule_inclusive_and_atomic(self):
+        days = [0, 2, 4]
+        kwargs = dict(actor=self.admin, group_id=self.group.pk, room_id=self.room.pk,
+            start_date=self.today, end_date=self.today + timedelta(days=13),
+            starts_at=time(11), ends_at=time(12))
+        schedules = lessons.create_schedules(weekdays=days + [0], **kwargs)
+        sessions = LessonSession.objects.filter(schedule__in=schedules)
+        self.assertEqual(len(schedules), 3)
+        self.assertEqual(sessions.count(), 6)
+        self.assertEqual(SessionRoster.objects.filter(session__in=sessions).count(), 6)
+        self.assertTrue(all(s.local_date.weekday() in days for s in sessions))
+        self.assertTrue(all(self.today <= s.local_date <= kwargs['end_date'] for s in sessions))
+
+    def test_multi_weekday_conflict_rolls_back_earlier_days(self):
+        end = self.today + timedelta(days=13)
+        blocked = self.today + timedelta(days=(4 - self.today.weekday()) % 7)
+        self.create(local_date=blocked, starts_at=time(11), ends_at=time(12))
+        before = (LessonSession.objects.count(), AuditEvent.objects.count())
+        with self.assertRaises(ValidationError):
+            lessons.create_schedules(actor=self.admin, group_id=self.group.pk, room_id=self.room.pk,
+                weekdays=[0, 2, 4], start_date=self.today, end_date=end,
+                starts_at=time(11), ends_at=time(12))
+        self.assertEqual(LessonSchedule.objects.count(), 0)
+        self.assertEqual((LessonSession.objects.count(), AuditEvent.objects.count()), before)
+
+    def test_multi_weekday_form_and_missing_selection(self):
+        from .lesson_views import ScheduleForm
+        data = dict(group_id=self.group.pk, room_id=self.room.pk, weekdays=['0', '2', '4'],
+            start_date=self.today, end_date=self.today + timedelta(days=13), starts_at='11:00', ends_at='12:00')
+        form = ScheduleForm(data)
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data['weekdays'], [0, 2, 4])
+        del data['weekdays']
+        self.assertFalse(ScheduleForm(data).is_valid())
+        for days in [[], [7], ['0']]:
+            with self.assertRaises(ValidationError):
+                lessons.create_schedules(actor=self.admin, weekdays=days)
+
     def test_summary_unmarked_and_cancelled(self):
         self.assertEqual(lessons.attendance_summary(self.session)['unmarked'], 1)
         self.mark(marks={str(self.student.pk): 'excused'})

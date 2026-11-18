@@ -15,6 +15,23 @@ from .services import _actor, _version
 
 
 @transaction.atomic
+def create_schedules(*, actor, weekdays, replace_id=None, expected_version=None, **kwargs):
+    actor = _actor(actor)
+    if not weekdays or any(type(day) is not int or day not in range(7) for day in weekdays):
+        raise ValidationError('Kamida bitta to‘g‘ri hafta kunini tanlang.')
+    if replace_id and len(set(weekdays)) != 1:
+        raise ValidationError('Almashtirishda faqat bitta hafta kuni tanlanadi.')
+    with connection.cursor() as cursor:
+        cursor.execute('SELECT pg_advisory_xact_lock(73420301)')
+    result = []
+    for index, day in enumerate(sorted(set(weekdays))):
+        result.append(create_schedule(actor=actor, weekday=day,
+            replace_id=replace_id if index == 0 else None,
+            expected_version=expected_version if index == 0 else None, **kwargs))
+    return result
+
+
+@transaction.atomic
 def create_schedule(*, actor, group_id, room_id, weekday, start_date, end_date, starts_at, ends_at,
                     replace_id=None, expected_version=None, reason=''):
     actor = _actor(actor)

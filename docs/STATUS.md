@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-18 — haftada bir nechta dars kuni
+
+2026-11-18 — Haftalik jadvalda bir nechta kun: checkboxlar, Dush/Chor/Jum va Sesh/Pay/Shan tanlovlari, inclusive oxirgi sana izohi va darslar soni preview. Bir kun band bo‘lsa barcha tanlangan kunlar atomik rollback; eski jadval almashtirish bir hafta kuni uchun qoladi. Guruh oxirgi sanada yopilmaydi. Training/stage yangilandi, mavjud user ma’lumotlari saqlandi. 130 PostgreSQL testi21.450s, lint/drift/deploy va synthetic group E2E/6 dars/320-390-768-1440/JS/overflow PASS. Migration kerak emas. O02 guided mashq davomida, yordamsiz acceptance pending; P7 yopilmadi. Keyingi: user formani refresh qilib uch kunni belgilaydi, sana oralig‘i va vaqtni tekshirib saqlaydi. Commit ushbu sessiyaning Git tarixida; PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/7 draft/baseP6.
+
 ## 2026-11-18 — D11 ota-ona kontakti
 
 User talabi: ota yoki ona telefoni va kontakt egasining ism-familiyasi majburiy; shu ma’lumot o‘z guruhidagi teacherga ham oddiy matn ko‘rinadi. Qo‘ng‘iroq tugmasi yo‘q. Student o‘z telefoni/izohi/finance va begona contactlar teacherga ochilmaydi.

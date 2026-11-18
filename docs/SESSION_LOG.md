@@ -223,3 +223,10 @@ Kod2b2f4d5984e016619657d5eb5f00520ae8dd9f15 va03164d76ed6d86a5f1b39a9201fdd688ba
 Sabab: user bog‘lanish uchun kontakt majburiyligini, teacher ham ko‘rishini va qo‘ng‘iroq tugmasi kerak emasligini tasdiqladi. Keyingi: user student formasini refresh qilib guardian ma’lumotlari bilan biriktirishni davom ettiradi; O02 guided mashq feedback.
 
 Remote CI44265526341 completed/success, kod03164d76ed6d86a5f1b39a9201fdd688ba5f0517:127 test, lint/migration/static/deploy PASS.
+
+
+## Haftalik jadval — 2026-11-18
+
+Sabab: user bir kunli dropdown va oxirgi sana noaniqligini ko‘rsatdi.
+
+2026-11-18 — Haftalik jadvalda bir nechta kun: checkboxlar, Dush/Chor/Jum va Sesh/Pay/Shan tanlovlari, inclusive oxirgi sana izohi va darslar soni preview. Bir kun band bo‘lsa barcha tanlangan kunlar atomik rollback; eski jadval almashtirish bir hafta kuni uchun qoladi. Guruh oxirgi sanada yopilmaydi. Training/stage yangilandi, mavjud user ma’lumotlari saqlandi. 130 PostgreSQL testi21.450s, lint/drift/deploy va synthetic group E2E/6 dars/320-390-768-1440/JS/overflow PASS. Migration kerak emas. O02 guided mashq davomida, yordamsiz acceptance pending; P7 yopilmadi. Keyingi: user formani refresh qilib uch kunni belgilaydi, sana oralig‘i va vaqtni tekshirib saqlaydi. Commit ushbu sessiyaning Git tarixida; PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/7 draft/baseP6.

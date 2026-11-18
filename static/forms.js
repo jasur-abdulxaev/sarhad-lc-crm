@@ -10,3 +10,38 @@ document.querySelectorAll('output[data-date-for]').forEach((output) => {
   input.addEventListener('change', update);
   update();
 });
+
+// Presets are optional: native checkboxes still work without JavaScript.
+document.querySelectorAll('.schedule-form').forEach((form) => {
+  const boxes = [...form.querySelectorAll('input[name="weekdays"]')];
+  if (!boxes.length) return;
+  const presets = document.createElement('div');
+  presets.className = 'weekday-presets';
+  [['Dush / Chor / Jum', [0, 2, 4]], ['Sesh / Pay / Shan', [1, 3, 5]], ['Tozalash', []]].forEach(([label, days]) => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'button-secondary'; button.textContent = label;
+    button.addEventListener('click', () => {
+      boxes.forEach(box => { box.checked = days.includes(Number(box.value)); });
+      update();
+    });
+    presets.append(button);
+  });
+  boxes[0].closest('fieldset').append(presets);
+  const preview = document.createElement('output');
+  preview.className = 'schedule-preview'; preview.setAttribute('aria-live', 'polite');
+  form.querySelector('.form-fields').after(preview);
+  const update = () => {
+    const days = boxes.filter(box => box.checked).map(box => Number(box.value));
+    const start = form.elements.start_date.value, end = form.elements.end_date.value;
+    if (!days.length || !start || !end) { preview.textContent = 'Kunlar va sana oralig‘ini tanlang — darslar soni shu yerda ko‘rinadi.'; return; }
+    const first = Date.parse(start + 'T00:00:00Z'), last = Date.parse(end + 'T00:00:00Z');
+    const length = (last - first) / 86400000;
+    if (!Number.isFinite(length) || length < 0 || length > 366) { preview.textContent = 'Sana oralig‘ini tekshiring: oxirgi sana boshlanishdan oldin bo‘lmasin, oraliq 366 kundan oshmasin.'; return; }
+    let count = 0;
+    for (let date = first; date <= last; date += 86400000) {
+      if (days.includes((new Date(date).getUTCDay() + 6) % 7)) count++;
+    }
+    preview.textContent = `Haftada ${days.length} kun · tanlangan oraliqda ${count} ta dars. Saqlashda xona va o‘qituvchi bandligi tekshiriladi.`;
+  };
+  form.addEventListener('change', update); form.addEventListener('input', update); update();
+});
