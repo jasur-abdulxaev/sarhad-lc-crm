@@ -4,7 +4,7 @@ from datetime import date, datetime, time
 from io import StringIO
 from zoneinfo import ZoneInfo
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
 from django.db.models import Count, Max, Q, Sum
 from django.utils import timezone
@@ -12,7 +12,7 @@ from django.utils import timezone
 from accounts.models import User
 from academics.lessons import tashkent_today
 from academics.models import SessionRoster
-from academics.services import Conflict, _actor
+from academics.services import Conflict
 from billing import services as billing
 from billing.models import Allocation, AllocationReversal, Invoice, InvoiceAdjustment, Payment, Refund
 from gamification.models import CoinEntry
@@ -133,13 +133,19 @@ def report_hash(body):
 
 
 def month_report(*, actor, month):
+    def authorize():
+        # A report is a read: locking the account serialized every concurrent
+        # report from the same admin for the entire collection transaction.
+        if not User.objects.filter(pk=actor.pk, is_active=True, role__in=['ADMIN', 'SUPERADMIN']).exists():
+            raise PermissionDenied
+
     if connection.in_atomic_block:
-        _actor(actor)
+        authorize()
         return collect(month)
     with transaction.atomic():
         with connection.cursor() as cursor:
             cursor.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')
-        _actor(actor)
+        authorize()
         return collect(month)
 
 

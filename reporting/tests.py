@@ -271,6 +271,28 @@ class ParallelReportingTests(ReportingMixin, TransactionTestCase):
         self.fixture()
         self.setup_payment()
 
+    def test_report_read_does_not_wait_for_account_write_lock(self):
+        from accounts.models import User
+        done = Event()
+
+        def read():
+            close_old_connections()
+            try:
+                body = self.report()
+                done.set()
+                return body
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with transaction.atomic():
+                User.objects.select_for_update().get(pk=self.admin.pk)
+                future = pool.submit(read)
+                completed_while_locked = done.wait(timeout=3)
+            body = future.result(timeout=10)
+        self.assertTrue(completed_while_locked, 'Read-only report waited for the account row lock.')
+        self.assertEqual(body['summary']['collected'], 200000)
+
     def test_parallel_sync_and_payout_do_not_duplicate(self):
         barrier = Barrier(2)
 
