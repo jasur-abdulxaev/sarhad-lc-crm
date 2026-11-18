@@ -23,3 +23,5 @@ Migrationdan oldin ignored lokal training dump olindi (162222 byte, SHA256 b5061
 `scripts/verify_parent_contact.py`: admin required fields→student→enrollment, teacher plain parent contacts/no tel links, student own phone/notes hidden, foreign404/finance403 va320/390/1440 overflow yo‘qligi PASS. `verify_group_workspace.py` end-to-end guruh4 holat×4 viewport regression ham PASS. Hammasi alohida sun’iy trainingda; real kontakt kiritilmaydi.
 
 O02 user yo‘riqnoma bilan mashq davomida, yordamsiz acceptance pending; P7 to‘liq yopilmagan. Production/real import yo‘q.
+
+Remote CI44265526341 completed/success, kod03164d76ed6d86a5f1b39a9201fdd688ba5f0517:127 test, lint/migration/static/deploy PASS.

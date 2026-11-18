@@ -221,3 +221,5 @@ Migration0005 main/training/benchga qo‘llandi. Eski kontaktlar/yozuvlar saqlan
 Kod2b2f4d5984e016619657d5eb5f00520ae8dd9f15 va03164d76ed6d86a5f1b39a9201fdd688ba5f0517 push; mavjud draft PR#7 baseP6.127 lokal test16.856s, lint/drift/deploy PASS. Parent-contact browser va group E2E responsive regression PASS; integrity39 model PASS. CI2b2f4d5 success (126 test), oxirgi03164d7 CI hali tekshirilmoqda. Migratsiyadan oldin training dump olindi; bu arxiv restore qilinmagan. O02 user guided mashq davomida, P7 yordamsiz qabul mezoni pending.
 
 Sabab: user bog‘lanish uchun kontakt majburiyligini, teacher ham ko‘rishini va qo‘ng‘iroq tugmasi kerak emasligini tasdiqladi. Keyingi: user student formasini refresh qilib guardian ma’lumotlari bilan biriktirishni davom ettiradi; O02 guided mashq feedback.
+
+Remote CI44265526341 completed/success, kod03164d76ed6d86a5f1b39a9201fdd688ba5f0517:127 test, lint/migration/static/deploy PASS.

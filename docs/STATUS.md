@@ -6,7 +6,7 @@ User talabi: ota yoki ona telefoni va kontakt egasining ism-familiyasi majburiy;
 
 Migration0005 main/training/benchga qo‘llandi. Eski kontaktlar/yozuvlar saqlandi, fake backfill qilinmadi; legacy yetishmayotgan kontakt yangi enrollmentdan oldin to‘ldiriladi. Admin uchun completion/edit→guruhga qaytish yo‘li bor. Teacherga legacy freeform noto‘g‘ri raqam qiymati uzatilmaydi. [D11 dalil](PARENT_CONTACTS.md).
 
-Kod2b2f4d5984e016619657d5eb5f00520ae8dd9f15 va03164d76ed6d86a5f1b39a9201fdd688ba5f0517 push; mavjud draft PR#7 baseP6.127 lokal test16.856s, lint/drift/deploy PASS. Parent-contact browser va group E2E responsive regression PASS; integrity39 model PASS. CI2b2f4d5 success (126 test), oxirgi03164d7 CI hali tekshirilmoqda. Migratsiyadan oldin training dump olindi; bu arxiv restore qilinmagan. O02 user guided mashq davomida, P7 yordamsiz qabul mezoni pending.
+Kod2b2f4d5984e016619657d5eb5f00520ae8dd9f15 va03164d76ed6d86a5f1b39a9201fdd688ba5f0517 push; mavjud draft PR#7 baseP6.127 lokal test16.856s, lint/drift/deploy PASS. Parent-contact browser va group E2E responsive regression PASS; integrity39 model PASS. CI2b2f4d5 success (126 test), Remote CI44265526341 completed/success, kod03164d76ed6d86a5f1b39a9201fdd688ba5f0517:127 test, lint/migration/static/deploy PASS. Migratsiyadan oldin training dump olindi; bu arxiv restore qilinmagan. O02 user guided mashq davomida, P7 yordamsiz qabul mezoni pending.
 
 ## 2026-11-18 — guruh UI/UX soddalashtirildi
 
