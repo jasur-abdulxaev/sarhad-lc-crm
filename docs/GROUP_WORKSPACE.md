@@ -25,3 +25,5 @@ Guruh kartasi320/390/768/1440px uchun tekshirildi. Mobil tablar ekranga sig‘ad
 - Mavjud UX targeted,9 asosiy sahifa va6 teacher sahifa regressionlari PASS. Migrations/deploy/lint PASS.
 - Pul/coin/payroll formulasi yoki backend role/object authorization o‘zgarmadi; teacher management group tablariga403 oladi.
 - O02 inson admin mashqi hanuz pending. Hozir foydalanuvchi yo‘riqnoma asosida mashq va UI feedback bermoqda; bu yordamsiz acceptance PASS sifatida belgilanmaydi.
+
+Remote CI44262011563 completed/success, kod d4b29c062ee2413639685bcd26a5c2cf33a8dbec:124 test, lint/migration/static/deploy PASS. Training integrity39 model PASS.

@@ -4,7 +4,7 @@
 
 Foydalanuvchining guruh kartasi chalkashligi haqidagi screenshot feedbacki asosida: o‘qituvchi→o‘quvchilar→jadval tayyorlash qadamlar, current va history ajratilgan3 bo‘lim, settings ichida arxiv/tahrir, yangi student create→guruhga qaytish va native date yonida dd.mm.yyyy preview qurildi. Summalar guruhlangan, mobil tab va sidebar yaxshilandi. Ma’lumot/formulalar va backend authorization saqlangan.
 
-Kod d4b29c062ee2413639685bcd26a5c2cf33a8dbec push, mavjud draft PR#7 baseP6, merge yo‘q.124 umumiy test PASS, draft/arxiv qo‘shimcha assertlari bilan academics42 PASS; lint/drift/deploy PASS. Group end-to-end va empty/students/schedule/history ×320/390/768/1440 PASS, mavjud UX targeted/admin9/teacher6 regressionlar PASS. [Batafsil dalil](GROUP_WORKSPACE.md). Remote CI natijasi sessiya oxirida qayd etiladi.
+Kod d4b29c062ee2413639685bcd26a5c2cf33a8dbec push, mavjud draft PR#7 baseP6, merge yo‘q.124 umumiy test PASS, draft/arxiv qo‘shimcha assertlari bilan academics42 PASS; lint/drift/deploy PASS. Group end-to-end va empty/students/schedule/history ×320/390/768/1440 PASS, mavjud UX targeted/admin9/teacher6 regressionlar PASS. [Batafsil dalil](GROUP_WORKSPACE.md). Remote CI44262011563 completed/success, kod d4b29c062ee2413639685bcd26a5c2cf33a8dbec:124 test, lint/migration/static/deploy PASS. Training integrity39 model PASS.
 
 Foydalanuvchining haqiqiy training guruhi/yozuvlari saqlangan. Training8001 yangi ko‘rinishda ochiq; qaytishda shu guruhni refresh qilib “O‘qituvchi tanlash”dan davom etadi. O02 insonning yordamsiz admin mashqi pending, P7 hali yopilmadi. Quyida oldingi sessiya dalillari.
 

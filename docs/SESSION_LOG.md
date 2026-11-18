@@ -209,3 +209,5 @@ Sabab: foydalanuvchi admin mashqining3-qadamida12 belgini qiyin deb8 ni tanladi.
 - Tekshiruv:124 umumiy PostgreSQL testi va keyingi draft/arxiv asserts bilan academics42 PASS; lint/drift/deploy PASS. Group E2E teacher→new student roundtrip→enrollment→schedule,4 states×4 viewport/date/settings/JS/overflow PASS. UX targeted+admin9+teacher6 regression PASS. History row count va teacher403 tests PASS.
 - To‘siq: O02 yordamsiz real admin mashqi pending, user hozir qo‘llanma bilan sinayapti; P7/P8 production va real import yakunlangan deb belgilanmaydi. Native sana ko‘rinishi brauzerga bog‘liq, yonida aniq sana preview bor.
 - Keyingi: user mavjud guruhni refresh qilib teacher tanlashdan davom etadi, qolgan real feedback va P7 gate ko‘rigi. Runtime refresh bazani reset qilmadi. Remote CI natijasi keyin qayd etiladi.
+
+Remote CI44262011563 completed/success, kod d4b29c062ee2413639685bcd26a5c2cf33a8dbec:124 test, lint/migration/static/deploy PASS. Training integrity39 model PASS.
