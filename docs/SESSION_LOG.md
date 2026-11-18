@@ -185,3 +185,13 @@ Qilingan, lekin audit to‘liq yopilmagan: guruhsiz o‘quvchi avansini qidirish
 Davom: shu branch `codex/p7-verification`, mavjud draft PR#7 https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/7. Resume Docker db/training/stage start, yuqoridagi test selector, yakuniy UX/teacher regression, performance va CI; so‘ng audit xulosasi. Pause uchun yangi DB dump olinmadi; Docker volume backup o‘rnini bosmaydi. Oldingi restore dalili tarixiy P7 hujjatida.
 
 Sabab: foydalanuvchi hamma ishni vaqtincha to‘xtatishni so‘radi.
+
+## 2026-11-18 — kritik tekshiruv davom ettirildi
+
+- Natija: ochiq UX selector tuzatildi; kurs/guruh/jadval, error/CSRF, pagination va320px stress PASS. Reportdagi read-only authorization account rowini write-lock qilishi topilib tuzatildi, parallel regression qo‘shildi.
+- Sabab: foydalanuvchi pauzadan so‘ng kelgan joydan davom etishni so‘radi; avvalgi kritik ko‘rikning tekshiruvlari ochiq edi.
+- Commit/PR: selector d7886ee05d109e1acba86f379235551c5973987f; report9c5b3fa682bf88c40e3cd5523068b5fee8539345, GitHub push; draft PR#7 baseP6, merge yo‘q.
+- Tekshiruv:120 PostgreSQL testi25.425s PASS; lint/drift/deploy PASS. UX targeted, admin9/teacher6 responsive, attendance/coin/403/404 PASS. Read-only crawl superadmin110/admin110/teacher16, HTTP/label/overflow topilmadi (cap110/depth3). Training integrity39 model PASS.
+- Yuklama: oxirgi4×5 lokal HTTPS20 parallel,1000/50/20 fixture,120sample/route; p95 students392.39ms,billing724.57ms,reports1674.31ms,coin POST+redirect692.94ms PASS. Oldingi4×5 va6×4 urinishlar FAIL edi; threshold o‘zgarmadi, sabab/correction CRITICAL_REVIEWda.
+- To‘siqlar: O02 haqiqiy inson admin mashqi PENDING; texnik sinovlar uni almashtirmaydi. P7 yopilmadi. P8/production/real import boshlanmagan. Yangi report kodi CI hali kutilmoqda; selector CI44244633011 success/119 test.
+- Keyingi qadam: mavjud training8001 da admin mustaqil mashqi va feedback, keyin P7 gate ko‘rigi. Oldingi ma’lumot/credentiallar saqlangan; teacher demo18-noyabrga mos. Sessiya capture/delivery holati Obsidian outboxda.

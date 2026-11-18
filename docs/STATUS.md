@@ -1,5 +1,17 @@
 # Joriy holat
 
+## 2026-11-18 — davom ettirildi, texnik auditning ochiq tekshiruvlari yopildi
+
+Pauza foydalanuvchining davom etish ko‘rsatmasi bilan bekor qilindi. UX selector tuzatildi, brauzer retry PASS. Read-only report account rowini write-lock qilayotgani topilib tuzatildi; yangi parallel regression PASS. Moliya yozuvlari/snapshot saqlashdagi transaction va authorization o‘zgarmagan.
+
+- UX prefill, error/CSRF recovery, parametrlarni saqlovchi pagination,320px stress PASS; admin9 va teacher6 sahifa1440/390 PASS. Teacher attendance/coin va finance/staff403/foreign404 PASS.
+- Keng crawl: superadmin110/admin110/teacher16 sahifa HTTP/label/viewport muammosisiz; cap110/depth3, exhaustive audit emas.
+- Training ledger integrity39 model PASS. Oldingi admin yozuvlari va credentiallar saqlangan; teacher demo sanalari18-noyabrga mos.
+- Lokal HTTPS performance oxirgi4×5 o‘lchov PASS:1000/50/20,20 parallel,120sample/route; p95 students392.39ms, billing724.57ms, reports1674.31ms, coin POST+redirect692.94ms. Oldingi FAIL urinishlar ham qayd etilgan; tashqi production da’vosi yo‘q.
+- Yakuniy umumiy120 PostgreSQL testi PASS (25.425s), lint/drift/deploy PASS. Kod9c5b3fa682bf88c40e3cd5523068b5fee8539345 push qilindi. Dastlabki selector kodi d7886ee uchun CI44244633011 success/119 test; yangi report kodi CI natijasi sessiya oxirida qayd etiladi.
+
+Branch codex/p7-verification, mavjud draft PR#7. [Tanqidiy ko‘rik](CRITICAL_REVIEW.md). **P7/O02 haqiqiy adminning yordamsiz mashqi hali PENDING**. P8/production/real import boshlanmagan. Keyingi qadam: http://127.0.0.1:8001/ da admin mashqi va foydalanuvchi feedbacki; keyin P7 gate ko‘rigi. Quyidagi PAUSED qaydlari tarixiy.
+
 ## 2026-11-17 — PAUSED, foydalanuvchi vaqtincha to‘xtatdi
 
 Kritik tekshiruv davomida ish to‘xtatildi. Yangi test yoki tuzatish davom ettirilmaydi. Training/stage va loyiha PostgreSQL konteynerlari to‘xtatildi; volume, bazalar va lokal credentiallar saqlangan.
