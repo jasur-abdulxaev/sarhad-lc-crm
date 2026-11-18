@@ -1,5 +1,20 @@
 # Joriy holat
 
+## 2026-11-18 — teacher kundalik qulayligi
+
+O‘qituvchi guruhlari kartasida bugungi dars, xona va o‘quvchilar soni; kundalik ekranda katta davomat tugmalari, Barchasi keldi, qidiruv, belgilanganlar soni va coin 1/5/10 tez tanlovi qo‘shildi.
+
+Sabab: foydalanuvchi reference qulayligi asosida mustaqil Sarhad dizaynini so‘radi. No-JS select/POST, sabab, idempotency va server authorization saqlandi; moliya projectionga qo‘shilmadi.
+
+Commit: ce2687de26f63cbad17293feb1c4f22e56f25826; codex/teacher-workspace-ux, lokal commit, yangi PR yo‘q.
+
+Tekshiruv: 136 PostgreSQL testi 21.403s PASS; ruff va diff check PASS. Teacher workspace va teacher6 sahifa Edge E2E PASS: 320/390/768/1440, coin saqlashda yo‘qlama tanlovi saqlanadi, bugun save, kecha/ertaga read-only, finance403/begona404. Mobil screenshot ko‘rib chiqildi. Faqat sun’iy training.
+
+To‘siq: O02/P7 hali pending; production/real import yo‘q. Windows psycopg DLL policy sabab backend testlari Dockerda bajarildi. Remote push/PR/CI bu sessiyada bajarilmadi.
+
+Keyingi: Training http://127.0.0.1:8001/ da teacher guruhlaridan yangilangan oqimni ko‘rish va feedback; O02 mustaqil admin mashqi.
+
+
 ## 2026-11-18 — main integratsiyasi
 
 Foydalanuvchining aniq so‘rovi bilan barcha accumulated P1–P7 kodlari PR#7 orqali main ga merge qilindi. Merge9c17641be9daabfb12b986e119bbd074b0c99a8f, sourcec99d5db4dac0f74d53bfc041eddd9b82c9c5d9c4. Oddiy merge commit ishlatildi:41 source commit/author tarixi saqlandi. PR#1 GitHub tomonidan merged deb yopildi; PR#2–6 superseded sifatida yopildi, har birining head ancestry main ichida tekshirildi. Lokal branch endi main. Branchlar o‘chirilmagan.
