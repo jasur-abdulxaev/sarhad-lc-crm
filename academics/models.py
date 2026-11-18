@@ -8,6 +8,8 @@ from django.db import models
 from django.db.models import F, Func, Q, Value
 from django.db.models.functions import Lower
 
+from .contacts import valid_contact_phone, validate_contact_name, validate_contact_phone
+
 
 def date_span(start, end):
     return Func(F(start), F(end), Value('[]'), function='DATERANGE', output_field=DateRangeField())
@@ -91,7 +93,8 @@ class Student(Record):
     internal_code = models.CharField('Ichki ID', max_length=32, unique=True)
     full_name = models.CharField('F.I.Sh.', max_length=180)
     phone = models.CharField('Telefon (ixtiyoriy)', max_length=40, blank=True)
-    parent_contact = models.CharField('Ota-ona kontakti (ixtiyoriy)', max_length=120, blank=True)
+    parent_contact = models.CharField('Ota yoki onaning telefon raqami', max_length=120, validators=[validate_contact_phone])
+    parent_contact_name = models.CharField('Kontakt egasining ism-familiyasi', max_length=180, default='', validators=[validate_contact_name])
     notes = models.TextField('Ichki izoh', max_length=2000, blank=True)
     status = models.CharField('Holat', choices=Status.choices, max_length=12, default=Status.ACTIVE)
 
@@ -101,6 +104,10 @@ class Student(Record):
 
     def __str__(self):
         return f'{self.full_name} ({self.internal_code})'
+
+    @property
+    def parent_contact_complete(self):
+        return bool(self.parent_contact_name.strip() and valid_contact_phone(self.parent_contact))
 
 
 class TeacherProfile(Record):

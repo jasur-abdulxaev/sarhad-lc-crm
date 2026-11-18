@@ -48,7 +48,8 @@ with sync_playwright() as p:
     admin.locator('[name=internal_code]').fill('B' + suffix.upper())
     admin.locator('[name=full_name]').fill('Browser Student ' + suffix)
     admin.locator('[name=phone]').fill('PRIVATE-PHONE-' + suffix)
-    admin.locator('[name=parent_contact]').fill('PRIVATE-PARENT-' + suffix)
+    admin.locator('[name=parent_contact]').fill('+999000000003')
+    admin.locator('[name=parent_contact_name]').fill('Guardian Demo')
     admin.locator('[name=notes]').fill('PRIVATE-NOTES-' + suffix)
     save(admin)
     expect(admin.get_by_role('heading', name='Browser Student ' + suffix)).to_be_visible()
@@ -90,7 +91,7 @@ with sync_playwright() as p:
     teacher.get_by_role('link', name='Browser Student ' + suffix).click()
     expect(teacher.get_by_role('heading', name='Browser Student ' + suffix)).to_be_visible()
     html = teacher.content()
-    for forbidden in ['PRIVATE-PHONE', 'PRIVATE-PARENT', 'PRIVATE-NOTES', '573701', '543701', '513701']:
+    for forbidden in ['PRIVATE-PHONE', 'PRIVATE-NOTES', '573701', '543701', '513701']:
         assert forbidden not in html, forbidden
     assert teacher.goto(BASE + f'/center/students/{student_id}/').status == 403
 

@@ -37,7 +37,7 @@ Muvaffaqiyat: admin kurs → xona → teacher → guruh → jadval → o‘quvch
 | Audit jurnali | Barcha | Operativ, maxfiy xavfsizliksiz | O‘z coin tarixi |
 | To‘liq backup/restore, egani boshqarish | Ha | Yo‘q | Yo‘q |
 
-Default deny. Admin o‘zini superadmin qila olmaydi, superadminni o‘chira olmaydi; oxirgi faol superadminni bloklash/rolini tushirish taqiqlanadi. Bloklangan hisobning mavjud sessiyalari ham bekor bo‘ladi. MVPda teacherning shaxsiy maoshi ham ko‘rinmaydi. Teacher o‘quvchining telefoni, qarzi va ota-ona kontaktini default ko‘rmaydi.
+Default deny. Admin o‘zini superadmin qila olmaydi, superadminni o‘chira olmaydi; oxirgi faol superadminni bloklash/rolini tushirish taqiqlanadi. Bloklangan hisobning mavjud sessiyalari ham bekor bo‘ladi. MVPda teacherning shaxsiy maoshi ham ko‘rinmaydi. 2026-11-18 D11: teacher o‘zining faol guruhidagi o‘quvchining ota-ona telefoni va kontakt egasining ism-familiyasini ko‘radi. O‘quvchining o‘z telefoni, ichki izohi va moliyasi yopiq qoladi; begona o‘quvchi kontakti berilmaydi.
 
 ## 4. Asosiy ma’lumotlar va oqimlar
 
@@ -53,7 +53,7 @@ Jadval: hafta kunlari, boshlanish/tugash soati, xona; amaldagi sanalar. Teacher 
 
 ### 4.3 O‘quvchi va enrollment
 
-Minimal F.I.Sh., markaz ichki ID, telefon/ota-ona kontakti zaruratga qarab, status (active/paused/left/archived), izoh. Bir o‘quvchida bir nechta kurs/guruh bo‘lishi mumkin. Enrollmentda join_date, leave_date, tarif va chegirma sanalari bor. Bir xil guruhga takror faol enrollment taqiqlanadi. Guruh almashtirish oldingi tarixni o‘chirmaydi. Arxivlash login/coin/davomat tarixini buzmaydi.
+Minimal F.I.Sh., markaz ichki ID, o‘quvchi telefoni ixtiyoriy; ota yoki ona telefoni va kontakt egasining ism-familiyasi majburiy (D11, 2026-11-18), status (active/paused/left/archived), izoh. Bir o‘quvchida bir nechta kurs/guruh bo‘lishi mumkin. Enrollmentda join_date, leave_date, tarif va chegirma sanalari bor. Bir xil guruhga takror faol enrollment taqiqlanadi. Guruh almashtirish oldingi tarixni o‘chirmaydi. Arxivlash login/coin/davomat tarixini buzmaydi.
 
 ### 4.4 Dars va davomat — qat’iy qoida
 

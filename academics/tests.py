@@ -29,8 +29,8 @@ class DataMixin:
         cls.foreign_group = Group.objects.create(name='Foreign', course=cls.course, capacity=2,
                                                 start_date=cls.start, status='active')
         cls.student = Student.objects.create(internal_code='S001', full_name='Own student', phone='PRIVATE-PHONE',
-                                             parent_contact='PRIVATE-PARENT', notes='PRIVATE-NOTES')
-        cls.foreign = Student.objects.create(internal_code='S002', full_name='Foreign student')
+                                             parent_contact='+999000000001', parent_contact_name='Guardian Test', notes='PRIVATE-NOTES')
+        cls.foreign = Student.objects.create(internal_code='S002', full_name='Foreign student', parent_contact='+999000000002', parent_contact_name='FOREIGN-GUARDIAN')
         TeachingAssignment.objects.create(group=cls.group, teacher=cls.teacher, start_date=cls.start)
         TeachingAssignment.objects.create(group=cls.foreign_group, teacher=cls.other, start_date=cls.start)
         Enrollment.objects.create(group=cls.group, student=cls.student, join_date=cls.start, price_override=647301)
@@ -47,6 +47,41 @@ class DataMixin:
 
 @override_settings(SECURE_SSL_REDIRECT=False)
 class AcademicsTests(DataMixin, TestCase):
+    def test_student_requires_parent_name_and_valid_phone(self):
+        self.login_as(self.admin)
+        data = {'internal_code': 'CONTACT-1', 'full_name': 'Student with guardian', 'status': 'active'}
+        for extra in [{}, {'parent_contact_name': 'Guardian Demo'}, {'parent_contact': '+999000000003'},
+                      {'parent_contact_name': 'Guardian Demo', 'parent_contact': 'not-a-phone'}]:
+            response = self.client.post('/center/students/new/', {**data, **extra})
+            self.assertEqual(response.status_code, 400)
+            self.assertFalse(Student.objects.filter(internal_code='CONTACT-1').exists())
+        response = self.client.post('/center/students/new/', {**data,
+            'parent_contact_name': 'Guardian Demo', 'parent_contact': '+999 000 000 003'})
+        self.assertEqual(response.status_code, 302)
+        detail = self.client.get(response.url)
+        self.assertContains(detail, 'Guardian Demo')
+        self.assertContains(detail, '+999 000 000 003')
+        self.assertNotContains(detail, 'tel:')
+
+    def test_legacy_contact_is_preserved_but_required_before_new_enrollment(self):
+        legacy = Student.objects.create(internal_code='LEGACY-C', full_name='Legacy student')
+        self.login_as(self.admin)
+        with self.assertRaises(ValidationError):
+            services.add_enrollment(actor=self.admin, group_id=self.group.pk, student=legacy, join_date=self.today)
+        response = self.client.post(f'/center/groups/{self.group.pk}/enrollments/add/',
+            {'student': str(legacy.pk), 'join_date': self.today})
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, 'Kontaktni to‘ldirish', status_code=400)
+        self.assertFalse(Enrollment.objects.filter(student=legacy).exists())
+        legacy.refresh_from_db()
+        self.assertEqual((legacy.parent_contact, legacy.parent_contact_name), ('', ''))
+        response = self.client.post(f'/center/students/{legacy.pk}/edit/?group={self.group.pk}', {
+            'internal_code': legacy.internal_code, 'full_name': legacy.full_name, 'status': 'active',
+            'parent_contact': '+999000000003', 'parent_contact_name': 'Guardian Demo', 'expected_version': legacy.version})
+        self.assertRedirects(response, f'/center/groups/{self.group.pk}/enrollments/add/?student={legacy.pk}')
+        services.add_enrollment(actor=self.admin, group_id=self.group.pk, student=legacy, join_date=self.today)
+        self.assertTrue(Enrollment.objects.filter(student=legacy).exists())
+
     def test_group_setup_guides_teacher_students_then_schedule(self):
         self.login_as(self.admin)
         group = Group.objects.create(name='Setup group', course=self.course, capacity=2,
@@ -106,7 +141,7 @@ class AcademicsTests(DataMixin, TestCase):
     def test_new_student_returns_to_group_for_explicit_enrollment(self):
         self.login_as(self.admin)
         response = self.client.post(f'/center/students/new/?group={self.group.pk}', {
-            'internal_code': 'HANDOFF-1', 'full_name': 'New via group', 'status': 'active'})
+            'internal_code': 'HANDOFF-1', 'full_name': 'New via group', 'status': 'active', 'parent_contact': '+999000000003', 'parent_contact_name': 'Guardian Demo'})
         student = Student.objects.get(internal_code='HANDOFF-1')
         self.assertRedirects(response, f'/center/groups/{self.group.pk}/enrollments/add/?student={student.pk}')
         form = self.client.get(response.url).context['form']
@@ -153,7 +188,7 @@ class AcademicsTests(DataMixin, TestCase):
         for kind, data in [
             ('courses', {'name': 'Mathematics', 'description': 'Basics', 'monthly_price': 400000, 'is_active': 'on'}),
             ('rooms', {'name': 'Room A', 'capacity': 12, 'is_active': 'on'}),
-            ('students', {'internal_code': 's003', 'full_name': 'New Student', 'status': 'active'}),
+            ('students', {'internal_code': 's003', 'full_name': 'New Student', 'status': 'active', 'parent_contact': '+999000000003', 'parent_contact_name': 'Guardian Demo'}),
             ('groups', {'name': 'New Group', 'course': self.course.pk, 'capacity': 12,
                         'start_date': self.today, 'monthly_price': 400000, 'status': 'active'}),
         ]:
@@ -198,11 +233,15 @@ class AcademicsTests(DataMixin, TestCase):
         self.assertNotContains(response, self.foreign.full_name)
         student = self.client.get(f'/center/teaching/students/{self.student.pk}/')
         self.assertEqual(student.status_code, 200)
-        for secret in ['PRIVATE-PHONE', 'PRIVATE-PARENT', 'PRIVATE-NOTES', '713501', '681301', '647301']:
+        for secret in ['PRIVATE-PHONE', 'PRIVATE-NOTES', 'FOREIGN-GUARDIAN', '+999000000002', '713501', '681301', '647301']:
             self.assertNotContains(response, secret)
             self.assertNotContains(student, secret)
+        for allowed in ['Guardian Test', '+999000000001']:
+            self.assertContains(response, allowed)
+            self.assertContains(student, allowed)
+        self.assertNotContains(student, 'tel:')
         projection = selectors.teacher_student_detail(self.teacher, self.student.pk)
-        self.assertEqual(set(projection), {'id', 'internal_code', 'full_name', 'status', 'groups'})
+        self.assertEqual(set(projection), {'id', 'internal_code', 'full_name', 'status', 'groups', 'parent_contact', 'parent_contact_name'})
         group = selectors.teacher_group_detail(self.teacher, self.group.pk)
         self.assertEqual(set(group), {'id', 'name', 'course__name', 'status', 'students', 'lessons'})
 
@@ -268,7 +307,7 @@ class AcademicsTests(DataMixin, TestCase):
 
     def test_capacity_and_shrink_guard(self):
         services.add_enrollment(actor=self.admin, group_id=self.group.pk, student=self.foreign, join_date=self.today)
-        third = Student.objects.create(internal_code='S003', full_name='Third')
+        third = Student.objects.create(internal_code='S003', full_name='Third', parent_contact='+999000000003', parent_contact_name='Guardian Third')
         with self.assertRaises(ValidationError):
             services.add_enrollment(actor=self.admin, group_id=self.group.pk, student=third, join_date=self.today)
         with self.assertRaises(ValidationError):
@@ -360,7 +399,7 @@ class EnrollmentConcurrencyTests(TransactionTestCase):
         course = Course.objects.create(name='Course')
         group = Group.objects.create(name='Last seat', course=course, start_date=today, capacity=1, status='active')
         admins = [User.objects.create_user(username=f'admin{i}', role='ADMIN') for i in range(2)]
-        students = [Student.objects.create(internal_code=f'S{i}', full_name=f'Student{i}') for i in range(2)]
+        students = [Student.objects.create(internal_code=f'S{i}', full_name=f'Student{i}', parent_contact='+999000000003', parent_contact_name='Guardian Parallel') for i in range(2)]
         barrier = Barrier(2)
 
         def enroll(i):

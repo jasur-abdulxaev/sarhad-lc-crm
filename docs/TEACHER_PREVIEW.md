@@ -10,7 +10,7 @@ Login `preview-teacher`; parol ignored `.local/teacher-preview.json`da. Admin hi
 4. “Coin berish”: o‘quvchi, miqdor, sabab. Dars bo‘lmagan kuni ham beriladi. Natija hamyon, oy reytingi va coin tarixida ko‘rinadi.
 5. “Mening profilim”: ism, login, rol, vaqt mintaqasi va parolni almashtirish. Ism/login/guruh biriktirishini admin o‘zgartiradi.
 
-Teacher uchun to‘lov, qarz, maosh va hisobot ekranlari yo‘q; to‘g‘ridan-to‘g‘ri URL ham403. Begona guruh/o‘quvchi/dars404. Shaxsiy kontakt va ichki izohlar teacher projectionida yo‘q.
+Teacher uchun to‘lov, qarz, maosh va hisobot ekranlari yo‘q; to‘g‘ridan-to‘g‘ri URL ham403. Begona guruh/o‘quvchi/dars404. D11 bo‘yicha ota-ona telefoni va kontakt egasining ism-familiyasi o‘z guruhidagi teacherga oddiy matn ko‘rinadi. O‘quvchining o‘z telefoni va ichki izohi yopiq; qo‘ng‘iroq tugmasi yo‘q.
 
 ## Lokal demo tayyorlash
 

@@ -70,6 +70,8 @@ with sync_playwright() as p:
     page.get_by_role("link", name="+ Yangi o‘quvchi yaratish", exact=True).click()
     page.locator("[name=internal_code]").fill("UX-" + suffix)
     page.locator("[name=full_name]").fill(student_name)
+    page.locator("[name=parent_contact_name]").fill("Guardian Demo")
+    page.locator("[name=parent_contact]").fill("+999000000003")
     save()
     expect(page.locator("[name=student] option:checked")).to_contain_text(student_name)
     expect(page.locator("[name=join_date]")).to_have_value(today.isoformat())

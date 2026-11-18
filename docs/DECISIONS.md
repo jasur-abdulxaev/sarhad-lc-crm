@@ -72,3 +72,7 @@ Invoice reprice eligible darslarni o‘zgartirsa, payroll eski satrlarni saqlab 
 ## D10 — parol uzunligi, 2026-11-18
 
 Foydalanuvchi o‘qituvchi yaratish mashqida12 belgini qiyin deb, kamida8 belgi bo‘lishini aniq so‘radi. Umumiy backend minimum8: yaratish, reset va PasswordChangeForm bir xil validatorlardan foydalanadi. Staff/reset formalarida min_length8 va yordam matni qo‘shildi. Common/numeric/similarity validatorlar saqlanadi; mavjud parollar reset qilinmaydi.
+
+## D11 — ota-ona kontakti, 2026-11-18
+
+Foydalanuvchi o‘quvchi biriktirishda ota yoki onadan bittasining telefon raqami va kontakt egasining ism-familiyasini majburiy belgiladi. Keyingi aniq ko‘rsatma: o‘z guruhidagi teacher ham to‘g‘ridan-to‘g‘ri bog‘lanish uchun shu ma’lumotlarni ko‘radi. Qo‘ng‘iroq tugmasi kerak emas — faqat raqam va ism matn. Bu avvalgi default parent-contact privacy talqinini shu ikki maydon uchun almashtiradi; o‘quvchining o‘z telefoni, notes va finance teacherga ochilmaydi. Tarixiy bo‘sh kontaktga taxminiy ism/raqam yozilmaydi; yangi enrollmentdan avval to‘ldiriladi.

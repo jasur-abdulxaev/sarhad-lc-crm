@@ -80,7 +80,7 @@ def record_edit(request, kind, pk=None):
     obj = get_object_or_404(model, pk=pk) if pk else None
     initial = {}
     return_group = None
-    if kind == 'students' and not pk and request.GET.get('group'):
+    if kind == 'students' and request.GET.get('group'):
         from uuid import UUID
         from django.http import Http404
         try:
@@ -177,7 +177,19 @@ def add_relation(request, group_id, relation):
             return redirect('academics:detail', kind='groups', pk=group.pk)
     elif request.method == 'POST':
         status = 400
+    contact_edit_url = ''
+    if not assignment:
+        selected = form.cleaned_data.get('student') if form.is_bound else None
+        if selected is None and request.method == 'GET' and request.GET.get('student'):
+            from uuid import UUID
+            try:
+                selected = Student.objects.filter(pk=UUID(request.GET['student'])).first()
+            except ValueError:
+                selected = None
+        if selected and not selected.parent_contact_complete:
+            contact_edit_url = reverse('academics:edit', args=['students', selected.pk]) + '?group=' + str(group.pk)
     return render(request, 'academics/form.html', {'form': form, 'title': f'{group.name} · ' + ('O‘qituvchi biriktirish' if assignment else 'O‘quvchi qo‘shish'),
+        'contact_edit_url': contact_edit_url,
         'hint': 'Oxirgi sana shu davrga kiradi. Eski yozuvlar tarix sifatida saqlanadi.',
         'intro': 'Guruhga biriktiriladigan o‘qituvchini tanlang.' if assignment else 'Mavjud o‘quvchini tanlang yoki yangi o‘quvchi yarating.',
         'extra_action_url': '' if assignment else reverse('academics:create', args=['students']) + '?group=' + str(group.pk),

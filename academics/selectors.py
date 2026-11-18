@@ -29,6 +29,7 @@ def teacher_group_detail(user, group_id):
         student__status__in=[Student.Status.ACTIVE, Student.Status.PAUSED],
     ).filter(Q(leave_date__isnull=True) | Q(leave_date__gte=today)).order_by('student__full_name').values(
         'student_id', 'student__internal_code', 'student__full_name', 'student__status',
+        'student__parent_contact', 'student__parent_contact_name',
     ))
     from .lessons import visible_sessions
     group['lessons'] = list(visible_sessions(user).filter(group_id=group_id, local_date__gte=today).values(
@@ -43,7 +44,7 @@ def teacher_student_detail(user, student_id):
         student__status__in=[Student.Status.ACTIVE, Student.Status.PAUSED],
     ).filter(Q(leave_date__isnull=True) | Q(leave_date__gte=today))
     student = Student.objects.filter(pk=student_id, enrollments__in=enrollments).values(
-        'id', 'internal_code', 'full_name', 'status',
+        'id', 'internal_code', 'full_name', 'status', 'parent_contact', 'parent_contact_name',
     ).first()
     if student is None:
         raise Http404

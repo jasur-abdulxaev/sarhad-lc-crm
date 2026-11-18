@@ -83,3 +83,7 @@ Production topologiya: TLS reverse proxy → WSGI/ASGI web → private PostgreSQ
 TeachingAssignment/Enrollment end sanasi inclusive; `daterange(start,end,[])` GiST exclusion constraint bilan bir guruhdagi ustma-ust davrlar rad etiladi (enrollmentda student ham teng). Group row lock capacity yozuvlarini turli adminlarda serializatsiya qiladi. Teacher querysi assignment oralig‘ini bitta correlated EXISTS bilan tekshiradi; boshqa teacherning joriy assignmenti eski teacherga ruxsat bermaydi. Teacherga model obyektlari emas, minimal dict projection beriladi.
 
 P2da operativ AuditEvent academicsda turadi; credentials/contacts/student full payload auditga ko‘chirilmaydi. Before/after faqat safe maydonlar; archive/close reason bilan. Billing/coin auditlari keyingi modullarda atomik shu shaklda bog‘lanadi. Django admin sayti hozir umuman ulanmagan; custom management ekranlari ishlaydi. `btree_gist` extensionini migratsiyada yaratish yoki oldindan o‘rnatish zarur.
+
+## 2026-11-18 — D11 ota-ona kontakti
+
+Student.parent_contact va parent_contact_name yangi yaratish/tahrir hamda yangi enrollmentda majburiy. Eski yozuvlar bo‘sh qiymat bilan saqlanadi, yetishmagan kontakt belgilanadi; fake backfill yo‘q. Telefon format validator7–15 raqam va odatiy separatorlarni qabul qiladi, mamlakat cheklovi yo‘q. Teacher safe dict projectioniga faqat o‘zining scoped o‘quvchisi uchun shu ikki maydon qo‘shildi; own phone/notes/finance hali yopiq. Foydalanuvchi talabi bilan plain text, qo‘ng‘iroq tugmasi yo‘q. Migration0005.

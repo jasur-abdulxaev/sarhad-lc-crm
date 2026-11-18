@@ -71,7 +71,7 @@ def save_record(*, actor, model, data, pk=None, expected_version=None):
         Course: {'name', 'description', 'monthly_price', 'is_active'},
         Room: {'name', 'capacity', 'is_active'},
         Group: {'name', 'course', 'capacity', 'start_date', 'end_date', 'monthly_price', 'status'},
-        Student: {'internal_code', 'full_name', 'phone', 'parent_contact', 'notes', 'status'},
+        Student: {'internal_code', 'full_name', 'phone', 'parent_contact', 'parent_contact_name', 'notes', 'status'},
     }[model]
     if set(data) - allowed:
         raise ValidationError('Noma’lum maydon.')
@@ -154,6 +154,8 @@ def add_enrollment(*, actor, group_id, student, join_date, leave_date=None, pric
     actor = _actor(actor)
     group = Group.objects.select_for_update().get(pk=group_id)
     student = Student.objects.select_for_update().get(pk=student.pk)
+    if not student.parent_contact_complete:
+        raise ValidationError('Guruhga qo‘shishdan oldin ota yoki onaning telefon raqami va ism-familiyasini to‘ldiring.')
     if group.status not in ('draft', 'active') or student.status != Student.Status.ACTIVE:
         raise ValidationError('Faol o‘quvchi va ochiq guruh kerak.')
     _within_group(group, join_date, leave_date)
