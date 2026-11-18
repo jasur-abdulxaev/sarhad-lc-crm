@@ -19,7 +19,7 @@ with sync_playwright() as p:
     url = base + f"/center/groups/{f['own']['group']}/"
     assert page.goto(url).status == 200
     row = page.locator('#student-' + f['own']['students'][0])
-    row.locator('.teacher-attendance select').select_option('present')
+    row.get_by_role('button', name='Keldi', exact=True).click()
     page.get_by_label('Davomatni saqlash sababi', exact=True).fill('Synthetic admin attendance')
     page.get_by_role('button', name='Davomatni saqlash', exact=True).click()
     expect(row.locator('.teacher-attendance select')).to_have_value('present')
@@ -32,7 +32,7 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':width,'height':1000})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
         page.screenshot(path=f'.local/management-workspace-{width}.png', full_page=True)
-    row.locator('.teacher-attendance select').select_option('late')
+    row.get_by_role('button', name='Kechikdi', exact=True).click()
     row.get_by_role('button', name='Coin berish', exact=True).click()
     expect(page.get_by_text('Coin berildi.', exact=True)).to_be_visible()
     assert '/center/groups/' in page.url

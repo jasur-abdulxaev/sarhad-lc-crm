@@ -124,3 +124,58 @@ document.addEventListener('click', event => {
   input.value = button.dataset.coinAmount;
   input.dispatchEvent(new Event('input', {bubbles: true}));
 });
+// The register writes one attendance cell at a time; all dates are authorized on the server.
+let registerBusy = false;
+document.addEventListener('submit', async event => {
+  const form = event.target;
+  if (!form.matches('.register-mark, .register-award') || !window.fetch) return;
+  event.preventDefault();
+  if (registerBusy) return;
+  registerBusy = true;
+  const feedback = document.getElementById('register-feedback');
+  const payload = new FormData(form);
+  if (event.submitter?.name) payload.append(event.submitter.name, event.submitter.value);
+  const isMark = form.matches('.register-mark');
+  const row = form.closest('.register-row');
+  const lessonId = form.elements.lesson_id?.value;
+  const buttons = [...document.querySelectorAll('.teacher-register button')];
+  buttons.forEach(button => { button.disabled = true; });
+  feedback.textContent = isMark ? 'Davomat saqlanmoqda…' : 'Coin saqlanmoqda…';
+  try {
+    const response = await fetch(location.href, {method: 'POST', body: payload, credentials: 'same-origin'});
+    if (!response.ok) {
+      feedback.textContent = response.status === 409 ? 'Ma’lumot o‘zgargan. Sahifani yangilab, qayta urinib ko‘ring.' : 'Saqlanmadi. Maydonlarni tekshiring yoki sahifani yangilang.';
+      if (!isMark && response.headers.get('content-type')?.includes('text/html')) {
+        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const updated = html.getElementById(row.id)?.querySelector('.register-coins');
+        if (updated) row.querySelector('.register-coins').replaceWith(updated);
+      }
+      return;
+    }
+    const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const updatedRow = html.getElementById(row.id);
+    if (!updatedRow) throw new Error('Unexpected response');
+    if (isMark) {
+      const updated = [...updatedRow.querySelectorAll('.register-mark')].find(item => item.elements.lesson_id.value === lessonId);
+      if (!updated) throw new Error('Missing attendance');
+      // Versions belong to the lesson, so refresh every cell in that date column.
+      document.querySelectorAll('.register-mark').forEach(item => {
+        if (item.elements.lesson_id.value === lessonId) item.elements.expected_version.value = updated.elements.expected_version.value;
+      });
+      form.replaceWith(updated);
+      updated.querySelector('button').focus();
+    } else {
+      row.querySelector('.register-coins').replaceWith(updatedRow.querySelector('.register-coins'));
+    }
+    feedback.textContent = isMark ? 'Davomat saqlandi.' : 'Coin berildi. Bugungi va jami coin yangilandi.';
+  } catch (_) {
+    feedback.textContent = 'Natijani tekshirib bo‘lmadi. Qayta yuborishdan oldin sahifani yangilab, tarixni tekshiring.';
+  } finally {
+    registerBusy = false;
+    buttons.forEach(button => { button.disabled = false; });
+  }
+});
+document.querySelector('[data-register-search]')?.addEventListener('input', event => {
+  const query = event.target.value.trim().toLocaleLowerCase();
+  document.querySelectorAll('.register-row').forEach(row => { row.hidden = !row.querySelector('.register-name').textContent.toLocaleLowerCase().includes(query); });
+});

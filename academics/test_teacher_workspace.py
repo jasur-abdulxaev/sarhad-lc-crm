@@ -1,4 +1,5 @@
 import uuid
+from unittest.mock import patch
 from datetime import time, timedelta
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -31,12 +32,14 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         for _ in range(2):
             self.assertEqual(self.client.post(self.url, data).status_code, 302)
         self.assertEqual(CoinEntry.objects.filter(kind='earn').count(), 1)
-        self.assertContains(self.client.get(self.url), '5 coin')
+        response = self.client.get(self.url)
+        self.assertEqual(response.context['rows'][0]['coin']['coin_balance'], 5)
+        self.assertEqual(response.context['rows'][0]['today_coin'], 5)
 
     def test_inline_attendance_and_stale_version(self):
         lesson = self.create_lesson()
         response = self.client.get(self.url)
-        self.assertContains(response, 'form="attendance-form"')
+        self.assertContains(response, 'class="register-mark"')
         data = dict(action='attendance', lesson_id=str(lesson.pk), expected_version=1,
             **{str(self.student.pk): 'present'})
         self.assertEqual(self.client.post(self.url, data).status_code, 302)
@@ -60,6 +63,37 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         self.assertEqual(CoinEntry.objects.count(), 0)
         self.login_as(self.admin)
         self.assertEqual(self.client.post(self.url, self.coin_data()).status_code, 403)
+
+    def test_single_cell_save_replay_dates_and_scope(self):
+        lesson = self.create_lesson()
+        data = dict(action='mark', lesson_id=str(lesson.pk), student_id=str(self.student.pk),
+                    expected_version=1, mark='present')
+        self.assertEqual(self.client.post(self.url, data).status_code, 302)
+        self.assertEqual(SessionRoster.objects.get(session=lesson).mark, 'present')
+        self.assertEqual(self.client.post(self.url, data).status_code, 409)
+        data.update(expected_version=2, student_id=str(self.foreign.pk))
+        self.assertEqual(self.client.post(self.url, data).status_code, 400)
+        for delta in [-1, 1]:
+            day = self.today + timedelta(days=delta)
+            with patch('academics.lessons.tashkent_today', return_value=day):
+                other = self.create_lesson(day)
+            data.update(lesson_id=str(other.pk), student_id=str(self.student.pk), expected_version=1)
+            self.assertEqual(self.client.post(self.url, data).status_code, 400)
+            self.assertEqual(SessionRoster.objects.get(session=other).mark, 'unmarked')
+
+    def test_month_register_history_and_plain_contact(self):
+        self.create_lesson()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Guardian Test')
+        self.assertContains(response, '+999000000001')
+        self.assertNotContains(response, 'parent-contact')
+        self.assertEqual(len(response.context['month_lessons']), 1)
+        self.assertTrue(response.context['rows'][0]['cells'][0]['editable'])
+        response = self.client.get(self.url, {'month': '2020-01'})
+        self.assertEqual(len(response.context['month_lessons']), 0)
+        self.assertEqual(len(response.context['rows']), 1)
+        self.assertContains(response, '+ Coin')
+        self.assertEqual(self.client.get(self.url, {'month': 'bad'}).status_code, 200)
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)

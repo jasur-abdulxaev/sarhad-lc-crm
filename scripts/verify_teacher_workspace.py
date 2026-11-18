@@ -1,9 +1,9 @@
-"""Synthetic teacher group: inline attendance, coin, contacts and mobile layout."""
+"""Synthetic monthly teacher register: cell saves, inline coins and date locks."""
 import json
 import uuid
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-f = json.loads(Path('.local/teacher-preview.json').read_text())
+f = json.loads(Path('.local/teacher-preview.json').read_text(encoding='utf-8'))
 assert '_training_' in f['database']
 base = 'http://127.0.0.1:8001'
 with sync_playwright() as p:
@@ -17,39 +17,50 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Kirish', exact=True).click()
     url = base + f"/center/teaching/groups/{f['own']['group']}/"
     assert page.goto(url).status == 200
-    page.get_by_role('button', name='Barchasi keldi', exact=True).click()
-    search = page.get_by_role('searchbox')
-    search.fill('no-matching-student-xyz')
-    expect(page.get_by_text('Bu ism bilan o‘quvchi topilmadi.', exact=True)).to_be_visible()
-    search.fill('')
     row = page.locator('#student-' + f['own']['students'][0])
-    row.get_by_role('button', name='Keldi', exact=True).click()
-    page.get_by_role('button', name='Davomatni saqlash', exact=True).click()
-    expect(row.locator('.teacher-attendance select')).to_have_value('present')
-    row.locator('.parent-contact summary').click()
-    row.locator('.inline-award summary').click()
-    row.get_by_role('button', name='5', exact=True).click()
-    expect(row.get_by_label('Coin miqdori', exact=True)).to_have_value('5')
-    row.get_by_label('Coin miqdori', exact=True).fill('3')
-    reason = 'Inline teacher sinov ' + uuid.uuid4().hex[:6]
-    row.get_by_label('Sabab', exact=True).fill(reason)
+    assert row.locator('.register-contact').is_visible()
+    assert row.locator('.register-phone').is_visible()
+    assert page.locator('.parent-contact summary').count() == 0
+    editable = row.locator('.register-mark').first
+    button = editable.locator('button')
+    old_text = button.inner_text()
+    expected = {'Keldi': 'Kelmadi', 'Kelmadi': 'Belgilanmagan'}.get(old_text, 'Keldi')
+    button.click()
+    expect(page.locator('#register-feedback')).to_have_text('Davomat saqlandi.')
+    expect(editable.locator('button')).to_have_text(expected)
+    page.reload()
+    expect(editable.locator('button')).to_have_text(expected)
+    # Other date cells have no writable form.
+    assert row.locator('td:not(.register-today) .register-mark').count() == 0
+    award = row.locator('.register-award')
+    before = int(row.locator('.register-balance').inner_text())
+    today_before = int(row.locator('.register-earned').inner_text())
+    reason = 'Register sinov ' + uuid.uuid4().hex[:6]
+    award.locator('[name=amount]').fill('3')
+    award.locator('[name=reason]').fill(reason)
+    award.get_by_role('button', name='+ Coin', exact=True).click()
+    expect(page.locator('#register-feedback')).to_have_text('Coin berildi. Bugungi va jami coin yangilandi.')
+    expect(row.locator('.register-balance')).to_have_text(str(before + 3))
+    expect(row.locator('.register-earned')).to_have_text(str(today_before + 3))
+    expect(editable.locator('button')).to_have_text(expected)
+    page.get_by_role('searchbox').fill('no-matching-student-xyz')
+    expect(row).to_be_hidden()
+    page.get_by_role('searchbox').fill('')
     for width in [320,390,768,1440]:
         page.set_viewport_size({'width':width,'height':1000})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
-        page.screenshot(path=f'.local/teacher-workspace-{width}.png', full_page=True)
-    row.get_by_role('button', name='Kechikdi', exact=True).click()
-    row.get_by_role('button', name='Coin berish', exact=True).click()
-    expect(page.get_by_text('Coin berildi.', exact=True)).to_be_visible()
-    assert '/center/teaching/groups/' in page.url
-    expect(row.locator('.teacher-attendance select')).to_have_value('late')
-    page.get_by_role('button', name='Davomatni saqlash', exact=True).click()
-    expect(row.locator('.teacher-attendance select')).to_have_value('late')
-    for private in ['PRIVATE-DEMO-CONTACT','PRIVATE-DEMO-NOTES','To‘lovlar','Hisobot va maosh']:
-        assert private not in page.locator('main').inner_text()
-    assert page.locator('a[href^="tel:"]').count() == 0
+        scroll = page.locator('.register-scroll')
+        scroll.evaluate('(el) => el.scrollLeft = 0')
+        page.screenshot(path=f'.local/teacher-register-{width}.png', full_page=True)
+        scroll.evaluate('(el) => el.scrollLeft = el.scrollWidth')
+        expect(award.locator('[name=amount]')).to_be_in_viewport()
+    page.goto(url + '?month=2020-01')
+    assert page.locator('.register-mark').count() == 0
+    assert row.locator('.register-award').is_visible()
+    expect(page.get_by_text('Bu oyda dars rejalashtirilmagan. Coin berish jadvalga bog‘liq emas.', exact=True)).to_be_visible()
     page.goto(base + '/coins/history/')
     expect(page.get_by_text(reason, exact=True)).to_be_visible()
     assert page.goto(base + f"/center/teaching/groups/{f['foreign']['group']}/").status == 404
     assert not errors, errors
     browser.close()
-print('PASS: inline attendance and coin3 stay in group; coin history readback; parent contact;4 viewports; no overflow/JS/private fields; foreign404.')
+print('PASS: monthly date register; cell autosave/readback; plain contacts; inline coin3/today/total; past month no lesson/coin available;4 viewports/no page overflow; foreign404.')

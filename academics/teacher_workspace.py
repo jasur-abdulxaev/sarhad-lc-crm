@@ -1,4 +1,7 @@
 """Shared daily group workspace; all writes reuse locked attendance/coin services."""
+from datetime import date
+import calendar
+
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -31,6 +34,26 @@ def workspace(request, group_id, management_group=None):
         group = selectors.teacher_group_detail(request.user, group_id)
     sessions = list(lessons.visible_sessions(request.user).filter(group_id=group_id,
         local_date=today).exclude(status='cancelled').values('id', 'version', 'starts_at', 'ends_at', 'room__name'))
+    if not management and request.method == 'POST' and request.POST.get('action') == 'mark':
+        class CellForm(forms.Form):
+            lesson_id = forms.ChoiceField(choices=[(str(s['id']), str(s['id'])) for s in sessions])
+            student_id = forms.UUIDField()
+            expected_version = forms.IntegerField(min_value=1)
+            mark = forms.ChoiceField(choices=SessionRoster.Mark.choices)
+        cell = CellForm(request.POST)
+        cell_status = 400
+        if cell.is_valid():
+            data = cell.cleaned_data
+            try:
+                lessons.mark_attendance(actor=request.user, session_id=data['lesson_id'],
+                    expected_version=data['expected_version'], marks={str(data['student_id']): data['mark']})
+            except (ValidationError, IntegrityError, Conflict) as exc:
+                cell_status = _errors(cell, exc)
+            else:
+                return redirect(reverse('academics:teaching-group', args=[group_id]))
+        from django.http import JsonResponse
+        return JsonResponse({'error': 'Davomat saqlanmadi. Sahifani yangilang va qayta urinib ko‘ring.',
+                             'details': cell.errors}, status=cell_status)
     selected = request.POST.get('lesson_id') if request.method == 'POST' else request.GET.get('lesson')
     session = next((s for s in sessions if str(s['id']) == selected), None)
     if session is None and not selected and sessions:
@@ -105,8 +128,33 @@ def workspace(request, group_id, management_group=None):
             form.fields['category_id'].label = 'Sabab kategoriyasi'
             if not has_categories:
                 form.fields['category_id'].widget = forms.HiddenInput()
+            form.fields['amount'].widget.attrs.update(placeholder='0', inputmode='numeric')
+            form.fields['reason'].widget.attrs.update(placeholder='Sabab', autocomplete='off')
             form.auto_id = 'coin_' + row['id'] + '_%s'
             row['award'] = form
+    month_value = request.GET.get('month', '')
+    try:
+        month = date.fromisoformat(month_value + '-01') if month_value else today.replace(day=1)
+    except ValueError:
+        month = today.replace(day=1)
+    end = month.replace(day=calendar.monthrange(month.year, month.month)[1])
+    month_lessons = list(lessons.visible_sessions(request.user).filter(group_id=group_id,
+        local_date__range=(month, end)).order_by('local_date', 'starts_at', 'pk').values(
+            'id', 'local_date', 'starts_at', 'room__name', 'version', 'status')) if not management else []
+    marks = {(str(item['student_id']), item['session_id']): item['mark'] for item in
+        SessionRoster.objects.filter(session_id__in=[item['id'] for item in month_lessons]).values(
+            'student_id', 'session_id', 'mark')}
+    for row in rows:
+        row['cells'] = []
+        for lesson in month_lessons:
+            mark = marks.get((row['id'], lesson['id']))
+            row['cells'].append(dict(lesson=lesson, mark=mark,
+                label=SessionRoster.Mark(mark).label if mark else '—',
+                editable=bool(mark and lesson['local_date'] == today and lesson['status'] != 'cancelled')))
+    month_index = month.year * 12 + month.month - 1
+    previous = date((month_index - 1) // 12, (month_index - 1) % 12 + 1, 1) if month.year > 1 else month
+    following = date((month_index + 1) // 12, (month_index + 1) % 12 + 1, 1) if month.year < 9999 else month
     return dict(group=group, groups=selectors.teacher_group_rows(request.user), today=today,
+        month=month, previous_month=previous, next_month=following, month_lessons=month_lessons,
         sessions=sessions, selected_session=session, attendance=attendance, rows=rows, status=status, management=management,
         coin_errors=award.errors if action == 'coin' else None)
