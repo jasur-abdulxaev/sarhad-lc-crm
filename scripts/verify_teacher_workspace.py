@@ -17,12 +17,19 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Kirish', exact=True).click()
     url = base + f"/center/teaching/groups/{f['own']['group']}/"
     assert page.goto(url).status == 200
+    page.get_by_role('button', name='Barchasi keldi', exact=True).click()
+    search = page.get_by_role('searchbox')
+    search.fill('no-matching-student-xyz')
+    expect(page.get_by_text('Bu ism bilan o‘quvchi topilmadi.', exact=True)).to_be_visible()
+    search.fill('')
     row = page.locator('#student-' + f['own']['students'][0])
-    row.locator('.teacher-attendance select').select_option('present')
+    row.get_by_role('button', name='Keldi', exact=True).click()
     page.get_by_role('button', name='Davomatni saqlash', exact=True).click()
     expect(row.locator('.teacher-attendance select')).to_have_value('present')
     row.locator('.parent-contact summary').click()
     row.locator('.inline-award summary').click()
+    row.get_by_role('button', name='5', exact=True).click()
+    expect(row.get_by_label('Coin miqdori', exact=True)).to_have_value('5')
     row.get_by_label('Coin miqdori', exact=True).fill('3')
     reason = 'Inline teacher sinov ' + uuid.uuid4().hex[:6]
     row.get_by_label('Sabab', exact=True).fill(reason)
@@ -30,7 +37,7 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':width,'height':1000})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
         page.screenshot(path=f'.local/teacher-workspace-{width}.png', full_page=True)
-    row.locator('.teacher-attendance select').select_option('late')
+    row.get_by_role('button', name='Kechikdi', exact=True).click()
     row.get_by_role('button', name='Coin berish', exact=True).click()
     expect(page.get_by_text('Coin berildi.', exact=True)).to_be_visible()
     assert '/center/teaching/groups/' in page.url

@@ -229,3 +229,19 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 .today-coin {display:block;margin:8px 0;color:#64748b}
 
 @media(max-width:767px){.teacher-student-row:has(.inline-award[open]) .teacher-coin {grid-column:1/-1}}
+.teacher-group-card{border-top:3px solid var(--red)}
+.teacher-group-card .heading{gap:12px}.teacher-group-card h2{font-size:24px;margin:20px 0}
+.group-card-lessons{min-height:90px}.group-card-lessons small{display:block;margin-top:8px;color:var(--muted)}
+.group-card-link{display:block;border-top:1px solid var(--line);padding-top:18px;color:var(--red);font-weight:600}
+.workspace-tools{display:flex;gap:16px;align-items:end;flex-wrap:wrap;margin:20px 0}
+.workspace-tools label{font-size:12px;color:var(--muted);flex:1;max-width:360px}.workspace-tools input{margin-top:8px}
+.workspace-tools output{font-size:13px;padding:12px 0;color:var(--muted)}
+.attendance-choices{display:flex;flex-wrap:wrap;gap:6px}.attendance-choices button{background:#f6f7fa;color:#566174;border:1px solid var(--line);padding:9px 11px;font-size:12px;min-height:42px}
+.attendance-choices button[aria-pressed=true]{background:#283c3a;color:white;border-color:#283c3a}
+.attendance-choices button[data-mark=absent][aria-pressed=true]{background:#ac2537;border-color:#ac2537}
+.attendance-choices button[data-mark=late][aria-pressed=true]{background:#825610;border-color:#825610}
+.teacher-student-row[hidden]{display:none}.teacher-attendance select[hidden]{display:none}
+.coin-presets{display:flex;gap:8px;margin:10px 0}.coin-presets button{background:#fff7e2;color:#795b17;border:1px solid #e8d29d;min-height:42px;margin:0}
+.attendance-footer{border-top:1px solid var(--line)}
+@media(min-width:1100px){.teacher-student-row{grid-template-columns:minmax(0,1fr) minmax(240px,1fr) minmax(200px,.7fr)}}
+@media(max-width:767px){.teacher-attendance{grid-column:1/-1}.workspace-tools label{max-width:none;width:100%;flex-basis:100%}.attendance-choices button{flex:1}.attendance-footer button{width:100%}}

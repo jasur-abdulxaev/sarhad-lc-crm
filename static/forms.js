@@ -58,7 +58,7 @@ document.addEventListener('submit', async (event) => {
   pendingCoinCount++;
   const row = form.closest('.teacher-student-row');
   const feedback = document.getElementById('coin-feedback');
-  const button = form.querySelector('button');
+  const button = form.querySelector('button[type="submit"]');
   const attendanceButton = document.querySelector('button[form="attendance-form"]');
   button.disabled = true;
   if (attendanceButton) attendanceButton.disabled = true;
@@ -81,4 +81,46 @@ document.addEventListener('submit', async (event) => {
     button.disabled = false;
     if (attendanceButton) attendanceButton.disabled = pendingCoinCount > 0;
   }
+});
+// Native selects remain available when scripting is unavailable.
+const attendanceSelects = [...document.querySelectorAll('.teacher-attendance select')];
+const progress = document.querySelector('[data-attendance-progress]');
+const refreshAttendance = () => {
+  if (progress) progress.textContent = `${attendanceSelects.filter(s => s.value !== 'unmarked').length} / ${attendanceSelects.length} belgilandi`;
+};
+attendanceSelects.forEach(select => {
+  const choices = document.createElement('div');
+  choices.className = 'attendance-choices';
+  choices.setAttribute('role', 'group');
+  choices.setAttribute('aria-label', select.closest('article').querySelector('h3').textContent + ' — davomat');
+  [...select.options].forEach(option => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.textContent = option.textContent;
+    button.dataset.mark = option.value;
+    button.addEventListener('click', () => { select.value = option.value; select.dispatchEvent(new Event('change', {bubbles: true})); });
+    choices.append(button);
+  });
+  const update = () => {
+    choices.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mark === select.value)));
+    refreshAttendance();
+  };
+  select.after(choices); select.hidden = true;
+  select.addEventListener('change', update); update();
+});
+document.querySelector('[data-mark-all]')?.addEventListener('click', () => {
+  attendanceSelects.forEach(select => { select.value = 'present'; select.dispatchEvent(new Event('change', {bubbles: true})); });
+});
+document.querySelector('[data-student-search]')?.addEventListener('input', event => {
+  const query = event.target.value.trim().toLocaleLowerCase();
+  const rows = [...document.querySelectorAll('.teacher-student-row')];
+  rows.forEach(row => { row.hidden = !row.querySelector('h3').textContent.toLocaleLowerCase().includes(query); });
+  document.querySelector('[data-search-empty]').hidden = rows.some(row => !row.hidden);
+});
+// Delegation also covers coin forms replaced after a successful award.
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-coin-amount]');
+  if (!button) return;
+  const input = button.closest('form').elements.amount;
+  input.value = button.dataset.coinAmount;
+  input.dispatchEvent(new Event('input', {bubbles: true}));
 });
