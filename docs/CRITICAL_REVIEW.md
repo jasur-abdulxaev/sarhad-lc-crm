@@ -34,3 +34,7 @@ O02 haqiqiy adminning yordamsiz mashqi foydalanuvchida PENDING. Avtomatik tekshi
 O‘sha1000/50/20 profil,20 parallel, har route120 sample,4 worker×5 thread bilan oxirgi o‘lchov PASS. P95 students392.39ms, billing724.57ms, reports1674.31ms, coin POST+redirect692.94ms. HTTPS/security checks PASS. Bu p95 mezoni; barcha requestlar2s dan qisqa degani emas (report max2047.63ms). O‘lchov faqat lokal stagingga tegishli.
 
 Oldingi18-noyabr4×5 urinishda report2488.94ms/coin1039.8ms FAIL bo‘ldi;6×4 sozlamasi ham FAIL. Yakuniy konfiguratsiya4×5ga qaytarildi va report read dagi account row write lock tuzatildi. Oldingi natijalar ignored `.local/` artefaktlarda saqlangan. Threshold o‘zgartirilmadi.
+
+## Remote CI
+
+Remote CI44245651490 completed/success, report kod9c5b3fa682bf88c40e3cd5523068b5fee8539345;120 test va lint/migration/static/deploy tekshiruvlari PASS.

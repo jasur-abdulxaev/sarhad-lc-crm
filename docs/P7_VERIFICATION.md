@@ -57,4 +57,6 @@ GitHub CI44076352628 completed/success, commit eaed4c7612ffdcc322ab6d4468889585a
 
 ## 2026-11-18 — kritik review yakuni
 
-120 test va parallel report read regressiyasi PASS. Bugungi235 emas236 sahifalik cheklangan crawl, UX/teacher tekshiruvlari va oxirgi yuklama dalili [CRITICAL_REVIEW.md](CRITICAL_REVIEW.md)da. P95 students392.39ms/billing724.57ms/reports1674.31ms/coin POST+redirect692.94ms, lokal4×5 HTTPS20parallel profil PASS. Oldingi FAIL urinishlar ham qayd etilgan. O02 inson mashqi hanuz pending.
+120 test va parallel report read regressiyasi PASS. Bugungi236 sahifalik cheklangan crawl, UX/teacher tekshiruvlari va oxirgi yuklama dalili [CRITICAL_REVIEW.md](CRITICAL_REVIEW.md)da. P95 students392.39ms/billing724.57ms/reports1674.31ms/coin POST+redirect692.94ms, lokal4×5 HTTPS20parallel profil PASS. Oldingi FAIL urinishlar ham qayd etilgan. O02 inson mashqi hanuz pending.
+
+Remote CI44245651490 completed/success, report kod9c5b3fa682bf88c40e3cd5523068b5fee8539345;120 test va lint/migration/static/deploy tekshiruvlari PASS.
