@@ -1,5 +1,11 @@
 # Joriy holat
 
+## 2026-11-18 — main integratsiyasi
+
+Foydalanuvchining aniq so‘rovi bilan barcha accumulated P1–P7 kodlari PR#7 orqali main ga merge qilindi. Merge9c17641be9daabfb12b986e119bbd074b0c99a8f, sourcec99d5db4dac0f74d53bfc041eddd9b82c9c5d9c4. Oddiy merge commit ishlatildi:41 source commit/author tarixi saqlandi. PR#1 GitHub tomonidan merged deb yopildi; PR#2–6 superseded sifatida yopildi, har birining head ancestry main ichida tekshirildi. Lokal branch endi main. Branchlar o‘chirilmagan.
+
+Source head CI44290273462 completed/success; avvalgi136 test va management/teacher/group responsive E2E PASS. Merge natijasi API merged=true va origin/main SHA bilan tekshirildi. Main merge CI tekshirilmoqda. Merge production deploy yoki O02/P7 completion emas. Keyingi: main branchdan UI/UX feedback va O02 yordamsiz mashqdan davom.
+
 ## 2026-11-18 — admin/superadmin kundalik guruh ekrani
 
 Admin va superadmin guruhida Davomat va coin asosiy bo‘limi: bugungi dars tanlash, yo‘qlama, har o‘quvchi hamyoni va inline coin. Uchta tab saqlandi; student edit/coin correction ochiladigan Tahrirlashda, tarif va enrollment yakunlash O‘quvchilarni boshqarishda. Guruh sozlamalari/jadval/tarix avvalgi vakolatlari bilan saqlandi. Bo‘sh coin kategoriyasi yashirildi. Shared kundalik template teacher bilan bir xil oqimni beradi, ammo management endpoint teacherga GET/POST403. Admin davomat sababi majburiy; oldingi darsni sababli tahrirlash mavjud audited endpoint orqali. Coin transaction/audit/idempotency saqlandi, AJAX saqlanmagan yo‘qlamani yo‘qotmaydi.

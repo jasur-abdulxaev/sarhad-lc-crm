@@ -248,3 +248,12 @@ Sabab: user admin/superadminni ham kundalik oqimga moslash va complexlikdan qoch
 Admin va superadmin guruhida Davomat va coin asosiy bo‘limi: bugungi dars tanlash, yo‘qlama, har o‘quvchi hamyoni va inline coin. Uchta tab saqlandi; student edit/coin correction ochiladigan Tahrirlashda, tarif va enrollment yakunlash O‘quvchilarni boshqarishda. Guruh sozlamalari/jadval/tarix avvalgi vakolatlari bilan saqlandi. Bo‘sh coin kategoriyasi yashirildi. Shared kundalik template teacher bilan bir xil oqimni beradi, ammo management endpoint teacherga GET/POST403. Admin davomat sababi majburiy; oldingi darsni sababli tahrirlash mavjud audited endpoint orqali. Coin transaction/audit/idempotency saqlandi, AJAX saqlanmagan yo‘qlamani yo‘qotmaydi.
 
 136 PostgreSQL testi22.140s, lint/drift/deploy PASS. Admin/superadmin attendance sababli save, missing reason400, coin idempotent replay, wrong-group/future/inactive/teacher deny va past correction regression PASS. Management browser inline attendance/coin/unsaved choices/edit-tariff-history, superadmin page va 320/390/768/1440 expanded controls PASS; group setup E2E4 states x4 viewports va teacher workspace regression PASS. Synthetic training only. Training/stage yangilandi, migration yo‘q. Mavjud draft PR#7/baseP6, kod ec4f633f36f5d59fa4f0c5208ec3ba348bcc3aab push; CI44290002180 completed/success. Blocker O02 yordamsiz mashq pending. Keyingi: user admin guruh ekranidan davom etadi.
+
+
+## 2026-11-18 — user-requested main merge
+
+Sabab: user main ga merge qilishni aniq so‘radi.
+
+Foydalanuvchining aniq so‘rovi bilan barcha accumulated P1–P7 kodlari PR#7 orqali main ga merge qilindi. Merge9c17641be9daabfb12b986e119bbd074b0c99a8f, sourcec99d5db4dac0f74d53bfc041eddd9b82c9c5d9c4. Oddiy merge commit ishlatildi:41 source commit/author tarixi saqlandi. PR#1 GitHub tomonidan merged deb yopildi; PR#2–6 superseded sifatida yopildi, har birining head ancestry main ichida tekshirildi. Lokal branch endi main. Branchlar o‘chirilmagan.
+
+Source head CI44290273462 completed/success; avvalgi136 test va management/teacher/group responsive E2E PASS. Merge natijasi API merged=true va origin/main SHA bilan tekshirildi. Main merge CI tekshirilmoqda. Merge production deploy yoki O02/P7 completion emas. Blocker: O02 yordamsiz acceptance pending, P7 yopilmadi. Keyingi: main da takomillashtirishni davom ettirish.

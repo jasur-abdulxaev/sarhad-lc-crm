@@ -6,7 +6,7 @@ O‘quv markazni boshqarish: guruhlar, xonalar, davomat, oylik to‘lov, chegirm
 
 Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish va kelib chiqish](assets/brand/README.md).
 
-**Holat:** 2026-11-18 — P7 faol. Kritik tuzatishlar UX/teacher, querystring, CSRF va parallel report tekshiruvlaridan o‘tdi; lokal HTTPS performance PASS. [Tanqidiy ko‘rik](docs/CRITICAL_REVIEW.md), [joriy dalil](docs/STATUS.md). O02 haqiqiy admin mashqi PENDING, P7 to‘liq yopilmadi. Training http://127.0.0.1:8001/ . Branch `codex/p7-verification`, draft PR#7; production/real import yo‘q.
+**Holat:** 2026-11-18 — P7 faol. Kritik tuzatishlar UX/teacher, querystring, CSRF va parallel report tekshiruvlaridan o‘tdi; lokal HTTPS performance PASS. [Tanqidiy ko‘rik](docs/CRITICAL_REVIEW.md), [joriy dalil](docs/STATUS.md). O02 haqiqiy admin mashqi PENDING, P7 to‘liq yopilmadi. Training http://127.0.0.1:8001/ . Branch `main`, PR#7 merged; production/real import yo‘q.
 
 ## O‘qish tartibi
 
