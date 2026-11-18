@@ -1,6 +1,5 @@
 """Synthetic monthly teacher register: cell saves, inline coins and date locks."""
 import json
-import uuid
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 f = json.loads(Path('.local/teacher-preview.json').read_text(encoding='utf-8'))
@@ -35,9 +34,8 @@ with sync_playwright() as p:
     award = row.locator('.register-award')
     before = int(row.locator('.register-balance').inner_text())
     today_before = int(row.locator('.register-earned').inner_text())
-    reason = 'Register sinov ' + uuid.uuid4().hex[:6]
     award.locator('[name=amount]').fill('3')
-    award.locator('[name=reason]').fill(reason)
+    assert award.locator('[name=reason]').count() == 0
     award.get_by_role('button', name='+ Coin', exact=True).click()
     expect(page.locator('#register-feedback')).to_have_text('Coin berildi. Bugungi va jami coin yangilandi.')
     expect(row.locator('.register-balance')).to_have_text(str(before + 3))
@@ -59,7 +57,7 @@ with sync_playwright() as p:
     assert row.locator('.register-award').is_visible()
     expect(page.get_by_text('Bu oyda dars rejalashtirilmagan. Coin berish jadvalga bog‘liq emas.', exact=True)).to_be_visible()
     page.goto(base + '/coins/history/')
-    expect(page.get_by_text(reason, exact=True)).to_be_visible()
+    expect(page.get_by_role('heading', name='Coin tarixi', exact=True)).to_be_visible()
     assert page.goto(base + f"/center/teaching/groups/{f['foreign']['group']}/").status == 404
     assert not errors, errors
     browser.close()

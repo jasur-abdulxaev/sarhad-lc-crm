@@ -1,6 +1,5 @@
 """Synthetic management group: inline attendance, coin, contacts and mobile layout."""
 import json
-import uuid
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 f = json.loads(Path('.local/teacher-preview.json').read_text())
@@ -26,8 +25,7 @@ with sync_playwright() as p:
     row.locator('.parent-contact summary').click()
     row.locator('.inline-award summary').click()
     row.get_by_label('Coin miqdori', exact=True).fill('3')
-    reason = 'Inline teacher sinov ' + uuid.uuid4().hex[:6]
-    row.get_by_label('Sabab', exact=True).fill(reason)
+    assert row.locator('.inline-award [name=reason]').count() == 0
     for width in [320,390,768,1440]:
         page.set_viewport_size({'width':width,'height':1000})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
@@ -44,7 +42,7 @@ with sync_playwright() as p:
         assert private not in page.locator('main').inner_text()
     assert page.locator('a[href^="tel:"]').count() == 0
     page.goto(base + '/coins/history/')
-    expect(page.get_by_text(reason, exact=True)).to_be_visible()
+    expect(page.locator('main .card h2').first).to_have_text('3 coin')
     assert page.goto(base + f"/center/groups/{f['foreign']['group']}/").status == 200
     page.goto(url)
     page.get_by_text('O‘quvchilarni boshqarish', exact=True).click()

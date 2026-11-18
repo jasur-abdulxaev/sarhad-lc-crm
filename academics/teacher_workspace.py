@@ -129,7 +129,6 @@ def workspace(request, group_id, management_group=None):
             if not has_categories:
                 form.fields['category_id'].widget = forms.HiddenInput()
             form.fields['amount'].widget.attrs.update(placeholder='0', inputmode='numeric')
-            form.fields['reason'].widget.attrs.update(placeholder='Sabab', autocomplete='off')
             form.auto_id = 'coin_' + row['id'] + '_%s'
             row['award'] = form
     month_value = request.GET.get('month', '')

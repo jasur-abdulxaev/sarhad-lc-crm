@@ -22,7 +22,7 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
 
     def coin_data(self, student=None):
         return dict(action='coin', student_id=str(student or self.student.pk), amount=5,
-            reason='Homework', key=str(uuid.uuid4()))
+            key=str(uuid.uuid4()))
 
     def test_coin_inline_without_lesson_and_idempotent(self):
         response = self.client.get(self.url)
@@ -32,6 +32,8 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         for _ in range(2):
             self.assertEqual(self.client.post(self.url, data).status_code, 302)
         self.assertEqual(CoinEntry.objects.filter(kind='earn').count(), 1)
+        self.assertEqual(CoinEntry.objects.get(kind='earn').reason, '')
+        self.assertNotContains(self.client.get(self.url), 'name="reason"')
         response = self.client.get(self.url)
         self.assertEqual(response.context['rows'][0]['coin']['coin_balance'], 5)
         self.assertEqual(response.context['rows'][0]['today_coin'], 5)
