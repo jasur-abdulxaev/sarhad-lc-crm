@@ -121,7 +121,7 @@ def record_edit(request, kind, pk=None):
 
 
 @management_required
-@require_GET
+@require_http_methods(['GET', 'POST'])
 def record_detail(request, kind, pk):
     model, _, title, _ = _config(kind)
     obj = get_object_or_404(model, pk=pk)
@@ -129,7 +129,19 @@ def record_detail(request, kind, pk):
     if model == Group:
         from .group_workspace import workspace
         context.update(workspace(obj, request.GET))
-        return render(request, 'academics/group_detail.html', context)
+        status = 200
+        if context['tab'] == 'students' or request.method == 'POST':
+            from .teacher_workspace import workspace as daily_workspace
+            daily = daily_workspace(request, obj.pk, management_group=obj)
+            if not isinstance(daily, dict):
+                return daily
+            status = daily.pop('status')
+            context.update(daily)
+            context['tab'] = 'students'
+        return render(request, 'academics/group_detail.html', context, status=status)
+    if request.method == 'POST':
+        from django.http import HttpResponseNotAllowed
+        return HttpResponseNotAllowed(['GET'])
     if model == Student:
         context['enrollments'] = obj.enrollments.select_related('group')
     return render(request, 'academics/detail.html', context)
