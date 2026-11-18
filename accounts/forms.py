@@ -11,7 +11,8 @@ class StaffForm(forms.Form):
     username = forms.CharField(label='Login', max_length=150)
     first_name = forms.CharField(label='Ism', max_length=150)
     role = forms.ChoiceField(label='Rol')
-    password = forms.CharField(label='Vaqtinchalik parol', widget=forms.PasswordInput)
+    password = forms.CharField(label='Vaqtinchalik parol', min_length=8, widget=forms.PasswordInput,
+        help_text='Kamida 8 belgi. Juda keng tarqalgan yoki faqat raqamlardan iborat parol tanlamang.')
 
     def __init__(self, *args, actor, **kwargs):
         super().__init__(*args, **kwargs)
@@ -29,4 +30,5 @@ class StateForm(forms.Form):
 
 
 class ResetForm(forms.Form):
-    password = forms.CharField(label='Yangi vaqtinchalik parol', widget=forms.PasswordInput)
+    password = forms.CharField(label='Yangi vaqtinchalik parol', min_length=8, widget=forms.PasswordInput,
+        help_text='Kamida 8 belgi. Juda keng tarqalgan yoki faqat raqamlardan iborat parol tanlamang.')

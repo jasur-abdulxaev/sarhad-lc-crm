@@ -68,6 +68,27 @@ class AccountsTests(TestCase):
         self.assertNotEqual(teacher.password, PASSWORD)
         self.assertEqual(SecurityEvent.objects.filter(action='staff.created').count(), 2)
 
+    def test_eight_character_passwords_create_reset_and_change(self):
+        from django.contrib.auth.forms import PasswordChangeForm
+        for length in [7, 8]:
+            data = dict(actor=self.admin, username=f'boundary-{length}', first_name='Sinov',
+                        role='TEACHER', password='V7!kQ2@x'[:length])
+            if length == 7:
+                with self.assertRaises(ValidationError):
+                    services.create_staff(**data)
+            else:
+                user = services.create_staff(**data)
+        self.assertTrue(user.check_password('V7!kQ2@x'))
+        with self.assertRaises(ValidationError):
+            services.reset_password(actor=self.admin, target_id=user.pk, password='R4$mZ8!')
+        services.reset_password(actor=self.admin, target_id=user.pk, password='R4$mZ8!p')
+        user.refresh_from_db()
+        form = PasswordChangeForm(user, {'old_password': 'R4$mZ8!p',
+            'new_password1': 'T6@hN3$z', 'new_password2': 'T6@hN3$z'})
+        self.assertTrue(form.is_valid(), form.errors)
+        form.save()
+        self.assertTrue(user.check_password('T6@hN3$z'))
+
     def test_admin_does_not_see_or_mutate_owner(self):
         self.sign_in(self.admin)
         self.assertNotContains(self.client.get('/staff/'), 'owner')

@@ -68,3 +68,7 @@ Foydalanuvchi: makeupni boshqa teacher o‘tsa ham ulush asl teacherda qoladi; u
 P6 amaliy hisob: per-allocation qolgan tushum har eligible darsga teng og‘irlikda bo‘linadi; har darsga tegishli teacher foizi qo‘llanadi. Kasrlar aniq Fraction bilan; umumiy ulush half-up, teacherlar orasidagi butun so‘mlik qoldiq largest-remainder va UUID tartibida deterministik tarqatiladi. Bu yig‘indi tushumdan oshib ketishini va partial refundlarda rounding driftni oldini oladi.
 
 Invoice reprice eligible darslarni o‘zgartirsa, payroll eski satrlarni saqlab yangi taqsimotgacha farqlarni tuzatish oyiga yozadi. Kelishuv foizi immutable; davri faqat bugungi/kelajak sanaga qisqartiriladi, keyingi foiz yangi kelishuvda. Foiz yetishmasa payroll butun transactionni rad etadi. Maosh to‘lovi berilmagan hisobdan oshmaydi; keyingi refund manfiy qoldiq bersa kelajak ulush bilan yopiladi.
+
+## D10 — parol uzunligi, 2026-11-18
+
+Foydalanuvchi o‘qituvchi yaratish mashqida12 belgini qiyin deb, kamida8 belgi bo‘lishini aniq so‘radi. Umumiy backend minimum8: yaratish, reset va PasswordChangeForm bir xil validatorlardan foydalanadi. Staff/reset formalarida min_length8 va yordam matni qo‘shildi. Common/numeric/similarity validatorlar saqlanadi; mavjud parollar reset qilinmaydi.
