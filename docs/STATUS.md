@@ -1,5 +1,7 @@
 # Joriy holat
 
+2026-11-18 D10: foydalanuvchi so‘rovi bilan parol minimumi8 belgi qilindi; staff/reset forma yordam matni mos. Accounts17 test va lint PASS; yaratish/reset/change8 qabul,7 rad. Kod 847771b99dfa86741a559f61ad5da7d1eaa018d1 push, mavjud draft PR#7. To‘liq yangi CI natijasi hali tekshirilmagan.
+
 ## 2026-11-18 — davom ettirildi, texnik auditning ochiq tekshiruvlari yopildi
 
 Pauza foydalanuvchining davom etish ko‘rsatmasi bilan bekor qilindi. UX selector tuzatildi, brauzer retry PASS. Read-only report account rowini write-lock qilayotgani topilib tuzatildi; yangi parallel regression PASS. Moliya yozuvlari/snapshot saqlashdagi transaction va authorization o‘zgarmagan.

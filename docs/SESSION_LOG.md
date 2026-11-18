@@ -195,3 +195,8 @@ Sabab: foydalanuvchi hamma ishni vaqtincha to‘xtatishni so‘radi.
 - Yuklama: oxirgi4×5 lokal HTTPS20 parallel,1000/50/20 fixture,120sample/route; p95 students392.39ms,billing724.57ms,reports1674.31ms,coin POST+redirect692.94ms PASS. Oldingi4×5 va6×4 urinishlar FAIL edi; threshold o‘zgarmadi, sabab/correction CRITICAL_REVIEWda.
 - To‘siqlar: O02 haqiqiy inson admin mashqi PENDING; texnik sinovlar uni almashtirmaydi. P7 yopilmadi. P8/production/real import boshlanmagan. Remote CI44245651490 completed/success, report kod9c5b3fa682bf88c40e3cd5523068b5fee8539345;120 test va lint/migration/static/deploy tekshiruvlari PASS. Selector CI44244633011 ham success/119 test.
 - Keyingi qadam: mavjud training8001 da admin mustaqil mashqi va feedback, keyin P7 gate ko‘rigi. Oldingi ma’lumot/credentiallar saqlangan; teacher demo18-noyabrga mos. Sessiya capture/delivery holati Obsidian outboxda.
+
+## 2026-11-18 — D10 parol minimumi
+
+2026-11-18 D10: foydalanuvchi so‘rovi bilan parol minimumi8 belgi qilindi; staff/reset forma yordam matni mos. Accounts17 test va lint PASS; yaratish/reset/change8 qabul,7 rad. Kod 847771b99dfa86741a559f61ad5da7d1eaa018d1 push, mavjud draft PR#7. To‘liq yangi CI natijasi hali tekshirilmagan.
+Sabab: foydalanuvchi admin mashqining3-qadamida12 belgini qiyin deb8 ni tanladi. Training/stage image yangilandi, ma’lumot/parollar reset qilinmadi. Keyingi: foydalanuvchi o‘qituvchi yaratishni davom ettiradi. O02 yo‘riqnoma bilan mashq davomida, P7 yopilmagan.
