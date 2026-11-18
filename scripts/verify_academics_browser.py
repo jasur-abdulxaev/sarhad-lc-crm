@@ -66,16 +66,16 @@ with sync_playwright() as p:
     group_url = admin.url
     group_id = group_url.rstrip('/').split('/')[-1]
 
-    admin.get_by_role('link', name='+ Biriktirish', exact=True).click()
+    admin.get_by_role('link', name='O‘qituvchi tanlash', exact=True).click()
     admin.locator('[name=teacher]').select_option(label='demo-teacher')
     admin.locator('[name=start_date]').fill(today)
     save(admin)
-    admin.get_by_role('link', name='+ O‘quvchi qo‘shish', exact=True).click()
+    admin.get_by_role('link', name='O‘quvchi qo‘shish', exact=True).click()
     admin.locator('[name=student]').select_option(label=f'Browser Student {suffix} (B{suffix.upper()})')
     admin.locator('[name=join_date]').fill(today)
     admin.locator('[name=price_override]').fill('513701')
     save(admin)
-    expect(admin.get_by_role('link', name=f'Browser Student {suffix} (B{suffix.upper()})')).to_be_visible()
+    expect(admin.get_by_role('link', name=f'Browser Student {suffix}')).to_be_visible()
     admin.screenshot(path='.local/p2-admin-group-desktop.png', full_page=True)
 
     mobile_context = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)

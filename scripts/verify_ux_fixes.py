@@ -24,7 +24,7 @@ with sync_playwright() as p:
     course = parse_qs(urlsplit(page.url).query)["course"][0]
     expect(page.locator("#id_course")).to_have_value(course)
     expect(page.locator("#id_monthly_price")).to_have_value(str(price))
-    page.goto(base + f"/center/groups/{preview['own']['group']}/")
+    page.goto(base + f"/center/groups/{preview['own']['group']}/?tab=schedule")
     page.get_by_role("link", name="Jadval tuzish", exact=True).click()
     expect(page.locator("#id_group_id")).to_have_value(preview["own"]["group"])
     page.goto(base + "/center/courses/new/")

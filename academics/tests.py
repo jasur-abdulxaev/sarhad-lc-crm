@@ -47,6 +47,73 @@ class DataMixin:
 
 @override_settings(SECURE_SSL_REDIRECT=False)
 class AcademicsTests(DataMixin, TestCase):
+    def test_group_setup_guides_teacher_students_then_schedule(self):
+        self.login_as(self.admin)
+        group = Group.objects.create(name='Setup group', course=self.course, capacity=2,
+            start_date=self.start, status='active')
+        url = f'/center/groups/{group.pk}/'
+        response = self.client.get(url)
+        self.assertEqual(response.context['next_step'], 'teacher')
+        self.assertContains(response, 'O‘qituvchi tanlash')
+        self.assertNotContains(response, 'Jadval tuzish')
+        TeachingAssignment.objects.create(group=group, teacher=self.teacher, start_date=self.start)
+        response = self.client.get(url)
+        self.assertEqual(response.context['next_step'], 'students')
+        Enrollment.objects.create(group=group, student=self.student, join_date=self.start)
+        response = self.client.get(url)
+        self.assertEqual(response.context['next_step'], 'schedule')
+        self.assertContains(response, 'Jadval tuzish')
+        from .models import LessonSession
+        room = Room.objects.create(name='Setup room', capacity=2)
+        from datetime import time
+        LessonSession.objects.create(group=group, teacher=self.teacher, room=room, local_date=self.today,
+            starts_at=time(9), ends_at=time(10))
+        response = self.client.get(url)
+        self.assertTrue(response.context['ready'])
+        self.assertNotContains(response, 'data-setup-step=')
+        self.assertEqual(self.client.get(url + '?tab=invalid').context['tab'], 'students')
+        Group.objects.filter(pk=group.pk).update(status='draft')
+        response = self.client.get(url)
+        self.assertFalse(response.context['ready'])
+        self.assertContains(response, 'Guruhni faollashtirish')
+        Group.objects.filter(pk=group.pk).update(status='archived')
+        response = self.client.get(url)
+        self.assertFalse(response.context['can_setup'])
+        self.assertNotContains(response, 'data-setup-step=')
+        self.login_as(self.teacher)
+        for tab in ['students', 'schedule', 'history']:
+            self.assertEqual(self.client.get(url, {'tab': tab}).status_code, 403)
+
+    def test_group_current_members_and_teacher_are_separate_from_history(self):
+        self.login_as(self.admin)
+        self.teacher.first_name = 'PAST-ONLY-TEACHER'
+        self.teacher.save()
+        TeachingAssignment.objects.filter(group=self.group).update(end_date=self.today - timedelta(days=1))
+        TeachingAssignment.objects.create(group=self.group, teacher=self.other, start_date=self.today)
+        Enrollment.objects.filter(group=self.group).update(leave_date=self.today - timedelta(days=1))
+        Enrollment.objects.create(group=self.group, student=self.foreign, join_date=self.today)
+        url = f'/center/groups/{self.group.pk}/'
+        response = self.client.get(url)
+        self.assertContains(response, self.foreign.full_name)
+        self.assertNotContains(response, self.student.full_name)
+        self.assertNotContains(response, 'PAST-ONLY-TEACHER')
+        history = self.client.get(url, {'tab': 'history'})
+        self.assertContains(history, self.student.full_name)
+        self.assertContains(history, 'PAST-ONLY-TEACHER')
+        self.assertEqual(self.group.enrollments.count(), 2)
+        self.assertEqual(self.group.assignments.count(), 2)
+
+    def test_new_student_returns_to_group_for_explicit_enrollment(self):
+        self.login_as(self.admin)
+        response = self.client.post(f'/center/students/new/?group={self.group.pk}', {
+            'internal_code': 'HANDOFF-1', 'full_name': 'New via group', 'status': 'active'})
+        student = Student.objects.get(internal_code='HANDOFF-1')
+        self.assertRedirects(response, f'/center/groups/{self.group.pk}/enrollments/add/?student={student.pk}')
+        form = self.client.get(response.url).context['form']
+        self.assertEqual(str(form['student'].value()), str(student.pk))
+        self.assertFalse(Enrollment.objects.filter(student=student).exists())
+        self.assertEqual(self.client.get('/center/students/new/?group=invalid').status_code, 404)
+
     def test_course_to_group_prefills_price_and_rejects_invalid_course(self):
         self.login_as(self.admin)
         response = self.client.get('/center/groups/new/', {'course': self.course.pk})

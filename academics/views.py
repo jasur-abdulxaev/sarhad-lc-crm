@@ -79,6 +79,15 @@ def record_edit(request, kind, pk=None):
     model, form_class, title, _ = _config(kind)
     obj = get_object_or_404(model, pk=pk) if pk else None
     initial = {}
+    return_group = None
+    if kind == 'students' and not pk and request.GET.get('group'):
+        from uuid import UUID
+        from django.http import Http404
+        try:
+            group_id = UUID(request.GET['group'])
+        except ValueError:
+            raise Http404 from None
+        return_group = get_object_or_404(Group, pk=group_id, status__in=['draft', 'active'])
     if kind == 'groups' and not pk and request.method == 'GET' and request.GET.get('course'):
         from uuid import UUID
         from django.http import Http404
@@ -99,13 +108,16 @@ def record_edit(request, kind, pk=None):
             status = _errors(form, exc)
         else:
             messages.success(request, 'Ma’lumot saqlandi.')
+            if return_group:
+                return redirect(reverse('academics:relation-add', args=[return_group.pk, 'enrollments']) + '?student=' + str(obj.pk))
             return redirect('academics:detail', kind=kind, pk=obj.pk)
     elif request.method == 'POST':
         status = 400
     singular, guidance_title, guidance_text, next_hint = GUIDANCE[kind]
     return render(request, 'academics/form.html', {'form': form, 'title': singular + (' tahrirlash' if pk else ' yaratish'),
                                                   'guidance_title': guidance_title, 'guidance_text': guidance_text, 'next_hint': next_hint,
-                                                  'back': reverse('academics:list', kwargs={'kind': kind})}, status=status)
+                                                  'back': (reverse('academics:relation-add', args=[return_group.pk, 'enrollments'])
+                                                           if return_group else reverse('academics:list', kwargs={'kind': kind}))}, status=status)
 
 
 @management_required
@@ -115,8 +127,9 @@ def record_detail(request, kind, pk):
     obj = get_object_or_404(model, pk=pk)
     context = {'obj': obj, 'kind': kind, 'title': title}
     if model == Group:
-        context['assignments'] = obj.assignments.select_related('teacher')
-        context['enrollments'] = obj.enrollments.select_related('student')
+        from .group_workspace import workspace
+        context.update(workspace(obj, request.GET))
+        return render(request, 'academics/group_detail.html', context)
     if model == Student:
         context['enrollments'] = obj.enrollments.select_related('group')
     return render(request, 'academics/detail.html', context)
@@ -149,7 +162,11 @@ def add_relation(request, group_id, relation):
         raise Http404
     group = get_object_or_404(Group, pk=group_id)
     assignment = relation == 'assignments'
-    form = (forms.AssignmentForm if assignment else forms.EnrollmentForm)(request.POST if request.method == 'POST' else None)
+    from django.utils import timezone
+    first_date = max(timezone.localdate(), group.start_date)
+    initial = {'start_date': first_date} if assignment else {'join_date': first_date, 'student': request.GET.get('student')}
+    form = (forms.AssignmentForm if assignment else forms.EnrollmentForm)(
+        request.POST if request.method == 'POST' else None, initial=initial)
     status = 200
     if request.method == 'POST' and form.is_valid():
         try:
@@ -162,6 +179,11 @@ def add_relation(request, group_id, relation):
         status = 400
     return render(request, 'academics/form.html', {'form': form, 'title': f'{group.name} · ' + ('O‘qituvchi biriktirish' if assignment else 'O‘quvchi qo‘shish'),
         'hint': 'Oxirgi sana shu davrga kiradi. Eski yozuvlar tarix sifatida saqlanadi.',
+        'intro': 'Guruhga biriktiriladigan o‘qituvchini tanlang.' if assignment else 'Mavjud o‘quvchini tanlang yoki yangi o‘quvchi yarating.',
+        'extra_action_url': '' if assignment else reverse('academics:create', args=['students']) + '?group=' + str(group.pk),
+        'extra_action_label': 'Yangi o‘quvchi yaratish',
+        'guidance_title': 'Biriktirish sanasi',
+        'guidance_text': 'Boshlanish sanasi guruhga qo‘shiladigan kunni bildiradi. Oxirgi sanani bilmasangiz bo‘sh qoldiring.',
         'back': reverse('academics:detail', kwargs={'kind': 'groups', 'pk': group.pk})}, status=status)
 
 
