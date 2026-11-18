@@ -1,5 +1,18 @@
 # Joriy holat
 
+## 2026-11-18 — sababsiz coin berish
+
+Coin berishda sabab maydoni va majburiyligi olib tashlandi; teacher faqat miqdor bilan award qiladi.
+
+Sabab: user aniq tuzatishi. Award formda sabab yo‘q; service bo‘sh sababni qabul qiladi, muallif/vaqt/miqdor/audit/idempotency saqlanadi. Reversal va moliyaviy tuzatish sabablari o‘z talablarida qoladi.
+
+Commit: e1b4144d12354b0bc2fdf25218b43e4a6f0ab992 (lokal), codex/teacher-workspace-ux; yangi PR/push yo‘q.
+
+Tekshiruv: 138 PostgreSQL testi 20.667s PASS; yakuniy 27 coin/workspace testi 3.158s PASS; register va teacher6 Edge E2E PASS, sababsiz award va idempotent replay tekshirildi; lint/diff PASS.
+
+To‘siq: O02/P7 pending, production yo‘q. Keyingi: teacher sahifasini refresh qilib miqdor bilan coin beradi.
+
+
 ## 2026-11-18 — teacher oylik davomat jurnali
 
 Teacher guruhi oy sanalari ustunli jurnalga o‘tkazildi: ism ostida doimiy ota-ona kontakti, yashil/qizil davomat tugmalari va bitta satrda bugungi/jami coin hamda miqdor-sabab bilan inline award.

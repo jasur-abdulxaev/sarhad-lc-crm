@@ -2,11 +2,11 @@
 
 Mening guruhlarim → guruh. Ism ostida ota-ona nomi va telefoni doim ko‘rinadi, faqat admin tahrirlaydi. Oy bo‘yicha haqiqiy dars sanalari ustunlarda; bugungi ustun ajratilgan. Bugungi katak bosilganda Keldi → Kelmadi → Belgilanmagan aylanadi va darhol saqlanadi. Eski/kelajak/bekor qilingan darslar bosilmaydi. Bir kunda bir nechta dars bo‘lsa vaqt bilan alohida ustun bo‘ladi.
 
-Bugun sizdan va Jami coin yonma-yon. Miqdor/sabab shu satrda kiritiladi, + Coin bosilganda ikkala hisob yangilanadi. Coin darsga/ko‘rilayotgan oyga bog‘liq emas: bugungi va joriy balansni ko‘rsatadi. Telefon ekranida ism ustuni qoladi, jadval ichida gorizontal scroll bor. JSsiz ham oddiy POST ishlaydi. Xato/conflictda holat xabari ko‘rsatiladi; tarixni tekshirmasdan coin qayta berilmasin.
+Bugun sizdan va Jami coin yonma-yon. Faqat miqdor shu satrda kiritiladi; sabab so‘ralmaydi, + Coin bosilganda ikkala hisob yangilanadi. Coin darsga/ko‘rilayotgan oyga bog‘liq emas: bugungi va joriy balansni ko‘rsatadi. Telefon ekranida ism ustuni qoladi, jadval ichida gorizontal scroll bor. JSsiz ham oddiy POST ishlaydi. Xato/conflictda holat xabari ko‘rsatiladi; tarixni tekshirmasdan coin qayta berilmasin.
 
 ## 2026-11-18 — teacher oylik davomat jurnali
 
-Teacher guruhi oy sanalari ustunli jurnalga o‘tkazildi: ism ostida doimiy ota-ona kontakti, yashil/qizil davomat tugmalari va bitta satrda bugungi/jami coin hamda miqdor-sabab bilan inline award.
+Teacher guruhi oy sanalari ustunli jurnalga o‘tkazildi: ism ostida doimiy ota-ona kontakti, yashil/qizil davomat tugmalari va bitta satrda bugungi/jami coin hamda faqat miqdor bilan inline award.
 
 Sabab: user reference rasmini aniqlashtirib, sana ustunlari, ochiq raqam va coins bir satrda bo‘lishini so‘radi. Dizayn Sarhad brendi bilan mustaqil. Teacher faqat Toshkent bugungi dars rosteri katagini saqlaydi; server ChoiceField + mavjud authorization/transaction/version/audit servisi ishlaydi. Boshqa sanalar o‘qish uchun. Coin idempotency, scope va sabab saqlandi.
 
