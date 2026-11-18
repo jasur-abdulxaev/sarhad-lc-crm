@@ -45,3 +45,40 @@ document.querySelectorAll('.schedule-form').forEach((form) => {
   };
   form.addEventListener('change', update); form.addEventListener('input', update); update();
 });
+
+// Update only the coin area so unsaved attendance choices stay intact.
+const pendingCoinForms = new WeakSet();
+let pendingCoinCount = 0;
+document.addEventListener('submit', async (event) => {
+  const form = event.target;
+  if (!form.matches('.inline-award form') || !window.fetch) return;
+  event.preventDefault();
+  if (pendingCoinForms.has(form)) return;
+  pendingCoinForms.add(form);
+  pendingCoinCount++;
+  const row = form.closest('.teacher-student-row');
+  const feedback = document.getElementById('coin-feedback');
+  const button = form.querySelector('button');
+  const attendanceButton = document.querySelector('button[form="attendance-form"]');
+  button.disabled = true;
+  if (attendanceButton) attendanceButton.disabled = true;
+  feedback.textContent = 'Coin saqlanmoqda…';
+  try {
+    const response = await fetch(form.getAttribute('action') || location.href, {
+      method: 'POST', body: new FormData(form), credentials: 'same-origin'
+    });
+    const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const updated = html.getElementById(row.id)?.querySelector('.teacher-coin');
+    if (!updated) throw new Error('Unexpected response');
+    row.querySelector('.teacher-coin').replaceWith(updated);
+    feedback.textContent = response.ok ? 'Coin berildi.' : 'Coin saqlanmadi. O‘quvchi yonidagi xatolarni tekshiring.';
+    if (response.ok) row.querySelector('.inline-award summary')?.focus();
+  } catch (_) {
+    feedback.textContent = 'Natijani tekshirib bo‘lmadi. Qayta berishdan oldin Coin tarixini tekshiring.';
+  } finally {
+    pendingCoinForms.delete(form);
+    pendingCoinCount--;
+    button.disabled = false;
+    if (attendanceButton) attendanceButton.disabled = pendingCoinCount > 0;
+  }
+});

@@ -47,8 +47,11 @@ with sync_playwright() as p:
     login(teacher, 'preview-teacher', t['accounts']['preview-teacher']['password'])
     for path in [f'/center/teaching/students/{student_id}/', f"/center/teaching/groups/{t['own']['group']}/"]:
         assert teacher.goto(base + path).status == 200
+        if '/groups/' in path:
+            teacher.locator('#student-' + student_id + ' .parent-contact summary').click()
         expect(teacher.get_by_text(guardian, exact=True)).to_be_visible()
-        expect(teacher.get_by_text(phone, exact=True)).to_be_visible()
+        contact = teacher.locator('#student-' + student_id) if '/groups/' in path else teacher.locator('main')
+        expect(contact.get_by_text(phone, exact=True)).to_be_visible()
         assert teacher.locator('a[href^="tel:"]').count() == 0
         text = teacher.locator('main').inner_text()
         assert 'PRIVATE-STUDENT-PHONE' not in text and 'PRIVATE-STUDENT-NOTES' not in text

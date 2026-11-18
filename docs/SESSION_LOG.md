@@ -230,3 +230,12 @@ Remote CI44265526341 completed/success, kod03164d76ed6d86a5f1b39a9201fdd688ba5f0
 Sabab: user bir kunli dropdown va oxirgi sana noaniqligini ko‘rsatdi.
 
 2026-11-18 — Haftalik jadvalda bir nechta kun: checkboxlar, Dush/Chor/Jum va Sesh/Pay/Shan tanlovlari, inclusive oxirgi sana izohi va darslar soni preview. Bir kun band bo‘lsa barcha tanlangan kunlar atomik rollback; eski jadval almashtirish bir hafta kuni uchun qoladi. Guruh oxirgi sanada yopilmaydi. Training/stage yangilandi, mavjud user ma’lumotlari saqlandi. 130 PostgreSQL testi21.450s, lint/drift/deploy va synthetic group E2E/6 dars/320-390-768-1440/JS/overflow PASS. Migration kerak emas. O02 guided mashq davomida, yordamsiz acceptance pending; P7 yopilmadi. Keyingi: user formani refresh qilib uch kunni belgilaydi, sana oralig‘i va vaqtni tekshirib saqlaydi. Kod 1f3212650002fff35f5acefd09a6c0f9a10d5d1a push; GitHub CI44284810693 completed/success; PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/7 draft/baseP6.
+
+
+## 2026-11-18 — Teacher workspace
+
+Sabab: user reference rasmdagi bir joyda davomat/coin qulayligini Sarhadga moslashni so‘radi.
+
+Teacher guruh ekranida o‘z guruhlari orasida almashish, bugungi dars tanlash, har o‘quvchi yonida davomat/coin qoldig‘i/bugun teacher bergan coin va inline award bor. Parent kontakt ochiladigan oddiy matn, tel tugmasi yo‘q. Coin AJAX faqat coin qismini yangilaydi, saqlanmagan davomat tanlovi yo‘qolmaydi; no-JS oddiy POST fallback bor. Har ikki yozish mavjud transaction/audit/idempotency/authorization servislaridan foydalanadi. Coin dars sanasiga bog‘lanmagan. Tarix alohida ko‘rish uchun mavjud; finance/payroll chiqmaydi.
+
+133 PostgreSQL testi20.241s PASS; lint/drift/deploy PASS. Teacher workspace inline attendance/coin3/history/unsaved attendance preservation, parent contact va 320/390/768/1440 layout PASS; teacher6 sahifa regression va parent contacts regression PASS. Faqat synthetic training yozuvlari. Migration yo‘q. Training/stage yangilandi. Commit shu sessiya Git tarixida, mavjud draft PR#7/baseP6; CI kutilmoqda. Blocker: O02 yordamsiz mashq pending. Keyingi: user teacher ekranini tekshiradi.

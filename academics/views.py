@@ -265,10 +265,14 @@ def teaching_groups(request):
 
 
 @login_required
-@require_GET
+@require_http_methods(['GET', 'POST'])
 def teaching_group(request, pk):
     _teacher(request)
-    return render(request, 'academics/teaching_group.html', {'group': selectors.teacher_group_detail(request.user, pk)})
+    from .teacher_workspace import workspace
+    context = workspace(request, pk)
+    if not isinstance(context, dict):
+        return context
+    return render(request, 'academics/teaching_group.html', context, status=context.pop('status'))
 
 
 @login_required

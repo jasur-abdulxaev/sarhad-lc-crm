@@ -209,3 +209,23 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 .weekday-presets button {font-size:13px;padding:8px 10px;min-height:40px}
 .schedule-preview {display:block;margin-top:16px;padding:12px;background:#f1f5fa;border-radius:8px}
 @media(min-width:768px){.schedule-form .form-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.schedule-form .field-weekdays,.schedule-form .field-reason {grid-column:1/-1}}
+
+.teacher-group-switch {display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
+.teacher-group-switch a {white-space:nowrap;flex:none}
+.teacher-group-switch a[aria-current] {background:#fceef0;border-color:#b62639;color:#a91f31}
+.lesson-picker {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0}
+.lesson-picker select {width:auto;max-width:100%}
+.teacher-student-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.6fr) minmax(200px,.8fr);gap:20px;padding:20px 0;border-top:1px solid #e1e5ed;align-items:start}
+.teacher-student-name h3 {margin:0 0 10px;font-size:16px;overflow-wrap:anywhere}
+.parent-contact summary,.inline-award summary {cursor:pointer;padding:8px 0;color:#ac2537}
+.parent-contact p {overflow-wrap:anywhere;font-size:14px}
+.teacher-attendance label {display:block;font-size:13px;margin-bottom:8px}
+.inline-award form {margin-top:12px}
+.inline-award .form-fields {display:grid;gap:12px}
+.inline-award button {margin-top:12px}
+.attendance-footer {background:#fff;padding:16px 0;flex-wrap:wrap}
+@media(max-width:767px){.teacher-student-row {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.teacher-student-name {grid-column:1/-1}.teacher-coin input,.teacher-coin select {min-width:0}.teacher-coin .badge {white-space:normal}}
+
+.today-coin {display:block;margin:8px 0;color:#64748b}
+
+@media(max-width:767px){.teacher-student-row:has(.inline-award[open]) .teacher-coin {grid-column:1/-1}}
