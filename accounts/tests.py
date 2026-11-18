@@ -1,0 +1,198 @@
+from datetime import timedelta
+from unittest.mock import patch
+
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.http import Http404
+from django.db import close_old_connections
+from django.test import Client, TestCase, TransactionTestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from . import services
+from .models import SecurityEvent, User
+from .policies import require_assignment
+
+PASSWORD = 'Suniy-test-Paroli!2026'
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class AccountsTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        for name, role in [('owner', 'SUPERADMIN'), ('admin', 'ADMIN'), ('teacher', 'TEACHER'), ('other', 'TEACHER')]:
+            setattr(cls, name, User.objects.create_user(
+                username=name, password=PASSWORD, role=role, must_change_password=False,
+            ))
+
+    def sign_in(self, user, client=None):
+        client = client or self.client
+        response = client.post(reverse('login'), {'username': user.username, 'password': PASSWORD})
+        self.assertEqual(response.status_code, 302)
+        return client
+
+    def test_login_logout_and_no_store(self):
+        self.sign_in(self.teacher)
+        page = self.client.get('/')
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('no-store', page.headers['Cache-Control'])
+        self.assertNotContains(page, 'Xodimlar')
+        self.assertEqual(self.client.get('/logout/').status_code, 405)
+        self.assertEqual(self.client.post('/logout/').status_code, 302)
+        self.assertEqual(self.client.get('/').status_code, 302)
+
+    def test_teacher_direct_management_access_denied(self):
+        self.sign_in(self.teacher)
+        for path in ['/staff/', '/staff/create/', f'/staff/{self.other.pk}/state/', f'/staff/{self.other.pk}/reset/']:
+            self.assertEqual(self.client.get(path).status_code, 403)
+            self.assertEqual(self.client.post(path, {}).status_code, 403)
+
+    def test_admin_cannot_create_admin_or_owner_even_with_forged_payload(self):
+        self.sign_in(self.admin)
+        for role in ['ADMIN', 'SUPERADMIN']:
+            response = self.client.post('/staff/create/', {
+                'username': 'forged', 'first_name': 'Suniy', 'role': role, 'password': PASSWORD,
+                'is_superuser': 'true', 'is_staff': 'true',
+            })
+            self.assertEqual(response.status_code, 200)
+            self.assertFalse(User.objects.filter(username='forged').exists())
+            with self.assertRaises(PermissionDenied):
+                services.create_staff(actor=self.admin, username='forged', first_name='', role=role, password=PASSWORD)
+
+    def test_owner_creates_admin_and_admin_creates_teacher(self):
+        new_admin = services.create_staff(actor=self.owner, username='newadmin', first_name='Admin', role='ADMIN', password=PASSWORD)
+        teacher = services.create_staff(actor=new_admin, username='newteacher', first_name='Teacher', role='TEACHER', password=PASSWORD)
+        self.assertTrue(teacher.must_change_password)
+        self.assertFalse(teacher.is_staff)
+        self.assertFalse(teacher.is_superuser)
+        self.assertTrue(teacher.check_password(PASSWORD))
+        self.assertNotEqual(teacher.password, PASSWORD)
+        self.assertEqual(SecurityEvent.objects.filter(action='staff.created').count(), 2)
+
+    def test_eight_character_passwords_create_reset_and_change(self):
+        from django.contrib.auth.forms import PasswordChangeForm
+        for length in [7, 8]:
+            data = dict(actor=self.admin, username=f'boundary-{length}', first_name='Sinov',
+                        role='TEACHER', password='V7!kQ2@x'[:length])
+            if length == 7:
+                with self.assertRaises(ValidationError):
+                    services.create_staff(**data)
+            else:
+                user = services.create_staff(**data)
+        self.assertTrue(user.check_password('V7!kQ2@x'))
+        with self.assertRaises(ValidationError):
+            services.reset_password(actor=self.admin, target_id=user.pk, password='R4$mZ8!')
+        services.reset_password(actor=self.admin, target_id=user.pk, password='R4$mZ8!p')
+        user.refresh_from_db()
+        form = PasswordChangeForm(user, {'old_password': 'R4$mZ8!p',
+            'new_password1': 'T6@hN3$z', 'new_password2': 'T6@hN3$z'})
+        self.assertTrue(form.is_valid(), form.errors)
+        form.save()
+        self.assertTrue(user.check_password('T6@hN3$z'))
+
+    def test_admin_does_not_see_or_mutate_owner(self):
+        self.sign_in(self.admin)
+        self.assertNotContains(self.client.get('/staff/'), 'owner')
+        self.assertEqual(self.client.post(f'/staff/{self.owner.pk}/state/', {'active': '0', 'reason': 'test'}).status_code, 404)
+
+    def test_disable_and_reenable_invalidates_existing_sessions(self):
+        self.sign_in(self.teacher)
+        services.change_account_state(actor=self.admin, target_id=self.teacher.pk, active=False, reason='Test block')
+        services.change_account_state(actor=self.admin, target_id=self.teacher.pk, active=True, reason='Test unblock')
+        self.assertEqual(self.client.get('/').status_code, 302)
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_blocked_account_cannot_login(self):
+        services.change_account_state(actor=self.admin, target_id=self.teacher.pk, active=False, reason='Test')
+        self.client.post('/login/', {'username': 'teacher', 'password': PASSWORD})
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_last_owner_protected(self):
+        with self.assertRaises(ValidationError):
+            services.change_account_state(actor=self.owner, target_id=self.owner.pk, active=False, reason='Test')
+        self.owner.refresh_from_db()
+        self.assertTrue(self.owner.is_active)
+
+    def test_stale_actor_rechecked_inside_transaction(self):
+        User.objects.filter(pk=self.admin.pk).update(is_active=False)
+        with self.assertRaises(PermissionDenied):
+            services.create_staff(actor=self.admin, username='nope', first_name='', role='TEACHER', password=PASSWORD)
+
+    def test_first_password_change_required_and_revokes_other_session(self):
+        User.objects.filter(pk=self.teacher.pk).update(must_change_password=True)
+        self.teacher.refresh_from_db()
+        other_client = Client()
+        self.sign_in(self.teacher, other_client)
+        self.sign_in(self.teacher)
+        self.assertRedirects(self.client.get('/'), '/password/', fetch_redirect_response=False)
+        self.assertRedirects(self.client.get('/staff/'), '/password/', fetch_redirect_response=False)
+        response = self.client.post('/password/', {
+            'old_password': PASSWORD, 'new_password1': 'Changed-Test!Random-271',
+            'new_password2': 'Changed-Test!Random-271',
+        })
+        self.assertRedirects(response, '/', fetch_redirect_response=False)
+        self.assertEqual(self.client.get('/').status_code, 200)
+        self.assertEqual(other_client.get('/').status_code, 302)
+
+    def test_password_reset_revokes_session_and_requires_change(self):
+        self.sign_in(self.teacher)
+        services.reset_password(actor=self.admin, target_id=self.teacher.pk, password='Reset-Suniy-2026!')
+        self.assertEqual(self.client.get('/').status_code, 302)
+        self.teacher.refresh_from_db()
+        self.assertTrue(self.teacher.must_change_password)
+
+    def test_scope_does_not_disclose_foreign_object(self):
+        require_assignment(self.teacher, self.teacher.pk)
+        require_assignment(self.admin, self.other.pk)
+        with self.assertRaises(Http404):
+            require_assignment(self.teacher, self.other.pk)
+
+    def test_login_throttle_and_expiry(self):
+        for _ in range(5):
+            self.client.post('/login/', {'username': 'teacher', 'password': 'wrong'})
+        self.assertEqual(self.client.post('/login/', {'username': 'teacher', 'password': PASSWORD}).status_code, 429)
+        later = timezone.now() + timedelta(minutes=16)
+        with patch('accounts.services.timezone.now', return_value=later):
+            self.assertEqual(self.client.post('/login/', {'username': 'teacher', 'password': PASSWORD}).status_code, 302)
+
+    def test_csrf_required_for_login_and_mutations(self):
+        client = Client(enforce_csrf_checks=True)
+        failed = client.post('/login/', {'username': 'owner', 'password': PASSWORD})
+        self.assertEqual(failed.status_code, 403)
+        self.assertContains(failed, 'Ma’lumot saqlanmadi', status_code=403)
+        self.assertNotContains(failed, 'CSRF cookie not set', status_code=403)
+        client.get('/login/')
+        token = client.cookies['csrftoken'].value
+        response = client.post('/login/', {'username': 'owner', 'password': PASSWORD, 'csrfmiddlewaretoken': token})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(client.post('/staff/create/', {}).status_code, 403)
+        self.assertEqual(client.post('/logout/', {}).status_code, 403)
+
+    def test_database_health(self):
+        self.assertEqual(self.client.get('/health/ready/').json(), {'status': 'ready'})
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class OwnerConcurrencyTests(TransactionTestCase):
+    def test_parallel_disabling_owners_keeps_one_active(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+
+        owners = [User.objects.create_user(username=f'owner{i}', role='SUPERADMIN', password=PASSWORD)
+                  for i in range(2)]
+        barrier = Barrier(2)
+
+        def disable(owner):
+            close_old_connections()
+            barrier.wait(timeout=10)
+            try:
+                services.change_account_state(actor=owner, target_id=owner.pk, active=False, reason='Race test')
+                return 'disabled'
+            except ValidationError:
+                return 'protected'
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(disable, owners))
+        self.assertCountEqual(results, ['disabled', 'protected'])
+        self.assertEqual(User.objects.filter(role='SUPERADMIN', is_active=True).count(), 1)

@@ -1,0 +1,180 @@
+from django import forms
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
+from django.db import IntegrityError
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_GET, require_http_methods
+
+from accounts.policies import management_required
+from . import lessons
+from .models import Group, LessonSchedule, LessonSession, Room, SessionRoster
+from .views import _errors
+from .services import Conflict
+
+
+class LessonForm(forms.Form):
+    group_id = forms.ModelChoiceField(label='Guruh', queryset=Group.objects.filter(status='active'))
+    room_id = forms.ModelChoiceField(label='Xona', queryset=Room.objects.filter(is_active=True))
+    local_date = forms.DateField(label='Dars sanasi', widget=forms.DateInput(attrs={'type': 'date'}))
+    starts_at = forms.TimeField(label='Boshlanish', widget=forms.TimeInput(attrs={'type': 'time'}))
+    ends_at = forms.TimeField(label='Tugash', widget=forms.TimeInput(attrs={'type': 'time'}))
+    makeup_for = forms.ModelChoiceField(label='O‘rniga o‘tiladigan bekor dars (ixtiyoriy)', required=False,
+        queryset=LessonSession.objects.filter(status='cancelled'), label_suffix='')
+
+
+class ScheduleForm(LessonForm):
+    local_date = None
+    makeup_for = None
+    weekdays = forms.TypedMultipleChoiceField(label='Dars bo‘ladigan hafta kunlari', coerce=int,
+        choices=list(enumerate(['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba'])),
+        widget=forms.CheckboxSelectMultiple(attrs={'class': 'weekday-options'}),
+        help_text='Bir yoki bir nechta kunni tanlang. Tanlangan kunlarda xona va dars vaqti bir xil bo‘ladi.')
+    start_date = forms.DateField(label='Jadval boshlanadigan sana', widget=forms.DateInput(attrs={'type': 'date'}),
+        help_text='Darslar shu sanadan boshlab tanlangan hafta kunlarida yaratiladi.')
+    end_date = forms.DateField(label='Jadval amal qiladigan oxirgi sana', widget=forms.DateInput(attrs={'type': 'date'}),
+        help_text='Bu sana ham kiradi. Shu kungacha darslar yaratiladi; guruh yopilmaydi. Oraliq ko‘pi bilan 366 kun.')
+    expected_version = forms.IntegerField(widget=forms.HiddenInput, required=False)
+    reason = forms.CharField(label='Izoh', max_length=300, required=False)
+
+
+class ScheduleReplacementForm(ScheduleForm):
+    weekdays = None
+    weekday = forms.TypedChoiceField(label='Almashtiriladigan hafta kuni', coerce=int,
+        choices=ScheduleForm.base_fields['weekdays'].choices)
+    reason = forms.CharField(label='Almashtirish sababi', max_length=300)
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def schedule_edit(request, pk=None):
+    old = get_object_or_404(LessonSchedule, pk=pk) if pk else None
+    form_class = ScheduleReplacementForm if old else ScheduleForm
+    initial = {key: getattr(old, key) for key in form_class.base_fields if hasattr(old, key)} if old else {}
+    if not old:
+        initial['group_id'] = request.GET.get('group')
+    if old:
+        initial['expected_version'] = old.version
+    posted = request.POST.copy() if request.method == 'POST' else None
+    if posted is not None and not old and 'weekdays' not in posted and 'weekday' in posted:
+        posted.setlist('weekdays', posted.getlist('weekday'))
+    form = form_class(posted, initial=initial)
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        data = form.cleaned_data.copy()
+        data['group_id'], data['room_id'] = data['group_id'].pk, data['room_id'].pk
+        try:
+            if old:
+                data['weekdays'] = [data.pop('weekday')]
+            lessons.create_schedules(actor=request.user, replace_id=pk, **data)
+        except (ValidationError, IntegrityError, Conflict) as exc:
+            status = _errors(form, exc)
+        else:
+            return redirect('academics:lessons')
+    elif request.method == 'POST':
+        status = 400
+    return render(request, 'academics/form.html', {'form': form, 'title': 'Haftalik jadval',
+        'hint': ('Faqat ushbu hafta kuni jadvali almashtiriladi. Boshqa kunlar o‘zgarmaydi; tarix saqlanadi.' if old else
+                 'Haftada 3 kun bo‘lsa, uchalasini belgilang. Barcha kunlar birgalikda saqlanadi.'),
+        'form_class': 'schedule-form',
+        'back': reverse('academics:lessons')}, status=status)
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def lesson_cancel(request, pk):
+    session = get_object_or_404(LessonSession, pk=pk)
+    from .forms import ArchiveForm
+    form = ArchiveForm(request.POST if request.method == 'POST' else None, initial={'expected_version': session.version})
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        try:
+            lessons.cancel_session(actor=request.user, session_id=pk, **form.cleaned_data)
+        except (ValidationError, Conflict) as exc:
+            status = _errors(form, exc)
+        else:
+            return redirect('academics:lessons')
+    elif request.method == 'POST':
+        status = 400
+    return render(request, 'academics/form.html', {'form': form, 'title': 'Darsni bekor qilish',
+        'back': reverse('academics:lessons')}, status=status)
+
+
+@login_required
+@require_GET
+def lesson_list(request):
+    sessions = lessons.visible_sessions(request.user)
+    if request.GET.get('day') == 'today':
+        sessions = sessions.filter(local_date=lessons.tashkent_today())
+    group_id = request.GET.get('group')
+    if group_id:
+        from uuid import UUID
+        try:
+            sessions = sessions.filter(group_id=UUID(group_id))
+        except ValueError:
+            sessions = sessions.none()
+    rows = sessions.values(
+        'id', 'group__name', 'room__name', 'local_date', 'starts_at', 'ends_at', 'status', 'schedule_id',
+    )
+    return render(request, 'academics/lessons.html', {'page': Paginator(rows, 25).get_page(request.GET.get('page')),
+        'today': lessons.tashkent_today(), 'today_only': request.GET.get('day') == 'today', 'group_filter': group_id or ''})
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def lesson_create(request):
+    form = LessonForm(request.POST if request.method == 'POST' else None, initial={'group_id': request.GET.get('group')})
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        data = form.cleaned_data.copy()
+        data['group_id'], data['room_id'] = data['group_id'].pk, data['room_id'].pk
+        data['makeup_for'] = data['makeup_for'].pk if data['makeup_for'] else None
+        try:
+            session = lessons.create_session(actor=request.user, **data)
+        except (ValidationError, IntegrityError) as exc:
+            status = _errors(form, exc)
+        else:
+            return redirect('academics:lesson-detail', pk=session.pk)
+    elif request.method == 'POST':
+        status = 400
+    return render(request, 'academics/form.html', {'form': form, 'title': 'Dars yaratish',
+        'back': reverse('academics:lessons')}, status=status)
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def lesson_detail(request, pk):
+    session = get_object_or_404(lessons.visible_sessions(request.user).values(
+        'id', 'group__name', 'room__name', 'local_date', 'starts_at', 'ends_at', 'status', 'version'), pk=pk)
+    rows = list(SessionRoster.objects.filter(session_id=pk).order_by('student__full_name').values(
+        'student_id', 'student__full_name', 'student__internal_code', 'mark'))
+    fields = {'expected_version': forms.IntegerField(widget=forms.HiddenInput, initial=session['version']),
+              'reason': forms.CharField(label='Tuzatish sababi', max_length=300, required=request.user.role != 'TEACHER')}
+    for row in rows:
+        fields[str(row['student_id'])] = forms.ChoiceField(label=row['student__full_name'],
+            choices=SessionRoster.Mark.choices, initial=row['mark'])
+    form_class = type('AttendanceForm', (forms.Form,), fields)
+    form = form_class(request.POST if request.method == 'POST' else None)
+    read_only = session['status'] == 'cancelled' or session['local_date'] > lessons.tashkent_today() or (
+        request.user.role == 'TEACHER' and session['local_date'] != lessons.tashkent_today())
+    if read_only and request.method == 'GET':
+        for field in form.fields.values():
+            field.disabled = True
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        data = form.cleaned_data.copy()
+        expected, reason = data.pop('expected_version'), data.pop('reason')
+        try:
+            lessons.mark_attendance(actor=request.user, session_id=pk, expected_version=expected, marks=data, reason=reason)
+        except (ValidationError, Conflict) as exc:
+            status = _errors(form, exc)
+        else:
+            return redirect('academics:lesson-detail', pk=pk)
+    elif request.method == 'POST':
+        status = 400
+    return render(request, 'academics/form.html', {'form': form, 'title': f"{session['group__name']} · {session['local_date']}",
+        'hint': f"{session['room__name']} · {session['starts_at']}–{session['ends_at']} · {session['status']}",
+        'back': reverse('academics:lessons'), 'read_only': read_only,
+        'guidance_title': 'Davomatni belgilash',
+        'guidance_text': 'O‘qituvchi davomatni faqat darsning o‘z sanasida, Toshkent vaqti bo‘yicha saqlaydi. Boshqa sanadagi dars faqat ko‘rish uchun ochiladi. Coin berish dars kuniga bog‘liq emas.'}, status=status)

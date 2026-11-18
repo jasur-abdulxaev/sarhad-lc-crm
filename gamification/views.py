@@ -1,0 +1,145 @@
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
+from django.db import IntegrityError
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_GET, require_http_methods
+
+from accounts.policies import is_management, management_required
+from academics.models import Student
+from academics.services import Conflict
+from academics.views import _errors
+from . import forms, selectors, services
+from .models import CoinCategory, CoinEntry, Redemption, Reward
+
+
+@login_required
+@require_GET
+def index(request):
+    context = {'groups': list(selectors.groups_for(request.user).values('id', 'name')),
+        'rewards': list(selectors.catalog_rows()), 'categories': list(selectors.category_rows()),
+        'management': is_management(request.user)}
+    if context['management']:
+        context['all_rewards'] = Reward.objects.all()
+        context['all_categories'] = CoinCategory.objects.all()
+        # Top recent awards are a review signal, never a hidden daily limit.
+        context['largest'] = CoinEntry.objects.filter(kind='earn').order_by('-amount', '-created_at').values(
+            'id', 'amount', 'created_at', 'actor__username')[:10]
+    return render(request, 'gamification/index.html', context)
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def group(request, pk):
+    group = get_object_or_404(selectors.groups_for(request.user).values('id', 'name'), pk=pk)
+    rows = list(selectors.student_rows(request.user, pk))
+    form = forms.AwardForm(request.POST if request.method == 'POST' else None)
+    form.fields['student_id'].choices = [(str(row['id']), f"{row['full_name']} ({row['internal_code']})") for row in rows]
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        data = form.cleaned_data.copy()
+        data['category_id'] = data['category_id'].pk if data['category_id'] else None
+        try:
+            services.award(actor=request.user, group_id=pk, **data)
+        except (ValidationError, IntegrityError, Conflict) as exc:
+            status = _errors(form, exc)
+        else:
+            return redirect('coins:group', pk=pk)
+    elif request.method == 'POST':
+        status = 400
+    return render(request, 'gamification/group.html', {'group': group, 'students': rows, 'form': form,
+        'ranking': selectors.leaderboard(request.user, pk), 'management': is_management(request.user)}, status=status)
+
+
+@login_required
+@require_GET
+def history(request):
+    rows = selectors.entries_for(request.user).values('id', 'amount', 'kind', 'reason', 'category_name',
+        'created_at', 'group__name', 'wallet__student__full_name', 'reversal_of_id')
+    return render(request, 'gamification/history.html', {'page': Paginator(rows, 25).get_page(request.GET.get('page')),
+        'management': is_management(request.user)})
+
+
+def _form(request, form, title, status=200, hint=''):
+    return render(request, 'academics/form.html', {'form': form, 'title': title, 'hint': hint,
+        'back': reverse('coins:index')}, status=status)
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def catalog_edit(request, kind, pk=None):
+    model, form_class = (Reward, forms.RewardForm) if kind == 'rewards' else (CoinCategory, forms.CategoryForm)
+    obj = get_object_or_404(model, pk=pk) if pk else None
+    form = form_class(request.POST if request.method == 'POST' else None, instance=obj,
+        initial={'expected_version': obj.version if obj else None})
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        data = form.cleaned_data.copy()
+        key, reason, expected = data.pop('key'), data.pop('reason'), data.pop('expected_version')
+        try:
+            services.save_catalog(actor=request.user, model=model, data=data, key=key,
+                pk=pk, expected_version=expected, reason=reason)
+        except (ValidationError, IntegrityError, Conflict) as exc:
+            status = _errors(form, exc)
+        else:
+            return redirect('coins:index')
+    elif request.method == 'POST':
+        status = 400
+    return _form(request, form, 'Sovg‘a' if kind == 'rewards' else 'Coin sababi', status)
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def redeem(request):
+    form = forms.RedeemForm(request.POST if request.method == 'POST' else None)
+    form.fields['student_id'].queryset = Student.objects.all()
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        data = form.cleaned_data.copy()
+        data['student_id'], data['reward_id'] = data['student_id'].pk, data['reward_id'].pk
+        try:
+            services.redeem(actor=request.user, **data)
+        except (ValidationError, IntegrityError, Conflict) as exc:
+            status = _errors(form, exc)
+        else:
+            return redirect('coins:redemptions')
+    elif request.method == 'POST':
+        status = 400
+    return _form(request, form, 'Sovg‘a topshirish', status, 'Sovg‘a haqiqatan topshirilganda saqlang. Coin va qoldiq birga kamayadi.')
+
+
+@management_required
+@require_GET
+def redemptions(request):
+    rows = Redemption.objects.select_related('entry__wallet__student').order_by('-created_at')
+    return render(request, 'gamification/redemptions.html', {'page': Paginator(rows, 25).get_page(request.GET.get('page'))})
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def correction(request, pk, action):
+    if action == 'reverse':
+        get_object_or_404(CoinEntry, pk=pk)
+    elif action == 'cancel':
+        get_object_or_404(Redemption, pk=pk)
+    else:
+        get_object_or_404(Student, pk=pk)
+    form = (forms.AdjustForm if action == 'adjust' else forms.ReasonForm)(request.POST if request.method == 'POST' else None)
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        try:
+            if action == 'reverse':
+                services.reverse_award(actor=request.user, entry_id=pk, **form.cleaned_data)
+            elif action == 'cancel':
+                services.cancel_redemption(actor=request.user, redemption_id=pk, **form.cleaned_data)
+            else:
+                services.adjust(actor=request.user, student_id=pk, **form.cleaned_data)
+        except (ValidationError, IntegrityError, Conflict) as exc:
+            status = _errors(form, exc)
+        else:
+            return redirect('coins:history')
+    elif request.method == 'POST':
+        status = 400
+    return _form(request, form, {'reverse': 'Award reversal', 'cancel': 'Topshirishni bekor qilish', 'adjust': 'Coin tuzatishi'}[action], status,
+        'Tarix o‘chirilmaydi. Sarflangan award reversalida tuzatish qarzi paydo bo‘lishi mumkin.')

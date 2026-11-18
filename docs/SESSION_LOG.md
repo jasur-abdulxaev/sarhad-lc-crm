@@ -8,3 +8,243 @@
 - Tekshiruv: 13 Markdown lokal havolalari PASS; 41 qabul ssenariysi tayyor, biznes testlari NOT RUN. Logotip 3840×3840 eksport qilindi. GitHub private va remote SHA API/ls-remote orqali tasdiqlandi; Notion hub qayta o‘qildi. Sessiya delivery dalili vault outboxda saqlanadi.
 - To‘siqlar: billing/maosh, mukofot siyosati va production muhiti ochiq qarorlar.
 - Keyingi qadam: P1 login/rol va loyiha skeleti.
+
+## 2026-11-14 — reja, analoglar va migratsiya
+
+- Natija: PLANNING yaratildi; RESEARCHda 4 mahsulot taqqoslandi; README/ROADMAP/DECISIONS/PROJECT_SPEC/STATUS yangilandi. Bitta filial, <400 o‘quvchi, <10 teacher, daftar+Excel migratsiyasi va kurs to‘lovi+maosh foydalanuvchi tomonidan tasdiqlandi.
+- Sabab: foydalanuvchi avval rejani mukammallashtirish va o‘xshash loyihalarni o‘rganishni tanladi.
+- Commit/PR: yangi commit/PR yaratilmagan; lokal o‘zgarishlar. Oldingi commit ushbu sessiya natijasi emas.
+- Tekshiruv: 14 Markdown fayldagi lokal havolalar PASS, broken=0; git diff --check PASS (faqat LF/CRLF ogohlantirishi). Tashqi rasmiy sahifalar o‘qildi; pullik kabinet, UI walkthrough va biznes testlari NOT RUN.
+- To‘siqlar: maosh formulasi, billing/coin siyosati, manba fayl mappingi va ekran walkthrough ochiq; P0 to‘liq yopilmagan.
+- Keyingi qadam: adminning kundalik oqimini ko‘rib chiqish, tegishli qarorlarni yozish, keyin P1 auth/DB poydevori. Hozir kod yozilmadi.
+
+## 2026-11-14 — P1 lokal auth/DB poydevori
+
+- Natija: custom user, uch rol, auth/session, majburiy parol o‘zgartirish, management staff CRUDning create/state/reset oqimi, DB-backed login throttle, PostgreSQL compose va CI yaratildi. Brandli responsive sahifalar ishlaydi.
+- Sabab: foydalanuvchi markazni to‘liq tizimga o‘tkazishni davom ettirishni so‘radi. Individual foiz, amaldagi tushum, admin-only maosh, CRM proratsiyasi, muddatsiz oylik to‘lov va qo‘lda rag‘bat qoidalari specga kiritildi.
+- Commit/PR: ushbu bo‘lim yozilganda commit qilinmagan; haqiqiy SHA keyingi dalil qaydida beriladi. Oldingi hujjat o‘zgarishlari saqlandi.
+- Tekshiruv: PostgreSQLda 16 test PASS (parallel last-owner bilan); migration drift/lint/deploy settings PASS; Edge browser zanjiri PASS, mobile screenshot ko‘rildi. Remote CI hali kutilmoqda. Barcha 41 biznes ssenariysi bajarilgan deb da’vo qilinmaydi.
+- To‘siqlar: lokal P1ga to‘siq yo‘q; P2+ modullar, payroll chekka qoidalari, haqiqiy import, pilot va production hali bajarilmagan.
+- Keyingi qadam: branch/PR va CI dalili, keyin P2. Maqsad ACTIVE; to‘liq CRM tugamagan.
+
+### P1 GitHub dalili
+
+- Amalga oshirish commiti: `64018d83e3cb58586cc526b509fdb859f55a872d`; remote branch SHA bilan tengligi tekshirildi.
+- Qo‘shimcha sessiya himoyasi: `2b54817`; lokal 16 DB testi qayta PASS. Django createsuperuser o‘rniga xavfsiz bootstrap_owner yo‘li majburiy.
+- PR: https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/1 (ochiq, merge qilinmagan).
+- `64018d8` uchun GitHub Actions run `43569127380`: completed/success, toza Linux/PostgreSQL muhiti. Keyingi kod HEAD `2b548178ad5fb6c5525f8824eb162cec1128e52e` uchun run `43569223773` ham completed/success.
+- 14 Markdown lokal havolalari PASS. Lokal development: http://127.0.0.1:8000/; real o‘quvchi ma’lumoti yo‘q. Demo parollari faqat ignored lokal faylda.
+
+## 2026-11-14 — foydalanuvchi so‘ragan pauza
+
+- Natija: P1 kod va xavfsizlik tekshiruvlari GitHubda saqlandi; qolgan qabul ssenariylari, payroll va to‘lov kelishuvlari hujjatlashtirildi. Yangi bosqich boshlanmagan.
+- Sabab: foydalanuvchi tushlikdan so‘ng aynan shu nuqtadan davom ettirish uchun barcha manbalarga saqlashni so‘radi.
+- Commit/PR: P1 `64018d83e3cb58586cc526b509fdb859f55a872d`, himoya tuzatishi `2b548178ad5fb6c5525f8824eb162cec1128e52e`; ochiq PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/1, merge qilinmagan. Pauza hujjatlari alohida commit bilan saqlanadi.
+- Tekshiruv: 16 PostgreSQL testi PASS; Edge E2E PASS; migration drift/lint/deploy settings PASS; yakuniy kod uchun GitHub CI run43569223773 success. P2–P8 NOT STARTED, real import va production yo‘q.
+- To‘siqlar: yangi blocker yo‘q. Payrollning kechikkan tushum/credit/refund/teacher almashishi va jadval cancel/reschedule chekka qoidalari tegishli modul oldidan aniqlanadi.
+- Keyingi qadam: foydalanuvchi qaytgach joriy worktree/PRni tekshirish va P2ni boshlash. Goal foydalanuvchi talabi bo‘yicha PAUSED.
+
+## 2026-11-14 — qaytish va P2 akademik boshqaruv
+
+- Natija: pauza foydalanuvchi tomonidan bekor qilindi; P2 course/room/group/student CRUD/arxiv, teacher profil tahriri, assignment/enrollment tarixi, qidiruv/pagination va minimal teacher projection qurildi.
+- Sabab: markazni bosqichma-bosqich to‘liq CRMga o‘tkazish maqsadiga qaytish. P1 checkpoint remote CI43569337718 success bilan qayta tekshirildi.
+- Commit/PR: P2 hali commit qilinmagan, codex/p2-academics P1 ustida; haqiqiy SHA/PR keyingi dalil qaydida yoziladi. P1 PR #1 ochiq, main bilan aralashtirilmagan.
+- Tekshiruv: lokal umumiy36 test PASS, qo‘shimcha2 regressiya PASS; lint/migration drift PASS. Edge admin course/room/student/group/assignment/enrollment → teacher mobile/privacy → 403 → archive/404 PASS. DB arxivdan keyin enrollment1/assignment1 saqlanishi tekshirildi. Remote P2 CI kutilmoqda.
+- To‘siqlar: P2 lokal blocker yo‘q. P3+ hali bajarilmagan, billing/payroll chekka qarorlari va real import/production ochiq.
+- Keyingi qadam: P2 PR/CI dalili, keyin jadval/session/attendance. Davomat soat cheklovi va cancelled dars billing qoidasi so‘raldi; tasdiqsiz taxmin qo‘shilmaydi.
+
+- Sessiya davomida javob: teacher davomatni shu kuni istalgan soatda qiladi; cancelled dars boshqa kuni o‘tib beriladi. Admin reschedule vakolati saqlanadi, oylararo billing P4 gate.
+
+### P2 yakuniy dalil
+
+- Kod commiti `0e4d376de16986b6479b3bc1932dc796782be6e5`, remote branch SHA bilan tengligi tekshirildi.
+- PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/2 ochiq; base codex/p1-foundation (P1 ustidagi aniq P2 diff), merge qilinmagan.
+- GitHub CI run43602905689 completed/success; job132471289084 logida `Ran 38 tests in 7.191s`, lint/migration drift/deploy settings PASS.
+- 14 Markdown faylda lokal linklar PASS. P2 qabul mezonlari bajarilgan, P3 keyingi. To‘liq CRM, pilot yoki real import yakunlangan deb belgilanmaydi.
+
+## 2026-11-14 — P2dan keyingi pauza
+
+- Natija: barcha P2 kod/hujjatlar saqlangan; foydalanuvchi so‘rovi bo‘yicha vaqtincha to‘xtatildi. P3ga o‘tilmagan.
+- Sabab: foydalanuvchi HAMMASINI SAQLA VA ISHNI VAQTINCHA TOXTAT deb ko‘rsatma berdi.
+- Commit/PR: kod0e4d376de16986b6479b3bc1932dc796782be6e5, checkpointd6c4e1f17c26edd24ea36f57810370a5b810ac82; PR #2 ochiq/baseP1, merge qilinmagan. Pauza holati alohida docs commitda.
+- Tekshiruv:38 test va browser PASS; checkpoint CI43603055038 success. Pauza oldida worktree toza edi; funksional kod o‘zgartirilmadi.
+- To‘siqlar: P3–P8, real import/production tugamagan; yangi blocker yo‘q, foydalanuvchi pauzasi.
+- Keyingi qadam: qaytishda joriy branch/PRni tekshirib, Docker DB va dev serverni ishga tushirish; P3 jadval/session/attendance.
+
+## 2026-11-15 — P3 jadval va davomat
+
+- Natija: recurring jadval, sanali dars/roster snapshotlari, collision, sababli kelajak replacement/cancel, makeup havolasi, atomik bulk attendance va optimistic version/audit yaratildi.
+- Sabab: foydalanuvchi pauzadan so‘ng davom ettirishni so‘radi; dependency P2 tekshirilgan edi.
+- Commit/PR: ushbu qayd vaqtida lokal; yakuniy SHA/PR pastda qayd qilinadi.
+- Tekshiruv: 51 PostgreSQL testi, migration drift va lint PASS; Edge admin create → teacher mobile save → admin readback → private projection/403 → weekly schedule PASS. Screenshotlar ko‘rildi; lokal 0002/0003 migration bajarildi. Remote CI kutilmoqda.
+- To‘siq: P3 lokal blocker yo‘q; P4 rounding/pause/makeup billing va payroll chekka qoidalari ochiq. Production/real import yo‘q.
+- Keyingi qadam: remote PR/CI dalili; P4 hisob siyosati va invoice/payment/refund.
+
+### P3 GitHub dalili
+
+- Kod `dee1e210133215c10fa20d93d3bb8949a6926acf` remote SHA bilan teng. PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/3 ochiq, base codex/p2-academics; merge qilinmagan.
+- GitHub Actions run43687779271 completed/success; PostgreSQL test, lint, migration va production configuration tekshiruvlari o‘tdi. Lokal51 test va Edge oqimi dalili yuqorida. 12 asosiy Markdown fayldagi lokal havolalar PASS, broken=0.
+- P3 qabul mezonlari shu scope uchun tekshirildi. Keyingi P4; barcha CRM yoki production tugadi deb belgilanmaydi.
+
+## 2026-11-15 — P4 hisob va to‘lovlar
+
+- Natija: tarif/chegirma, admin invoice preview/confirm, immutable snapshot, proratsiya, muddatli muzlatish, signed correction, payment/allocation/credit/refund va append-only DB triggerlari qurildi.
+- Sabab: foydalanuvchi “qilamiz” bilan P4ni boshlashni so‘radi; makeup asl oyda bir marta, freeze inclusive kunlari bepul va yakuniy half-upni tasdiqladi.
+- Commit/PR: hozir lokal; haqiqiy SHA/PR yakuniy dalilda. P3 base saqlangan.
+- Tekshiruv: umumiy71 test PASS, oxirgi2 regressiya bilan billing22 test PASS; migration drift/lint PASS. Edge to‘lov/refund/freeze/reprice/mobile/privacy oqimi PASS; yangi calculation snapshotdan keyin qayta E2E ham PASS; deploy settings PASS. Remote CI hali yo‘q.
+- To‘siq: P4 lokal blocker yo‘q; P6 payroll period/refund/credit/teacher almashishi ochiq. Production/real import yo‘q.
+- Keyingi: P4 remote CI dalili, so‘ng P5 coin ledger va mukofotlar.
+
+### P4 yakuniy dalil
+
+- Kod `1f7c1173c7ff647b7535ce8f0365635a84542610` remote SHA bilan teng. PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/4 ochiq, base codex/p3-attendance; merge qilinmagan.
+- GitHub CI43689115052 completed/success: yakuniy73 test, lint/migration/deploy checks PASS. So‘nggi reprice snapshot bilan Edge E2E qayta PASS. 12 asosiy Markdown lokal havolalari PASS.
+- Haqiqiy lokal demo DB reconciliation: receipts450000 − refunds50000 = allocated225000 + credit175000; asl invoice450000/12dars va tuzatishdagi225000/6dars snapshoti saqlangan. Real mijoz ma’lumoti yo‘q.
+- P4 qabul mezonlari tekshirildi. Keyingi P5 coin/mukofotlar; P6 payroll savollari hali ochiq.
+
+## 2026-11-15 — P5 coin va mukofotlar
+
+- Natija: coin hamyoni/append-only ledger, kategoriyalar, reward katalogi, award/reversal/adjustment, snapshotli redeem/cancel va guruh/oy reytingi yaratildi. Teacher safe projection va admin-only correction debt saqlanadi.
+- Sabab: foydalanuvchi “go”, so‘ng “davom et keyingi qadam” bilan P5ni yakunlab keyingi bosqichga o‘tishni so‘radi.
+- Commit/PR: hozir lokal; aniq SHA/PR yakunda.
+- Tekshiruv:91 umumiy PostgreSQL testi PASS; qo‘shimcha midnight assignment testi PASS. Lint/drift PASS. Edge admin catalog→teacher mobile/no-lesson award→redeem/cancel→readback/privacy/403 PASS. Mobil screenshot ko‘rildi. Remote CI hali yo‘q.
+- To‘siqlar: P5 lokal blocker yo‘q. P6 payrollning eski qarz/avans/refund/teacher almashishi qoidalari D08da tasdiqlandi; real import/production yo‘q.
+- Keyingi: P5 remoteCI/qaydlar; keyin P6.
+
+### P5 GitHub dalili
+
+- Kod9a6ae259c0db83651719dd2586aa78c5b6e1e5e9 remote SHA bilan teng. PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/5 ochiq/baseP4.
+- GitHub CI43749354768 completed/success; yakuniy92 test, lint/migration/deploy checks PASS. Docker vaqtincha to‘xtaganidan keyin volume saqlanib qayta ishga tushirildi; assignment-midnight regression lokal PASS.
+- P5 qabul mezonlari tekshirildi. Foydalanuvchi P6 qoidalarini D08 bo‘yicha tasdiqladi; keyingi P6 report/payroll.
+
+## 2026-11-16 — P6 hisobot va maosh
+
+- Natija: oylik report/CSV/snapshot versiyalari, individual foizlar, manbali payroll ledger/position, actual xarajat/payout/reversal va immutable DB himoyasi yaratildi.
+- Sabab: foydalanuvchi keyingi bosqichni so‘radi; D08 davr/credit/refund/teacher split va D09 makeup asl teacherda qolishini tasdiqladi.
+- Commit/PR: hozir lokal P6; aniq SHA/PR yakunda. P5 kod9a6ae25 va checkpoint2420a55/PR#5 saqlangan.
+- Tekshiruv:110 umumiy PostgreSQL testi PASS; yakuniy reporting19 test PASS, yangi parallel coin-award/payroll FK-lock regressiyasi bilan jami111. Lint/drift/deploy checks PASS. Edge rates→accrual→payout/expense→snapshot/CSV→mobile→teacher403 PASS. DB source/position/line/reversal hamda cash reconciliation PASS.
+- To‘siq: P6 lokal blocker yo‘q; remote CI kutilmoqda. P7/P8, staging/performance/restore/real import/production bajarilmagan.
+- Keyingi: remote CI, GitHub/Obsidian/Notion session, keyin P7.
+
+### P6 GitHub yakuniy dalili
+
+- Kod `a10610c3327a72ec684aee353dce00b377b6d962` remote SHA bilan teng. PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/6 ochiq/baseP5; merge qilinmagan.
+- GitHub CI43751463209 completed/success;111 test, lint/migration/deploy checks PASS. Final Tashkent local render/mobile PASS.12 asosiy Markdown lokal havolalari broken0.
+- P5 CI43749354768 ham success, kod9a6ae25/checkpoint2420a55/PR#5. P5/P6 qabul mezonlari tekshirildi; P7/P8 va production/restore hali bajarilgan emas.
+
+## 2026-11-16 — foydalanuvchi so‘ragan yakuniy pauza
+
+- Natija: P1–P6 kod/hujjatlari saqlangan; README/STATUSga PAUSED va P7 qaytish nuqtasi yozildi. Server va loyiha DB to‘xtatildi, volume/config/demo fayllari saqlandi.
+- Sabab: foydalanuvchi hamma joyga yozish, GitHubga push qilish va hozircha yakunlashni so‘radi.
+- Commit/PR: funksional koda10610c3327a72ec684aee353dce00b377b6d962, checkpoint29276b046e6d7d1f259986ab2491a790cfa39e01; PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/6 ochiq/baseP5, merge qilinmagan. Pauza hujjatlari alohida commitga saqlanadi.
+- Tekshiruv: kod CI43751463209 success111 test; checkpoint CI43751671611 ham success. Pauzada funksional kod o‘zgarmadi. 8000 listener0, db Exited0. Lokal ignored dump175678 byte, archive list358 qator va SHA256 manifest; restore NOT RUN. Secret/dump remote hujjatlarga kiritilmaydi.
+- To‘siq: foydalanuvchi pauzasi; P7/P8, staging/performance/restore/admin pilot, real import va production ochiq.
+- Keyingi: foydalanuvchi qaytgach P7. Notion delivery outboxda readback/ack bilan tekshiriladi.
+
+## 2026-11-17 — P7 va foydalanuvchi UI feedbacki
+
+Pauza foydalanuvchining davom etish ko‘rsatmasi bilan bekor qilingan. Kod `2a1cb9c5f838a74490eb479814275e70d0aaf26e` GitHubga push qilindi, remote SHA teng. Branch `codex/p7-verification`, [draft PR#7](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/7) baseP6; merge qilinmagan.
+
+- UI: yagona desktop yon menyu/mobil menyu, login/dashboard, kurs/xona holati selecti va izohlari, ixcham formalar, ro‘yxat/bo‘sh holat va report pagination. Asl brend saqlandi. Kurs yo‘nalish ekani, teacher/jadval/o‘quvchi guruhga biriktirilishi tushuntirildi.
+- Yakuniy lokal115 PostgreSQL testi PASS; lint/drift/deploy checks PASS.9 sahifa1440/390px PASS, viewport overflow yo‘q.1000 o‘quvchi reporti20 sahifaga bo‘linishi va CSVda barcha1000×3 satr qolishi PASS.
+- Restore: source saqlanib, yangi restore bazaga to‘liq tiklandi;39 model fingerprinti teng, money/coin/payroll integrity, migrations va sun’iy login PASS. Restore64.779s; production/offsite RTO/RPO dalili emas.
+- Lokal HTTPS stage:1000 o‘quvchi/50 guruh/20 teacher/20 parallel, har route120 sample. P95 students202.98ms, billing512.63ms, reports1527.17ms; coin POST+redirect645.13ms — chegaralar PASS. Secure/HttpOnly session, HSTS/nosniff/no-store, CSRF403 va teacher finance/export403 PASS. Oldingi urinishlar FAIL; oxirgi optimizatsiya va DB connection reuse bilan yuqoridagi natija olindi. Muqobil tashqi hosting sinalmagan.
+- Host psycopg DLL policy bilan bloklangan; policy o‘zgartirilmadi, Linux Docker runner ishlatildi. Training va benchmark source bazadan izolyatsiyalangan. Mavjud training yozuvlari saqlangan.
+
+**Ochiq:** O02 yordamsiz haqiqiy admin mashqini foydalanuvchi o‘zi bajaradi; hali PASS emas. P7 yopilmadi. P8/production/real import boshlanmagan; hosting/domain/offsite backup/pilot qarorlari ochiq. Keyingi qadam: http://127.0.0.1:8001/ da [admin mashqi](ADMIN_PRACTICE.md), feedbackni tuzatish va P7 gate ko‘rigi. Login ignored lokal faylda; hujjatlarga credential kiritilmaydi. Batafsil [P7 dalil](P7_VERIFICATION.md).
+
+Quyidagi qaydlar tarixiy.
+
+- Sabab: foydalanuvchi kurs yaratish/holat va umumiy UI noaniqligini ko‘rsatdi, davom etish va uch joyga saqlashni so‘radi.
+
+### P7 remote tekshiruv
+
+GitHub CI44076352628 completed/success, commit eaed4c7612ffdcc322ab6d4468889585af768bf8: `Ran 115 tests in 16.975s`; lint/migrations/production static/deploy checks PASS.
+
+PR#7 draft, O02 inson mashqi pending.
+
+## 2026-11-17 — o‘qituvchi profil/kabinet ko‘rinishi
+
+- Natija: shaxsiy profil, teacher dashboarddagi bugungi darslar, guruhdagi yaqin dars/o‘quvchilar, Bugun/Barcha darslar filtri va coin formasi yangilandi. Alohida sun’iy teacher preview va ssenariy qo‘shildi.
+- Sabab: foydalanuvchi teacher tarafining qanday ishlashini ham ko‘rib bilishni so‘radi.
+- Commit/PR: kod99d83a4, codex/p7-verification, draft PR#7 baseP6; push bajarildi, merge yo‘q.
+- Tekshiruv:116 PostgreSQL testi, lint va training ledger integrity39 model PASS. Teacher6 sahifa1440/390; bugungi attendance save/readback, kecha/ertaga read-only, coin5+history, finance/staff403, foreign group/student/lesson404 va private field/overflow yo‘qligi PASS. Privacy regressionidagi explicit safe projection ro‘yxati yangi yaqin-dars maydonlari uchun yangilandi.
+- To‘siqlar: O02 haqiqiy admin mashqi PENDING; teacher avtomatik demo uni yopmaydi. Production/real import boshlanmagan.
+- Keyingi qadam: foydalanuvchi training saytida preview-teacher bilan profil/guruh/dars/coinni ko‘radi; feedback, remote CI va P7 gate ko‘rigi. Credentiallar faqat ignored lokal faylda, mavjud admin yozuvlari reset qilinmadi.
+
+Teacher kod99d83a4e891c2dc8e37627e07fb8e37ba131c75a: GitHub CI44078939307 completed/success;116 test, lint/migration/static/deploy checks PASS.
+
+## 2026-11-17 — PAUSED, foydalanuvchi vaqtincha to‘xtatdi
+
+Kritik tekshiruv davomida ish to‘xtatildi. Yangi test yoki tuzatish davom ettirilmaydi. Training/stage va loyiha PostgreSQL konteynerlari to‘xtatildi; volume, bazalar va lokal credentiallar saqlangan.
+
+Qilingan, lekin audit to‘liq yopilmagan: guruhsiz o‘quvchi avansini qidirish; teacher dars scopeida guruh sanalari; querystringni saqlovchi pagination; kurs→guruh narxi va guruh→jadval prefill; aniq form/CSRF xabarlari; mobil uzun matn va kontrast; billing ro‘yxati jadvallari.119 test PASS; keyingi CSRF matni asserti1 test PASS. Brauzer read-only crawl: superadmin110/admin110/teacher15 sahifa, HTTP/label/overflow muammosi topilmadi (depth3/cap110, exhaustive audit emas).
+
+**Qolgan ish:** `scripts/verify_ux_fixes.py` yakuniy qayta tekshiruvi PASS emas: ASCII konsol xabarini tuzatishda selectorlar ham `Keyingi ->`ga aylangan, UI esa `Keyingi →`; resume avval selectorlarni to‘g‘rilaydi. Oldingi urinish assertionsdan o‘tib konsol Unicode printida yiqilgan. Yangi yuklama sinovi hali boshlanmagan. Oxirgi kod uchun remote CI tekshirilmagan. O02 haqiqiy admin mashqi PENDING, P7 yopilmadi.
+
+Davom: shu branch `codex/p7-verification`, mavjud draft PR#7 https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/7. Resume Docker db/training/stage start, yuqoridagi test selector, yakuniy UX/teacher regression, performance va CI; so‘ng audit xulosasi. Pause uchun yangi DB dump olinmadi; Docker volume backup o‘rnini bosmaydi. Oldingi restore dalili tarixiy P7 hujjatida.
+
+Sabab: foydalanuvchi hamma ishni vaqtincha to‘xtatishni so‘radi.
+
+## 2026-11-18 — kritik tekshiruv davom ettirildi
+
+- Natija: ochiq UX selector tuzatildi; kurs/guruh/jadval, error/CSRF, pagination va320px stress PASS. Reportdagi read-only authorization account rowini write-lock qilishi topilib tuzatildi, parallel regression qo‘shildi.
+- Sabab: foydalanuvchi pauzadan so‘ng kelgan joydan davom etishni so‘radi; avvalgi kritik ko‘rikning tekshiruvlari ochiq edi.
+- Commit/PR: selector d7886ee05d109e1acba86f379235551c5973987f; report9c5b3fa682bf88c40e3cd5523068b5fee8539345, GitHub push; draft PR#7 baseP6, merge yo‘q.
+- Tekshiruv:120 PostgreSQL testi25.425s PASS; lint/drift/deploy PASS. UX targeted, admin9/teacher6 responsive, attendance/coin/403/404 PASS. Read-only crawl superadmin110/admin110/teacher16, HTTP/label/overflow topilmadi (cap110/depth3). Training integrity39 model PASS.
+- Yuklama: oxirgi4×5 lokal HTTPS20 parallel,1000/50/20 fixture,120sample/route; p95 students392.39ms,billing724.57ms,reports1674.31ms,coin POST+redirect692.94ms PASS. Oldingi4×5 va6×4 urinishlar FAIL edi; threshold o‘zgarmadi, sabab/correction CRITICAL_REVIEWda.
+- To‘siqlar: O02 haqiqiy inson admin mashqi PENDING; texnik sinovlar uni almashtirmaydi. P7 yopilmadi. P8/production/real import boshlanmagan. Remote CI44245651490 completed/success, report kod9c5b3fa682bf88c40e3cd5523068b5fee8539345;120 test va lint/migration/static/deploy tekshiruvlari PASS. Selector CI44244633011 ham success/119 test.
+- Keyingi qadam: mavjud training8001 da admin mustaqil mashqi va feedback, keyin P7 gate ko‘rigi. Oldingi ma’lumot/credentiallar saqlangan; teacher demo18-noyabrga mos. Sessiya capture/delivery holati Obsidian outboxda.
+
+## 2026-11-18 — D10 parol minimumi
+
+2026-11-18 D10: foydalanuvchi so‘rovi bilan parol minimumi8 belgi qilindi; staff/reset forma yordam matni mos. Accounts17 test va lint PASS; yaratish/reset/change8 qabul,7 rad. Kod 847771b99dfa86741a559f61ad5da7d1eaa018d1 push, mavjud draft PR#7. To‘liq yangi CI natijasi hali tekshirilmagan.
+Sabab: foydalanuvchi admin mashqining3-qadamida12 belgini qiyin deb8 ni tanladi. Training/stage image yangilandi, ma’lumot/parollar reset qilinmadi. Keyingi: foydalanuvchi o‘qituvchi yaratishni davom ettiradi. O02 yo‘riqnoma bilan mashq davomida, P7 yopilmagan.
+
+## 2026-11-18 — guruh workspace va responsive UX
+
+- Natija: current teacher/student ko‘rinishi,3 bosqichli onboarding,3 ish bo‘limi va alohida tarix/settings. Student yaratishdan shu guruhga qaytish, date preview, grouping va mobil yaxshilanishlar.
+- Sabab: foydalanuvchi guruhi screenshotida teacher yo‘q paytda jadval CTA va tarixlar chalkashligini bildirdi, tuzatishni boshlashni so‘radi.
+- Commit/PR: d4b29c062ee2413639685bcd26a5c2cf33a8dbec push, draft PR#7 baseP6. Branch codex/p7-verification; merge yo‘q.
+- Tekshiruv:124 umumiy PostgreSQL testi va keyingi draft/arxiv asserts bilan academics42 PASS; lint/drift/deploy PASS. Group E2E teacher→new student roundtrip→enrollment→schedule,4 states×4 viewport/date/settings/JS/overflow PASS. UX targeted+admin9+teacher6 regression PASS. History row count va teacher403 tests PASS.
+- To‘siq: O02 yordamsiz real admin mashqi pending, user hozir qo‘llanma bilan sinayapti; P7/P8 production va real import yakunlangan deb belgilanmaydi. Native sana ko‘rinishi brauzerga bog‘liq, yonida aniq sana preview bor.
+- Keyingi: user mavjud guruhni refresh qilib teacher tanlashdan davom etadi, qolgan real feedback va P7 gate ko‘rigi. Runtime refresh bazani reset qilmadi. Remote CI natijasi keyin qayd etiladi.
+
+Remote CI44262011563 completed/success, kod d4b29c062ee2413639685bcd26a5c2cf33a8dbec:124 test, lint/migration/static/deploy PASS. Training integrity39 model PASS.
+
+## 2026-11-18 — D11 ota-ona kontakti
+
+User talabi: ota yoki ona telefoni va kontakt egasining ism-familiyasi majburiy; shu ma’lumot o‘z guruhidagi teacherga ham oddiy matn ko‘rinadi. Qo‘ng‘iroq tugmasi yo‘q. Student o‘z telefoni/izohi/finance va begona contactlar teacherga ochilmaydi.
+
+Migration0005 main/training/benchga qo‘llandi. Eski kontaktlar/yozuvlar saqlandi, fake backfill qilinmadi; legacy yetishmayotgan kontakt yangi enrollmentdan oldin to‘ldiriladi. Admin uchun completion/edit→guruhga qaytish yo‘li bor. Teacherga legacy freeform noto‘g‘ri raqam qiymati uzatilmaydi. [D11 dalil](PARENT_CONTACTS.md).
+
+Kod2b2f4d5984e016619657d5eb5f00520ae8dd9f15 va03164d76ed6d86a5f1b39a9201fdd688ba5f0517 push; mavjud draft PR#7 baseP6.127 lokal test16.856s, lint/drift/deploy PASS. Parent-contact browser va group E2E responsive regression PASS; integrity39 model PASS. CI2b2f4d5 success (126 test), oxirgi03164d7 CI hali tekshirilmoqda. Migratsiyadan oldin training dump olindi; bu arxiv restore qilinmagan. O02 user guided mashq davomida, P7 yordamsiz qabul mezoni pending.
+
+Sabab: user bog‘lanish uchun kontakt majburiyligini, teacher ham ko‘rishini va qo‘ng‘iroq tugmasi kerak emasligini tasdiqladi. Keyingi: user student formasini refresh qilib guardian ma’lumotlari bilan biriktirishni davom ettiradi; O02 guided mashq feedback.
+
+Remote CI44265526341 completed/success, kod03164d76ed6d86a5f1b39a9201fdd688ba5f0517:127 test, lint/migration/static/deploy PASS.
+
+
+## Haftalik jadval — 2026-11-18
+
+Sabab: user bir kunli dropdown va oxirgi sana noaniqligini ko‘rsatdi.
+
+2026-11-18 — Haftalik jadvalda bir nechta kun: checkboxlar, Dush/Chor/Jum va Sesh/Pay/Shan tanlovlari, inclusive oxirgi sana izohi va darslar soni preview. Bir kun band bo‘lsa barcha tanlangan kunlar atomik rollback; eski jadval almashtirish bir hafta kuni uchun qoladi. Guruh oxirgi sanada yopilmaydi. Training/stage yangilandi, mavjud user ma’lumotlari saqlandi. 130 PostgreSQL testi21.450s, lint/drift/deploy va synthetic group E2E/6 dars/320-390-768-1440/JS/overflow PASS. Migration kerak emas. O02 guided mashq davomida, yordamsiz acceptance pending; P7 yopilmadi. Keyingi: user formani refresh qilib uch kunni belgilaydi, sana oralig‘i va vaqtni tekshirib saqlaydi. Kod 1f3212650002fff35f5acefd09a6c0f9a10d5d1a push; GitHub CI44284810693 completed/success; PR https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/7 draft/baseP6.
+
+
+## 2026-11-18 — Teacher workspace
+
+Sabab: user reference rasmdagi bir joyda davomat/coin qulayligini Sarhadga moslashni so‘radi.
+
+Teacher guruh ekranida o‘z guruhlari orasida almashish, bugungi dars tanlash, har o‘quvchi yonida davomat/coin qoldig‘i/bugun teacher bergan coin va inline award bor. Parent kontakt ochiladigan oddiy matn, tel tugmasi yo‘q. Coin AJAX faqat coin qismini yangilaydi, saqlanmagan davomat tanlovi yo‘qolmaydi; no-JS oddiy POST fallback bor. Har ikki yozish mavjud transaction/audit/idempotency/authorization servislaridan foydalanadi. Coin dars sanasiga bog‘lanmagan. Tarix alohida ko‘rish uchun mavjud; finance/payroll chiqmaydi.
+
+133 PostgreSQL testi20.241s PASS; lint/drift/deploy PASS. Teacher workspace inline attendance/coin3/history/unsaved attendance preservation, parent contact va 320/390/768/1440 layout PASS; teacher6 sahifa regression va parent contacts regression PASS. Faqat synthetic training yozuvlari. Migration yo‘q. Training/stage yangilandi. Kod5820dbb1027ee4258eca65f905adfafb09659c44 push, mavjud draft PR#7/baseP6; CI44287710472 completed/success. Blocker: O02 yordamsiz mashq pending. Keyingi: user teacher ekranini tekshiradi.
+
+
+## 2026-11-18 — Management daily group
+
+Sabab: user admin/superadminni ham kundalik oqimga moslash va complexlikdan qochishni so‘radi.
+
+Admin va superadmin guruhida Davomat va coin asosiy bo‘limi: bugungi dars tanlash, yo‘qlama, har o‘quvchi hamyoni va inline coin. Uchta tab saqlandi; student edit/coin correction ochiladigan Tahrirlashda, tarif va enrollment yakunlash O‘quvchilarni boshqarishda. Guruh sozlamalari/jadval/tarix avvalgi vakolatlari bilan saqlandi. Bo‘sh coin kategoriyasi yashirildi. Shared kundalik template teacher bilan bir xil oqimni beradi, ammo management endpoint teacherga GET/POST403. Admin davomat sababi majburiy; oldingi darsni sababli tahrirlash mavjud audited endpoint orqali. Coin transaction/audit/idempotency saqlandi, AJAX saqlanmagan yo‘qlamani yo‘qotmaydi.
+
+136 PostgreSQL testi22.140s, lint/drift/deploy PASS. Admin/superadmin attendance sababli save, missing reason400, coin idempotent replay, wrong-group/future/inactive/teacher deny va past correction regression PASS. Management browser inline attendance/coin/unsaved choices/edit-tariff-history, superadmin page va 320/390/768/1440 expanded controls PASS; group setup E2E4 states x4 viewports va teacher workspace regression PASS. Synthetic training only. Training/stage yangilandi, migration yo‘q. Mavjud draft PR#7/baseP6, kod ec4f633f36f5d59fa4f0c5208ec3ba348bcc3aab push; CI44290002180 completed/success. Blocker O02 yordamsiz mashq pending. Keyingi: user admin guruh ekranidan davom etadi.

@@ -1,0 +1,13 @@
+.git
+.venv
+.local
+.env
+.env.*
+__pycache__
+*.pyc
+*.dump
+*.sql
+*.log
+backups
+staticfiles
+.ruff_cache

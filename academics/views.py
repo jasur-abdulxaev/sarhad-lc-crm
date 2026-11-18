@@ -1,0 +1,300 @@
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
+from django.db import IntegrityError
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_GET, require_http_methods
+
+from accounts.models import User
+from accounts.policies import management_required
+from . import forms, selectors, services
+from .models import AuditEvent, Course, Enrollment, Group, Room, Student, TeacherProfile, TeachingAssignment
+
+KINDS = {
+    'courses': (Course, forms.CourseForm, 'Kurslar', ['name', 'description']),
+    'rooms': (Room, forms.RoomForm, 'Xonalar', ['name']),
+    'groups': (Group, forms.GroupForm, 'Guruhlar', ['name', 'course__name']),
+    'students': (Student, forms.StudentForm, 'O‘quvchilar', ['full_name', 'internal_code']),
+}
+
+GUIDANCE = {
+    'courses': ('Kurs', 'Kurs — ta’lim yo‘nalishi', 'Bu yerda yo‘nalish va standart narx yaratiladi. O‘qituvchi, o‘quvchi va jadval guruhga biriktiriladi.', 'Kursni saqlang, so‘ng Guruhlar bo‘limida shu kurs uchun guruh oching.'),
+    'rooms': ('Xona', 'Dars o‘tiladigan joy', 'Xona sig‘imi jadvaldagi guruh sig‘imiga mos bo‘lishi kerak.', 'Guruh dars jadvalida xonani tanlang.'),
+    'groups': ('Guruh', 'Birga o‘qiydigan o‘quvchilar', 'Kurs, muddat va tarifni belgilang. O‘qituvchi va o‘quvchilar saqlashdan keyin biriktiriladi.', 'Guruhga o‘qituvchi va o‘quvchilarni qo‘shing, keyin dars jadvalini tuzing.'),
+    'students': ('O‘quvchi', 'O‘quvchi ma’lumotlari', 'Ichki ID takrorlanmas bo‘lishi kerak. Kontaktlar faqat boshqaruv uchun ko‘rinadi.', 'O‘quvchini guruhga qo‘shing va qo‘shilgan sanasini belgilang.'),
+}
+
+
+def _config(kind):
+    from django.http import Http404
+    if kind not in KINDS:
+        raise Http404
+    return KINDS[kind]
+
+
+def _errors(form, error):
+    if isinstance(error, services.Conflict):
+        form.add_error(None, str(error))
+        return 409
+    if isinstance(error, IntegrityError):
+        form.add_error(None, 'Takroriy yoki ziddiyatli yozuv. Ma’lumotlarni tekshiring.')
+        return 400
+    for message in error.messages:
+        form.add_error(None, message)
+    return 400
+
+
+@management_required
+@require_GET
+def record_list(request, kind):
+    model, _, title, fields = _config(kind)
+    query = request.GET.get('q', '').strip()[:100]
+    qs = model.objects.all()
+    if model == Group:
+        qs = qs.select_related('course')
+    state = request.GET.get('state', 'current')
+    if state not in ('current', 'archived', 'all'):
+        state = 'current'
+    if state == 'current':
+        qs = qs.filter(is_active=True) if model in (Course, Room) else qs.exclude(status='archived')
+    elif state == 'archived':
+        qs = qs.filter(is_active=False) if model in (Course, Room) else qs.filter(status='archived')
+    if query:
+        condition = Q()
+        for field in fields:
+            condition |= Q(**{field + '__icontains': query})
+        qs = qs.filter(condition)
+    page = Paginator(qs, 25).get_page(request.GET.get('page'))
+    return render(request, 'academics/list.html', {'page': page, 'title': title, 'kind': kind,
+                                                  'query': query, 'state': state, 'create_label': GUIDANCE[kind][0] + ' yaratish',
+                                                  'description': GUIDANCE[kind][2]})
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def record_edit(request, kind, pk=None):
+    model, form_class, title, _ = _config(kind)
+    obj = get_object_or_404(model, pk=pk) if pk else None
+    initial = {}
+    return_group = None
+    if kind == 'students' and request.GET.get('group'):
+        from uuid import UUID
+        from django.http import Http404
+        try:
+            group_id = UUID(request.GET['group'])
+        except ValueError:
+            raise Http404 from None
+        return_group = get_object_or_404(Group, pk=group_id, status__in=['draft', 'active'])
+    if kind == 'groups' and not pk and request.method == 'GET' and request.GET.get('course'):
+        from uuid import UUID
+        from django.http import Http404
+        try:
+            course_id = UUID(request.GET['course'])
+        except ValueError:
+            raise Http404 from None
+        course = get_object_or_404(Course, pk=course_id, is_active=True)
+        initial = {'course': course, 'monthly_price': course.monthly_price}
+    form = form_class(request.POST if request.method == 'POST' else None, instance=obj, initial=initial)
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        data = form.cleaned_data.copy()
+        expected = data.pop('expected_version', None)
+        try:
+            obj = services.save_record(actor=request.user, model=model, data=data, pk=pk, expected_version=expected)
+        except (ValidationError, IntegrityError, services.Conflict) as exc:
+            status = _errors(form, exc)
+        else:
+            messages.success(request, 'Ma’lumot saqlandi.')
+            if return_group:
+                return redirect(reverse('academics:relation-add', args=[return_group.pk, 'enrollments']) + '?student=' + str(obj.pk))
+            return redirect('academics:detail', kind=kind, pk=obj.pk)
+    elif request.method == 'POST':
+        status = 400
+    singular, guidance_title, guidance_text, next_hint = GUIDANCE[kind]
+    return render(request, 'academics/form.html', {'form': form, 'title': singular + (' tahrirlash' if pk else ' yaratish'),
+                                                  'guidance_title': guidance_title, 'guidance_text': guidance_text, 'next_hint': next_hint,
+                                                  'back': (reverse('academics:relation-add', args=[return_group.pk, 'enrollments'])
+                                                           if return_group else reverse('academics:list', kwargs={'kind': kind}))}, status=status)
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def record_detail(request, kind, pk):
+    model, _, title, _ = _config(kind)
+    obj = get_object_or_404(model, pk=pk)
+    context = {'obj': obj, 'kind': kind, 'title': title}
+    if model == Group:
+        from .group_workspace import workspace
+        context.update(workspace(obj, request.GET))
+        status = 200
+        if context['tab'] == 'students' or request.method == 'POST':
+            from .teacher_workspace import workspace as daily_workspace
+            daily = daily_workspace(request, obj.pk, management_group=obj)
+            if not isinstance(daily, dict):
+                return daily
+            status = daily.pop('status')
+            context.update(daily)
+            context['tab'] = 'students'
+        return render(request, 'academics/group_detail.html', context, status=status)
+    if request.method == 'POST':
+        from django.http import HttpResponseNotAllowed
+        return HttpResponseNotAllowed(['GET'])
+    if model == Student:
+        context['enrollments'] = obj.enrollments.select_related('group')
+    return render(request, 'academics/detail.html', context)
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def record_archive(request, kind, pk):
+    model, _, _, _ = _config(kind)
+    obj = get_object_or_404(model, pk=pk)
+    form = forms.ArchiveForm(request.POST if request.method == 'POST' else None,
+                             initial={'expected_version': obj.version})
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        try:
+            services.archive_record(actor=request.user, model=model, pk=pk, **form.cleaned_data)
+        except (ValidationError, services.Conflict) as exc:
+            status = _errors(form, exc)
+        else:
+            return redirect('academics:detail', kind=kind, pk=pk)
+    return render(request, 'academics/form.html', {'form': form, 'title': f'Arxivlash: {obj}',
+                                                  'back': reverse('academics:detail', kwargs={'kind': kind, 'pk': pk})}, status=status)
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def add_relation(request, group_id, relation):
+    if relation not in ('assignments', 'enrollments'):
+        from django.http import Http404
+        raise Http404
+    group = get_object_or_404(Group, pk=group_id)
+    assignment = relation == 'assignments'
+    from django.utils import timezone
+    first_date = max(timezone.localdate(), group.start_date)
+    initial = {'start_date': first_date} if assignment else {'join_date': first_date, 'student': request.GET.get('student')}
+    form = (forms.AssignmentForm if assignment else forms.EnrollmentForm)(
+        request.POST if request.method == 'POST' else None, initial=initial)
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        try:
+            (services.add_assignment if assignment else services.add_enrollment)(actor=request.user, group_id=group.pk, **form.cleaned_data)
+        except (ValidationError, IntegrityError) as exc:
+            status = _errors(form, exc)
+        else:
+            return redirect('academics:detail', kind='groups', pk=group.pk)
+    elif request.method == 'POST':
+        status = 400
+    contact_edit_url = ''
+    if not assignment:
+        selected = form.cleaned_data.get('student') if form.is_bound else None
+        if selected is None and request.method == 'GET' and request.GET.get('student'):
+            from uuid import UUID
+            try:
+                selected = Student.objects.filter(pk=UUID(request.GET['student'])).first()
+            except ValueError:
+                selected = None
+        if selected and not selected.parent_contact_complete:
+            contact_edit_url = reverse('academics:edit', args=['students', selected.pk]) + '?group=' + str(group.pk)
+    return render(request, 'academics/form.html', {'form': form, 'title': f'{group.name} · ' + ('O‘qituvchi biriktirish' if assignment else 'O‘quvchi qo‘shish'),
+        'contact_edit_url': contact_edit_url,
+        'hint': 'Oxirgi sana shu davrga kiradi. Eski yozuvlar tarix sifatida saqlanadi.',
+        'intro': 'Guruhga biriktiriladigan o‘qituvchini tanlang.' if assignment else 'Mavjud o‘quvchini tanlang yoki yangi o‘quvchi yarating.',
+        'extra_action_url': '' if assignment else reverse('academics:create', args=['students']) + '?group=' + str(group.pk),
+        'extra_action_label': 'Yangi o‘quvchi yaratish',
+        'guidance_title': 'Biriktirish sanasi',
+        'guidance_text': 'Boshlanish sanasi guruhga qo‘shiladigan kunni bildiradi. Oxirgi sanani bilmasangiz bo‘sh qoldiring.',
+        'back': reverse('academics:detail', kwargs={'kind': 'groups', 'pk': group.pk})}, status=status)
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def close_relation(request, relation, pk):
+    if relation not in ('assignments', 'enrollments'):
+        from django.http import Http404
+        raise Http404
+    model = TeachingAssignment if relation == 'assignments' else Enrollment
+    obj = get_object_or_404(model, pk=pk)
+    form = forms.CloseForm(request.POST if request.method == 'POST' else None, initial={'expected_version': obj.version})
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        try:
+            services.close_period(actor=request.user, model=model, pk=pk, **form.cleaned_data)
+        except (ValidationError, IntegrityError, services.Conflict) as exc:
+            status = _errors(form, exc)
+        else:
+            return redirect('academics:detail', kind='groups', pk=obj.group_id)
+    return render(request, 'academics/form.html', {'form': form, 'title': 'Davrni yakunlash',
+        'hint': 'Oxirgi sana ham faol kun hisoblanadi. Keyingi teacher yoki guruh davri ertasi kuni boshlanadi.',
+        'back': reverse('academics:detail', kwargs={'kind': 'groups', 'pk': obj.group_id})}, status=status)
+
+
+@management_required
+@require_GET
+def teachers(request):
+    qs = User.objects.filter(role='TEACHER').order_by('first_name', 'username')
+    query = request.GET.get('q', '').strip()[:100]
+    if query:
+        qs = qs.filter(Q(first_name__icontains=query) | Q(last_name__icontains=query) | Q(username__icontains=query))
+    return render(request, 'academics/teachers.html', {'page': Paginator(qs, 25).get_page(request.GET.get('page')), 'query': query})
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def teacher_edit(request, pk):
+    teacher = get_object_or_404(User, pk=pk, role='TEACHER')
+    profile = TeacherProfile.objects.filter(user=teacher).first()
+    form = forms.TeacherForm(request.POST if request.method == 'POST' else None, initial={
+        'first_name': teacher.first_name, 'last_name': teacher.last_name,
+        'private_contact': profile.private_contact if profile else '', 'notes': profile.notes if profile else '',
+        'expected_version': profile.version if profile else 0,
+    })
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        try:
+            services.save_teacher(actor=request.user, teacher_id=pk, **form.cleaned_data)
+        except (ValidationError, services.Conflict) as exc:
+            status = _errors(form, exc)
+        else:
+            return redirect('academics:teachers')
+    return render(request, 'academics/form.html', {'form': form, 'title': 'O‘qituvchi profili', 'back': reverse('academics:teachers')}, status=status)
+
+
+def _teacher(request):
+    if request.user.role != 'TEACHER':
+        raise PermissionDenied
+
+
+@login_required
+@require_GET
+def teaching_groups(request):
+    _teacher(request)
+    return render(request, 'academics/teaching_groups.html', {'groups': selectors.teacher_group_rows(request.user)})
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def teaching_group(request, pk):
+    _teacher(request)
+    from .teacher_workspace import workspace
+    context = workspace(request, pk)
+    if not isinstance(context, dict):
+        return context
+    return render(request, 'academics/teaching_group.html', context, status=context.pop('status'))
+
+
+@login_required
+@require_GET
+def teaching_student(request, pk):
+    _teacher(request)
+    return render(request, 'academics/teaching_student.html', {'student': selectors.teacher_student_detail(request.user, pk)})
+
+
+@management_required
+@require_GET
+def audit_list(request):
+    return render(request, 'academics/audit.html', {'page': Paginator(AuditEvent.objects.select_related('actor'), 25).get_page(request.GET.get('page'))})

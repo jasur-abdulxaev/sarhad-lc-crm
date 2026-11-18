@@ -1,0 +1,124 @@
+import uuid
+from datetime import time, timedelta
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from gamification.models import CoinEntry
+from . import lessons
+from .models import Room, SessionRoster
+from .tests import DataMixin
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class TeacherWorkspaceTests(DataMixin, TestCase):
+    def setUp(self):
+        self.login_as(self.teacher)
+        self.url = reverse('academics:teaching-group', args=[self.group.pk])
+        self.room = Room.objects.create(name='Workspace room', capacity=4)
+
+    def create_lesson(self, day=None):
+        return lessons.create_session(actor=self.admin, group_id=self.group.pk, room_id=self.room.pk,
+            local_date=day or self.today, starts_at=time(10), ends_at=time(11))
+
+    def coin_data(self, student=None):
+        return dict(action='coin', student_id=str(student or self.student.pk), amount=5,
+            reason='Homework', key=str(uuid.uuid4()))
+
+    def test_coin_inline_without_lesson_and_idempotent(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Bugun faol dars yo‘q')
+        self.assertContains(response, '+ Coin berish')
+        data = self.coin_data()
+        for _ in range(2):
+            self.assertEqual(self.client.post(self.url, data).status_code, 302)
+        self.assertEqual(CoinEntry.objects.filter(kind='earn').count(), 1)
+        self.assertContains(self.client.get(self.url), '5 coin')
+
+    def test_inline_attendance_and_stale_version(self):
+        lesson = self.create_lesson()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'form="attendance-form"')
+        data = dict(action='attendance', lesson_id=str(lesson.pk), expected_version=1,
+            **{str(self.student.pk): 'present'})
+        self.assertEqual(self.client.post(self.url, data).status_code, 302)
+        self.assertEqual(SessionRoster.objects.get(session=lesson).mark, 'present')
+        self.assertEqual(self.client.post(self.url, data).status_code, 409)
+        self.assertEqual(CoinEntry.objects.count(), 0)
+
+    def test_scope_dates_and_privacy(self):
+        lesson = self.create_lesson(self.today + timedelta(days=1))
+        data = dict(action='attendance', lesson_id=str(lesson.pk), expected_version=1,
+            **{str(self.student.pk): 'present'})
+        self.assertEqual(self.client.post(self.url, data).status_code, 400)
+        self.assertEqual(self.client.post(self.url, self.coin_data(self.foreign.pk)).status_code, 400)
+        foreign = reverse('academics:teaching-group', args=[self.foreign_group.pk])
+        self.assertEqual(self.client.post(foreign, self.coin_data()).status_code, 404)
+        body = self.client.get(self.url).content.decode()
+        for value in ['PRIVATE-PHONE', 'PRIVATE-NOTES', '681301', '713501', 'FOREIGN-GUARDIAN', 'tel:']:
+            self.assertNotIn(value, body)
+        self.assertIn('Guardian Test', body)
+        self.assertIn('+999000000001', body)
+        self.assertEqual(CoinEntry.objects.count(), 0)
+        self.login_as(self.admin)
+        self.assertEqual(self.client.post(self.url, self.coin_data()).status_code, 403)
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class ManagementWorkspaceTests(DataMixin, TestCase):
+    def setUp(self):
+        self.url = reverse('academics:detail', args=['groups', self.group.pk])
+        self.room = Room.objects.create(name='Admin room', capacity=4)
+        self.lesson = lessons.create_session(actor=self.admin, group_id=self.group.pk,
+            room_id=self.room.pk, local_date=self.today, starts_at=time(12), ends_at=time(13))
+
+    def test_both_management_roles_attendance_reason_and_coin_replay(self):
+        for actor in [self.admin, self.owner]:
+            with self.subTest(role=actor.role):
+                self.login_as(actor)
+                response = self.client.get(self.url)
+                self.assertContains(response, 'Davomatni saqlash sababi')
+                self.assertContains(response, 'O‘quvchilarni boshqarish')
+                self.assertContains(response, 'Coinni tuzatish')
+                self.lesson.refresh_from_db()
+                data = dict(action='attendance', lesson_id=str(self.lesson.pk),
+                    expected_version=self.lesson.version, **{str(self.student.pk): 'late'})
+                self.assertEqual(self.client.post(self.url, data).status_code, 400)
+                data['reason'] = 'Admin tekshiruv'
+                self.assertEqual(self.client.post(self.url, data).status_code, 302)
+                self.assertEqual(SessionRoster.objects.get(session=self.lesson).mark, 'late')
+                coin = dict(action='coin', student_id=str(self.student.pk), amount=4,
+                    reason='Ragbat', key=str(uuid.uuid4()))
+                self.assertEqual(self.client.post(self.url, coin).status_code, 302)
+                self.assertEqual(self.client.post(self.url, coin).status_code, 302)
+        self.assertEqual(CoinEntry.objects.filter(kind='earn').count(), 2)
+        from .models import AuditEvent
+        self.assertEqual(AuditEvent.objects.filter(action='attendance.saved', reason='Admin tekshiruv').count(), 2)
+
+    def test_group_scope_inactive_coin_and_teacher_deny(self):
+        self.login_as(self.admin)
+        coin = dict(action='coin', student_id=str(self.foreign.pk), amount=4,
+            reason='Wrong group', key=str(uuid.uuid4()))
+        self.assertEqual(self.client.post(self.url, coin).status_code, 400)
+        foreign = lessons.create_session(actor=self.admin, group_id=self.foreign_group.pk,
+            room_id=self.room.pk, local_date=self.today, starts_at=time(14), ends_at=time(15))
+        self.assertEqual(self.client.post(self.url, dict(action='attendance', lesson_id=str(foreign.pk),
+            expected_version=1, reason='Wrong group', **{str(self.foreign.pk): 'present'})).status_code, 400)
+        self.group.status = 'archived'
+        self.group.save()
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        coin['student_id'] = str(self.student.pk)
+        self.assertEqual(self.client.post(self.url, coin).status_code, 400)
+        self.assertEqual(CoinEntry.objects.count(), 0)
+        self.login_as(self.teacher)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.assertEqual(self.client.post(self.url, coin).status_code, 403)
+
+    def test_past_correction_stays_on_existing_audited_lesson_form(self):
+        self.login_as(self.admin)
+        from .models import LessonSession
+        LessonSession.objects.filter(pk=self.lesson.pk).update(local_date=self.today - timedelta(days=1))
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'id="attendance-form"')
+        url = reverse('academics:lesson-detail', args=[self.lesson.pk])
+        self.assertEqual(self.client.post(url, dict(expected_version=1, reason='Old attendance correction',
+            **{str(self.student.pk): 'present'})).status_code, 302)
+        self.assertEqual(SessionRoster.objects.get(session=self.lesson).mark, 'present')

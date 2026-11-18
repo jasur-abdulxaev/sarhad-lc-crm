@@ -10,11 +10,15 @@ Sana: 2026-11-14. Bu ketma-ket reja; vaqt/budjet majburiyati emas. Har bosqichda
 | P3 | Recurring jadval, session roster, collision, davomat, audit | P2 | Bugun/kecha/ertaga/midnight va jadval o‘zgarish ssenariylari o‘tadi; telefon demo |
 | P4 | Tarif, discount, invoice, payment allocation, credit/refund | P2 | 500k/10%/partial/refund misoli reconciliation; duplicate va parallel payment test; teacher 403 |
 | P5 | Coin ledger, sabab kategoriyasi, hamyon, guruh reytingi, sodda shop | P2 | Dars bo‘lmagan kuni award; concurrent redeem stock/balance to‘g‘ri; reversal izchil |
-| P6 | Oylik boshqaruv hisoboti, CSV, xarajat; maosh siyosati tasdiqlansa payroll | P3–P5 | CSV/UI teng; oy chegarasi/refund/credit hisobi mos; teacherda yashirin API/export ham yopiq |
+| P6 | Oylik boshqaruv hisoboti, CSV, xarajat; individual foizli payroll (period/refund qoidalari kelishilgach) | P3–P5 | CSV/UI teng; oy chegarasi/refund/credit hisobi mos; teacherda yashirin API/export ham yopiq |
 | P7 | UX yakun, regression, staging, backup/restore, admin mashqi | P1–P6 | Real PostgreSQL testlari, xavfsizlik va restore checklist, admin yordamsiz walkthrough |
 | P8 | Production joylash, smoke, pilot va topshirish | P7 va production qarorlari | Kirish→guruh→davomat→coin→to‘lov→hisobot zanjiri haqiqiy muhitda ishlaydi; rollback tayyor |
 
-## Birinchi ish paketi: P1
+## Tarixiy P0 ish paketi
+
+Foydalanuvchi 2026-11-14 kuni avval mukammal reja va analoglarni o‘rganishni tanladi. [PLANNING](PLANNING.md) P0.1–P0.6 paketlari, yozma ekran oqimlari, talablar bog‘lanishi va modul gate’larini belgilaydi. P0 to‘liq yopilmagan; P1–P8 boshlanmagan.
+
+## P1 ish paketi (bajarilgan dalil STATUSda)
 
 1. Supported Python/Django/PostgreSQL versiyalarini rasmiy manbadan tekshir; lock va `.env.example` (faqat placeholder) yarat.
 2. Config va accounts modulini yarat; custom user modelni birinchi migrationdan oldin tanla.
@@ -37,3 +41,7 @@ Sana: 2026-11-14. Bu ketma-ket reja; vaqt/budjet majburiyati emas. Har bosqichda
 ## Release gate
 
 P0 hujjat natijasi P1–P8 bajarilgan degani emas. Hosting, domain, billing/maosh siyosati, maxfiylik, coin reward zaxirasi va admin kontakti pilotdan oldin kelishiladi. Birinchi pilot taklifi: sun’iy ma’lumot → bitta nazorat guruhi → markaz; aniq davomiylik va guruhni egasi tanlaydi. Eski yozuvlar yo‘qotilmaydi, qo‘lda daftar vaqtincha reconciliation manbasi bo‘ladi.
+
+## 2026-11-14 — P2dan P3ga o‘tish
+
+P1 checkpoint remote CI success bilan qayta tekshirildi. P2ning lokal CRUD/scope/history/duplicate/concurrency va browser tekshiruvlari o‘tdi; remote CI dalili STATUSga yozilgach P3 boshlanadi. Teacher profilining kontakt/izohi management-only; teacher scoped projectionga pul maydoni kirmaydi. Biriktirish sanalari inclusive, guruhda bir davrga bitta teacher. Xona va vaqt collisionlari P3ga tegishli, P2da tayyor deb belgilanmaydi.

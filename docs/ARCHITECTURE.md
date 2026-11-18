@@ -29,13 +29,13 @@ Har entityda UUID yoki xavfsiz ichki ID, created_at/updated_at. Instant UTC; o�
 | SessionRoster | session, enrollment, snapshot name/id | Unique session/enrollment |
 | Attendance | roster, status, marked_by, version | Unique roster; server date gate |
 | Discount | enrollment, type, value, effective dates, reason | Oyda bitta siyosat; 0–100% yoki <=gross |
-| Invoice | enrollment, month, gross, discount, net, due | Unique enrollment/month; immutable snapshot |
+| Invoice | enrollment, month, gross, discount, net, nullable due | Unique enrollment/month; immutable snapshot |
 | InvoiceAdjustment | invoice, signed_amount, reason, actor | Old amount overwrite yo‘q |
 | Payment | student, amount, method, received_at, request_key | Positive; unique idempotency key |
 | Allocation | payment, invoice, amount | Same student; payment/invoice limitlari |
 | Refund | payment, amount, paid_at, reason, key | Refund total<=receipt; allocation reversal |
 | Expense | category, amount, paid_at, reversal_of | Append history; double reversal yo‘q |
-| SalaryAgreement | teacher, fixed_amount, effective dates | Siyosat tasdiqlansa; admin only |
+| SalaryAgreement | teacher, percentage, effective dates | Individual foiz; faqat admin/superadmin |
 | Payroll/Payout | teacher, month, accrual snapshot/payment | Unique monthly payroll; payout ledger alohida |
 | CoinWallet | student, cached_balance, version | Balance ledger yig‘indisiga teng |
 | CoinTransaction | wallet, signed_amount, kind, group, actor, reason, reversal_of, key | Append-only; unique key/reversal |
@@ -77,3 +77,13 @@ Unauthorized401/login redirect, denied403, foreign object404, invalid422 yoki fo
 Unit: fee/discount/report formulas/date policy. Integration: haqiqiy PostgreSQL constraints, row locks, transaction isolation, object access, duplicate submit. Browser E2E: uch rol, mobil davomat, admin onboarding. CI: lint, tests, migration drift, dependency scan; test uchun sun’iy seed. SQLite concurrency dalili sifatida qabul qilinmaydi.
 
 Production topologiya: TLS reverse proxy → WSGI/ASGI web → private PostgreSQL; static assets public, uploads private. Development debug productionda o‘chiq, env secretlari deploy tizimida, migration alohida release step. Hosting vendor va hajmi hali tanlanmagan. Observability: health/readiness, structured sanitized errors, DB backup va failure signal; xodim/o‘quvchi kontaktlari logda yo‘q.
+
+## P2 amaliy aniqliklar — 2026-11-14
+
+TeachingAssignment/Enrollment end sanasi inclusive; `daterange(start,end,[])` GiST exclusion constraint bilan bir guruhdagi ustma-ust davrlar rad etiladi (enrollmentda student ham teng). Group row lock capacity yozuvlarini turli adminlarda serializatsiya qiladi. Teacher querysi assignment oralig‘ini bitta correlated EXISTS bilan tekshiradi; boshqa teacherning joriy assignmenti eski teacherga ruxsat bermaydi. Teacherga model obyektlari emas, minimal dict projection beriladi.
+
+P2da operativ AuditEvent academicsda turadi; credentials/contacts/student full payload auditga ko‘chirilmaydi. Before/after faqat safe maydonlar; archive/close reason bilan. Billing/coin auditlari keyingi modullarda atomik shu shaklda bog‘lanadi. Django admin sayti hozir umuman ulanmagan; custom management ekranlari ishlaydi. `btree_gist` extensionini migratsiyada yaratish yoki oldindan o‘rnatish zarur.
+
+## 2026-11-18 — D11 ota-ona kontakti
+
+Student.parent_contact va parent_contact_name yangi yaratish/tahrir hamda yangi enrollmentda majburiy. Eski yozuvlar bo‘sh qiymat bilan saqlanadi, yetishmagan kontakt belgilanadi; fake backfill yo‘q. Telefon format validator7–15 raqam va odatiy separatorlarni qabul qiladi, mamlakat cheklovi yo‘q. Teacher safe dict projectioniga faqat o‘zining scoped o‘quvchisi uchun shu ikki maydon qo‘shildi; own phone/notes/finance hali yopiq. Foydalanuvchi talabi bilan plain text, qo‘ng‘iroq tugmasi yo‘q. Migration0005.

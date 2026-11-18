@@ -1,0 +1,217 @@
+from datetime import date, timedelta
+
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.db.models import Q
+from django.utils import timezone
+
+from accounts.models import User
+from accounts.policies import is_management
+from .models import AuditEvent, Course, Enrollment, Group, Room, Student, TeacherProfile, TeachingAssignment
+
+
+class Conflict(Exception):
+    pass
+
+
+def _actor(actor):
+    actor = User.objects.select_for_update().get(pk=actor.pk)
+    if not is_management(actor):
+        raise PermissionDenied
+    return actor
+
+
+def _safe(obj):
+    # Names, contacts and free-form student/profile content are not copied to audit.
+    safe = {}
+    for key in ('status', 'is_active', 'capacity', 'monthly_price', 'price_override',
+                'start_date', 'end_date', 'join_date', 'leave_date', 'group_id', 'teacher_id', 'student_id'):
+        if hasattr(obj, key):
+            value = getattr(obj, key)
+            safe[key] = str(value) if value is not None else None
+    return safe
+
+
+def _audit(actor, obj, action, fields, reason='', before=None):
+    AuditEvent.objects.create(actor=actor, action=action, entity=obj._meta.model_name,
+                              entity_id=obj.pk, changes={'fields': list(fields), 'before': before, 'after': _safe(obj)}, reason=reason)
+
+
+def _version(obj, expected):
+    if obj.version != expected:
+        raise Conflict('Ma’lumot boshqa oynada o‘zgargan. Yangilab, qayta urinib ko‘ring.')
+
+
+def _overlap(qs, start_field, end_field, start, end):
+    if end is not None:
+        qs = qs.filter(**{start_field + '__lte': end})
+    return qs.filter(Q(**{end_field + '__isnull': True}) | Q(**{end_field + '__gte': start}))
+
+
+def _peak(rows):
+    events = {}
+    for start, end in rows:
+        events[start] = events.get(start, 0) + 1
+        if end and end < date.max:
+            day_after = end + timedelta(days=1)
+            events[day_after] = events.get(day_after, 0) - 1
+    total = peak = 0
+    for _, delta in sorted(events.items()):
+        total += delta
+        peak = max(peak, total)
+    return peak
+
+
+@transaction.atomic
+def save_record(*, actor, model, data, pk=None, expected_version=None):
+    actor = _actor(actor)
+    if model not in (Course, Room, Group, Student):
+        raise ValidationError('Qo‘llab-quvvatlanmagan obyekt.')
+    allowed = {
+        Course: {'name', 'description', 'monthly_price', 'is_active'},
+        Room: {'name', 'capacity', 'is_active'},
+        Group: {'name', 'course', 'capacity', 'start_date', 'end_date', 'monthly_price', 'status'},
+        Student: {'internal_code', 'full_name', 'phone', 'parent_contact', 'parent_contact_name', 'notes', 'status'},
+    }[model]
+    if set(data) - allowed:
+        raise ValidationError('Noma’lum maydon.')
+    obj = model.objects.select_for_update().get(pk=pk) if pk else model()
+    before = _safe(obj) if pk else None
+    previous_course_id = obj.course_id if model == Group and pk else None
+    if pk:
+        _version(obj, expected_version)
+    for key, value in data.items():
+        setattr(obj, key, value.strip() if isinstance(value, str) else value)
+    if model == Student:
+        obj.internal_code = obj.internal_code.upper()
+    if model == Group:
+        course = Course.objects.select_for_update().get(pk=obj.course_id)
+        if obj.status == Group.Status.ACTIVE and not course.is_active:
+            raise ValidationError('Faol guruh uchun faol kurs tanlang.')
+        if pk:
+            if obj.course_id != previous_course_id and (obj.enrollments.exists() or obj.assignments.exists()):
+                raise ValidationError('Biriktirish tarixi bor guruhning kursini o‘zgartirib bo‘lmaydi; yangi guruh yarating.')
+            ranges = obj.enrollments.values_list('join_date', 'leave_date')
+            if _peak(ranges) > obj.capacity:
+                raise ValidationError('Sig‘im mavjud o‘quvchilar sonidan kichik bo‘lolmaydi.')
+            for start, end in list(ranges) + list(obj.assignments.values_list('start_date', 'end_date')):
+                if start < obj.start_date or (obj.end_date and (end is None or end > obj.end_date)):
+                    raise ValidationError('Guruh sanalari mavjud biriktirish tarixini kesib tashlay olmaydi.')
+    obj.full_clean()
+    if pk:
+        obj.version += 1
+    obj.save()
+    _audit(actor, obj, 'updated' if pk else 'created', data.keys(), before=before)
+    return obj
+
+
+@transaction.atomic
+def archive_record(*, actor, model, pk, expected_version, reason):
+    if not reason.strip():
+        raise ValidationError('Arxivlash sababi kerak.')
+    actor = _actor(actor)
+    obj = model.objects.select_for_update().get(pk=pk)
+    before = _safe(obj)
+    _version(obj, expected_version)
+    if model in (Course, Room):
+        obj.is_active = False
+    elif model in (Group, Student):
+        obj.status = 'archived'
+    else:
+        raise ValidationError('Arxivlash mumkin emas.')
+    obj.version += 1
+    obj.save()
+    _audit(actor, obj, 'archived', ['status' if hasattr(obj, 'status') else 'is_active'], reason, before=before)
+    return obj
+
+
+def _within_group(group, start, end):
+    if end is not None and end < start:
+        raise ValidationError('Oxirgi sana boshlanish sanasidan oldin bo‘lolmaydi.')
+    if start < group.start_date or (group.end_date and (end is None or end > group.end_date)):
+        raise ValidationError('Sana oralig‘i guruh sanalariga mos bo‘lishi kerak.')
+
+
+@transaction.atomic
+def add_assignment(*, actor, group_id, teacher, start_date, end_date=None):
+    actor = _actor(actor)
+    group = Group.objects.select_for_update().get(pk=group_id)
+    teacher = User.objects.select_for_update().get(pk=teacher.pk)
+    if not teacher.is_active or teacher.role != User.Role.TEACHER or group.status not in ('draft', 'active'):
+        raise ValidationError('Faol o‘qituvchi va ochiq guruh kerak.')
+    _within_group(group, start_date, end_date)
+    if _overlap(group.assignments.all(), 'start_date', 'end_date', start_date, end_date).exists():
+        raise ValidationError('Bu davr uchun guruhga o‘qituvchi biriktirilgan. Avval eski davrni yakunlang.')
+    assignment = TeachingAssignment(group=group, teacher=teacher, start_date=start_date, end_date=end_date)
+    assignment.full_clean()
+    assignment.save()
+    _audit(actor, assignment, 'assigned', ['teacher', 'start_date', 'end_date'])
+    return assignment
+
+
+@transaction.atomic
+def add_enrollment(*, actor, group_id, student, join_date, leave_date=None, price_override=None):
+    actor = _actor(actor)
+    group = Group.objects.select_for_update().get(pk=group_id)
+    student = Student.objects.select_for_update().get(pk=student.pk)
+    if not student.parent_contact_complete:
+        raise ValidationError('Guruhga qo‘shishdan oldin ota yoki onaning telefon raqami va ism-familiyasini to‘ldiring.')
+    if group.status not in ('draft', 'active') or student.status != Student.Status.ACTIVE:
+        raise ValidationError('Faol o‘quvchi va ochiq guruh kerak.')
+    _within_group(group, join_date, leave_date)
+    if _overlap(group.enrollments.filter(student=student), 'join_date', 'leave_date', join_date, leave_date).exists():
+        raise ValidationError('O‘quvchi bu davrda ushbu guruhga allaqachon yozilgan.')
+    ranges = list(group.enrollments.values_list('join_date', 'leave_date')) + [(join_date, leave_date)]
+    if _peak(ranges) > group.capacity:
+        raise ValidationError('Guruh sig‘imi to‘lgan.')
+    enrollment = Enrollment(group=group, student=student, join_date=join_date,
+                            leave_date=leave_date, price_override=price_override)
+    enrollment.full_clean()
+    enrollment.save()
+    _audit(actor, enrollment, 'enrolled', ['student', 'join_date', 'leave_date', 'price_override'])
+    return enrollment
+
+
+@transaction.atomic
+def close_period(*, actor, model, pk, end_date, expected_version, reason):
+    actor = _actor(actor)
+    if model not in (TeachingAssignment, Enrollment):
+        raise ValidationError('Noto‘g‘ri davr turi.')
+    group_id = model.objects.values_list('group_id', flat=True).get(pk=pk)
+    Group.objects.select_for_update().get(pk=group_id)
+    obj = model.objects.select_for_update().get(pk=pk)
+    before = _safe(obj)
+    _version(obj, expected_version)
+    start = obj.start_date if model == TeachingAssignment else obj.join_date
+    old_end = obj.end_date if model == TeachingAssignment else obj.leave_date
+    today = timezone.localdate()
+    if not reason.strip() or end_date < start or end_date < today:
+        raise ValidationError('Sabab va bugungi yoki kelajakdagi to‘g‘ri yakun sana kerak; tarix o‘zgarmaydi.')
+    if old_end is not None and end_date > old_end:
+        raise ValidationError('Davrni uzaytirish uchun yangi biriktirish yarating.')
+    field = 'end_date' if model == TeachingAssignment else 'leave_date'
+    setattr(obj, field, end_date)
+    obj.version += 1
+    obj.full_clean()
+    obj.save()
+    _audit(actor, obj, 'period.closed', [field], reason, before=before)
+    return obj
+
+
+@transaction.atomic
+def save_teacher(*, actor, teacher_id, first_name, last_name, private_contact, notes, expected_version):
+    actor = _actor(actor)
+    teacher = User.objects.select_for_update().get(pk=teacher_id, role=User.Role.TEACHER)
+    profile = TeacherProfile.objects.filter(user=teacher).first()
+    if (profile.version if profile else 0) != expected_version:
+        raise Conflict('Profil o‘zgargan. Yangilab, qayta urinib ko‘ring.')
+    teacher.first_name, teacher.last_name = first_name.strip(), last_name.strip()
+    teacher.full_clean(exclude=['password'])
+    teacher.save(update_fields=['first_name', 'last_name'])
+    profile = profile or TeacherProfile(user=teacher, version=0)
+    profile.private_contact, profile.notes = private_contact.strip(), notes.strip()
+    profile.full_clean()
+    profile.version += 1
+    profile.save()
+    _audit(actor, profile, 'teacher.updated', ['first_name', 'last_name', 'private_contact', 'notes'])
+    return teacher

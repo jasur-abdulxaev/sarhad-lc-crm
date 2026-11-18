@@ -1,0 +1,112 @@
+"""Shared daily group workspace; all writes reuse locked attendance/coin services."""
+from django import forms
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import IntegrityError
+from django.db.models import Q, Sum
+from accounts.policies import is_management
+from django.shortcuts import redirect
+from django.urls import reverse
+from gamification.forms import AwardForm
+from gamification import selectors as coin_selectors, services as coin_services
+from . import lessons, selectors
+from .models import SessionRoster
+from .services import Conflict
+from .views import _errors
+
+
+def workspace(request, group_id, management_group=None):
+    management = management_group is not None
+    if management and not is_management(request.user):
+        raise PermissionDenied
+    today = lessons.tashkent_today()
+    if management:
+        group = dict(id=management_group.pk, name=management_group.name,
+            course__name=management_group.course.name)
+        group['students'] = list(management_group.enrollments.filter(join_date__lte=today).filter(
+            Q(leave_date__isnull=True) | Q(leave_date__gte=today)).order_by('student__full_name').values(
+                'student_id', 'student__full_name', 'student__internal_code', 'student__status',
+                'student__parent_contact', 'student__parent_contact_name'))
+    else:
+        group = selectors.teacher_group_detail(request.user, group_id)
+    sessions = list(lessons.visible_sessions(request.user).filter(group_id=group_id,
+        local_date=today).exclude(status='cancelled').values('id', 'version', 'starts_at', 'ends_at', 'room__name'))
+    selected = request.POST.get('lesson_id') if request.method == 'POST' else request.GET.get('lesson')
+    session = next((s for s in sessions if str(s['id']) == selected), None)
+    if session is None and not selected and sessions:
+        session = sessions[0]
+    roster = list(SessionRoster.objects.filter(session_id=session['id']).values(
+        'student_id', 'student__full_name', 'student__internal_code', 'mark')) if session else []
+    fields = {'lesson_id': forms.ChoiceField(choices=[(str(s['id']), str(s['id'])) for s in sessions],
+        widget=forms.HiddenInput, initial=session['id'] if session else None),
+        'expected_version': forms.IntegerField(widget=forms.HiddenInput, initial=session['version'] if session else None)}
+    if management:
+        fields['reason'] = forms.CharField(label='Davomatni saqlash sababi', max_length=300,
+            widget=forms.TextInput(attrs={'form': 'attendance-form'}))
+    for row in roster:
+        fields[str(row['student_id'])] = forms.ChoiceField(label=row['student__full_name'],
+            choices=SessionRoster.Mark.choices, initial=row['mark'], widget=forms.Select(attrs={'form': 'attendance-form'}))
+    attendance_class = type('WorkspaceAttendanceForm', (forms.Form,), fields)
+    action = request.POST.get('action') if request.method == 'POST' else None
+    attendance = attendance_class(request.POST if action == 'attendance' else None)
+    coin_enabled = not management or (management_group.status == 'active' and management_group.start_date <= today
+        and (not management_group.end_date or management_group.end_date >= today))
+    coins = {str(r['id']): r for r in coin_selectors.student_rows(request.user, group_id)} if coin_enabled else {}
+    today_coins = {str(r['wallet_id']): max(0, r['total']) for r in coin_selectors.entries_for(request.user).filter(
+        Q(actor=request.user, kind='earn') | Q(kind='reversal', reversal_of__actor=request.user),
+        group_id=group_id, created_at__date=today).values('wallet_id').annotate(total=Sum('amount'))}
+    award = AwardForm(request.POST if action == 'coin' else None)
+    award.fields['student_id'].choices = [(key, row['full_name']) for key, row in coins.items()]
+    status = 200
+    active_form = attendance if action == 'attendance' else award
+    if request.method == 'POST':
+        if action not in ('attendance', 'coin'):
+            status = 400
+            attendance.add_error(None, 'Amalni tanlang.')
+        elif active_form.is_valid():
+            data = active_form.cleaned_data.copy()
+            try:
+                if action == 'attendance':
+                    lesson_id, version = data.pop('lesson_id'), data.pop('expected_version')
+                    lessons.mark_attendance(actor=request.user, session_id=lesson_id,
+                        expected_version=version, reason=data.pop('reason', ''), marks=data)
+                else:
+                    data['category_id'] = data['category_id'].pk if data['category_id'] else None
+                    coin_services.award(actor=request.user, group_id=group_id, **data)
+            except (ValidationError, IntegrityError, Conflict) as exc:
+                status = _errors(active_form, exc)
+            else:
+                messages.success(request, 'Davomat saqlandi.' if action == 'attendance' else 'Coin berildi.')
+                url = reverse('academics:detail', args=['groups', group_id]) if management else reverse('academics:teaching-group', args=[group_id])
+                return redirect(url + ('?lesson=' + str(session['id']) if session else '') +
+                    ('#student-' + data['student_id'] if action == 'coin' else '#today'))
+        else:
+            status = 400
+    has_categories = award.fields['category_id'].queryset.exists()
+    rows = []
+    roster_ids = set()
+    current = {str(r['student_id']): r for r in group['students']}
+    # Snapshot roster remains visible even when enrollment was subsequently closed.
+    for row in roster:
+        key = str(row['student_id'])
+        roster_ids.add(key)
+        rows.append(dict(id=key, name=row['student__full_name'], contact=current.get(key),
+            attendance=attendance[key], coin=coins.get(key)))
+    for key, row in current.items():
+        if key not in roster_ids:
+            rows.append(dict(id=key, name=row['student__full_name'], contact=row, coin=coins.get(key)))
+    for row in rows:
+        row['today_coin'] = today_coins.get(row['id'], 0)
+        if row['coin']:
+            form = award if action == 'coin' and request.POST.get('student_id') == row['id'] else AwardForm(initial={'student_id': row['id']})
+            form.fields['student_id'].widget = forms.HiddenInput()
+            form.fields['student_id'].choices = [(key, value['full_name']) for key, value in coins.items()]
+            # Unique field IDs keep labels unambiguous across inline forms.
+            form.fields['category_id'].label = 'Sabab kategoriyasi'
+            if not has_categories:
+                form.fields['category_id'].widget = forms.HiddenInput()
+            form.auto_id = 'coin_' + row['id'] + '_%s'
+            row['award'] = form
+    return dict(group=group, groups=selectors.teacher_group_rows(request.user), today=today,
+        sessions=sessions, selected_session=session, attendance=attendance, rows=rows, status=status, management=management,
+        coin_errors=award.errors if action == 'coin' else None)

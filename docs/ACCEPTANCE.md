@@ -1,6 +1,6 @@
 # Qabul sinovlari
 
-Hozir faqat sinov rejasi; barchasi NOT RUN. Har bajarilganda commit, muhit, buyruq/amal va actual natija qayd etilsin. Faqat UI skrinshot authorization dalili emas.
+Bu umumiy qabul rejasi. P1ning bajarilgan dalili quyidagi qaydda; qolgan modullar NOT RUN. Har bajarilganda commit, muhit, buyruq/amal va actual natija qayd etilsin. Faqat UI skrinshot authorization dalili emas.
 
 | ID | Ssenariy | Kutilgan natija |
 | --- | --- | --- |
@@ -48,8 +48,50 @@ Hozir faqat sinov rejasi; barchasi NOT RUN. Har bajarilganda commit, muhit, buyr
 
 ## Sun’iy demo to‘plami
 
-1 superadmin, 1 admin, 2 teacher; 2 xona; 2 kurs; 3 guruh (bittasi archived); guruhlar kesishishi tekshiruvi; 12 sun’iy student; kecha/bugun/ertaga/cancelled session; partial/paid/overdue va credit invoice holatlari; stock0/stock1 sovg‘a. Login sirlarini hujjatga qo‘ymaslik.
+1 superadmin, 1 admin, 2 teacher; 2 xona; 2 kurs; 3 guruh (bittasi archived); guruhlar kesishishi tekshiruvi; 12 sun’iy student; kecha/bugun/ertaga/cancelled session; partial/paid va credit invoice holatlari; qat’iy due-date bo‘lmagani uchun overdue avtomatik yaratilmaydi; stock0/stock1 sovg‘a. Login sirlarini hujjatga qo‘ymaslik.
 
 ## Natija qaydi
 
-Hozir: dastur mavjud emas, biznes sinovlari bajarilmagan. P1dan boshlab har release evidence docs/STATUS.md da actual PASS/FAIL/NOT RUN bilan yoziladi.
+2026-11-14 P1: A01 va A04 PASS; A05ning bloklash/parallel bloklash qismi PASS (rol tushirish endpointi yo‘q). A02ning staff boshqaruv qismi PASS, moliya/export hali NOT RUN. A03 uchun faqat scope helper tekshirildi, real academics obyektlari NOT RUN. Qolgan modullar NOT RUN. Dalil: accounts/tests.py, scripts/verify_browser.py, docs/STATUS.md.
+
+## Yangi kelishuvlar uchun qo‘shimcha ssenariylar — NOT RUN
+
+| ID | Ssenariy | Kutilgan natija |
+| --- | --- | --- |
+| P01 | Ikki teacherning foizi turlicha; har biriga tegishli amaldagi payment | Har teacher o‘z kelishuv foizida hisoblanadi; invoice grossdan emas, kelishilgan receipt/allocation bazasidan |
+| P02 | Teacher o‘z/boshqa teacher salary/foiz sahifasi, payload va CSVga kiradi | Server rad; miqdor/foiz/metadatada moliya sizishi yo‘q |
+| P03 | Gross500000, net450000, cash200000, kelishuv30% (sun’iy) | Kelishilgan ulush bazasi200000; ulush60000, 150000 yoki135000 emas |
+| P04 | Kechikkan payment, credit allocation, refund va teacher almashishi | Tasdiqlangan period/ownership siyosati bo‘yicha; double accrual/payout yo‘q |
+| F10 | 600000/12×5 enrollment davri; admin hali tasdiqlamagan | Taklif250000; admin tasdig‘idan oldin final invoicega jim yozilmaydi |
+| F11 | Sababsiz absent; keyin excused; so‘ng admin sababli chegirma | Birinchi ikki status narxni avtomatik kamaytirmaydi; faqat admin tasdiqlagan chegirma ta’sir qiladi |
+| F12 | Qat’iy due-date yo‘q; 10-kungacha payment | Overdue yo‘q; avtomatik coin yo‘q; admin qo‘lda award qilsa bitta auditli ledger |
+
+## 2026-11-14 — P2 dalili
+
+A03ning haqiqiy group/student scope qismi PASS: o‘ziga tegishli obyekt ko‘rinadi, begona404, expired/future assignment va enrollment rad. A02 management CRUD va private tariff/contact projection qismi PASS; finance/report/export hali NOT RUN. Arxivdan keyin tarix saqlanishi PASS. S04ning enrollment tarixi qismi PASS; session/coin tarixi P3/P5da tekshiriladi.
+
+Qo‘shimcha P2 testlari: DB exclusion overlap, duplicate enrollment, parallel oxirgi o‘rin, capacity shrink, eski version409, audit rollback, teacher profile version, qidiruv/pagination va CSRF. Lokal suite36 va qo‘shimcha2 regression PASS; remote yakuniy suite natijasi STATUSda. Browser E2E kodi scripts/verify_academics_browser.py.
+
+## 2026-11-15 — P3 lokal dalili
+
+51 test PASS; academics/test_lessons.py da S01–S04, D01–D06 va D07 hisob helperi uchun regressiyalar bor. S01 parallel ikki admin va bo‘sh slotda tekshirildi. D03 UTC 18:59:59 →19:00:00 (Tashkent midnight) orqali tekshirildi. S03 weekly schedule revision eski bugungi attendance/rosterni saqlashi va collision butun generatorni rollback qilishi bilan PASS. D07 helper unmarkedni absentga aylantirmaydi va cancelledni chiqaradi; umumiy oylik report P6da. Mobil oqim scripts/verify_lessons_browser.py bilan PASS. Finance/coin/payroll/import/production shu dalilga kirmaydi.
+
+## 2026-11-15 — P4 lokal dalili
+
+Billing22 test PASS: F01–F07ning invoice/payment/allocation/refund/discount/snapshot/idempotency/parallel qismlari, F08/F10 muzlatish/join proratsiyasi, F09 limit, F11 absent/excused mustaqilligi, F12 nullable due va coin triggeri yo‘qligi. A02 barcha billing sahifalari va POSTlari403, maxfiy qiymatlar responsega chiqmasligi PASS. Signed preview token tampering va CSRF rad; audit xatosida pul+key rollback; DB UPDATE/DELETE himoyasi PASS. Makeup boshqa oyda ikki marta hisoblanmasligi va superseded jadval darslari denominatorga kirmasligi PASS. To‘langan invoice freeze bilan kamayganda avans qaytishi, so‘ng refundda qarz jim o‘zgarmasligi PASS.
+
+Brauzer: scripts/verify_billing_browser.py terms→450k invoice→200k+250k→50k refund→freeze/reprice→mobile→teacher403. Oylik report/as-of payroll reconciliation P6da; bu dalil ularni bajarilgan deb belgilamaydi.
+
+## 2026-11-15 — P5 lokal dalili
+
+C01–C09: dars bo‘lmagan yakshanba kechasi award, expired/future/foreign/blocked scope, duplicate/mismatch key, invalid amount/reason, parallel wallet va stock1, sarflangan award reversalining correction debt ko‘rinishi, cancel stock/coinni bir marta qaytarishi, monthly/group reyting va Tashkent oy chegarasi testlari PASS. Qo‘shimcha: archive category, snapshot price/name, catalog version409, audit rollback, DB ledger UPDATE/DELETE rad, teacher private projection/history/CSRF va management403. Lokal umumiy91 test; assignment midnight test ham PASS. Browser scripts/verify_coins_browser.py bilan teacher mobile award va admin shop zanjiri PASS.
+
+## 2026-11-16 — P6 lokal dalili
+
+P01–P04: individual30%/50%, receipt200kdan60k, ikki teacherga dars bo‘yicha30k+50k; avans allocationdan oldin ulush bermasligi, kechikkan receipt received oyiga, partial refund rounding drift yo‘qligi, payoutdan keyingi manfiy correction debt va keyingi tushum bilan yopilishi PASS. Makeup asl teacherda qolishi PASS. Freeze/reprice o‘zgargan lesson vaznlarini yangi correctionlarda tiklashi va eski PayrollLine saqlanishi PASS.
+
+R01: Tashkent oy chegarasida cash va as-of credit; R02: accrual cash emas/payout haqiqiy xarajat; R03: snapshotv1 saqlanib correctiondan keyin v2; R04: CSV formula injection va UI summary parity PASS. A02/P02 report/payroll/cash/agreements/snapshot/export GET/POST403, xizmat qatlamida teacher deny; CSRF/no-store PASS. Missing rate atomic rollback, DB history UPDATE/DELETE deny, parallel sync/payout duplicate yo‘qligi va coin-award bilan FK-deadlock regressiyasi PASS. Lokal full110 + yakuniy reporting19 PASS (jami111); remote final hali kutilmoqda.
+
+Edge scripts/verify_reporting_browser.py va .local DB reconciliationda200000→30000+50000, actual payout50000→payable0, original/revised report body/CSV mosligi tekshirildi. O01 staging restore va O02 real admin mashqi hali NOT RUN — P7.
+
+P6 remote yakun: CI43751463209 completed/success, yakuniy111 test PASS. Kod a10610c, PR#6. Lokal full110/reporting19 natijalaridan tashqari toza Linux/PostgreSQL suite dalili olindi.
