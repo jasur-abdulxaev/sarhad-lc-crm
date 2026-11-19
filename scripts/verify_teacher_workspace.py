@@ -15,8 +15,15 @@ with sync_playwright() as p:
     page.get_by_label('Login', exact=True).fill('preview-teacher')
     page.get_by_label('Parol', exact=True).fill(f['accounts']['preview-teacher']['password'])
     page.get_by_role('button', name='Kirish', exact=True).click()
-    url = base + f"/center/teaching/groups/{f['own']['group']}/"
-    assert page.goto(url).status == 200
+    path = f"/center/teaching/groups/{f['own']['group']}/"
+    foreign_path = f"/center/teaching/groups/{f['foreign']['group']}/"
+    url = base + path
+    sidebar = page.locator('.app-sidebar')
+    expect(sidebar.locator(f'a[href="{foreign_path}"]')).to_have_count(0)
+    shortcut = sidebar.locator(f'.nav-group-link[href="{path}"]')
+    shortcut.click()
+    expect(page).to_have_url(url)
+    expect(shortcut).to_have_attribute('aria-current', 'page')
     row = page.locator('#student-' + f['own']['students'][0])
     assert row.locator('.register-contact').is_visible()
     assert row.locator('.register-phone').is_visible()
@@ -68,20 +75,25 @@ with sync_playwright() as p:
     expect(page.get_by_text('Bu oyda dars rejalashtirilmagan. Coin berish jadvalga bog‘liq emas.', exact=True)).to_be_visible()
     page.goto(base + '/coins/history/')
     expect(page.get_by_role('heading', name='Coin tarixi', exact=True)).to_be_visible()
-    assert page.goto(base + f"/center/teaching/groups/{f['foreign']['group']}/").status == 404
+    page.set_viewport_size({'width': 390, 'height': 844})
+    page.get_by_label('Menyuni ochish').click()
+    page.locator(f'.mobile-drawer .nav-group-link[href="{path}"]').click()
+    expect(page).to_have_url(url)
+    assert page.goto(base + foreign_path).status == 404
     page.set_viewport_size({'width': 1100, 'height': 900})
     page.goto(base + '/center/teaching/groups/')
-    page.get_by_role('link', name='Jurnal sinovi · Seshanba / Payshanba / Shanba', exact=False).click()
+    page.get_by_role('main').get_by_role(
+        'link', name='Jurnal sinovi · Seshanba / Payshanba / Shanba', exact=False).click()
     print('Weekly preview:', page.url)
     page.get_by_role('link', name='Keyingi oy', exact=True).click()
     selected_month = page.url.split('?month=')[1]
+    weekly_path = page.url.removeprefix(base).split('?')[0]
     groups = page.get_by_role('navigation', name='Mening guruhlarim', exact=True)
-    other_group = groups.locator('a:not([aria-current])').first
     weekly_group = groups.locator('a[aria-current="page"]').inner_text()
-    other_group.click()
-    assert page.url.endswith('?month=' + selected_month)
+    sidebar.locator(f'.nav-group-link[href="{path}?month={selected_month}"]').click()
+    expect(page).to_have_url(url + '?month=' + selected_month)
     groups.get_by_role('link', name=weekly_group, exact=True).click()
-    assert page.url.endswith('?month=' + selected_month)
+    expect(page).to_have_url(base + weekly_path + '?month=' + selected_month)
     dates = page.locator('[data-register-date]').evaluate_all(
         '(nodes) => nodes.map(node => node.dataset.registerDate)')
     assert len(dates) >= 12 and dates == sorted(set(dates)), dates
@@ -97,4 +109,4 @@ with sync_playwright() as p:
     assert 'month=' not in page.url
     assert not errors, errors
     browser.close()
-print('PASS: direct absence/presence/reset with readback; inline coin; dates read-only; group switches retain month; 4 viewports; foreign404.')
+print('PASS: desktop/mobile group shortcuts, selected month, direct attendance choices, coin, date restrictions, 4 viewports, foreign404.')

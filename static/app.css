@@ -23,6 +23,8 @@ small{display:block;color:var(--muted);font-size:12px}
 .nav-link{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;color:#647084;text-decoration:none;font-size:13px;font-weight:500;margin:3px 0}
 .nav-link:hover{background:#f7f8fa;color:#222b3b}
 .nav-link.is-active{background:#fbeef0;color:var(--red);font-weight:650}
+.nav-groups{list-style:none;margin:0 0 6px 23px;padding:0 0 0 8px;border-left:1px solid var(--line)}
+.nav-group-link{min-height:38px;padding:7px 10px;font-size:12px;overflow-wrap:anywhere}
 .sidebar-footer{font-size:11px;color:var(--muted);padding:16px 14px;border-top:1px solid var(--line)}
 .sidebar-footer small{font-size:10px;padding-left:14px}
 .status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#32966a;margin-right:5px}
