@@ -50,6 +50,7 @@ with sync_playwright() as p:
         scroll = page.locator('.register-scroll')
         scroll.evaluate('(el) => el.scrollLeft = 0')
         page.screenshot(path=f'.local/teacher-register-{width}.png', full_page=True)
+        award.locator('[name=amount]').scroll_into_view_if_needed()
         scroll.evaluate('(el) => el.scrollLeft = el.scrollWidth')
         expect(award.locator('[name=amount]')).to_be_in_viewport()
     page.goto(url + '?month=2020-01')

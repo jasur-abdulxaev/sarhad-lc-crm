@@ -48,6 +48,7 @@ DATABASES = {'default': {
     'CONN_HEALTH_CHECKS': True,
 }}
 isolated_kind = os.environ.get('SARHAD_ISOLATED_DB_KIND')
+RUNTIME_ENVIRONMENT = isolated_kind or ('development' if DEBUG else 'production')
 if isolated_kind and (isolated_kind not in ('training', 'bench') or not re.fullmatch(
         r'[A-Za-z_][A-Za-z0-9_]*_' + isolated_kind + r'_[0-9a-f]{12}', DATABASES['default']['NAME'])):
     raise ImproperlyConfigured('Isolated validation database required; configured source database refused.')

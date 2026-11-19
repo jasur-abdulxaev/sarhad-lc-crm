@@ -1,12 +1,18 @@
+from django.conf import settings
 from django.urls import reverse
 
 from .policies import is_management
 
 
 def workspace(request):
+    environment_notice = {
+        'training': 'Sinov muhiti · Mashq uchun ajratilgan baza. Asosiy baza emas.',
+        'bench': 'Yuklama sinovi muhiti · Kundalik ish uchun foydalanmang.',
+        'development': 'Lokal ishlab chiqish muhiti · Ishga tushirish hali yakunlanmagan.',
+    }.get(settings.RUNTIME_ENVIRONMENT, '')
     user = request.user
     if not user.is_authenticated:
-        return {'workspace': None}
+        return {'workspace': None, 'environment_notice': environment_notice}
     sections = [('Ish maydoni', [
         ('Bosh sahifa', 'dashboard', None, 'home', ['/']),
         ('Darslar va davomat', 'academics:lessons', None, 'calendar', ['/center/lessons/', '/center/schedules/']),
@@ -38,5 +44,5 @@ def workspace(request):
                 current = label
         navigation.append({'heading': heading, 'items': links})
     name = user.get_full_name() or user.username
-    return {'workspace': {'navigation': navigation, 'current': current, 'name': name,
+    return {'environment_notice': environment_notice, 'workspace': {'navigation': navigation, 'current': current, 'name': name,
         'initial': name[:1].upper(), 'role': user.get_role_display()}}
