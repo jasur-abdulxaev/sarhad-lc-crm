@@ -356,3 +356,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit va PR — a894e760fbe13b92ec673d8c646bbc6dce6e5671 lokal, codex/teacher-workspace-ux. Yangi PR yo‘q.
 - Ochiq — Baholar, materiallar va imtihonlar uchun Sarhad talablari belgilanmagan. Modme admin, to‘lov va hisobot oqimlari kuzatilmadi. Sarhad O02, real import va production ochiq.
 - Keyingi qadam — Keyingi kuzatuv topilmalarini docs/MODME_IMPROVEMENTS.md hujjatida davom ettirish.
+
+
+## 2026-11-19 — To‘rtta Modme guruhi solishtirildi va Sarhad menyusiga guruh havolalari qo‘shildi
+
+- Sabab — O‘qituvchi kabinetidagi biriktirilgan guruhlar oqimini o‘rganib, foydali qulayliklarni Sarhad’da ketma-ket qo‘llash.
+- Natija va tekshiruv — Sarhad desktop va mobil menyusidan faol biriktirilgan guruh jurnali bir bosishda ochiladi. Joriy guruh ajratiladi va tanlangan oy saqlanadi. 140 PostgreSQL testi, Ruff, git diff va Edge desktop/mobil sinovi o‘tdi. Begona guruh havolasi chiqmaydi va jurnaliga 404 qaytadi. Lokal training yangilandi. [O‘zgarishlar ro‘yxati](MODME_IMPROVEMENTS.md).
+- Commit va PR — b6c6862b5d09b4c17e54308757d433a397e22d7f lokal, codex/teacher-workspace-ux. Yangi PR yo‘q.
+- Ochiq — Dars mavzulari, baholar, materiallar va imtihonlar uchun Sarhad talablari ochiq. Modme admin, to‘lov va hisobot oqimlari kuzatilmadi.
+- Keyingi qadam — Yangi topilmalar va tasdiqlangan talablarni docs/MODME_IMPROVEMENTS.md ro‘yxatida ketma-ket davom ettirish.

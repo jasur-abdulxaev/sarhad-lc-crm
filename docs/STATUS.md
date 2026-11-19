@@ -1,5 +1,13 @@
 # Joriy holat
 
+## 2026-11-19 — O‘qituvchi guruhlari asosiy menyuda
+
+Modme’dagi to‘rtta biriktirilgan guruh jurnali solishtirildi. [Yagona ro‘yxatdagi](MODME_IMPROVEMENTS.md) 6-band bajarildi. Sarhad’da faol biriktirilgan guruhlar desktop va mobil menyudan ochiladi. Joriy guruh ajratiladi, jurnalda tanlangan oy saqlanadi.
+
+140 PostgreSQL testi, Ruff, git diff va Edge desktop/mobil tekshiruvlari o‘tdi. Begona guruh menyuda chiqmaydi va uning jurnaliga so‘rov 404 qaytaradi. Lokal training yangilandi. Kod `b6c6862b5d09b4c17e54308757d433a397e22d7f` lokal, yangi PR yo‘q.
+
+Dars mavzulari, baholar, materiallar va imtihonlar uchun Sarhad talablari ochiq. Modme boshqaruv oqimlari tegishli ruxsatli kabinetda ko‘rilishi kerak.
+
 ## 2026-11-19 — Front G 3 kuzatuvi va bevosita davomat tanlovi
 
 Modme chap menyusidan Front G 3 ochildi. Jurnal, ro‘yxat va uch qo‘shimcha yorliq faqat ko‘rib chiqildi. [Yagona o‘zgarishlar ro‘yxati](MODME_IMPROVEMENTS.md) bo‘yicha 4–5-bandlar bajarildi. Sarhad’da bugungi katakda Keldi, Kelmadi va belgini olib tashlash amallari bor. Guruh almashtirilganda tanlangan oy saqlanadi.
