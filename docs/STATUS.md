@@ -1,5 +1,13 @@
 # Joriy holat
 
+## 2026-11-19 — Modme asosidagi o‘zgarishlar main tarmog‘ida
+
+[1–10-bandlar](MODME_IMPROVEMENTS.md) [PR #8](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/8) orqali GitHub `main`ga qo‘shildi. Merge commiti `b2e2057e41336522ea81bccf553950e26012aa55`. Lokal `main` yangilandi. Merge daraxti CI’dan o‘tgan PR daraxti bilan teng.
+
+[GitHub CI 44537612999](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/44537612999) o‘tdi. Asosiy lokal bazadan zaxira olindi, yangi bazaga tiklandi va migratsiya sinovidan o‘tdi. So‘ng asosiy lokal bazaga 0006 migratsiyasi qo‘llandi. Migratsiya tekshiruvi va ledger yaxlitligi o‘tdi. Lokal `127.0.0.1:8000` da demo teacher kirishi, jurnal va to‘rtta o‘quv bo‘limi 390/1440 px da ochildi. Teacher uchun moliya va hisobot so‘rovlari 403 qaytardi.
+
+O02, real import va production ochiq. Modme boshqaruv kabineti kuzatilmagan.
+
 ## 2026-11-19 — Dars mavzulari, baholar, materiallar va imtihonlar
 
 [Modme kuzatuvi ro‘yxatidagi](MODME_IMPROVEMENTS.md) 7–10-bandlar bajarildi. O‘qituvchi o‘z faol guruhidagi darslarga mavzu qo‘yadi, dars ro‘yxati bo‘yicha baho va imtihon natijalarini alohida yuritadi, onlayn dars yoki material havolasini qo‘shadi, tahrirlaydi va arxivlaydi. Baholash 0–100 ball, bir darsga bitta imtihon.

@@ -374,3 +374,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit va PR — 158c0616c2056d2307704fdbc0f155ce21301114 lokal, codex/teacher-workspace-ux. Yangi PR yo‘q.
 - Ochiq — Modme boshqaruv kabineti kuzatilmadi. Sarhad O02, real import va production ochiq.
 - Keyingi qadam — Training guruhida mavzu, baho, havola va imtihon oqimlarini amaliy ko‘rib chiqish.
+
+
+## 2026-11-19 — Modme asosidagi 1–10-bandlar GitHub main va asosiy lokal bazaga qo‘llandi
+
+- Sabab — Foydalanuvchi tayyor o‘zgarishlarni Sarhad LC’ning asosiy loyihasiga qo‘shishni so‘radi.
+- Natija va tekshiruv — PR CI 44537612999 o‘tdi. Lokal main GitHub merge bilan teng. Asosiy lokal baza zaxirasi yangi bazaga tiklanib, 0006 migratsiyasi va yaxlitlik tekshiruvi o‘tdi. So‘ng asosiy lokal bazaga 0006 qo‘llandi, migrate check va yaxlitlik o‘tdi. Localhost 8000 da Edge teacher kirishi, jurnal va to‘rtta o‘quv bo‘limi 390/1440 px da ishladi. Teacher moliya/hisobot uchun 403 oldi. [O‘zgarishlar ro‘yxati](MODME_IMPROVEMENTS.md).
+- Commit va PR — b2e2057e41336522ea81bccf553950e26012aa55, https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/8, merged.
+- Ochiq — Modme boshqaruv kabineti kuzatilmagan. Production, real import va O02 ochiq.
+- Keyingi qadam — Asosiy lokal muhitda yangilangan jurnalni qabul qilish va O02 admin mashqini davom ettirish.
