@@ -323,3 +323,18 @@ To‘siq: Productionga tayyor emas: runtime superuser, training/source DEBUG, of
 
 Keyingi: Production uchun cheklangan runtime rol/config, hosting/backup qarorlari, real jadval/o‘quvchilar va kontaktlarni tayyorlash; O02 acceptance. Training bazasini production deb ishlatmaslik.
 
+
+## 2026-11-19 — Suriladigan oylik teacher jurnali
+
+Teacher jurnali ixchamlashtirildi. Oy darslari ustunlari ikki tomonga suriladi, keng ekranda ism va coin qismi joyida qoladi. Eski roster tarixi saqlanadi.
+
+Foydalanuvchi oylik sanalar real jadvalga mos chiqishini va Modme misolidagi surish qulayligini Sarhad UI uchun so‘radi.
+
+139 PostgreSQL testi PASS. Edge 320/390/768/1440 va 1100 px oqimlari, ikki tomonga surish, sana ustunlari faqat seshanba/payshanba/shanba, kelasi oy read-only, sababsiz coin PASS. Training ledger 39 jadval PASS. Demo darslari oylar bo‘yicha 5, 14 va 8, amaldagi jadval servisi orqali.
+
+Real import va production hali ochiq. Eski demo qisqa jadval bilan saqlandi. Yangi haftalik namuna faqat trainingga qo‘shildi.
+
+preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko‘rib chiqish. Shu bo‘limdagi fikrlar yopilgach keyingi modulga o‘tish.
+
+061d8ae86fbe08362caca522940b909974fac1b4 lokal. Yangi PR yo‘q.
+

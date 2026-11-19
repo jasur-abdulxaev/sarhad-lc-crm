@@ -34,3 +34,19 @@ Teacher guruh ekranida o‘z guruhlari orasida almashish, bugungi dars tanlash, 
 Teacher: Mening guruhlarim → guruh → Bugungi dars. Har o‘quvchi yonida yo‘qlama tanlanadi; Davomatni saqlash alohida. + Coin berish ochilib miqdor/sabab kiritiladi. Coin hamyonda va tarixda tekshiriladi; dars bo‘lmasa ham ishlaydi. Ota-ona kontakti ochib ko‘riladi. Boshqa sana uchun darslar tarixi faqat ko‘rish imkonini beradi.
 
 O02 user guided mashq davomida; yordamsiz acceptance pending, P7 yopilmadi. Rasm reference sifatida olindi; tashqi dizayn, salary/price va boshqa funksiyalar ko‘chirilmagan.
+
+## 2026-11-19 — Suriladigan oylik teacher jurnali
+
+Teacher jurnali ixchamlashtirildi. Oy darslari ustunlari ikki tomonga suriladi, keng ekranda ism va coin qismi joyida qoladi. Eski roster tarixi saqlanadi.
+
+Foydalanuvchi oylik sanalar real jadvalga mos chiqishini va Modme misolidagi surish qulayligini Sarhad UI uchun so‘radi.
+
+139 PostgreSQL testi PASS. Edge 320/390/768/1440 va 1100 px oqimlari, ikki tomonga surish, sana ustunlari faqat seshanba/payshanba/shanba, kelasi oy read-only, sababsiz coin PASS. Training ledger 39 jadval PASS. Demo darslari oylar bo‘yicha 5, 14 va 8, amaldagi jadval servisi orqali.
+
+Real import va production hali ochiq. Eski demo qisqa jadval bilan saqlandi. Yangi haftalik namuna faqat trainingga qo‘shildi.
+
+preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko‘rib chiqish. Shu bo‘limdagi fikrlar yopilgach keyingi modulga o‘tish.
+
+061d8ae86fbe08362caca522940b909974fac1b4 lokal. Yangi PR yo‘q.
+
+Sinov guruhini tayyorlash uchun faqat training konteynerida `python manage.py shell -c "exec(open('scripts/seed_register_preview.py', encoding='utf-8').read())"` buyrug‘ini ishlating. So‘ng `scripts/verify_teacher_workspace.py` ikki tomonga surishni ham tekshiradi.
