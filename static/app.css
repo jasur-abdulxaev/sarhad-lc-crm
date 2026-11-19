@@ -289,6 +289,10 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 }
 [data-register-today-jump][hidden] {display:none}
 .journal-links {display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.learning-layout {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start;gap:18px;margin-top:18px}
+.learning-layout .card {min-width:0}
+.learning-layout .period small {overflow-wrap:anywhere}
+.register-topic {display:block;max-width:128px;margin:5px auto 0;white-space:normal;overflow-wrap:anywhere;font-size:11px}
 #today, #monthly-ranking {scroll-margin-top:90px}
 .register-coin-content,.register-coin-head {grid-template-columns:68px 58px 132px;gap:6px}
 .register-award {width:132px}

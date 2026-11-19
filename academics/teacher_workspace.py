@@ -142,7 +142,7 @@ def workspace(request, group_id, management_group=None):
     end = month.replace(day=calendar.monthrange(month.year, month.month)[1])
     month_lessons = list(lessons.visible_sessions(request.user).filter(group_id=group_id,
         local_date__range=(month, end)).order_by('local_date', 'starts_at', 'pk').values(
-            'id', 'local_date', 'starts_at', 'room__name', 'version', 'status')) if not management else []
+            'id', 'local_date', 'starts_at', 'room__name', 'version', 'status', 'topic')) if not management else []
     marks = {}
     known_students = {row['id'] for row in rows}
     for entry in SessionRoster.objects.filter(session_id__in=[lesson['id'] for lesson in month_lessons]).values(

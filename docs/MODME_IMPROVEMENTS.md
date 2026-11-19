@@ -10,6 +10,10 @@
 | 4 | Front G 3 jurnalidagi alohida davomat amallaridan kelib chiqib, Sarhad’da bugungi katakka bevosita **Keldi** va **Kelmadi** tanlovlarini qo‘shish. | Har bir holat bir bosishda saqlanadi. Belgini olib tashlash va joriy holatni o‘qish mumkin. Oldingi va kelgusi sanalar o‘qish uchun qoladi. | Bajarildi |
 | 5 | Sarhad’da guruhlar tugmalari orqali o‘tayotganda ochiq jurnal oyini olib o‘tish. | Tanlangan oy boshqa biriktirilgan guruhda ham ochiladi. Joriy oy tugmasi joriy oyga qaytaradi. | Bajarildi |
 | 6 | Modme’dagi kabi biriktirilgan guruhlarni Sarhad asosiy menyusidan bevosita ochish. | Desktop yon menyusi va mobil menyuda faqat faol biriktirilgan guruhlar ko‘rinadi. Havola jurnalni ochadi, ochiq guruh ajratiladi va jurnaldan o‘tilganda tanlangan oy saqlanadi. | Bajarildi |
+| 7 | Darsga mavzu yozish va uni oylik jurnalning sana ustunida ko‘rsatish. | O‘qituvchi o‘z guruhidagi bekor qilinmagan dars mavzusini saqlaydi va qayta ochadi. | Bajarildi |
+| 8 | Dars baholarini alohida bo‘limda yuritish. | Dars ro‘yxatidagi o‘quvchilar uchun 0–100 ball saqlanadi. Bo‘sh qiymat belgilanmagan holatni ifodalaydi. | Bajarildi |
+| 9 | Guruhga onlayn dars va o‘quv materiallari havolasini biriktirish. | O‘qituvchi o‘z guruhida havola qo‘shadi, ochadi, tahrirlaydi va arxivlaydi. | Bajarildi |
+| 10 | Darsga imtihon biriktirish va natijalarini yuritish. | Bir darsda bitta imtihon bo‘ladi. Natijalar dars ro‘yxati bo‘yicha saqlanadi va oddiy dars bahosidan alohida ko‘rinadi. | Bajarildi |
 
 Sarhad LC’da sanalar bo‘yicha jurnal, ikki tomonga surish, bugungi va jami coin, jurnaldan coin berish hamda guruh reytingi avvaldan mavjud. Yuqoridagi bandlar shu imkoniyatlarga kirishni qisqartiradi.
 
@@ -32,3 +36,9 @@ Sarhad tekshiruvi: 140 PostgreSQL testi o‘tdi. Edge’da **Kelmadi → Keldi �
 G2, front-5 va front G 6 jurnallari ham ochildi. Noyabr uchun tegishlicha 13, 12 va 12 dars ustuni ko‘rindi. Uchalasida coin ustuni va dars mavzusi boshqaruvi bor. Guruh sahifalari o‘rtasida chap menyudan bevosita yurish mumkin. Dars mavzusi qayerda saqlanishi va Sarhad’da kim uni tahrirlashi bo‘yicha talab ochiq.
 
 Sarhad tekshiruvi: 140 PostgreSQL testi va Ruff o‘tdi. Edge’da desktop va mobil menyudan jurnal ochilishi, joriy guruh ajratilishi, oy saqlanishi, begona guruh havolasi chiqmasligi va uning manziliga 404 qaytishi tekshirildi.
+
+## 2026-11-19 — dars mazmuni va baholash
+
+Sarhad’da 7–10-bandlar guruh sahifasidagi alohida bo‘limlardan ochiladi. O‘qituvchi faqat o‘z faol guruhida, mavzu va baholash uchun o‘z darslari doirasida ishlaydi. Oddiy baho va imtihon natijasi dars kuni yoki undan keyin kiritiladi. Kelgusi imtihonga nom berish mumkin. Havolalar HTTP/HTTPS bo‘lishi kerak, arxivlangan havola tahrir uchun saqlanadi. Sarhad’da bu bosqichda video va fayllar havola orqali biriktiriladi.
+
+143 PostgreSQL testi, Ruff va migratsiya tekshiruvi o‘tdi. Alohida training bazasida 0006 migratsiyasi qo‘llandi. Edge’da mavzu jurnalda ko‘rindi, oddiy baho va imtihon natijasi alohida saqlandi, havola arxivlandi va begona guruh 404 qaytardi. 320, 390, 768 va 1440 px kengliklarda sahifalar tekshirildi.
