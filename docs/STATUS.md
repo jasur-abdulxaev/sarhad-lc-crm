@@ -1,5 +1,11 @@
 # Joriy holat
 
+## 2026-11-19 — O02 qo‘llanmasi va coin ekrani
+
+Coin ekrani hozirgi formaga moslandi. [O02 qo‘llanmasi](ADMIN_PRACTICE.md) darsdan oldin coin berish va oylik jurnalda bugungi davomatni belgilash qadamlarini ko‘rsatadi.
+
+Lokal commit `975912e`, branch `codex/teacher-workspace-ux`. Training kirish sahifasi HTTP 200. Birinchi test yurishi umumiy `test_sarhad` bazasiga parallel kirish bilan to‘qnashdi. Unikal test bazasida takroriy yurish 138/138 PASS. O02 mustaqil mashqi va tashqi staging ochiq.
+
 ## 2026-11-18 — sababsiz coin berish
 
 Coin berishda sabab maydoni va majburiyligi olib tashlandi; teacher faqat miqdor bilan award qiladi.

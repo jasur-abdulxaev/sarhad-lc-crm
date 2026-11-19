@@ -300,3 +300,11 @@ Tekshiruv: 138 PostgreSQL testi 20.667s PASS; yakuniy 27 coin/workspace testi 3.
 
 To‘siq: O02/P7 pending, production yo‘q. Keyingi: teacher sahifasini refresh qilib miqdor bilan coin beradi.
 
+## 2026-11-19 — ishlar ko‘rigi
+
+- Natija. Coin sahifasidagi yo‘riqnoma va mustaqil admin mashqi amaldagi formaga va oylik jurnalga moslandi.
+- Sabab. Eski matn sabab kiritish va jurnal qo‘llamaydigan «Kechikdi» amalini ko‘rsatgan.
+- Commit. `975912e910ce791175a23230f8e57d9a1c8633bf`, lokal `codex/teacher-workspace-ux`.
+- Tekshiruv. Training login HTTP 200, diff check PASS. Umumiy test bazasi to‘qnashuvidan keyin unikal PostgreSQL bazasida 138 test PASS.
+- Ochiq. O02 real foydalanuvchi mashqi va tashqi staging. Keyingi qadam — ADMIN_PRACTICE.md bo‘yicha sun’iy training mashqi.
+
