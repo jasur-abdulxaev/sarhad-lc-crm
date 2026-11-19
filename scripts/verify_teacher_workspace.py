@@ -1,5 +1,6 @@
 """Synthetic monthly teacher register: cell saves, inline coins and date locks."""
 import json
+from datetime import date
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 f = json.loads(Path('.local/teacher-preview.json').read_text(encoding='utf-8'))
@@ -60,6 +61,22 @@ with sync_playwright() as p:
     page.goto(base + '/coins/history/')
     expect(page.get_by_role('heading', name='Coin tarixi', exact=True)).to_be_visible()
     assert page.goto(base + f"/center/teaching/groups/{f['foreign']['group']}/").status == 404
+    page.set_viewport_size({'width': 1100, 'height': 900})
+    page.goto(base + '/center/teaching/groups/')
+    page.get_by_role('link', name='Jurnal sinovi · Seshanba / Payshanba / Shanba', exact=False).click()
+    print('Weekly preview:', page.url)
+    page.get_by_role('link', name='Keyingi oy', exact=True).click()
+    dates = page.locator('[data-register-date]').evaluate_all(
+        '(nodes) => nodes.map(node => node.dataset.registerDate)')
+    assert len(dates) >= 12 and dates == sorted(set(dates)), dates
+    assert {date.fromisoformat(day).weekday() for day in dates} == {1, 3, 5}
+    assert page.locator('.register-mark').count() == 0
+    scroll = page.locator('.register-scroll')
+    page.get_by_role('button', name='Sanalarni o‘ngga surish').click()
+    assert scroll.evaluate('(el) => el.scrollLeft') > 0
+    page.get_by_role('button', name='Sanalarni chapga surish').click()
+    assert scroll.evaluate('(el) => el.scrollLeft') < 2
+    expect(scroll.locator('tbody .register-award button').first).to_be_in_viewport()
     assert not errors, errors
     browser.close()
 print('PASS: monthly date register; cell autosave/readback; plain contacts; inline coin3/today/total; past month no lesson/coin available;4 viewports/no page overflow; foreign404.')

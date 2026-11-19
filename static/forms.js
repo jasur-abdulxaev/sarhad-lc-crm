@@ -179,3 +179,24 @@ document.querySelector('[data-register-search]')?.addEventListener('input', even
   const query = event.target.value.trim().toLocaleLowerCase();
   document.querySelectorAll('.register-row').forEach(row => { row.hidden = !row.querySelector('.register-name').textContent.toLocaleLowerCase().includes(query); });
 });
+const registerScroll = document.querySelector('.register-scroll');
+const registerArrows = document.querySelector('[data-register-arrows]');
+if (registerScroll && registerArrows) {
+  const [left, right] = registerArrows.querySelectorAll('button');
+  const updateArrows = () => {
+    const end = registerScroll.scrollWidth - registerScroll.clientWidth;
+    registerArrows.hidden = end < 2;
+    left.disabled = registerScroll.scrollLeft < 2;
+    right.disabled = registerScroll.scrollLeft >= end - 2;
+  };
+  registerArrows.addEventListener('click', event => {
+    const button = event.target.closest('[data-register-step]');
+    if (!button) return;
+    const column = registerScroll.querySelector('.register-date');
+    const step = (column?.offsetWidth || 80) * 3;
+    registerScroll.scrollBy({left: Number(button.dataset.registerStep) * step, behavior: 'auto'});
+  });
+  registerScroll.addEventListener('scroll', updateArrows, {passive: true});
+  new ResizeObserver(updateArrows).observe(registerScroll);
+  updateArrows();
+}

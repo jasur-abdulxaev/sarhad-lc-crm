@@ -1,6 +1,6 @@
 """Shared daily group workspace; all writes reuse locked attendance/coin services."""
-from datetime import date
 import calendar
+from datetime import date
 
 from django import forms
 from django.contrib import messages
@@ -23,6 +23,13 @@ def workspace(request, group_id, management_group=None):
     if management and not is_management(request.user):
         raise PermissionDenied
     today = lessons.tashkent_today()
+    month = today.replace(day=1)
+    if request.GET.get('month'):
+        try:
+            month = date.fromisoformat(request.GET['month'] + '-01')
+        except ValueError:
+            pass
+    month_query = f'?month={month:%Y-%m}' if 'month' in request.GET else ''
     if management:
         group = dict(id=management_group.pk, name=management_group.name,
             course__name=management_group.course.name)
@@ -50,7 +57,7 @@ def workspace(request, group_id, management_group=None):
             except (ValidationError, IntegrityError, Conflict) as exc:
                 cell_status = _errors(cell, exc)
             else:
-                return redirect(reverse('academics:teaching-group', args=[group_id]))
+                return redirect(reverse('academics:teaching-group', args=[group_id]) + month_query)
         from django.http import JsonResponse
         return JsonResponse({'error': 'Davomat saqlanmadi. Sahifani yangilang va qayta urinib ko‘ring.',
                              'details': cell.errors}, status=cell_status)
@@ -101,7 +108,8 @@ def workspace(request, group_id, management_group=None):
             else:
                 messages.success(request, 'Davomat saqlandi.' if action == 'attendance' else 'Coin berildi.')
                 url = reverse('academics:detail', args=['groups', group_id]) if management else reverse('academics:teaching-group', args=[group_id])
-                return redirect(url + ('?lesson=' + str(session['id']) if session else '') +
+                query = ('?lesson=' + str(session['id']) if session else '') if management else month_query
+                return redirect(url + query +
                     ('#student-' + data['student_id'] if action == 'coin' else '#today'))
         else:
             status = 400
@@ -131,18 +139,22 @@ def workspace(request, group_id, management_group=None):
             form.fields['amount'].widget.attrs.update(placeholder='0', inputmode='numeric')
             form.auto_id = 'coin_' + row['id'] + '_%s'
             row['award'] = form
-    month_value = request.GET.get('month', '')
-    try:
-        month = date.fromisoformat(month_value + '-01') if month_value else today.replace(day=1)
-    except ValueError:
-        month = today.replace(day=1)
     end = month.replace(day=calendar.monthrange(month.year, month.month)[1])
     month_lessons = list(lessons.visible_sessions(request.user).filter(group_id=group_id,
         local_date__range=(month, end)).order_by('local_date', 'starts_at', 'pk').values(
             'id', 'local_date', 'starts_at', 'room__name', 'version', 'status')) if not management else []
-    marks = {(str(item['student_id']), item['session_id']): item['mark'] for item in
-        SessionRoster.objects.filter(session_id__in=[item['id'] for item in month_lessons]).values(
-            'student_id', 'session_id', 'mark')}
+    marks = {}
+    known_students = {row['id'] for row in rows}
+    for entry in SessionRoster.objects.filter(session_id__in=[lesson['id'] for lesson in month_lessons]).values(
+            'student_id', 'student__full_name', 'session_id', 'mark'):
+        student_id = str(entry['student_id'])
+        marks[student_id, entry['session_id']] = entry['mark']
+        if student_id not in known_students:
+            # Keep historical attendance without exposing a former student's contact or wallet.
+            rows.append(dict(id=student_id, name=entry['student__full_name'], today_coin=0))
+            known_students.add(student_id)
+    if not management:
+        rows.sort(key=lambda row: (row['name'].casefold(), row['id']))
     for row in rows:
         row['cells'] = []
         for lesson in month_lessons:
@@ -151,8 +163,8 @@ def workspace(request, group_id, management_group=None):
                 label=SessionRoster.Mark(mark).label if mark else '—',
                 editable=bool(mark and lesson['local_date'] == today and lesson['status'] != 'cancelled')))
     month_index = month.year * 12 + month.month - 1
-    previous = date((month_index - 1) // 12, (month_index - 1) % 12 + 1, 1) if month.year > 1 else month
-    following = date((month_index + 1) // 12, (month_index + 1) % 12 + 1, 1) if month.year < 9999 else month
+    previous = date((month_index - 1) // 12, (month_index - 1) % 12 + 1, 1) if month_index > 12 else month
+    following = date((month_index + 1) // 12, (month_index + 1) % 12 + 1, 1) if month_index < 119999 else month
     return dict(group=group, groups=selectors.teacher_group_rows(request.user), today=today,
         month=month, previous_month=previous, next_month=following, month_lessons=month_lessons,
         sessions=sessions, selected_session=session, attendance=attendance, rows=rows, status=status, management=management,
