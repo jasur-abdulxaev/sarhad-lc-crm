@@ -1,5 +1,13 @@
 # Joriy holat
 
+## 2026-11-19 — Front G 3 kuzatuvi va bevosita davomat tanlovi
+
+Modme chap menyusidan Front G 3 ochildi. Jurnal, ro‘yxat va uch qo‘shimcha yorliq faqat ko‘rib chiqildi. [Yagona o‘zgarishlar ro‘yxati](MODME_IMPROVEMENTS.md) bo‘yicha 4–5-bandlar bajarildi. Sarhad’da bugungi katakda Keldi, Kelmadi va belgini olib tashlash amallari bor. Guruh almashtirilganda tanlangan oy saqlanadi.
+
+140 PostgreSQL testi, Ruff, JS sintaksisi va Edge 320/390/768/1440 px tekshiruvlari PASS. Lokal training yangilandi. Commit `a894e760fbe13b92ec673d8c646bbc6dce6e5671`, branch `codex/teacher-workspace-ux`. Yangi PR yo‘q.
+
+Baholar, onlayn materiallar va imtihonlar bo‘yicha Sarhad talablari ochiq. Modme boshqaruv oqimlari uchun tegishli ruxsatli kabinet kerak. Sarhad O02, real import va production ishlari davomida qoladi.
+
 ## 2026-11-19 — Modme kuzatuvi va jurnal navigatsiyasi
 
 [Yagona o‘zgarishlar ro‘yxati](MODME_IMPROVEMENTS.md) yaratildi. Uch band ketma-ket bajarildi. O‘qituvchi bosh sahifadan jurnalni ochadi, bugungi dars ustuniga sakraydi va jurnaldan o‘z guruhining oylik coin reytingiga o‘tadi.

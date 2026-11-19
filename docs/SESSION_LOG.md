@@ -347,3 +347,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit va PR — 0d341dd04a0ccfe251eb33378914b9e23fb9bad9 lokal, codex/teacher-workspace-ux. Yangi PR yo‘q.
 - Ochiq — Modme admin, o‘quvchilarni boshqarish, to‘lov va hisobot oqimlari kuzatilmadi. Sarhad LC O02, real import va production ochiq.
 - Keyingi qadam — Vakolatli kabinetda boshqaruv oqimlarini faqat ko‘rib chiqish va topilmalarni docs/MODME_IMPROVEMENTS.md dagi ro‘yxatga qo‘shish.
+
+
+## 2026-11-19 — Front G 3 kuzatuvi, bevosita davomat tanlovi va guruh oyi
+
+- Sabab — Foydalanuvchi Modme chap menyusidagi Front G 3 guruhini batafsil o‘rganib, Sarhad yaxshilanishlarini bitta hujjatda ketma-ket yuritishni so‘radi.
+- Natija va tekshiruv — Modme jurnali, baholar, materiallar va imtihonlar faqat ko‘rib chiqildi. Sarhad’da Keldi, Kelmadi va belgini olib tashlash amallari, guruhlar orasida oy saqlanishi qo‘shildi. 140 PostgreSQL testi, Ruff, JS sintaksisi va Edge 320/390/768/1440 px sinovlari o‘tdi. Lokal training yangilandi. [O‘zgarishlar ro‘yxati](MODME_IMPROVEMENTS.md).
+- Commit va PR — a894e760fbe13b92ec673d8c646bbc6dce6e5671 lokal, codex/teacher-workspace-ux. Yangi PR yo‘q.
+- Ochiq — Baholar, materiallar va imtihonlar uchun Sarhad talablari belgilanmagan. Modme admin, to‘lov va hisobot oqimlari kuzatilmadi. Sarhad O02, real import va production ochiq.
+- Keyingi qadam — Keyingi kuzatuv topilmalarini docs/MODME_IMPROVEMENTS.md hujjatida davom ettirish.
