@@ -257,3 +257,120 @@ Sabab: user main ga merge qilishni aniq so‘radi.
 Foydalanuvchining aniq so‘rovi bilan barcha accumulated P1–P7 kodlari PR#7 orqali main ga merge qilindi. Merge9c17641be9daabfb12b986e119bbd074b0c99a8f, sourcec99d5db4dac0f74d53bfc041eddd9b82c9c5d9c4. Oddiy merge commit ishlatildi:41 source commit/author tarixi saqlandi. PR#1 GitHub tomonidan merged deb yopildi; PR#2–6 superseded sifatida yopildi, har birining head ancestry main ichida tekshirildi. Lokal branch endi main. Branchlar o‘chirilmagan.
 
 Source head CI44290273462 completed/success; avvalgi136 test va management/teacher/group responsive E2E PASS. Merge natijasi API merged=true va origin/main SHA bilan tekshirildi. Main merge CI44295221281 push completed/success; checkpointcc4ccb50ed8192a4ab4a3b7c66cfa955d16a896c CI44295382307 push completed/success. Merge production deploy yoki O02/P7 completion emas. Blocker: O02 yordamsiz acceptance pending, P7 yopilmadi. Keyingi: main da takomillashtirishni davom ettirish.
+
+## 2026-11-18 — teacher kundalik qulayligi
+
+O‘qituvchi guruhlari kartasida bugungi dars, xona va o‘quvchilar soni; kundalik ekranda katta davomat tugmalari, Barchasi keldi, qidiruv, belgilanganlar soni va coin 1/5/10 tez tanlovi qo‘shildi.
+
+Sabab: foydalanuvchi reference qulayligi asosida mustaqil Sarhad dizaynini so‘radi. No-JS select/POST, sabab, idempotency va server authorization saqlandi; moliya projectionga qo‘shilmadi.
+
+Commit: ce2687de26f63cbad17293feb1c4f22e56f25826; codex/teacher-workspace-ux, lokal commit, yangi PR yo‘q.
+
+Tekshiruv: 136 PostgreSQL testi 21.403s PASS; ruff va diff check PASS. Teacher workspace va teacher6 sahifa Edge E2E PASS: 320/390/768/1440, coin saqlashda yo‘qlama tanlovi saqlanadi, bugun save, kecha/ertaga read-only, finance403/begona404. Mobil screenshot ko‘rib chiqildi. Faqat sun’iy training.
+
+To‘siq: O02/P7 hali pending; production/real import yo‘q. Windows psycopg DLL policy sabab backend testlari Dockerda bajarildi. Remote push/PR/CI bu sessiyada bajarilmadi.
+
+Keyingi: Training http://127.0.0.1:8001/ da teacher guruhlaridan yangilangan oqimni ko‘rish va feedback; O02 mustaqil admin mashqi.
+
+
+## 2026-11-18 — teacher oylik davomat jurnali
+
+Teacher guruhi oy sanalari ustunli jurnalga o‘tkazildi: ism ostida doimiy ota-ona kontakti, yashil/qizil davomat tugmalari va bitta satrda bugungi/jami coin hamda miqdor-sabab bilan inline award.
+
+Sabab: user reference rasmini aniqlashtirib, sana ustunlari, ochiq raqam va coins bir satrda bo‘lishini so‘radi. Dizayn Sarhad brendi bilan mustaqil. Teacher faqat Toshkent bugungi dars rosteri katagini saqlaydi; server ChoiceField + mavjud authorization/transaction/version/audit servisi ishlaydi. Boshqa sanalar o‘qish uchun. Coin idempotency, scope va sabab saqlandi.
+
+Commit: 9737729abf74552cd1026e7d0e79fd1fe7263530; codex/teacher-workspace-ux, lokal commit; yangi PR yo‘q.
+
+Tekshiruv: 138 PostgreSQL testi 20.474s PASS; ruff/diff check PASS. Edge register E2E: cell autosave/readback, bugungi/jami coin +3, kontakt ochiq, eski oy read-only va coin mavjud, foreign404, 320/390/768/1440 ichki scroll va sahifada overflow yo‘q. Teacher6 sahifa va admin/superadmin regression PASS. Desktop/mobile screenshot ko‘rib chiqildi. Faqat sun’iy training.
+
+To‘siq: O02/P7 pending; production/real import yo‘q. Faqat training yangilandi; stage o‘zgarmadi. Remote push/PR/CI bajarilmadi.
+
+Keyingi: User teacher guruh ekranini refresh qilib oylik jurnal/davomat/coin oqimiga feedback beradi; O02 mustaqil admin mashqi hali qolgan.
+
+
+## 2026-11-18 — sababsiz coin berish
+
+Coin berishda sabab maydoni va majburiyligi olib tashlandi; teacher faqat miqdor bilan award qiladi.
+
+Sabab: user aniq tuzatishi. Award formda sabab yo‘q; service bo‘sh sababni qabul qiladi, muallif/vaqt/miqdor/audit/idempotency saqlanadi. Reversal va moliyaviy tuzatish sabablari o‘z talablarida qoladi.
+
+Commit: e1b4144d12354b0bc2fdf25218b43e4a6f0ab992 (lokal), codex/teacher-workspace-ux; yangi PR/push yo‘q.
+
+Tekshiruv: 138 PostgreSQL testi 20.667s PASS; yakuniy 27 coin/workspace testi 3.158s PASS; register va teacher6 Edge E2E PASS, sababsiz award va idempotent replay tekshirildi; lint/diff PASS.
+
+To‘siq: O02/P7 pending, production yo‘q. Keyingi: teacher sahifasini refresh qilib miqdor bilan coin beradi.
+
+## 2026-11-19 — ishlar ko‘rigi
+
+- Natija. Coin sahifasidagi yo‘riqnoma va mustaqil admin mashqi amaldagi formaga va oylik jurnalga moslandi.
+- Sabab. Eski matn sabab kiritish va jurnal qo‘llamaydigan «Kechikdi» amalini ko‘rsatgan.
+- Commit. `975912e910ce791175a23230f8e57d9a1c8633bf`, lokal `codex/teacher-workspace-ux`.
+- Tekshiruv. Training login HTTP 200, diff check PASS. Umumiy test bazasi to‘qnashuvidan keyin unikal PostgreSQL bazasida 138 test PASS.
+- Ochiq. O02 real foydalanuvchi mashqi va tashqi staging. Keyingi qadam — ADMIN_PRACTICE.md bo‘yicha sun’iy training mashqi.
+
+
+## 2026-11-19 — baza va sanalar auditi
+
+Uch lokal bazada sana/schema/ledger read-only auditi PASS; jurnal sanalari DB bilan aynan mos; source backup39 jadval bilan yangi bazaga tiklandi. Production blockers aniqlandi va sinov muhiti banneri qo‘shildi.
+
+Sabab: user real foydalanish uchun baza va sanalarni to‘liq tekshirishni so‘radi. Batafsil docs/DATABASE_AUDIT.md.
+
+Commit: e87eca9be969b9732e5cf11535baa782bfb3cef2, lokal codex/teacher-workspace-ux; PR/push yo‘q.
+
+Tekshiruv: 138 PostgreSQL testi30.934s; accounts/workspace25; register4 viewport; DB/UI4 sana teng; uch bazada integrity/migration/constraint PASS; source restore39 model, login/migration PASS25.945s; deploy/lint/drift PASS.
+
+To‘siq: Productionga tayyor emas: runtime superuser, training/source DEBUG, offsite avtomatik backup yo‘q, bo‘sh kontaktlar, real import va O02/P7/P8 pending. Stage eski image bilan bench; yangilanmadi.
+
+Keyingi: Production uchun cheklangan runtime rol/config, hosting/backup qarorlari, real jadval/o‘quvchilar va kontaktlarni tayyorlash; O02 acceptance. Training bazasini production deb ishlatmaslik.
+
+
+## 2026-11-19 — Suriladigan oylik teacher jurnali
+
+Teacher jurnali ixchamlashtirildi. Oy darslari ustunlari ikki tomonga suriladi, keng ekranda ism va coin qismi joyida qoladi. Eski roster tarixi saqlanadi.
+
+Foydalanuvchi oylik sanalar real jadvalga mos chiqishini va Modme misolidagi surish qulayligini Sarhad UI uchun so‘radi.
+
+139 PostgreSQL testi PASS. Edge 320/390/768/1440 va 1100 px oqimlari, ikki tomonga surish, sana ustunlari faqat seshanba/payshanba/shanba, kelasi oy read-only, sababsiz coin PASS. Training ledger 39 jadval PASS. Demo darslari oylar bo‘yicha 5, 14 va 8, amaldagi jadval servisi orqali.
+
+Real import va production hali ochiq. Eski demo qisqa jadval bilan saqlandi. Yangi haftalik namuna faqat trainingga qo‘shildi.
+
+preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko‘rib chiqish. Shu bo‘limdagi fikrlar yopilgach keyingi modulga o‘tish.
+
+061d8ae86fbe08362caca522940b909974fac1b4 lokal. Yangi PR yo‘q.
+
+
+
+## 2026-11-19 — Modme kuzatuvi va Sarhad LC jurnal navigatsiyasi
+
+- Sabab — Foydalanuvchi Modme kabinetidagi ish oqimlarini faqat kuzatish hamda Sarhad LC o‘zgarishlarini bitta ro‘yxatda ketma-ket yuritishni so‘radi.
+- Natija va tekshiruv — Bosh sahifadan jurnalga havola, bugungi dars ustuniga o‘tish va guruh coin reytingi havolasi kiritildi. 140 PostgreSQL testi, Ruff, JS sintaksisi va Edge 320/390/768/1100/1440 px sinovlari o‘tdi. Lokal training yangilandi. [O‘zgarishlar ro‘yxati](MODME_IMPROVEMENTS.md).
+- Commit va PR — 0d341dd04a0ccfe251eb33378914b9e23fb9bad9 lokal, codex/teacher-workspace-ux. Yangi PR yo‘q.
+- Ochiq — Modme admin, o‘quvchilarni boshqarish, to‘lov va hisobot oqimlari kuzatilmadi. Sarhad LC O02, real import va production ochiq.
+- Keyingi qadam — Vakolatli kabinetda boshqaruv oqimlarini faqat ko‘rib chiqish va topilmalarni docs/MODME_IMPROVEMENTS.md dagi ro‘yxatga qo‘shish.
+
+
+## 2026-11-19 — Front G 3 kuzatuvi, bevosita davomat tanlovi va guruh oyi
+
+- Sabab — Foydalanuvchi Modme chap menyusidagi Front G 3 guruhini batafsil o‘rganib, Sarhad yaxshilanishlarini bitta hujjatda ketma-ket yuritishni so‘radi.
+- Natija va tekshiruv — Modme jurnali, baholar, materiallar va imtihonlar faqat ko‘rib chiqildi. Sarhad’da Keldi, Kelmadi va belgini olib tashlash amallari, guruhlar orasida oy saqlanishi qo‘shildi. 140 PostgreSQL testi, Ruff, JS sintaksisi va Edge 320/390/768/1440 px sinovlari o‘tdi. Lokal training yangilandi. [O‘zgarishlar ro‘yxati](MODME_IMPROVEMENTS.md).
+- Commit va PR — a894e760fbe13b92ec673d8c646bbc6dce6e5671 lokal, codex/teacher-workspace-ux. Yangi PR yo‘q.
+- Ochiq — Baholar, materiallar va imtihonlar uchun Sarhad talablari belgilanmagan. Modme admin, to‘lov va hisobot oqimlari kuzatilmadi. Sarhad O02, real import va production ochiq.
+- Keyingi qadam — Keyingi kuzatuv topilmalarini docs/MODME_IMPROVEMENTS.md hujjatida davom ettirish.
+
+
+## 2026-11-19 — To‘rtta Modme guruhi solishtirildi va Sarhad menyusiga guruh havolalari qo‘shildi
+
+- Sabab — O‘qituvchi kabinetidagi biriktirilgan guruhlar oqimini o‘rganib, foydali qulayliklarni Sarhad’da ketma-ket qo‘llash.
+- Natija va tekshiruv — Sarhad desktop va mobil menyusidan faol biriktirilgan guruh jurnali bir bosishda ochiladi. Joriy guruh ajratiladi va tanlangan oy saqlanadi. 140 PostgreSQL testi, Ruff, git diff va Edge desktop/mobil sinovi o‘tdi. Begona guruh havolasi chiqmaydi va jurnaliga 404 qaytadi. Lokal training yangilandi. [O‘zgarishlar ro‘yxati](MODME_IMPROVEMENTS.md).
+- Commit va PR — b6c6862b5d09b4c17e54308757d433a397e22d7f lokal, codex/teacher-workspace-ux. Yangi PR yo‘q.
+- Ochiq — Dars mavzulari, baholar, materiallar va imtihonlar uchun Sarhad talablari ochiq. Modme admin, to‘lov va hisobot oqimlari kuzatilmadi.
+- Keyingi qadam — Yangi topilmalar va tasdiqlangan talablarni docs/MODME_IMPROVEMENTS.md ro‘yxatida ketma-ket davom ettirish.
+
+
+## 2026-11-19 — Dars mavzulari, baholar, materiallar va imtihonlar Sarhad’ga qo‘shildi
+
+- Sabab — Foydalanuvchi Modme o‘qituvchi kabinetida kuzatilgan qolgan funksiyalarni ham qo‘llash va saqlashni so‘radi.
+- Natija va tekshiruv — Yagona ro‘yxatdagi 7–10-bandlar bajarildi. 143 PostgreSQL testi, Ruff, migratsiya drift, Edge 320/390/768/1440 px va jurnal/coin regressiya tekshiruvlari o‘tdi. 0006 migratsiyasi alohida training bazasida qo‘llandi. [O‘zgarishlar ro‘yxati](MODME_IMPROVEMENTS.md).
+- Commit va PR — 158c0616c2056d2307704fdbc0f155ce21301114 lokal, codex/teacher-workspace-ux. Yangi PR yo‘q.
+- Ochiq — Modme boshqaruv kabineti kuzatilmadi. Sarhad O02, real import va production ochiq.
+- Keyingi qadam — Training guruhida mavzu, baho, havola va imtihon oqimlarini amaliy ko‘rib chiqish.

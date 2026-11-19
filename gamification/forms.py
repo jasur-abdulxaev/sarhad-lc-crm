@@ -15,7 +15,6 @@ class AwardForm(RequestForm):
     category_id = forms.ModelChoiceField(label='Sabab kategoriyasi (ixtiyoriy)',
         queryset=CoinCategory.objects.filter(is_active=True), required=False)
     amount = forms.IntegerField(label='Coin miqdori', min_value=1, max_value=MAX_COIN)
-    reason = forms.CharField(label='Sabab', max_length=300)
 
 
 class ReasonForm(RequestForm):

@@ -1,6 +1,5 @@
 """Synthetic teacher preview: desktop/mobile, attendance, coin and denial checks."""
 import json
-import uuid
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 f = json.loads(Path('.local/teacher-preview.json').read_text())
@@ -36,10 +35,10 @@ with sync_playwright() as p:
     page.goto(base + f"/coins/groups/{f['own']['group']}/")
     page.get_by_label('O‘quvchi', exact=True).select_option(f['own']['students'][0])
     page.get_by_label('Coin miqdori', exact=True).fill('5')
-    page.get_by_label('Sabab', exact=True).fill('Sun’iy teacher kabinet sinovi ' + uuid.uuid4().hex[:6])
+    assert page.locator('[name=reason]').count() == 0
     page.get_by_role('button', name='Coin berish', exact=True).click()
     assert page.goto(base + '/coins/history/').status == 200
-    assert 'Sun’iy teacher kabinet sinovi' in page.locator('main').inner_text()
+    expect(page.locator('main .card h2').first).to_have_text('5 coin')
     for path, code in [('/billing/', 403), ('/reports/', 403), ('/reports/export.csv', 403), ('/staff/', 403),
                        (f"/center/teaching/groups/{f['foreign']['group']}/", 404),
                        (f"/center/teaching/students/{f['foreign']['students'][0]}/", 404),

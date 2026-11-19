@@ -81,3 +81,7 @@ Foydalanuvchi o‘quvchi biriktirishda ota yoki onadan bittasining telefon raqam
 ## D12 — bir nechta hafta kuni, 2026-11-18
 
 User haftada uch kunlik darsni birga kiritish zarurligini bildirdi. Bitta yaratish formasida bir nechta kun, umumiy xona/vaqt va inclusive sana oralig‘i qo‘llanadi. Barcha kunlar bitta transactionda saqlanadi. Har hafta kuni alohida LessonSchedule bo‘lib qoladi; revision faqat tanlangan bitta jadvalga tegishli. Oxirgi sana dars yaratish chegarasi, guruhni yopish amali emas. Turli kunlarda turli vaqt kerak bo‘lsa alohida jadval yaratiladi.
+
+## D12 — Coin award sababsiz, 2026-11-18
+
+User tasdiqladi: coin berishda sabab so‘ralmaydi. Miqdor yetarli; muallif, sana, guruh/o‘quvchi va audit saqlanadi. Oldingi sababli award talabi shu qismda almashtirildi.

@@ -63,7 +63,7 @@ def post(wallet, *, actor, amount, kind, reason, group_id=None, category=None, r
 
 
 @transaction.atomic
-def award(*, actor, group_id, student_id, amount, reason, key, category_id=None):
+def award(*, actor, group_id, student_id, amount, key, category_id=None, reason=''):
     # Teacher actor locks come AFTER group locks, matching P2 assignment writers
     # (group -> teacher). Management actors follow their existing actor -> group order.
     if actor.role == User.Role.TEACHER:
@@ -93,7 +93,8 @@ def award(*, actor, group_id, student_id, amount, reason, key, category_id=None)
     if result:
         return result
     amount_check(amount)
-    reason_check(reason)
+    if reason != '':
+        reason_check(reason)
     # Request-rate protection only: this does not limit daily coin totals.
     if actor.role == 'TEACHER' and CoinEntry.objects.filter(actor=actor, kind='earn',
             created_at__gte=timezone.now() - timedelta(minutes=1)).count() >= 60:

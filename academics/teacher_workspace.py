@@ -1,4 +1,7 @@
 """Shared daily group workspace; all writes reuse locked attendance/coin services."""
+import calendar
+from datetime import date
+
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -20,6 +23,13 @@ def workspace(request, group_id, management_group=None):
     if management and not is_management(request.user):
         raise PermissionDenied
     today = lessons.tashkent_today()
+    month = today.replace(day=1)
+    if request.GET.get('month'):
+        try:
+            month = date.fromisoformat(request.GET['month'] + '-01')
+        except ValueError:
+            pass
+    month_query = f'?month={month:%Y-%m}' if 'month' in request.GET else ''
     if management:
         group = dict(id=management_group.pk, name=management_group.name,
             course__name=management_group.course.name)
@@ -31,6 +41,26 @@ def workspace(request, group_id, management_group=None):
         group = selectors.teacher_group_detail(request.user, group_id)
     sessions = list(lessons.visible_sessions(request.user).filter(group_id=group_id,
         local_date=today).exclude(status='cancelled').values('id', 'version', 'starts_at', 'ends_at', 'room__name'))
+    if not management and request.method == 'POST' and request.POST.get('action') == 'mark':
+        class CellForm(forms.Form):
+            lesson_id = forms.ChoiceField(choices=[(str(s['id']), str(s['id'])) for s in sessions])
+            student_id = forms.UUIDField()
+            expected_version = forms.IntegerField(min_value=1)
+            mark = forms.ChoiceField(choices=SessionRoster.Mark.choices)
+        cell = CellForm(request.POST)
+        cell_status = 400
+        if cell.is_valid():
+            data = cell.cleaned_data
+            try:
+                lessons.mark_attendance(actor=request.user, session_id=data['lesson_id'],
+                    expected_version=data['expected_version'], marks={str(data['student_id']): data['mark']})
+            except (ValidationError, IntegrityError, Conflict) as exc:
+                cell_status = _errors(cell, exc)
+            else:
+                return redirect(reverse('academics:teaching-group', args=[group_id]) + month_query)
+        from django.http import JsonResponse
+        return JsonResponse({'error': 'Davomat saqlanmadi. Sahifani yangilang va qayta urinib ko‘ring.',
+                             'details': cell.errors}, status=cell_status)
     selected = request.POST.get('lesson_id') if request.method == 'POST' else request.GET.get('lesson')
     session = next((s for s in sessions if str(s['id']) == selected), None)
     if session is None and not selected and sessions:
@@ -78,7 +108,8 @@ def workspace(request, group_id, management_group=None):
             else:
                 messages.success(request, 'Davomat saqlandi.' if action == 'attendance' else 'Coin berildi.')
                 url = reverse('academics:detail', args=['groups', group_id]) if management else reverse('academics:teaching-group', args=[group_id])
-                return redirect(url + ('?lesson=' + str(session['id']) if session else '') +
+                query = ('?lesson=' + str(session['id']) if session else '') if management else month_query
+                return redirect(url + query +
                     ('#student-' + data['student_id'] if action == 'coin' else '#today'))
         else:
             status = 400
@@ -105,8 +136,37 @@ def workspace(request, group_id, management_group=None):
             form.fields['category_id'].label = 'Sabab kategoriyasi'
             if not has_categories:
                 form.fields['category_id'].widget = forms.HiddenInput()
+            form.fields['amount'].widget.attrs.update(placeholder='0', inputmode='numeric')
             form.auto_id = 'coin_' + row['id'] + '_%s'
             row['award'] = form
+    end = month.replace(day=calendar.monthrange(month.year, month.month)[1])
+    month_lessons = list(lessons.visible_sessions(request.user).filter(group_id=group_id,
+        local_date__range=(month, end)).order_by('local_date', 'starts_at', 'pk').values(
+            'id', 'local_date', 'starts_at', 'room__name', 'version', 'status', 'topic')) if not management else []
+    marks = {}
+    known_students = {row['id'] for row in rows}
+    for entry in SessionRoster.objects.filter(session_id__in=[lesson['id'] for lesson in month_lessons]).values(
+            'student_id', 'student__full_name', 'session_id', 'mark'):
+        student_id = str(entry['student_id'])
+        marks[student_id, entry['session_id']] = entry['mark']
+        if student_id not in known_students:
+            # Keep historical attendance without exposing a former student's contact or wallet.
+            rows.append(dict(id=student_id, name=entry['student__full_name'], today_coin=0))
+            known_students.add(student_id)
+    if not management:
+        rows.sort(key=lambda row: (row['name'].casefold(), row['id']))
+    for row in rows:
+        row['cells'] = []
+        for lesson in month_lessons:
+            mark = marks.get((row['id'], lesson['id']))
+            row['cells'].append(dict(lesson=lesson, mark=mark,
+                label=SessionRoster.Mark(mark).label if mark else '—',
+                editable=bool(mark and lesson['local_date'] == today and lesson['status'] != 'cancelled')))
+    month_index = month.year * 12 + month.month - 1
+    previous = date((month_index - 1) // 12, (month_index - 1) % 12 + 1, 1) if month_index > 12 else month
+    following = date((month_index + 1) // 12, (month_index + 1) % 12 + 1, 1) if month_index < 119999 else month
     return dict(group=group, groups=selectors.teacher_group_rows(request.user), today=today,
+        month=month, month_query=month_query, previous_month=previous, next_month=following, month_lessons=month_lessons,
+        show_today_jump=bool(sessions and month <= today <= end),
         sessions=sessions, selected_session=session, attendance=attendance, rows=rows, status=status, management=management,
         coin_errors=award.errors if action == 'coin' else None)

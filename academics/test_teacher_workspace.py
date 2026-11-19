@@ -1,10 +1,11 @@
 import uuid
+from unittest.mock import patch
 from datetime import time, timedelta
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from gamification.models import CoinEntry
 from . import lessons
-from .models import Room, SessionRoster
+from .models import Enrollment, Room, SessionRoster
 from .tests import DataMixin
 
 
@@ -21,7 +22,7 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
 
     def coin_data(self, student=None):
         return dict(action='coin', student_id=str(student or self.student.pk), amount=5,
-            reason='Homework', key=str(uuid.uuid4()))
+            key=str(uuid.uuid4()))
 
     def test_coin_inline_without_lesson_and_idempotent(self):
         response = self.client.get(self.url)
@@ -31,12 +32,16 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         for _ in range(2):
             self.assertEqual(self.client.post(self.url, data).status_code, 302)
         self.assertEqual(CoinEntry.objects.filter(kind='earn').count(), 1)
-        self.assertContains(self.client.get(self.url), '5 coin')
+        self.assertEqual(CoinEntry.objects.get(kind='earn').reason, '')
+        self.assertNotContains(self.client.get(self.url), 'name="reason"')
+        response = self.client.get(self.url)
+        self.assertEqual(response.context['rows'][0]['coin']['coin_balance'], 5)
+        self.assertEqual(response.context['rows'][0]['today_coin'], 5)
 
     def test_inline_attendance_and_stale_version(self):
         lesson = self.create_lesson()
         response = self.client.get(self.url)
-        self.assertContains(response, 'form="attendance-form"')
+        self.assertContains(response, 'class="register-mark"')
         data = dict(action='attendance', lesson_id=str(lesson.pk), expected_version=1,
             **{str(self.student.pk): 'present'})
         self.assertEqual(self.client.post(self.url, data).status_code, 302)
@@ -60,6 +65,76 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         self.assertEqual(CoinEntry.objects.count(), 0)
         self.login_as(self.admin)
         self.assertEqual(self.client.post(self.url, self.coin_data()).status_code, 403)
+
+    def test_single_cell_save_replay_dates_and_scope(self):
+        lesson = self.create_lesson()
+        data = dict(action='mark', lesson_id=str(lesson.pk), student_id=str(self.student.pk),
+                    expected_version=1, mark='present')
+        self.assertEqual(self.client.post(self.url, data).status_code, 302)
+        self.assertEqual(SessionRoster.objects.get(session=lesson).mark, 'present')
+        self.assertEqual(self.client.post(self.url, data).status_code, 409)
+        data.update(expected_version=2, student_id=str(self.foreign.pk))
+        self.assertEqual(self.client.post(self.url, data).status_code, 400)
+        for delta in [-1, 1]:
+            day = self.today + timedelta(days=delta)
+            with patch('academics.lessons.tashkent_today', return_value=day):
+                other = self.create_lesson(day)
+            data.update(lesson_id=str(other.pk), student_id=str(self.student.pk), expected_version=1)
+            self.assertEqual(self.client.post(self.url, data).status_code, 400)
+            self.assertEqual(SessionRoster.objects.get(session=other).mark, 'unmarked')
+
+    def test_month_register_history_and_plain_contact(self):
+        self.create_lesson()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Guardian Test')
+        self.assertContains(response, '+999000000001')
+        self.assertNotContains(response, 'parent-contact')
+        self.assertEqual(len(response.context['month_lessons']), 1)
+        self.assertTrue(response.context['rows'][0]['cells'][0]['editable'])
+        response = self.client.get(self.url, {'month': '2020-01'})
+        self.assertEqual(len(response.context['month_lessons']), 0)
+        self.assertEqual(len(response.context['rows']), 1)
+        self.assertContains(response, '+ Coin')
+        self.assertEqual(self.client.get(self.url, {'month': 'bad'}).status_code, 200)
+
+    def test_dashboard_journal_and_group_ranking_links(self):
+        self.assertNotContains(self.client.get(self.url), 'data-register-today-jump')
+        lesson = self.create_lesson()
+        dashboard = self.client.get(reverse('dashboard'))
+        self.assertContains(dashboard, f'href="{self.url}#today"')
+        self.assertContains(dashboard, f'href="{self.url}" class="nav-link nav-group-link"')
+        foreign_group_url = reverse('academics:teaching-group', args=[self.foreign_group.pk])
+        self.assertNotContains(dashboard, foreign_group_url)
+        self.assertContains(dashboard, reverse('academics:lesson-detail', args=[lesson.pk]))
+        response = self.client.get(self.url)
+        self.assertContains(response, 'data-register-today-jump')
+        self.assertNotContains(self.client.get(self.url, {'month': '2020-01'}), 'data-register-today-jump')
+        ranking_url = reverse('coins:group', args=[self.group.pk])
+        self.assertContains(response, f'href="{ranking_url}#monthly-ranking"')
+        self.assertContains(self.client.get(ranking_url), 'id="monthly-ranking"')
+        foreign_ranking_url = reverse('coins:group', args=[self.foreign_group.pk])
+        self.assertEqual(self.client.get(foreign_ranking_url).status_code, 404)
+
+    def test_month_shows_only_scheduled_days_and_retains_former_roster(self):
+        start = self.today - timedelta(days=7)
+        weekdays = [1, 3, 5]
+        with patch('academics.lessons.tashkent_today', return_value=start):
+            lessons.create_schedules(actor=self.admin, group_id=self.group.pk, room_id=self.room.pk,
+                weekdays=weekdays, start_date=start, end_date=self.today + timedelta(days=7),
+                starts_at=time(10), ends_at=time(11))
+        Enrollment.objects.filter(student=self.student, group=self.group).update(
+            leave_date=self.today - timedelta(days=1))
+        response = self.client.get(self.url)
+        expected = [start + timedelta(days=offset) for offset in range(15)
+                    if (start + timedelta(days=offset)).month == self.today.month
+                    and (start + timedelta(days=offset)).weekday() in weekdays]
+        self.assertEqual([lesson['local_date'] for lesson in response.context['month_lessons']], expected)
+        row = response.context['rows'][0]
+        self.assertEqual(row['id'], str(self.student.pk))
+        self.assertIsNone(row.get('contact'))
+        self.assertIsNone(row.get('coin'))
+        self.assertNotContains(response, '+999000000001')
+        self.assertEqual([cell['editable'] for cell in row['cells']], [day == self.today for day in expected])
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)

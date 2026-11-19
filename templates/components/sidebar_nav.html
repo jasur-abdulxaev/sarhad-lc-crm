@@ -1,1 +1,25 @@
-<nav class="workspace-nav" aria-label="Asosiy menyu">{% for section in workspace.navigation %}<div class="nav-section"><p class="nav-heading">{{ section.heading }}</p>{% for item in section.items %}<a href="{{ item.url }}" class="nav-link{% if item.active %} is-active{% endif %}"{% if item.active %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-{{ item.icon }}"/></svg><span>{{ item.label }}</span>{% if item.active %}<span class="active-dot" aria-hidden="true"></span>{% endif %}</a>{% endfor %}</div>{% endfor %}</nav>
+<nav class="workspace-nav" aria-label="Asosiy menyu">
+  {% for section in workspace.navigation %}
+  <div class="nav-section">
+    <p class="nav-heading">{{ section.heading }}</p>
+    {% for item in section.items %}
+    <a href="{{ item.url }}" class="nav-link{% if item.active %} is-active{% endif %}"
+       {% if item.active %}aria-current="page"{% endif %}>
+      <svg class="icon" aria-hidden="true"><use href="#i-{{ item.icon }}"/></svg>
+      <span>{{ item.label }}</span>
+      {% if item.active %}<span class="active-dot" aria-hidden="true"></span>{% endif %}
+    </a>
+    {% if item.groups %}
+    <ul class="nav-groups" aria-label="Biriktirilgan guruhlar">
+      {% for group in item.groups %}
+      <li>
+        <a href="{{ group.url }}{{ month_query }}" class="nav-link nav-group-link{% if group.active %} is-active{% endif %}"
+           {% if group.active %}aria-current="page"{% endif %}>{{ group.label }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% endfor %}
+</nav>

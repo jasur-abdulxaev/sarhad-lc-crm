@@ -17,7 +17,21 @@ def current_groups(user):
 
 
 def teacher_group_rows(user):
-    return list(current_groups(user).values('id', 'name', 'course__name', 'status'))
+    from .lessons import visible_sessions
+    today = timezone.localdate()
+    groups = list(current_groups(user).values('id', 'name', 'course__name', 'status'))
+    ids = [row['id'] for row in groups]
+    members = Enrollment.objects.filter(group_id__in=ids, join_date__lte=today,
+        student__status__in=[Student.Status.ACTIVE, Student.Status.PAUSED]).filter(
+            Q(leave_date__isnull=True) | Q(leave_date__gte=today))
+    from django.db.models import Count
+    counts = {row['group_id']: row['total'] for row in members.values('group_id').annotate(total=Count('pk'))}
+    sessions = list(visible_sessions(user).filter(group_id__in=ids, local_date=today).exclude(
+        status='cancelled').values('group_id', 'starts_at', 'ends_at', 'room__name'))
+    for group in groups:
+        group['member_count'] = counts.get(group['id'], 0)
+        group['today_lessons'] = [row for row in sessions if row['group_id'] == group['id']]
+    return groups
 
 
 def teacher_group_detail(user, group_id):

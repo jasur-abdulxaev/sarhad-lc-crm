@@ -58,7 +58,7 @@ document.addEventListener('submit', async (event) => {
   pendingCoinCount++;
   const row = form.closest('.teacher-student-row');
   const feedback = document.getElementById('coin-feedback');
-  const button = form.querySelector('button');
+  const button = form.querySelector('button[type="submit"]');
   const attendanceButton = document.querySelector('button[form="attendance-form"]');
   button.disabled = true;
   if (attendanceButton) attendanceButton.disabled = true;
@@ -82,3 +82,132 @@ document.addEventListener('submit', async (event) => {
     if (attendanceButton) attendanceButton.disabled = pendingCoinCount > 0;
   }
 });
+// Native selects remain available when scripting is unavailable.
+const attendanceSelects = [...document.querySelectorAll('.teacher-attendance select')];
+const progress = document.querySelector('[data-attendance-progress]');
+const refreshAttendance = () => {
+  if (progress) progress.textContent = `${attendanceSelects.filter(s => s.value !== 'unmarked').length} / ${attendanceSelects.length} belgilandi`;
+};
+attendanceSelects.forEach(select => {
+  const choices = document.createElement('div');
+  choices.className = 'attendance-choices';
+  choices.setAttribute('role', 'group');
+  choices.setAttribute('aria-label', select.closest('article').querySelector('h3').textContent + ' — davomat');
+  [...select.options].forEach(option => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.textContent = option.textContent;
+    button.dataset.mark = option.value;
+    button.addEventListener('click', () => { select.value = option.value; select.dispatchEvent(new Event('change', {bubbles: true})); });
+    choices.append(button);
+  });
+  const update = () => {
+    choices.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mark === select.value)));
+    refreshAttendance();
+  };
+  select.after(choices); select.hidden = true;
+  select.addEventListener('change', update); update();
+});
+document.querySelector('[data-mark-all]')?.addEventListener('click', () => {
+  attendanceSelects.forEach(select => { select.value = 'present'; select.dispatchEvent(new Event('change', {bubbles: true})); });
+});
+document.querySelector('[data-student-search]')?.addEventListener('input', event => {
+  const query = event.target.value.trim().toLocaleLowerCase();
+  const rows = [...document.querySelectorAll('.teacher-student-row')];
+  rows.forEach(row => { row.hidden = !row.querySelector('h3').textContent.toLocaleLowerCase().includes(query); });
+  document.querySelector('[data-search-empty]').hidden = rows.some(row => !row.hidden);
+});
+// Delegation also covers coin forms replaced after a successful award.
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-coin-amount]');
+  if (!button) return;
+  const input = button.closest('form').elements.amount;
+  input.value = button.dataset.coinAmount;
+  input.dispatchEvent(new Event('input', {bubbles: true}));
+});
+// The register writes one attendance cell at a time; all dates are authorized on the server.
+let registerBusy = false;
+document.addEventListener('submit', async event => {
+  const form = event.target;
+  if (!form.matches('.register-mark, .register-award') || !window.fetch) return;
+  event.preventDefault();
+  if (registerBusy) return;
+  registerBusy = true;
+  const feedback = document.getElementById('register-feedback');
+  const payload = new FormData(form);
+  if (event.submitter?.name) payload.append(event.submitter.name, event.submitter.value);
+  const isMark = form.matches('.register-mark');
+  const row = form.closest('.register-row');
+  const lessonId = form.elements.lesson_id?.value;
+  const buttons = [...document.querySelectorAll('.teacher-register button')];
+  buttons.forEach(button => { button.disabled = true; });
+  feedback.textContent = isMark ? 'Davomat saqlanmoqda…' : 'Coin saqlanmoqda…';
+  try {
+    const response = await fetch(location.href, {method: 'POST', body: payload, credentials: 'same-origin'});
+    if (!response.ok) {
+      feedback.textContent = response.status === 409 ? 'Ma’lumot o‘zgargan. Sahifani yangilab, qayta urinib ko‘ring.' : 'Saqlanmadi. Maydonlarni tekshiring yoki sahifani yangilang.';
+      if (!isMark && response.headers.get('content-type')?.includes('text/html')) {
+        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const updated = html.getElementById(row.id)?.querySelector('.register-coins');
+        if (updated) row.querySelector('.register-coins').replaceWith(updated);
+      }
+      return;
+    }
+    const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const updatedRow = html.getElementById(row.id);
+    if (!updatedRow) throw new Error('Unexpected response');
+    if (isMark) {
+      const updated = [...updatedRow.querySelectorAll('.register-mark')].find(item => item.elements.lesson_id.value === lessonId);
+      if (!updated) throw new Error('Missing attendance');
+      // Versions belong to the lesson, so refresh every cell in that date column.
+      document.querySelectorAll('.register-mark').forEach(item => {
+        if (item.elements.lesson_id.value === lessonId) item.elements.expected_version.value = updated.elements.expected_version.value;
+      });
+      form.replaceWith(updated);
+      const controls = [...updated.querySelectorAll('button')];
+      (controls.find(button => button.value === payload.get('mark')) ?? controls[0]).focus();
+    } else {
+      row.querySelector('.register-coins').replaceWith(updatedRow.querySelector('.register-coins'));
+    }
+    feedback.textContent = isMark ? 'Davomat saqlandi.' : 'Coin berildi. Bugungi va jami coin yangilandi.';
+  } catch (_) {
+    feedback.textContent = 'Natijani tekshirib bo‘lmadi. Qayta yuborishdan oldin sahifani yangilab, tarixni tekshiring.';
+  } finally {
+    registerBusy = false;
+    buttons.forEach(button => { button.disabled = false; });
+  }
+});
+document.querySelector('[data-register-search]')?.addEventListener('input', event => {
+  const query = event.target.value.trim().toLocaleLowerCase();
+  document.querySelectorAll('.register-row').forEach(row => { row.hidden = !row.querySelector('.register-name').textContent.toLocaleLowerCase().includes(query); });
+});
+const registerScroll = document.querySelector('.register-scroll');
+const registerArrows = document.querySelector('[data-register-arrows]');
+if (registerScroll && registerArrows) {
+  const [left, right] = registerArrows.querySelectorAll('button');
+  const updateArrows = () => {
+    const end = registerScroll.scrollWidth - registerScroll.clientWidth;
+    registerArrows.hidden = end < 2;
+    left.disabled = registerScroll.scrollLeft < 2;
+    right.disabled = registerScroll.scrollLeft >= end - 2;
+  };
+  registerArrows.addEventListener('click', event => {
+    const button = event.target.closest('[data-register-step]');
+    if (!button) return;
+    const column = registerScroll.querySelector('.register-date');
+    const step = (column?.offsetWidth || 80) * 3;
+    registerScroll.scrollBy({left: Number(button.dataset.registerStep) * step, behavior: 'auto'});
+  });
+  registerScroll.addEventListener('scroll', updateArrows, {passive: true});
+  new ResizeObserver(updateArrows).observe(registerScroll);
+  updateArrows();
+}
+const registerToday = document.querySelector('[data-register-today-jump]');
+const todayColumn = registerScroll?.querySelector('th.register-today:not([data-register-cancelled])');
+if (registerToday && todayColumn) {
+  registerToday.hidden = false;
+  registerToday.addEventListener('click', () => {
+    const studentColumn = registerScroll.querySelector('th.register-person');
+    const left = todayColumn.getBoundingClientRect().left - registerScroll.getBoundingClientRect().left;
+    registerScroll.scrollBy({left: left - studentColumn.offsetWidth});
+  });
+}

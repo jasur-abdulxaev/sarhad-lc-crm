@@ -186,6 +186,7 @@ class LessonSchedule(Record):
 
 
 class LessonSession(Record):
+    topic = models.CharField(max_length=180, blank=True)
     billing_superseded = models.BooleanField(default=False)
     schedule = models.ForeignKey(LessonSchedule, on_delete=models.PROTECT, null=True, blank=True)
     group = models.ForeignKey(Group, on_delete=models.PROTECT, related_name='lessons')
@@ -219,9 +220,34 @@ class SessionRoster(models.Model):
     session = models.ForeignKey(LessonSession, on_delete=models.PROTECT, related_name='roster')
     student = models.ForeignKey(Student, on_delete=models.PROTECT)
     mark = models.CharField(max_length=10, choices=Mark.choices, default=Mark.UNMARKED)
+    grade = models.PositiveSmallIntegerField(null=True, blank=True)
+    exam_score = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=['session', 'student'], name='unique_session_student'),
             models.CheckConstraint(condition=Q(mark__in=['unmarked', 'present', 'late', 'absent', 'excused']), name='roster_valid_mark'),
+            models.CheckConstraint(condition=Q(grade__lte=100), name='roster_grade_at_most_100'),
+            models.CheckConstraint(condition=Q(exam_score__lte=100), name='roster_exam_score_at_most_100'),
         ]
+
+
+class StudyMaterial(Record):
+    class Kind(models.TextChoices):
+        ONLINE_LESSON = 'online_lesson', 'Onlayn dars'
+        MATERIAL = 'material', 'O‘quv materiali'
+
+    group = models.ForeignKey(Group, on_delete=models.PROTECT)
+    title = models.CharField(max_length=150)
+    kind = models.CharField(max_length=15, choices=Kind.choices)
+    url = models.URLField(max_length=1000)
+    archived = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['archived', '-created_at']
+        constraints = [models.UniqueConstraint(fields=['group', 'kind', 'url'], name='unique_group_material_url')]
+
+
+class LessonExam(models.Model):
+    session = models.OneToOneField(LessonSession, on_delete=models.PROTECT, primary_key=True, related_name='exam')
+    title = models.CharField(max_length=150)

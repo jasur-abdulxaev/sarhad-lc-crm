@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} · {{ group.name }} · Sarhad LC{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">{{ group.name }}</p><h1>{{ title }}</h1></div></div>
+{% include 'academics/learning_nav.html' %}
+
+<div class="learning-layout">
+  <section class="card">
+    {% if section == 'materials' %}
+      <h2>Guruh havolalari</h2>
+      {% for item in page %}
+      <div class="period">
+        <div>
+          <strong>{{ item.title }}</strong>
+          <small>{{ item.get_kind_display }}{% if item.archived %} · Arxivlangan{% endif %}</small>
+        </div>
+        <div class="journal-links">
+          {% if not item.archived %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Havolani ochish</a>{% endif %}
+          <a href="?material={{ item.pk }}" {% if item.pk == material.pk %}aria-current="true"{% endif %}>Tahrirlash</a>
+        </div>
+      </div>
+      {% empty %}<p class="muted">Guruhga havola qo‘shilmagan.</p>{% endfor %}
+    {% else %}
+      <h2>Darsni tanlang</h2>
+      {% for item in page %}
+      <div class="period">
+        <a href="?lesson={{ item.id }}&amp;page={{ page.number }}"
+           {% if item.id == session.pk %}aria-current="true"{% endif %}>
+          {{ item.local_date|date:'d.m.Y' }} · {{ item.starts_at|time:'H:i' }}
+        </a>
+        {% if item.exam__title %}<small>{{ item.exam__title }}</small>
+        {% elif item.topic %}<small>{{ item.topic }}</small>{% endif %}
+      </div>
+      {% empty %}<p class="muted">Bu bo‘limda darslar yo‘q.</p>{% endfor %}
+    {% endif %}
+    {% if page.has_other_pages %}
+    <nav class="pagination" aria-label="Sahifalar">
+      {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Oldingi</a>{% endif %}
+      <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Keyingi</a>{% endif %}
+    </nav>
+    {% endif %}
+  </section>
+  {% if form %}
+  <section class="card form-card">
+    {% if section == 'materials' %}
+      <h2>{% if material %}Havolani tahrirlash{% else %}Havola qo‘shish{% endif %}</h2>
+      {% if material %}<a href="?">Yangi havola</a>{% endif %}
+    {% else %}
+      <h2>{{ session.local_date|date:'d.m.Y' }} · {{ session.starts_at|time:'H:i' }}</h2>
+      {% if future_exam %}<p class="muted">Natijalarni imtihon kuni yoki undan keyin kiritish mumkin.</p>
+      {% elif section == 'grades' or section == 'exams' %}
+        {% if has_roster %}<p class="muted">Ball 0–100. Belgilanmagan natijani bo‘sh qoldiring.</p>
+        {% else %}<p class="muted">Bu dars ro‘yxatida o‘quvchi yo‘q.</p>{% endif %}
+      {% endif %}
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {% include 'components/form_fields.html' %}
+      <div class="form-footer"><button type="submit">Saqlash</button></div>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

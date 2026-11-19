@@ -1,6 +1,6 @@
 # Admin bilan ishlash va production topshirish
 
-Bu kelajak ilova uchun runbook; hozir xizmat/server ishga tushirilmagan.
+Lokal ilova ishlayapti; training/bench ishlab turibdi, tashqi production ishga tushirilmagan. 2026-11-19 baza/sana va production to‘siqlari: [DATABASE_AUDIT.md](DATABASE_AUDIT.md).
 
 ## Dastlabki sozlash
 

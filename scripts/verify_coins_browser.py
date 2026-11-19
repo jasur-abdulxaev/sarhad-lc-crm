@@ -37,7 +37,7 @@ with sync_playwright() as p:
     teacher.goto(BASE + f"/coins/groups/{fixture['group']}/")
     teacher.locator('[name=student_id]').select_option(fixture['student'])
     teacher.locator('[name=amount]').fill('100')
-    teacher.locator('[name=reason]').fill('Sun’iy yutuq, dars bo‘lmagan kun')
+    assert teacher.locator('[name=reason]').count() == 0
     teacher.get_by_role('button', name='Coin berish', exact=True).click()
     expect(teacher.get_by_text('100 coin', exact=False).first).to_be_visible()
     assert all(value not in teacher.locator('body').inner_text() for value in

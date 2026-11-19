@@ -93,7 +93,7 @@ class CoinTests(CoinMixin, TestCase):
 
     def test_invalid_amount_reason_and_category(self):
         for data in [{'amount': 0}, {'amount': -1}, {'amount': 1.5}, {'amount': True},
-                     {'reason': ''}, {'amount': services.MAX_COIN + 1}]:
+                     {'reason': 'x' * 301}, {'amount': services.MAX_COIN + 1}]:
             with self.assertRaises(ValidationError):
                 self.award(**data)
         self.category.is_active = False
