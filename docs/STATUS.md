@@ -1,5 +1,20 @@
 # Joriy holat
 
+## 2026-11-19 — baza va sanalar auditi
+
+Uch lokal bazada sana/schema/ledger read-only auditi PASS; jurnal sanalari DB bilan aynan mos; source backup39 jadval bilan yangi bazaga tiklandi. Production blockers aniqlandi va sinov muhiti banneri qo‘shildi.
+
+Sabab: user real foydalanish uchun baza va sanalarni to‘liq tekshirishni so‘radi. Batafsil docs/DATABASE_AUDIT.md.
+
+Commit: e87eca9be969b9732e5cf11535baa782bfb3cef2, lokal codex/teacher-workspace-ux; PR/push yo‘q.
+
+Tekshiruv: 138 PostgreSQL testi30.934s; accounts/workspace25; register4 viewport; DB/UI4 sana teng; uch bazada integrity/migration/constraint PASS; source restore39 model, login/migration PASS25.945s; deploy/lint/drift PASS.
+
+To‘siq: Productionga tayyor emas: runtime superuser, training/source DEBUG, offsite avtomatik backup yo‘q, bo‘sh kontaktlar, real import va O02/P7/P8 pending. Stage eski image bilan bench; yangilanmadi.
+
+Keyingi: Production uchun cheklangan runtime rol/config, hosting/backup qarorlari, real jadval/o‘quvchilar va kontaktlarni tayyorlash; O02 acceptance. Training bazasini production deb ishlatmaslik.
+
+
 ## 2026-11-19 — O02 qo‘llanmasi va coin ekrani
 
 Coin ekrani hozirgi formaga moslandi. [O02 qo‘llanmasi](ADMIN_PRACTICE.md) darsdan oldin coin berish va oylik jurnalda bugungi davomatni belgilash qadamlarini ko‘rsatadi.
