@@ -23,11 +23,11 @@ Mashq natijasini haqiqiy foydalanuvchi bajargandan keyingina O02 PASS deb yozami
 ## 2. Teacher va davomat
 
 1. Chiqib teacher bilan kiring, talab qilingan yangi maxfiy parolni belgilang.
-2. “Coin va mukofotlar” → o‘z guruhi → o‘quvchiga sabab bilan100coin bering. Hali dars yo‘q; amal ishlashi kerak.
+2. “Mening guruhlarim”dan o‘z guruhingizni oching. “Davomat va coin” jurnalida o‘quvchi satriga 100 kiriting va “+ Coin”ni bosing. Dars hali yaratilmagan bo‘lsa ham jami coin 100 bo‘lishini tekshiring.
 3. `/billing/` va `/reports/`ni manzil satrida oching:403, pul yoki maosh ko‘rinmasin.
 4. Admin bilan qayta kiring. “Darslar va davomat”da bugun09:00–10:00 va ertaga09:00–10:00 ikkita alohida dars yarating.
-5. Teacher bilan bugungi darsni “Keldi” belgilang, saqlang va sahifani yangilab natijani ko‘ring. Keyin “Kechikdi” qilib qayta saqlang.
-6. Ertangi dars faqat ko‘rish uchun bo‘lsin. Teacherning o‘zi yangi dars yoki begona guruh boshqara olmasin.
+5. Teacher bilan guruh jurnaliga qayting. O‘quvchi satrida bugungi sana katagini bosib “Keldi”ga o‘tkazing. Sahifani yangilab saqlanganini ko‘ring, keyin yana bosib “Kelmadi”ga o‘tkazing va saqlanganini tekshiring. Yakunda shu katakni “Keldi”ga qaytaring.
+6. Ertangi sana ustunidagi katak faqat ko‘rish uchun bo‘lsin. Teacherning o‘zi yangi dars yoki begona guruh boshqara olmasin.
 
 Bu sun’iy hisobda oy uchun faqat shu ikki dars rejalashtirilgan. Haqiqiy ishda butun oy jadvali to‘liq kiritilishi shart.
 
