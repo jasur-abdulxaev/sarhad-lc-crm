@@ -338,3 +338,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 
 061d8ae86fbe08362caca522940b909974fac1b4 lokal. Yangi PR yo‘q.
 
+
+
+## 2026-11-19 — Modme kuzatuvi va Sarhad LC jurnal navigatsiyasi
+
+- Sabab — Foydalanuvchi Modme kabinetidagi ish oqimlarini faqat kuzatish hamda Sarhad LC o‘zgarishlarini bitta ro‘yxatda ketma-ket yuritishni so‘radi.
+- Natija va tekshiruv — Bosh sahifadan jurnalga havola, bugungi dars ustuniga o‘tish va guruh coin reytingi havolasi kiritildi. 140 PostgreSQL testi, Ruff, JS sintaksisi va Edge 320/390/768/1100/1440 px sinovlari o‘tdi. Lokal training yangilandi. [O‘zgarishlar ro‘yxati](MODME_IMPROVEMENTS.md).
+- Commit va PR — 0d341dd04a0ccfe251eb33378914b9e23fb9bad9 lokal, codex/teacher-workspace-ux. Yangi PR yo‘q.
+- Ochiq — Modme admin, o‘quvchilarni boshqarish, to‘lov va hisobot oqimlari kuzatilmadi. Sarhad LC O02, real import va production ochiq.
+- Keyingi qadam — Vakolatli kabinetda boshqaruv oqimlarini faqat ko‘rib chiqish va topilmalarni docs/MODME_IMPROVEMENTS.md dagi ro‘yxatga qo‘shish.

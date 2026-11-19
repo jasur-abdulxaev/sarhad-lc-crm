@@ -1,5 +1,13 @@
 # Joriy holat
 
+## 2026-11-19 — Modme kuzatuvi va jurnal navigatsiyasi
+
+[Yagona o‘zgarishlar ro‘yxati](MODME_IMPROVEMENTS.md) yaratildi. Uch band ketma-ket bajarildi. O‘qituvchi bosh sahifadan jurnalni ochadi, bugungi dars ustuniga sakraydi va jurnaldan o‘z guruhining oylik coin reytingiga o‘tadi.
+
+140 PostgreSQL testi, Ruff, JS sintaksisi va Edge 320/390/768/1100/1440 px tekshiruvlari PASS. Lokal training yangilandi. Kod commiti `0d341dd04a0ccfe251eb33378914b9e23fb9bad9`, branch `codex/teacher-workspace-ux`. Yangi PR yo‘q.
+
+Ochiq qism — Modme admin, o‘quvchilarni boshqarish, to‘lov va hisobot ish oqimlari. Ular kuzatilgach, o‘sha ro‘yxatga keyingi bandlar qo‘shiladi. Sarhad LC’ning O02, real import va production ishlari ochiq.
+
 ## 2026-11-19 — Suriladigan oylik teacher jurnali
 
 Teacher jurnali ixchamlashtirildi. Oy darslari ustunlari ikki tomonga suriladi, keng ekranda ism va coin qismi joyida qoladi. Eski roster tarixi saqlanadi.
