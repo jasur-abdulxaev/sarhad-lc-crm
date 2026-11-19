@@ -167,5 +167,6 @@ def workspace(request, group_id, management_group=None):
     following = date((month_index + 1) // 12, (month_index + 1) % 12 + 1, 1) if month_index < 119999 else month
     return dict(group=group, groups=selectors.teacher_group_rows(request.user), today=today,
         month=month, previous_month=previous, next_month=following, month_lessons=month_lessons,
+        show_today_jump=bool(sessions and month <= today <= end),
         sessions=sessions, selected_session=session, attendance=attendance, rows=rows, status=status, management=management,
         coin_errors=award.errors if action == 'coin' else None)

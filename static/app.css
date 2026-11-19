@@ -271,6 +271,9 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 .teacher-register .register-date {min-width:80px}
 .register-scroll {scrollbar-color:#a9b2c0 #eef1f6;scrollbar-width:auto}
 .register-scroll:focus-visible {outline:2px solid var(--red);outline-offset:-2px}
+[data-register-today-jump][hidden] {display:none}
+.journal-links {display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+#today, #monthly-ranking {scroll-margin-top:90px}
 .register-coin-content,.register-coin-head {grid-template-columns:68px 58px 132px;gap:6px}
 .register-award {width:132px}
 .register-award-input input {width:64px}

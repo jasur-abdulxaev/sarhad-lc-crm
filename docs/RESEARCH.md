@@ -1,5 +1,7 @@
 # O‘xshash loyihalar: manbali qisqa tadqiqot
 
+2026-11-19 kungi Modme kabineti kuzatuvi va Sarhad LC uchun ketma-ket o‘zgarishlar [Modme yaxshilanishlari](MODME_IMPROVEMENTS.md) hujjatida yuritiladi.
+
 Tekshirilgan sana: 2026-11-14. Ochiq rasmiy mahsulot/yordam sahifalari o‘qildi; pullik kabinetlar ishlatilmadi, benchmark yoki ichki kod auditi qilinmadi. Marketing da’volari mustaqil natija sifatida qabul qilinmagan.
 
 | Manba | Ko‘rilgan yondashuv | Sarhad uchun moslashtirish |

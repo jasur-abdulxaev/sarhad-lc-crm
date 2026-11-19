@@ -2,7 +2,13 @@
 {% block title %}{{ group.name }} · Sarhad LC{% endblock %}
 {% block content %}
 <a class="back-link" href="{% url 'academics:teaching-groups' %}">← Mening guruhlarim</a>
-<div class="page-heading"><div><p class="eyebrow">{{ group.course__name }}</p><h1>{{ group.name }}</h1><p class="page-description">Davomat va rag‘bat — bir joyda</p></div><a href="{% url 'coins:history' %}">Coin tarixi →</a></div>
+<div class="page-heading">
+  <div><p class="eyebrow">{{ group.course__name }}</p><h1>{{ group.name }}</h1><p class="page-description">Davomat va rag‘bat — bir joyda</p></div>
+  <div class="journal-links">
+    <a href="{% url 'coins:group' group.id %}#monthly-ranking">Guruh reytingi →</a>
+    <a href="{% url 'coins:history' %}">Coin tarixi →</a>
+  </div>
+</div>
 <nav class="teacher-group-switch" aria-label="Mening guruhlarim">{% for item in groups %}<a class="button button-secondary" {% if item.id == group.id %}aria-current="page"{% endif %} href="{% url 'academics:teaching-group' item.id %}">{{ item.name }}</a>{% endfor %}</nav>
 {% include 'academics/teacher_register.html' %}
 <details class="card block"><summary>Yaqin darslar</summary>{% for lesson in group.lessons %}<div class="period"><div><strong>{{ lesson.local_date|date:'d.m.Y' }} · {{ lesson.starts_at|time:'H:i' }}–{{ lesson.ends_at|time:'H:i' }}</strong><small>{{ lesson.room__name }}{% if lesson.status == 'cancelled' %} · Bekor qilingan{% endif %}</small></div><a class="button button-secondary" href="{% url 'academics:lesson-detail' lesson.id %}">Davomatni ochish</a></div>{% empty %}<p class="muted">Yaqin dars rejalashtirilmagan.</p>{% endfor %}</details>

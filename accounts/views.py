@@ -85,7 +85,7 @@ def dashboard(request):
     if request.user.role == User.Role.TEACHER:
         from academics.lessons import tashkent_today, visible_sessions
         teacher_lessons = list(visible_sessions(request.user).filter(local_date=tashkent_today()).values(
-            'id', 'group__name', 'room__name', 'starts_at', 'ends_at', 'status'))
+            'id', 'group_id', 'group__name', 'room__name', 'starts_at', 'ends_at', 'status'))
     return render(request, 'accounts/dashboard.html', {
         'teacher_lessons': teacher_lessons,
         'management': is_management(request.user),

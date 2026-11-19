@@ -200,3 +200,13 @@ if (registerScroll && registerArrows) {
   new ResizeObserver(updateArrows).observe(registerScroll);
   updateArrows();
 }
+const registerToday = document.querySelector('[data-register-today-jump]');
+const todayColumn = registerScroll?.querySelector('th.register-today:not([data-register-cancelled])');
+if (registerToday && todayColumn) {
+  registerToday.hidden = false;
+  registerToday.addEventListener('click', () => {
+    const studentColumn = registerScroll.querySelector('th.register-person');
+    const left = todayColumn.getBoundingClientRect().left - registerScroll.getBoundingClientRect().left;
+    registerScroll.scrollBy({left: left - studentColumn.offsetWidth});
+  });
+}

@@ -97,6 +97,21 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         self.assertContains(response, '+ Coin')
         self.assertEqual(self.client.get(self.url, {'month': 'bad'}).status_code, 200)
 
+    def test_dashboard_journal_and_group_ranking_links(self):
+        self.assertNotContains(self.client.get(self.url), 'data-register-today-jump')
+        lesson = self.create_lesson()
+        dashboard = self.client.get(reverse('dashboard'))
+        self.assertContains(dashboard, f'href="{self.url}#today"')
+        self.assertContains(dashboard, reverse('academics:lesson-detail', args=[lesson.pk]))
+        response = self.client.get(self.url)
+        self.assertContains(response, 'data-register-today-jump')
+        self.assertNotContains(self.client.get(self.url, {'month': '2020-01'}), 'data-register-today-jump')
+        ranking_url = reverse('coins:group', args=[self.group.pk])
+        self.assertContains(response, f'href="{ranking_url}#monthly-ranking"')
+        self.assertContains(self.client.get(ranking_url), 'id="monthly-ranking"')
+        foreign_ranking_url = reverse('coins:group', args=[self.foreign_group.pk])
+        self.assertEqual(self.client.get(foreign_ranking_url).status_code, 404)
+
     def test_month_shows_only_scheduled_days_and_retains_former_roster(self):
         start = self.today - timedelta(days=7)
         weekdays = [1, 3, 5]
