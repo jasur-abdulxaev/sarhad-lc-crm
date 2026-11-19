@@ -365,3 +365,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit va PR — b6c6862b5d09b4c17e54308757d433a397e22d7f lokal, codex/teacher-workspace-ux. Yangi PR yo‘q.
 - Ochiq — Dars mavzulari, baholar, materiallar va imtihonlar uchun Sarhad talablari ochiq. Modme admin, to‘lov va hisobot oqimlari kuzatilmadi.
 - Keyingi qadam — Yangi topilmalar va tasdiqlangan talablarni docs/MODME_IMPROVEMENTS.md ro‘yxatida ketma-ket davom ettirish.
+
+
+## 2026-11-19 — Dars mavzulari, baholar, materiallar va imtihonlar Sarhad’ga qo‘shildi
+
+- Sabab — Foydalanuvchi Modme o‘qituvchi kabinetida kuzatilgan qolgan funksiyalarni ham qo‘llash va saqlashni so‘radi.
+- Natija va tekshiruv — Yagona ro‘yxatdagi 7–10-bandlar bajarildi. 143 PostgreSQL testi, Ruff, migratsiya drift, Edge 320/390/768/1440 px va jurnal/coin regressiya tekshiruvlari o‘tdi. 0006 migratsiyasi alohida training bazasida qo‘llandi. [O‘zgarishlar ro‘yxati](MODME_IMPROVEMENTS.md).
+- Commit va PR — 158c0616c2056d2307704fdbc0f155ce21301114 lokal, codex/teacher-workspace-ux. Yangi PR yo‘q.
+- Ochiq — Modme boshqaruv kabineti kuzatilmadi. Sarhad O02, real import va production ochiq.
+- Keyingi qadam — Training guruhida mavzu, baho, havola va imtihon oqimlarini amaliy ko‘rib chiqish.

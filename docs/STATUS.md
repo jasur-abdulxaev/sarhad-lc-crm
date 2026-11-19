@@ -1,5 +1,13 @@
 # Joriy holat
 
+## 2026-11-19 — Dars mavzulari, baholar, materiallar va imtihonlar
+
+[Modme kuzatuvi ro‘yxatidagi](MODME_IMPROVEMENTS.md) 7–10-bandlar bajarildi. O‘qituvchi o‘z faol guruhidagi darslarga mavzu qo‘yadi, dars ro‘yxati bo‘yicha baho va imtihon natijalarini alohida yuritadi, onlayn dars yoki material havolasini qo‘shadi, tahrirlaydi va arxivlaydi. Baholash 0–100 ball, bir darsga bitta imtihon.
+
+143 PostgreSQL testi, Ruff, migratsiya drift va Edge mobil/desktop tekshiruvlari o‘tdi. Training bazasida 0006 migratsiyasi qo‘llandi. Kod `158c0616c2056d2307704fdbc0f155ce21301114`, lokal. Yangi PR yo‘q.
+
+Modme o‘qituvchi kabineti asosidagi 1–10-bandlar yopildi. Modme boshqaruv bo‘limlari kuzatilmagan. Sarhad O02, real import va production ochiq.
+
 ## 2026-11-19 — O‘qituvchi guruhlari asosiy menyuda
 
 Modme’dagi to‘rtta biriktirilgan guruh jurnali solishtirildi. [Yagona ro‘yxatdagi](MODME_IMPROVEMENTS.md) 6-band bajarildi. Sarhad’da faol biriktirilgan guruhlar desktop va mobil menyudan ochiladi. Joriy guruh ajratiladi, jurnalda tanlangan oy saqlanadi.
