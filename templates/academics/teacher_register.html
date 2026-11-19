@@ -8,7 +8,37 @@
 <div class="register-scroll" tabindex="0" role="region" aria-label="Davomat va coin jadvali">
 <table class="teacher-register"><thead><tr><th scope="col" class="register-person">O‘quvchi <small>{{ rows|length }} nafar</small></th>{% for lesson in month_lessons %}<th scope="col" data-register-date="{{ lesson.local_date|date:'Y-m-d' }}" {% if lesson.status == "cancelled" %}data-register-cancelled {% endif %}class="register-date{% if lesson.local_date == today %} register-today{% endif %}"><span>{{ lesson.local_date|date:'d.m' }}</span><small>{{ lesson.starts_at|time:'H:i' }}</small>{% if lesson.status == 'cancelled' %}<small>Bekor</small>{% endif %}</th>{% endfor %}<th scope="col" class="register-coin-heading" colspan="3"><div class="register-coin-head"><span>Bugun sizdan</span><span>Jami coin</span><span>+ Coin berish</span></div></th></tr></thead>
 <tbody>{% for row in rows %}<tr id="student-{{ row.id }}" class="register-row"><th scope="row" class="register-person">{% if row.contact %}<a class="register-name" href="{% url 'academics:teaching-student' row.id %}">{{ row.name }}</a>{% else %}<span class="register-name">{{ row.name }}</span>{% endif %}{% if row.contact %}<span class="register-contact">{{ row.contact.student__parent_contact_name|default:'Ota-ona' }}</span><span class="register-phone">{{ row.contact.student__parent_contact|default:'Telefon kiritilmagan' }}</span>{% endif %}</th>
-{% for cell in row.cells %}<td {% if cell.lesson.local_date == today %}class="register-today"{% endif %}>{% if cell.editable %}<form method="post" class="register-mark">{% csrf_token %}<input type="hidden" name="action" value="mark"><input type="hidden" name="lesson_id" value="{{ cell.lesson.id }}"><input type="hidden" name="student_id" value="{{ row.id }}"><input type="hidden" name="expected_version" value="{{ cell.lesson.version }}"><button class="register-status mark-{{ cell.mark }}" type="submit" name="mark" value="{% if cell.mark == 'present' %}absent{% elif cell.mark == 'absent' %}unmarked{% else %}present{% endif %}" aria-label="{{ row.name }} · {{ cell.lesson.local_date|date:'d.m' }} · {{ cell.label }}. O‘zgartirish">{{ cell.label }}</button></form>{% else %}<span class="register-status mark-{{ cell.mark|default:'none' }}" title="{% if cell.lesson.status == 'cancelled' %}Dars bekor qilingan{% elif not cell.mark %}Dars ro‘yxatida yo‘q{% else %}Bu sanani tahrirlash mumkin emas{% endif %}">{{ cell.label }}</span>{% endif %}</td>{% endfor %}
+{% for cell in row.cells %}
+<td {% if cell.lesson.local_date == today %}class="register-today"{% endif %}>
+  {% if cell.editable %}
+  <form method="post" class="register-mark">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="mark">
+    <input type="hidden" name="lesson_id" value="{{ cell.lesson.id }}">
+    <input type="hidden" name="student_id" value="{{ row.id }}">
+    <input type="hidden" name="expected_version" value="{{ cell.lesson.version }}">
+    <div class="register-mark-options">
+      <button class="register-mark-present" type="submit" name="mark" value="present"
+              aria-label="{{ row.name }} · {{ cell.lesson.local_date|date:'d.m' }} {{ cell.lesson.starts_at|time:'H:i' }} · Keldi"
+              aria-pressed="{% if cell.mark == 'present' %}true{% else %}false{% endif %}" title="Keldi">✓</button>
+      <button class="register-mark-absent" type="submit" name="mark" value="absent"
+              aria-label="{{ row.name }} · {{ cell.lesson.local_date|date:'d.m' }} {{ cell.lesson.starts_at|time:'H:i' }} · Kelmadi"
+              aria-pressed="{% if cell.mark == 'absent' %}true{% else %}false{% endif %}" title="Kelmadi">×</button>
+    </div>
+    <div class="register-mark-summary">
+      <span>{{ cell.label }}</span>
+      {% if cell.mark != 'unmarked' %}
+      <button class="register-mark-clear" type="submit" name="mark" value="unmarked"
+              aria-label="{{ row.name }} · {{ cell.lesson.local_date|date:'d.m' }} {{ cell.lesson.starts_at|time:'H:i' }} · Belgini olib tashlash"
+              title="Belgini olib tashlash">↶</button>
+      {% endif %}
+    </div>
+  </form>
+  {% else %}
+    <span class="register-status mark-{{ cell.mark|default:'none' }}" title="{% if cell.lesson.status == 'cancelled' %}Dars bekor qilingan{% elif not cell.mark %}Dars ro‘yxatida yo‘q{% else %}Bu sanani tahrirlash mumkin emas{% endif %}">{{ cell.label }}</span>
+  {% endif %}
+</td>
+{% endfor %}
 <td class="register-coins" colspan="3"><div class="register-coin-content"><strong class="register-earned">{% if row.coin %}{{ row.today_coin }}{% else %}—{% endif %}</strong><strong class="register-balance">{% if row.coin %}{{ row.coin.coin_balance }}{% else %}—{% endif %}</strong>
 {% if row.coin %}<form method="post" class="register-award">{% csrf_token %}<input type="hidden" name="action" value="coin">{{ row.award.key }}{{ row.award.student_id }}{{ row.award.category_id.as_hidden }}<div class="register-award-input"><label class="sr-only" for="{{ row.award.amount.id_for_label }}">{{ row.name }} uchun coin miqdori</label>{{ row.award.amount }}<button type="submit">+ Coin</button></div>{{ row.award.errors }}</form>{% else %}<small class="muted">—</small>{% endif %}</div></td></tr>{% empty %}<tr><td>Hozircha o‘quvchi yo‘q.</td></tr>{% endfor %}</tbody></table>
 {% if not month_lessons %}<p class="info-panel">Bu oyda dars rejalashtirilmagan. Coin berish jadvalga bog‘liq emas.</p>{% endif %}</div>

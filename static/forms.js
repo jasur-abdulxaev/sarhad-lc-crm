@@ -163,7 +163,8 @@ document.addEventListener('submit', async event => {
         if (item.elements.lesson_id.value === lessonId) item.elements.expected_version.value = updated.elements.expected_version.value;
       });
       form.replaceWith(updated);
-      updated.querySelector('button').focus();
+      const controls = [...updated.querySelectorAll('button')];
+      (controls.find(button => button.value === payload.get('mark')) ?? controls[0]).focus();
     } else {
       row.querySelector('.register-coins').replaceWith(updatedRow.querySelector('.register-coins'));
     }

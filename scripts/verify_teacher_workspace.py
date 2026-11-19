@@ -22,14 +22,17 @@ with sync_playwright() as p:
     assert row.locator('.register-phone').is_visible()
     assert page.locator('.parent-contact summary').count() == 0
     editable = row.locator('.register-mark').first
-    button = editable.locator('button')
-    old_text = button.inner_text()
-    expected = {'Keldi': 'Kelmadi', 'Kelmadi': 'Belgilanmagan'}.get(old_text, 'Keldi')
-    button.click()
-    expect(page.locator('#register-feedback')).to_have_text('Davomat saqlandi.')
-    expect(editable.locator('button')).to_have_text(expected)
+    status = editable.locator('.register-mark-summary span')
+    for value, label in [('absent', 'Kelmadi'), ('present', 'Keldi'), ('unmarked', 'Belgilanmagan')]:
+        button = editable.locator(f'button[value="{value}"]')
+        button.click()
+        expect(page.locator('#register-feedback')).to_have_text('Davomat saqlandi.')
+        expect(status).to_have_text(label)
+        if value != 'unmarked':
+            expect(button).to_have_attribute('aria-pressed', 'true')
+            expect(button).to_be_focused()
     page.reload()
-    expect(editable.locator('button')).to_have_text(expected)
+    expect(status).to_have_text('Belgilanmagan')
     # Other date cells have no writable form.
     assert row.locator('td:not(.register-today) .register-mark').count() == 0
     award = row.locator('.register-award')
@@ -41,7 +44,7 @@ with sync_playwright() as p:
     expect(page.locator('#register-feedback')).to_have_text('Coin berildi. Bugungi va jami coin yangilandi.')
     expect(row.locator('.register-balance')).to_have_text(str(before + 3))
     expect(row.locator('.register-earned')).to_have_text(str(today_before + 3))
-    expect(editable.locator('button')).to_have_text(expected)
+    expect(status).to_have_text('Belgilanmagan')
     page.get_by_role('searchbox').fill('no-matching-student-xyz')
     expect(row).to_be_hidden()
     page.get_by_role('searchbox').fill('')
@@ -49,6 +52,11 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':width,'height':1000})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
         scroll = page.locator('.register-scroll')
+        scroll.evaluate('(el) => el.scrollLeft = 0')
+        for value in ['present', 'absent']:
+            action = editable.locator(f'button[value="{value}"]')
+            action.scroll_into_view_if_needed()
+            action.click(trial=True)
         scroll.evaluate('(el) => el.scrollLeft = 0')
         page.screenshot(path=f'.local/teacher-register-{width}.png', full_page=True)
         award.locator('[name=amount]').scroll_into_view_if_needed()
@@ -66,6 +74,14 @@ with sync_playwright() as p:
     page.get_by_role('link', name='Jurnal sinovi · Seshanba / Payshanba / Shanba', exact=False).click()
     print('Weekly preview:', page.url)
     page.get_by_role('link', name='Keyingi oy', exact=True).click()
+    selected_month = page.url.split('?month=')[1]
+    groups = page.get_by_role('navigation', name='Mening guruhlarim', exact=True)
+    other_group = groups.locator('a:not([aria-current])').first
+    weekly_group = groups.locator('a[aria-current="page"]').inner_text()
+    other_group.click()
+    assert page.url.endswith('?month=' + selected_month)
+    groups.get_by_role('link', name=weekly_group, exact=True).click()
+    assert page.url.endswith('?month=' + selected_month)
     dates = page.locator('[data-register-date]').evaluate_all(
         '(nodes) => nodes.map(node => node.dataset.registerDate)')
     assert len(dates) >= 12 and dates == sorted(set(dates)), dates
@@ -77,6 +93,8 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Sanalarni chapga surish').click()
     assert scroll.evaluate('(el) => el.scrollLeft') < 2
     expect(scroll.locator('tbody .register-award button').first).to_be_in_viewport()
+    page.get_by_role('link', name='Joriy oy', exact=True).click()
+    assert 'month=' not in page.url
     assert not errors, errors
     browser.close()
-print('PASS: monthly date register; cell autosave/readback; plain contacts; inline coin3/today/total; past month no lesson/coin available;4 viewports/no page overflow; foreign404.')
+print('PASS: direct absence/presence/reset with readback; inline coin; dates read-only; group switches retain month; 4 viewports; foreign404.')

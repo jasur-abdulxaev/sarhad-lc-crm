@@ -9,7 +9,12 @@
     <a href="{% url 'coins:history' %}">Coin tarixi →</a>
   </div>
 </div>
-<nav class="teacher-group-switch" aria-label="Mening guruhlarim">{% for item in groups %}<a class="button button-secondary" {% if item.id == group.id %}aria-current="page"{% endif %} href="{% url 'academics:teaching-group' item.id %}">{{ item.name }}</a>{% endfor %}</nav>
+<nav class="teacher-group-switch" aria-label="Mening guruhlarim">
+  {% for item in groups %}
+    <a class="button button-secondary" {% if item.id == group.id %}aria-current="page"{% endif %}
+       href="{% url 'academics:teaching-group' item.id %}{{ month_query }}">{{ item.name }}</a>
+  {% endfor %}
+</nav>
 {% include 'academics/teacher_register.html' %}
 <details class="card block"><summary>Yaqin darslar</summary>{% for lesson in group.lessons %}<div class="period"><div><strong>{{ lesson.local_date|date:'d.m.Y' }} · {{ lesson.starts_at|time:'H:i' }}–{{ lesson.ends_at|time:'H:i' }}</strong><small>{{ lesson.room__name }}{% if lesson.status == 'cancelled' %} · Bekor qilingan{% endif %}</small></div><a class="button button-secondary" href="{% url 'academics:lesson-detail' lesson.id %}">Davomatni ochish</a></div>{% empty %}<p class="muted">Yaqin dars rejalashtirilmagan.</p>{% endfor %}</details>
 {% endblock %}
