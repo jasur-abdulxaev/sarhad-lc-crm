@@ -4,6 +4,8 @@ Mening guruhlarim → guruh. Ism ostida ota-ona nomi va telefoni ko‘rinadi, fa
 
 Bugun sizdan va Jami coin yonma-yon. Faqat miqdor shu satrda kiritiladi; sabab so‘ralmaydi, + Coin bosilganda ikkala hisob yangilanadi. Coin darsga/ko‘rilayotgan oyga bog‘liq emas: bugungi va joriy balansni ko‘rsatadi. Telefon ekranida ism ustuni qoladi, jadval ichida gorizontal scroll bor. JSsiz ham oddiy POST ishlaydi. Xato/conflictda holat xabari ko‘rsatiladi; tarixni tekshirmasdan coin qayta berilmasin.
 
+Joriy oy ochilganda yoki yangilanganda bugungi sana qotirilgan ism ustunidan keyingi ko‘rinadigan maydon o‘rtasiga suriladi. Oy chetida jadval mavjud joygacha suriladi. Eski yoki kelgusi oy birinchi sanadan ochiladi.
+
 ## 2026-11-18 — teacher oylik davomat jurnali
 
 Teacher guruhi oy sanalari ustunli jurnalga o‘tkazildi: ism ostida doimiy ota-ona kontakti, yashil/qizil davomat tugmalari va bitta satrda bugungi/jami coin hamda faqat miqdor bilan inline award.

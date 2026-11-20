@@ -7,6 +7,24 @@ from playwright.sync_api import expect, sync_playwright
 f = json.loads(Path('.local/teacher-preview.json').read_text(encoding='utf-8'))
 assert '_training_' in f['database']
 base = 'http://127.0.0.1:8001'
+
+
+def expect_today_position(page):
+    page.wait_for_function("""() => {
+        const scroll = document.querySelector('.register-scroll');
+        const today = scroll.querySelector('th.register-today').getBoundingClientRect();
+        const pinned = scroll.querySelector('th.register-person').getBoundingClientRect();
+        const end = scroll.getBoundingClientRect().left + scroll.clientLeft + scroll.clientWidth;
+        const expected = Math.max(pinned.right + today.width / 2,
+            Math.min((pinned.right + end) / 2,
+                end - today.width / 2));
+        return Math.abs(today.left + today.width / 2 - expected) < 2
+            || (scroll.scrollLeft < 2 && today.left >= pinned.right - 1 && today.right <= end + 1)
+            || (scroll.scrollWidth - scroll.clientWidth - scroll.scrollLeft < 2
+                && today.left >= pinned.right - 1 && today.right <= end + 1);
+    }""")
+
+
 with sync_playwright() as p:
     browser = p.chromium.launch(channel='msedge', headless=True)
     page = browser.new_page(viewport={'width':1440, 'height':1000})
@@ -32,7 +50,7 @@ with sync_playwright() as p:
     editable = row.locator('.register-mark').first
     assert page.locator(".register-topic, a[href*='/learning/topics/']").count() == 0
     assert page.get_by_text('Yaqin darslar', exact=True).count() == 0
-    page.get_by_role('button', name='Bugungi darsga', exact=True).click()
+    expect_today_position(page)
     clear = editable.locator('.register-mark-clear')
     status = editable.locator('.register-mark-result .register-status')
     if clear.count():
@@ -76,8 +94,12 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':width,'height':1000})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
         scroll = page.locator('.register-scroll')
+        scroll.evaluate('(el) => el.scrollLeft = el.scrollWidth')
+        page.reload()
+        expect_today_position(page)
         scroll.evaluate('(el) => el.scrollLeft = 0')
         page.get_by_role('button', name='Bugungi darsga', exact=True).click()
+        expect_today_position(page)
         status_box = status.bounding_box()
         scroll_box = scroll.bounding_box()
         assert scroll_box['x'] <= status_box['x'] < scroll_box['x'] + scroll_box['width'], width
@@ -124,6 +146,7 @@ with sync_playwright() as p:
     assert {date.fromisoformat(day).weekday() for day in lesson_dates} == {1, 3, 5}
     assert page.locator('.register-mark').count() == 0
     scroll = page.locator('.register-scroll')
+    assert scroll.evaluate('(el) => el.scrollLeft') < 2
     page.get_by_role('button', name='Sanalarni o‘ngga surish').click()
     assert scroll.evaluate('(el) => el.scrollLeft') > 0
     page.get_by_role('button', name='Sanalarni chapga surish').click()
@@ -131,14 +154,16 @@ with sync_playwright() as p:
     expect(scroll.locator('tbody .register-award button').first).to_be_in_viewport()
     page.get_by_role('link', name='Joriy oy', exact=True).click()
     assert 'month=' not in page.url
+    expect_today_position(page)
     touch_context = browser.new_context(storage_state=page.context.storage_state(),
         viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
     touch = touch_context.new_page()
     assert touch.goto(url).status == 200
-    touch.get_by_role('button', name='Bugungi darsga', exact=True).click()
+    expect_today_position(touch)
     touch_clear = touch.locator('#student-' + f['own']['students'][0]).locator('.register-mark-clear').first
     expect(touch_clear).to_have_css('opacity', '1')
     touch_clear.tap(trial=True)
     assert not errors, errors
     browser.close()
-print('PASS: full calendar, weekly lesson dates, scroll, colored attendance/reset, touch reset, coins, 4 viewports, foreign404.')
+print('PASS: full calendar, automatic today centering on load and refresh, weekly lesson dates, '
+      'scroll, colored attendance/reset, touch reset, coins, 4 viewports, foreign404.')
