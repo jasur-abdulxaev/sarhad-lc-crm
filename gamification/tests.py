@@ -10,6 +10,7 @@ from django.db import IntegrityError, close_old_connections, transaction
 from django.db.models import Sum
 from django.http import Http404
 from django.test import Client, TestCase, TransactionTestCase, override_settings
+from django.urls import reverse
 
 from academics.models import AuditEvent, Enrollment
 from academics.services import Conflict
@@ -26,6 +27,10 @@ class CoinMixin(DataMixin):
     def award(self, **kwargs):
         return services.award(**{'actor': self.teacher, 'group_id': self.group.pk, 'student_id': self.student.pk,
             'amount': 100, 'reason': 'Sinov yutuq', 'key': uuid.uuid4(), 'category_id': self.category.pk, **kwargs})
+
+    def deduct(self, **kwargs):
+        return services.deduct(**{'actor': self.teacher, 'group_id': self.group.pk, 'student_id': self.student.pk,
+            'amount': 5, 'reason': 'Sinov ayirish', 'key': uuid.uuid4(), **kwargs})
 
     def redeem(self, **kwargs):
         return services.redeem(**{'actor': self.admin, 'student_id': self.student.pk, 'reward_id': self.reward.pk,
@@ -109,6 +114,41 @@ class CoinTests(CoinMixin, TestCase):
         with self.assertRaises(Conflict):
             self.award(key=key, amount=99)
         self.assertEqual(self.reconcile(), 100)
+
+    def test_teacher_deduction_scope_balance_audit_and_admin_reversal(self):
+        original = self.award()
+        self.login_as(self.teacher)
+        url = reverse('coins:deduct', args=[self.group.pk, self.student.pk])
+        form = self.client.get(url)
+        self.assertContains(form, 'Hamyonda 100 coin bor.')
+        self.assertContains(self.client.get(reverse('academics:teaching-group', args=[self.group.pk])), url)
+        data = {'amount': 5, 'key': str(uuid.uuid4()), 'reason': 'Sinov ayirish'}
+        for invalid in [{**data, 'amount': 101}, {**data, 'reason': ' '}]:
+            self.assertEqual(self.client.post(url, invalid).status_code, 400)
+        foreign_student = reverse('coins:deduct', args=[self.group.pk, self.foreign.pk])
+        foreign_group = reverse('coins:deduct', args=[self.foreign_group.pk, self.foreign.pk])
+        for forbidden in [foreign_student, foreign_group]:
+            self.assertEqual(self.client.get(forbidden).status_code, 404)
+            self.assertEqual(self.client.post(forbidden, data).status_code, 404)
+        with self.assertRaises(Http404):
+            self.deduct(actor=self.other)
+        for _ in range(2):
+            self.assertEqual(self.client.post(url, data).status_code, 302)
+        self.assertEqual(self.client.post(url, {**data, 'amount': 6}).status_code, 409)
+        entry = CoinEntry.objects.get(kind=CoinEntry.Kind.DEDUCTION)
+        self.assertEqual((entry.amount, entry.actor_id, entry.group_id), (-5, self.teacher.pk, self.group.pk))
+        self.assertEqual(self.reconcile(), 95)
+        audit = AuditEvent.objects.get(action='coin.deduct', entity_id=entry.pk)
+        self.assertEqual(audit.changes, {'amount': -5, 'before': 100, 'after': 95})
+        self.assertContains(self.client.get(reverse('coins:history')), 'Sinov ayirish')
+        reversal = reverse('coins:reverse', args=[entry.pk])
+        self.assertEqual(self.client.post(reversal, data).status_code, 403)
+        self.login_as(self.admin)
+        self.assertEqual(self.client.post(reversal, {'key': uuid.uuid4(), 'reason': 'Sinov qaytarish'}).status_code, 302)
+        self.assertEqual(self.reconcile(), 100)
+        self.assertEqual(CoinEntry.objects.get(pk=original.pk).amount, 100)
+        self.login_as(self.teacher)
+        self.assertContains(self.client.get(reverse('coins:history')), 'Ayirish administrator tomonidan qaytarildi.')
 
     def test_redeem_stock_price_snapshot_and_cancel_once(self):
         self.award()
@@ -268,6 +308,12 @@ class ParallelCoinTests(CoinMixin, TransactionTestCase):
         results = self.parallel(lambda actor: self.award(actor=actor, key=key).pk, [self.teacher, self.teacher])
         self.assertEqual(results[0], results[1])
         self.assertEqual(self.reconcile(), 100)
+
+    def test_parallel_deductions_cannot_overdraw_wallet(self):
+        self.award()
+        results = self.parallel(lambda actor: self.deduct(actor=actor, amount=70).pk, [self.teacher, self.teacher])
+        self.assertEqual(results.count('blocked'), 1)
+        self.assertEqual(self.reconcile(), 30)
 
     def test_parallel_cancel_returns_stock_once(self):
         self.award()

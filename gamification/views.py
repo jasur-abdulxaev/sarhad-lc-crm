@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
@@ -53,10 +54,33 @@ def group(request, pk):
 
 
 @login_required
+@require_http_methods(['GET', 'POST'])
+def deduct(request, group_id, student_id):
+    student = get_object_or_404(selectors.student_rows(request.user, group_id), pk=student_id)
+    back = (reverse('coins:group', args=[group_id]) if is_management(request.user)
+            else reverse('academics:teaching-group', args=[group_id]) + '#student-' + str(student_id))
+    form = forms.DeductForm(request.POST if request.method == 'POST' else None)
+    status = 200
+    if request.method == 'POST':
+        status = 400
+        if form.is_valid():
+            try:
+                entry = services.deduct(actor=request.user, group_id=group_id, student_id=student_id, **form.cleaned_data)
+            except (ValidationError, IntegrityError, Conflict) as exc:
+                status = _errors(form, exc)
+            else:
+                messages.success(request, f"{student['full_name']} hamyonidan {-entry.amount} coin ayirildi.")
+                return redirect(back)
+    return render(request, 'academics/form.html', {'form': form, 'title': 'Coin ayirish',
+        'intro': student['full_name'], 'hint': f"Hamyonda {student['coin_balance']} coin bor.",
+        'submit_label': 'Coin ayirish', 'back': back}, status=status)
+
+
+@login_required
 @require_GET
 def history(request):
     rows = selectors.entries_for(request.user).values('id', 'amount', 'kind', 'reason', 'category_name',
-        'created_at', 'group__name', 'wallet__student__full_name', 'reversal_of_id')
+        'created_at', 'group__name', 'wallet__student__full_name', 'reversal_of__kind', 'reversal__id')
     return render(request, 'gamification/history.html', {'page': Paginator(rows, 25).get_page(request.GET.get('page')),
         'management': is_management(request.user)})
 
@@ -141,5 +165,5 @@ def correction(request, pk, action):
             return redirect('coins:history')
     elif request.method == 'POST':
         status = 400
-    return _form(request, form, {'reverse': 'Award reversal', 'cancel': 'Topshirishni bekor qilish', 'adjust': 'Coin tuzatishi'}[action], status,
+    return _form(request, form, {'reverse': 'Coin amalini qaytarish', 'cancel': 'Topshirishni bekor qilish', 'adjust': 'Coin tuzatishi'}[action], status,
         'Tarix o‘chirilmaydi. Sarflangan award reversalida tuzatish qarzi paydo bo‘lishi mumkin.')

@@ -127,12 +127,21 @@ with sync_playwright() as p:
             heading = scroll.locator('.register-coin-head span').nth(index).bounding_box()
             cell = row.locator(selector).bounding_box()
             assert abs(heading['x'] - cell['x']) < 1 and abs(heading['width'] - cell['width']) < 1, width
+    page.set_viewport_size({'width': 390, 'height': 844})
+    row.locator('.register-deduct').click()
+    expect(page.get_by_role('heading', name='Coin ayirish')).to_be_visible()
+    page.get_by_label('Ayiriladigan coin').fill('2')
+    page.get_by_label('Sabab', exact=True).fill('Jurnal sinovida ayirish')
+    page.get_by_role('button', name='Coin ayirish', exact=True).click()
+    expect(row.locator('.register-balance')).to_have_text(str(before + 3))
+    expect(row.locator('.register-earned')).to_have_text(str(today_before + 5))
     page.goto(url + '?month=2020-01')
     assert page.locator('.register-mark').count() == 0
     assert row.locator('.register-award').is_visible()
     expect(page.get_by_text('Bu oyda dars rejalashtirilmagan. Coin berish jadvalga bog‘liq emas.', exact=True)).to_be_visible()
     page.goto(base + '/coins/history/')
     expect(page.get_by_role('heading', name='Coin tarixi', exact=True)).to_be_visible()
+    expect(page.get_by_text('Jurnal sinovida ayirish', exact=True).first).to_be_visible()
     page.set_viewport_size({'width': 390, 'height': 844})
     page.get_by_label('Menyuni ochish').click()
     page.locator(f'.mobile-drawer .nav-group-link[href="{path}"]').click()
@@ -180,4 +189,4 @@ with sync_playwright() as p:
     assert not errors, errors
     browser.close()
 print('PASS: lesson dates only, automatic lesson centering on load and refresh, weekly lesson dates, '
-      'scroll, colored attendance/reset, touch reset, 5-coin award, coin layout on 4 viewports, foreign404.')
+      'scroll, colored attendance/reset, touch reset, coin award/deduction, layout on 4 viewports, foreign404.')

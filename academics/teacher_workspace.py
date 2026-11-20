@@ -86,7 +86,7 @@ def workspace(request, group_id, management_group=None):
         and (not management_group.end_date or management_group.end_date >= today))
     coins = {str(r['id']): r for r in coin_selectors.student_rows(request.user, group_id)} if coin_enabled else {}
     today_coins = {str(r['wallet_id']): max(0, r['total']) for r in coin_selectors.entries_for(request.user).filter(
-        Q(actor=request.user, kind='earn') | Q(kind='reversal', reversal_of__actor=request.user),
+        Q(actor=request.user, kind='earn') | Q(kind='reversal', reversal_of__actor=request.user, reversal_of__kind='earn'),
         group_id=group_id, created_at__date=today).values('wallet_id').annotate(total=Sum('amount'))}
     award = AwardForm(request.POST if action == 'coin' else None)
     award.fields['student_id'].choices = [(key, row['full_name']) for key, row in coins.items()]

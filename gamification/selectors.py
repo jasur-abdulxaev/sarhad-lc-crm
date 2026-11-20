@@ -41,7 +41,9 @@ def entries_for(actor):
         return qs
     if not actor.is_active or actor.role != 'TEACHER':
         raise PermissionDenied
-    return qs.filter(Q(kind='earn', actor=actor) | Q(kind='reversal', reversal_of__actor=actor, reversal_of__kind='earn'))
+    group_changes = [CoinEntry.Kind.EARN, CoinEntry.Kind.DEDUCTION]
+    return qs.filter(Q(kind__in=group_changes, actor=actor)
+                     | Q(kind='reversal', reversal_of__actor=actor, reversal_of__kind__in=group_changes))
 
 
 def catalog_rows():

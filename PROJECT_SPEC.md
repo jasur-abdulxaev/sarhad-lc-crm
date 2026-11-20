@@ -31,6 +31,7 @@ Muvaffaqiyat: admin kurs → xona → teacher → guruh → jadval → o‘quvch
 | Eski davomatni tuzatish | Ha, sabab bilan | Ha, sabab bilan | Yo‘q |
 | Kelajak darsiga davomat | Yo‘q | Yo‘q | Yo‘q |
 | Coin berish | Ha | Ha | O‘z faol guruhida, istalgan vaqtda |
+| Coin ayirish | Ha | Ha | O‘z faol guruhidagi faol o‘quvchidan, sabab bilan |
 | Coin reversal, sovg‘a topshirish | Ha | Ha | Yo‘q |
 | Oylik moliya va maosh hisobotlari/export | Ha | Ha | Yo‘q |
 | Davomat/coin operativ ko‘rinishi | Barcha | Barcha | O‘z guruhlari |
@@ -73,7 +74,7 @@ Coin — o‘quv motivatsiyasi birligi; pul, qarzni yopish yoki chegirma emas. T
 
 Taklif kategoriyalar va miqdorlar: uy vazifa +5, faol qatnashish +3, bilim yutug‘i +10, yordam/hamkorlik +5, boshqa — izoh majburiy. Bu summalar namuna; admin sozlaydi. Manual awardda musbat butun son va sabab majburiy; automatic attendance coin MVPda o‘chiq. Teacher uchun vaqt yoki kunlik miqdor limiti default yo‘q; haddan tashqari berish admin uchun signal bo‘ladi, yashirin blok emas. Miqdor oshib ketishi va bot so‘rovlarga qarshi texnik validatsiya/rate limit bor. Siyosat keyinchalik o‘zgarsa ochiq qaror talab qilinadi.
 
-Ledger turlari: earn, redeem, reversal, admin_adjustment. Ledger append-only; balans ledger yig‘indisiga teng. Bir request ikki marta yuborilsa bir marta yoziladi; bir xil key boshqa payload bilan kelsa 409. Teacher coinni o‘chirmaydi/ayirmaydi; xato awardni admin sabab bilan reversal qiladi. Oldin sarflangan award reversalida balans manfiy bo‘lishi mumkin; bu faqat admin ko‘radigan correction debt, teacherga keyingi award ruxsati saqlanadi, yangi redemption esa balans yetmaguncha bloklanadi. Oddiy redeem balansni manfiy qilmaydi.
+Ledger turlari: earn, deduction, redeem, reversal, admin_adjustment. Ledger append-only; balans ledger yig‘indisiga teng. Bir request ikki marta yuborilsa bir marta yoziladi; bir xil key boshqa payload bilan kelsa 409. Teacher faol guruhidagi faol o‘quvchidan sabab bilan coin ayira oladi. Ayirish hamyon balansi doirasida bajariladi va alohida tarix yozuvini yaratadi. Xato berish yoki ayirishni admin sabab bilan reversal qiladi. Oldin sarflangan award reversalida balans manfiy bo‘lishi mumkin; bu faqat admin ko‘radigan correction debt, teacherga keyingi award ruxsati saqlanadi, yangi redemption esa balans yetmaguncha bloklanadi. Oddiy redeem balansni manfiy qilmaydi.
 
 Minimal mukofot do‘koni: admin sovg‘a nomi, coin narxi, qoldiq, faol holatni boshqaradi; admin o‘quvchiga real topshirganda redemption yaratadi. Balans va stock bir transactionda lock qilinadi. Narx o‘zgarishi oldingi redemptionni o‘zgartirmaydi. Bekor qilishda stock va coin bir marta qaytadi. Teacher katalog va o‘z o‘quvchilari balansini ko‘rishi mumkin; stock yoki redemptionni boshqarmaydi.
 

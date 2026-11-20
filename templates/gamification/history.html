@@ -1,1 +1,30 @@
-{% extends 'base.html' %}{% block content %}<a href="{% url 'coins:index' %}">← Coin</a><h1>Coin tarixi</h1><div class="grid">{% for row in page %}<section class="card"><p>{{ row.created_at }} · {{ row.wallet__student__full_name }} · {{ row.group__name|default:'' }}</p><h2>{{ row.amount }} coin</h2><p>{{ row.category_name }}</p>{% if not management and row.kind == 'reversal' %}<p>Award boshqaruv tomonidan qaytarilgan.</p>{% else %}<p>{{ row.reason }}</p>{% endif %}{% if management and row.kind == 'earn' %}<a href="{% url 'coins:reverse' row.id %}">Awardni sabab bilan qaytarish</a>{% endif %}</section>{% empty %}<p>Tarix yo‘q.</p>{% endfor %}</div>{% include 'academics/pagination.html' %}{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<a href="{% url 'coins:index' %}">← Coin</a>
+<h1>Coin tarixi</h1>
+<div class="grid">
+  {% for row in page %}
+  <section class="card">
+    <p>{{ row.created_at }} · {{ row.wallet__student__full_name }} · {{ row.group__name|default:'' }}</p>
+    <h2>{{ row.amount }} coin</h2>
+    {% if row.category_name %}<p>{{ row.category_name }}</p>{% endif %}
+    {% if row.kind == 'deduction' %}<p>Coin ayirildi.</p>{% endif %}
+    {% if not management and row.kind == 'reversal' %}
+      <p>{% if row.reversal_of__kind == 'deduction' %}Ayirish administrator tomonidan qaytarildi.{% else %}Award boshqaruv tomonidan qaytarilgan.{% endif %}</p>
+    {% elif row.reason %}
+      <p>{{ row.reason }}</p>
+    {% endif %}
+    {% if management and not row.reversal__id %}
+      {% if row.kind == 'earn' %}
+        <a href="{% url 'coins:reverse' row.id %}">Awardni sabab bilan qaytarish</a>
+      {% elif row.kind == 'deduction' %}
+        <a href="{% url 'coins:reverse' row.id %}">Ayirishni sabab bilan qaytarish</a>
+      {% endif %}
+    {% endif %}
+  </section>
+  {% empty %}
+    <p>Tarix yo‘q.</p>
+  {% endfor %}
+</div>
+{% include 'academics/pagination.html' %}
+{% endblock %}

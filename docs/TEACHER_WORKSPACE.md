@@ -6,6 +6,8 @@ Bugun sizdan va Jami coin yonma-yon. Faqat miqdor shu satrda kiritiladi; sabab s
 
 Joriy oy ochilganda yoki yangilanganda bugungi dars qotirilgan ism ustunidan keyingi ko‘rinadigan maydon o‘rtasiga suriladi. Bugun dars bo‘lmasa, oyning navbatdagi darsi yoki oxirgi o‘tilgan darsi ko‘rinadi. Oy chetida jadval mavjud joygacha suriladi. Eski yoki kelgusi oy birinchi darsdan ochiladi.
 
+Coin ayirish uchun jurnaldagi **− Coin** havolasini oching, miqdor va sababni kiriting. Ayirilgan coin jami balansga ta’sir qiladi va tarixda ko‘rinadi. Xato ayirishni administrator tarixdan qaytara oladi.
+
 ## 2026-11-18 — teacher oylik davomat jurnali
 
 Teacher guruhi oy sanalari ustunli jurnalga o‘tkazildi: ism ostida doimiy ota-ona kontakti, yashil/qizil davomat tugmalari va bitta satrda bugungi/jami coin hamda faqat miqdor bilan inline award.

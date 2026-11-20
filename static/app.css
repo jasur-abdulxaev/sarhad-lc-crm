@@ -316,6 +316,11 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 .register-award-input input::-webkit-inner-spin-button,
 .register-award-input input::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
 .register-award-input button {height:44px;padding:0 9px;font-size:13px;white-space:nowrap}
+.register-deduct {
+  justify-self:end;display:inline-flex;align-items:center;justify-content:center;min-height:28px;
+  min-width:60px;font-size:12px;font-weight:600
+}
+@media (pointer:coarse) {.register-deduct {min-height:44px}}
 @container (min-width: 750px) {
   .register-coin-content,.register-coin-head {grid-template-columns:76px 68px 168px}
   .register-award-input button {min-width:76px}

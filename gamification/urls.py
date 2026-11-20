@@ -5,6 +5,7 @@ app_name = 'coins'
 urlpatterns = [
     path('', views.index, name='index'),
     path('groups/<uuid:pk>/', views.group, name='group'),
+    path('groups/<uuid:group_id>/students/<uuid:student_id>/deduct/', views.deduct, name='deduct'),
     path('history/', views.history, name='history'),
     path('categories/new/', views.catalog_edit, {'kind': 'categories'}, name='category-new'),
     path('categories/<uuid:pk>/', views.catalog_edit, {'kind': 'categories'}, name='category-edit'),

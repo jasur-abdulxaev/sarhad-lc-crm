@@ -62,8 +62,18 @@ def post(wallet, *, actor, amount, kind, reason, group_id=None, category=None, r
     return entry, {'amount': amount, 'before': before, 'after': wallet.balance}
 
 
-@transaction.atomic
 def award(*, actor, group_id, student_id, amount, key, category_id=None, reason=''):
+    return _change_group_coins(actor=actor, group_id=group_id, student_id=student_id, amount=amount,
+        key=key, category_id=category_id, reason=reason, deduction=False)
+
+
+def deduct(*, actor, group_id, student_id, amount, key, reason):
+    return _change_group_coins(actor=actor, group_id=group_id, student_id=student_id, amount=amount,
+        key=key, reason=reason, deduction=True)
+
+
+@transaction.atomic
+def _change_group_coins(*, actor, group_id, student_id, amount, key, reason, deduction, category_id=None):
     # Teacher actor locks come AFTER group locks, matching P2 assignment writers
     # (group -> teacher). Management actors follow their existing actor -> group order.
     if actor.role == User.Role.TEACHER:
@@ -89,14 +99,15 @@ def award(*, actor, group_id, student_id, amount, key, category_id=None, reason=
             raise Http404
     payload = dict(group_id=str(group_id), student_id=str(student_id), amount=amount, reason=reason,
         category_id=str(category_id) if category_id else None)
-    key, fingerprint, result = previous(actor, 'award', key, payload, CoinEntry)
+    operation = 'deduct' if deduction else 'award'
+    key, fingerprint, result = previous(actor, operation, key, payload, CoinEntry)
     if result:
         return result
     amount_check(amount)
-    if reason != '':
+    if deduction or reason != '':
         reason_check(reason)
     # Request-rate protection only: this does not limit daily coin totals.
-    if actor.role == 'TEACHER' and CoinEntry.objects.filter(actor=actor, kind='earn',
+    if actor.role == 'TEACHER' and CoinEntry.objects.filter(actor=actor, kind__in=['earn', 'deduction'],
             created_at__gte=timezone.now() - timedelta(minutes=1)).count() >= 60:
         raise ValidationError('So‘rovlar juda tez. Bir daqiqadan keyin qayta urinib ko‘ring.')
     wallet = wallet_for(student_id)
@@ -114,9 +125,12 @@ def award(*, actor, group_id, student_id, amount, key, category_id=None, reason=
     category = CoinCategory.objects.select_for_update().get(pk=category_id) if category_id else None
     if category and not category.is_active:
         raise ValidationError('Bu sabab kategoriyasi arxivlangan.')
-    entry, changes = post(wallet, actor=actor, amount=amount, kind='earn', reason=reason,
+    if deduction and amount > wallet.balance:
+        raise ValidationError('Hamyonda ayirish uchun yetarli coin yo‘q.')
+    entry, changes = post(wallet, actor=actor, amount=-amount if deduction else amount,
+        kind=CoinEntry.Kind.DEDUCTION if deduction else CoinEntry.Kind.EARN, reason=reason,
         group_id=group.pk, category=category)
-    return finish(actor, 'award', key, fingerprint, entry, changes, reason)
+    return finish(actor, operation, key, fingerprint, entry, changes, reason)
 
 
 @transaction.atomic
@@ -129,8 +143,8 @@ def reverse_award(*, actor, entry_id, reason, key):
     reason_check(reason)
     original = CoinEntry.objects.get(pk=entry_id)
     wallet = wallet_for(original.wallet_id)
-    if original.kind != 'earn' or CoinEntry.objects.filter(reversal_of=original).exists():
-        raise ValidationError('Faqat qaytarilmagan awardni reversal qilish mumkin.')
+    if original.kind not in (CoinEntry.Kind.EARN, CoinEntry.Kind.DEDUCTION) or CoinEntry.objects.filter(reversal_of=original).exists():
+        raise ValidationError('Faqat avval qaytarilmagan coin berish yoki ayirish amalini qaytarish mumkin.')
     entry, changes = post(wallet, actor=actor, amount=-original.amount, kind='reversal', reason=reason,
         group_id=original.group_id, reversal_of=original)
     return finish(actor, 'reverse', key, fingerprint, entry, changes, reason)

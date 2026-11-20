@@ -89,3 +89,7 @@ User tasdiqladi: coin berishda sabab so‘ralmaydi. Miqdor yetarli; muallif, san
 ## D13 — Guruh ochishda dars kunlari, 2026-11-20
 
 Yangi guruhni saqlash uchun kamida bitta hafta kuni tanlanadi. Saqlangan kunlar guruhdan haftalik jadval ochilganda oldindan belgilanadi. Dars sanalari o‘qituvchi biriktirilgach, xona, vaqt va davr kiritib jadval saqlanganda yaratiladi. Avvaldan saqlangan dars va davomat tarixi saqlanadi. Oylik jurnalda tanlangan oydagi o‘tilgan va rejalashtirilgan dars sanalari ko‘rsatiladi.
+
+## D14 — O‘qituvchi coin ayirishi, 2026-11-20
+
+O‘qituvchi o‘zining faol guruhidagi faol o‘quvchi hamyonidan sabab bilan coin ayira oladi. Miqdor hamyondagi balans bilan cheklanadi. Coin tarixida miqdor, sabab, guruh, o‘quvchi, muallif va vaqt saqlanadi. Administrator xato ayirishni qaytarish yozuvi bilan tuzatadi. Jurnaldagi «Bugun sizdan» va oylik reyting berilgan coinlarni hisoblashda davom etadi.

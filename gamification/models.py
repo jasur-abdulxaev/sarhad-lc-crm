@@ -42,6 +42,7 @@ class Reward(Record):
 class CoinEntry(models.Model):
     class Kind(models.TextChoices):
         EARN = 'earn', 'Berilgan'
+        DEDUCTION = 'deduction', 'Ayirilgan'
         REDEEM = 'redeem', 'Sovg‘aga sarflangan'
         REVERSAL = 'reversal', 'Qaytarish'
         ADJUSTMENT = 'admin_adjustment', 'Boshqaruv tuzatishi'
@@ -64,6 +65,7 @@ class CoinEntry(models.Model):
         constraints = [
             models.CheckConstraint(condition=~Q(amount=0), name='coin_amount_nonzero'),
             models.CheckConstraint(condition=(Q(kind='earn', amount__gt=0, group__isnull=False, reversal_of__isnull=True)
+                | Q(kind='deduction', amount__lt=0, group__isnull=False, reversal_of__isnull=True)
                 | Q(kind='redeem', amount__lt=0, reversal_of__isnull=True)
                 | Q(kind='reversal', reversal_of__isnull=False)
                 | Q(kind='admin_adjustment', reversal_of__isnull=True)), name='coin_entry_valid_kind'),

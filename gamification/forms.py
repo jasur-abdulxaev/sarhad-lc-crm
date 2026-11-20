@@ -21,6 +21,12 @@ class ReasonForm(RequestForm):
     reason = forms.CharField(label='Sabab', max_length=300)
 
 
+class DeductForm(ReasonForm):
+    amount = forms.IntegerField(label='Ayiriladigan coin', min_value=1, max_value=MAX_COIN,
+                                widget=forms.NumberInput(attrs={'inputmode': 'numeric'}))
+    field_order = ['amount', 'reason']
+
+
 class AdjustForm(ReasonForm):
     amount = forms.IntegerField(label='Tuzatish (+ yoki −)', min_value=-MAX_COIN, max_value=MAX_COIN)
 
