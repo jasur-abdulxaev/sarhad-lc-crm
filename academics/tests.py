@@ -253,7 +253,7 @@ class AcademicsTests(DataMixin, TestCase):
         projection = selectors.teacher_student_detail(self.teacher, self.student.pk)
         self.assertEqual(set(projection), {'id', 'internal_code', 'full_name', 'status', 'groups', 'parent_contact', 'parent_contact_name'})
         group = selectors.teacher_group_detail(self.teacher, self.group.pk)
-        self.assertEqual(set(group), {'id', 'name', 'course__name', 'status', 'students', 'lessons'})
+        self.assertEqual(set(group), {'id', 'name', 'course__name', 'status', 'students'})
 
     def test_teacher_foreign_ids_are_404(self):
         self.login_as(self.teacher)

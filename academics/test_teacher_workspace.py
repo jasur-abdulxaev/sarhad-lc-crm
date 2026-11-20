@@ -1,3 +1,4 @@
+import calendar
 import uuid
 from unittest.mock import patch
 from datetime import time, timedelta
@@ -5,7 +6,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from gamification.models import CoinEntry
 from . import lessons
-from .models import Enrollment, Room, SessionRoster
+from .models import AuditEvent, Enrollment, Room, SessionRoster
 from .tests import DataMixin
 
 
@@ -83,6 +84,29 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
             self.assertEqual(self.client.post(self.url, data).status_code, 400)
             self.assertEqual(SessionRoster.objects.get(session=other).mark, 'unmarked')
 
+    def test_single_cell_clear_is_same_day_and_audited(self):
+        lesson = self.create_lesson()
+        row = lesson.roster.get(student=self.student)
+        data = dict(action='mark', lesson_id=str(lesson.pk), student_id=str(self.student.pk), expected_version=1, mark='absent')
+        self.assertEqual(self.client.post(self.url, data).status_code, 302)
+        marked = self.client.get(self.url)
+        self.assertContains(marked, 'register-mark-clear')
+        self.assertNotContains(marked, 'class="register-mark-options"')
+        data.update(expected_version=2, mark='unmarked')
+        tomorrow = self.today + timedelta(days=1)
+        with patch('academics.lessons.tashkent_today', return_value=tomorrow):
+            self.assertEqual(self.client.post(self.url, data).status_code, 400)
+            self.assertNotContains(self.client.get(self.url), 'register-mark-clear')
+        row.refresh_from_db()
+        self.assertEqual(row.mark, 'absent')
+        self.assertEqual(self.client.post(self.url, data).status_code, 302)
+        row.refresh_from_db()
+        self.assertEqual(row.mark, 'unmarked')
+        latest = AuditEvent.objects.filter(action='attendance.saved', entity_id=lesson.pk).first()
+        self.assertEqual(latest.changes['before'][str(self.student.pk)], 'absent')
+        self.assertEqual(latest.changes['after'][str(self.student.pk)], 'unmarked')
+        self.assertContains(self.client.get(self.url), 'class="register-mark-options"')
+
     def test_month_register_history_and_plain_contact(self):
         self.create_lesson()
         response = self.client.get(self.url)
@@ -90,7 +114,8 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         self.assertContains(response, '+999000000001')
         self.assertNotContains(response, 'parent-contact')
         self.assertEqual(len(response.context['month_lessons']), 1)
-        self.assertTrue(response.context['rows'][0]['cells'][0]['editable'])
+        self.assertTrue(response.context['rows'][0]['cells'][self.today.day - 1]['lessons'][0]['editable'])
+        self.assertNotContains(response, 'Yaqin darslar')
         response = self.client.get(self.url, {'month': '2020-01'})
         self.assertEqual(len(response.context['month_lessons']), 0)
         self.assertEqual(len(response.context['rows']), 1)
@@ -98,7 +123,7 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         self.assertEqual(self.client.get(self.url, {'month': 'bad'}).status_code, 200)
 
     def test_dashboard_journal_and_group_ranking_links(self):
-        self.assertNotContains(self.client.get(self.url), 'data-register-today-jump')
+        self.assertContains(self.client.get(self.url), 'Bugungi sanaga')
         lesson = self.create_lesson()
         dashboard = self.client.get(reverse('dashboard'))
         self.assertContains(dashboard, f'href="{self.url}#today"')
@@ -115,13 +140,17 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         foreign_ranking_url = reverse('coins:group', args=[self.foreign_group.pk])
         self.assertEqual(self.client.get(foreign_ranking_url).status_code, 404)
 
-    def test_month_shows_only_scheduled_days_and_retains_former_roster(self):
+    def test_month_shows_all_days_and_marks_scheduled_days_and_historical_rosters(self):
         start = self.today - timedelta(days=7)
         weekdays = [1, 3, 5]
         with patch('academics.lessons.tashkent_today', return_value=start):
             lessons.create_schedules(actor=self.admin, group_id=self.group.pk, room_id=self.room.pk,
                 weekdays=weekdays, start_date=start, end_date=self.today + timedelta(days=7),
                 starts_at=time(10), ends_at=time(11))
+        historical = lessons.visible_sessions(self.teacher).filter(
+            group=self.group, local_date__lt=self.today, local_date__month=self.today.month).first()
+        if historical:
+            historical.roster.filter(student=self.student).update(mark='present')
         Enrollment.objects.filter(student=self.student, group=self.group).update(
             leave_date=self.today - timedelta(days=1))
         response = self.client.get(self.url)
@@ -129,12 +158,34 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
                     if (start + timedelta(days=offset)).month == self.today.month
                     and (start + timedelta(days=offset)).weekday() in weekdays]
         self.assertEqual([lesson['local_date'] for lesson in response.context['month_lessons']], expected)
+        days = list(response.context['month_days'])
+        self.assertEqual([day['date'].day for day in days],
+            list(range(1, calendar.monthrange(self.today.year, self.today.month)[1] + 1)))
+        self.assertEqual([day['date'] for day in days if day['lessons']], expected)
         row = response.context['rows'][0]
         self.assertEqual(row['id'], str(self.student.pk))
         self.assertIsNone(row.get('contact'))
         self.assertIsNone(row.get('coin'))
         self.assertNotContains(response, '+999000000001')
-        self.assertEqual([cell['editable'] for cell in row['cells']], [day == self.today for day in expected])
+        self.assertEqual([cell['editable'] for day in row['cells'] for cell in day['lessons']],
+                         [day == self.today for day in expected])
+        if historical:
+            past = row['cells'][historical.local_date.day - 1]['lessons'][0]
+            self.assertEqual((past['label'], past['editable']), ('Keldi', False))
+
+    def test_calendar_handles_february_and_multiple_lessons_on_same_date(self):
+        for month, length in [('2024-02', 29), ('2025-02', 28)]:
+            response = self.client.get(self.url, {'month': month})
+            self.assertEqual(len(response.context['month_days']), length)
+            self.assertContains(response, f'data-register-date="{month}-{length}"')
+            self.assertNotContains(response, f'data-register-date="{month}-{length + 1}"')
+        first = self.create_lesson()
+        second = lessons.create_session(actor=self.admin, group_id=self.group.pk, room_id=self.room.pk,
+            local_date=self.today, starts_at=time(12), ends_at=time(13))
+        response = self.client.get(self.url)
+        cells = response.context['rows'][0]['cells'][self.today.day - 1]['lessons']
+        self.assertEqual([cell['lesson']['id'] for cell in cells], [first.pk, second.pk])
+        self.assertContains(response, f'data-register-date="{self.today}"', count=1)
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)

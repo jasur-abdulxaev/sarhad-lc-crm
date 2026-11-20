@@ -294,7 +294,7 @@ class LessonTests(DataMixin, TestCase):
             field = self.client.get(detail).context['form'].fields[str(self.student.pk)]
             self.assertEqual(field.initial, current)
             self.assertEqual([value for value, _ in field.choices], ['present', 'absent'])
-            cell = self.client.get(journal).context['rows'][0]['cells'][0]
+            cell = self.client.get(journal).context['rows'][0]['cells'][self.today.day - 1]['lessons'][0]
             self.assertEqual(cell['mark'], current)
             self.assertEqual(lessons.attendance_summary(self.session)['percent'], percent)
             self.session.refresh_from_db()

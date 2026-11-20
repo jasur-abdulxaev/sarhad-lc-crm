@@ -1,6 +1,6 @@
 # Teacher oylik jurnali — 2026-11-18
 
-Mening guruhlarim → guruh. Ism ostida ota-ona nomi va telefoni doim ko‘rinadi, faqat admin tahrirlaydi. Oy bo‘yicha haqiqiy dars sanalari ustunlarda; bugungi ustun ajratilgan. Bugungi katak bosilganda Keldi → Kelmadi → Belgilanmagan aylanadi va darhol saqlanadi. Eski/kelajak/bekor qilingan darslar bosilmaydi. Bir kunda bir nechta dars bo‘lsa vaqt bilan alohida ustun bo‘ladi.
+Mening guruhlarim → guruh. Ism ostida ota-ona nomi va telefoni ko‘rinadi, faqat admin tahrirlaydi. Jurnalda tanlangan oyning barcha kalendar kunlari va hafta kunlari ko‘rsatiladi. Saqlangan jadvalga mos darslar o‘z sanasi ustunida vaqt bilan ajralib turadi. Bir kunda bir nechta dars bo‘lsa, har biri shu ustunda alohida belgilanadi. Bugungi dars uchun Keldi va Kelmadi bor. Saqlangach rangli holat ko‘rinadi. Belgini bekor qilish tugmasi kursor yoki klaviatura fokusi bilan chiqadi, sensor ekranda ko‘rinib turadi. Dars kuni belgini bekor qilib, qayta belgilash mumkin. O‘tgan dars davomati o‘qish uchun ochiq. Jadval o‘z oynasida yon tomonga suriladi.
 
 Bugun sizdan va Jami coin yonma-yon. Faqat miqdor shu satrda kiritiladi; sabab so‘ralmaydi, + Coin bosilganda ikkala hisob yangilanadi. Coin darsga/ko‘rilayotgan oyga bog‘liq emas: bugungi va joriy balansni ko‘rsatadi. Telefon ekranida ism ustuni qoladi, jadval ichida gorizontal scroll bor. JSsiz ham oddiy POST ishlaydi. Xato/conflictda holat xabari ko‘rsatiladi; tarixni tekshirmasdan coin qayta berilmasin.
 

@@ -270,6 +270,12 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 .teacher-register th,.teacher-register td {padding-block:8px}
 .teacher-register thead th {height:48px}
 .teacher-register .register-date {min-width:80px}
+.teacher-register th.register-no-lesson {min-width:74px;font-weight:500}
+.teacher-register td.register-no-lesson:not(.register-today) {background:#f9fafc}
+.register-empty-day {color:#738095}
+.teacher-register th .register-lesson-time {font-weight:600;color:#273043}
+.register-session>small {display:block;margin:0 0 4px;color:var(--muted);font-size:10px}
+.register-session+.register-session {margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .register-scroll {scrollbar-color:#a9b2c0 #eef1f6;scrollbar-width:auto}
 .register-scroll:focus-visible {outline:2px solid var(--red);outline-offset:-2px}
 .register-mark-options {display:flex;justify-content:center;gap:4px}
@@ -279,9 +285,15 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 }
 .register-mark-present {color:#19764b}
 .register-mark-absent {color:#b32c45}
-.register-mark-present[aria-pressed="true"] {background:#d7efdf}
-.register-mark-absent[aria-pressed="true"] {background:#fadbe1}
-.register-mark-summary {margin-top:5px;font-size:10px}
+.register-mark-result {display:flex;align-items:center;justify-content:center;gap:4px}
+.register-mark .register-mark-clear {
+  display:grid;place-items:center;min-width:30px;min-height:34px;padding:0 4px;
+  border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--muted);font-size:16px
+}
+@media (hover:hover) and (pointer:fine) {
+  .register-mark-clear {opacity:0}
+  .register-mark-result:hover .register-mark-clear,.register-mark-clear:focus {opacity:1}
+}
 [data-register-today-jump][hidden] {display:none}
 .journal-links {display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
 .learning-layout {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start;gap:18px;margin-top:18px}

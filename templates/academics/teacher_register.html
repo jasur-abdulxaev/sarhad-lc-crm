@@ -1,22 +1,36 @@
 <section class="card register-card" id="today">
 <div class="heading"><div><h2>Davomat va coin</h2><p class="muted">Faqat {{ today|date:'d.m.Y' }} sanasidagi davomatni o‘zgartirish mumkin. Coin istalgan kuni beriladi.</p></div>
 <nav class="register-month" aria-label="Jurnal oyi"><a class="button button-secondary" href="?month={{ previous_month|date:'Y-m' }}" aria-label="Oldingi oy">←</a><strong>{{ month|date:'m.Y' }}</strong><a class="button button-secondary" href="?month={{ next_month|date:'Y-m' }}" aria-label="Keyingi oy">→</a><a class="button button-secondary" href="?">Joriy oy</a></nav></div>
-<div class="register-tools"><label class="sr-only" for="register-search">O‘quvchini topish</label><input id="register-search" type="search" data-register-search placeholder="Ism bo‘yicha qidirish">{% if show_today_jump %}<button type="button" class="button-secondary" data-register-today-jump hidden>Bugungi darsga</button>{% endif %}<span class="register-legend"><i></i> Keldi <i></i> Kelmadi </span><div class="register-arrows" data-register-arrows hidden><button type="button" class="button-secondary" data-register-step="-1" aria-label="Sanalarni chapga surish">←</button><button type="button" class="button-secondary" data-register-step="1" aria-label="Sanalarni o‘ngga surish">→</button></div></div>
+<div class="register-tools"><label class="sr-only" for="register-search">O‘quvchini topish</label><input id="register-search" type="search" data-register-search placeholder="Ism bo‘yicha qidirish">{% if show_today_jump %}<button type="button" class="button-secondary" data-register-today-jump hidden>{% if sessions %}Bugungi darsga{% else %}Bugungi sanaga{% endif %}</button>{% endif %}<span class="register-legend"><i></i> Keldi <i></i> Kelmadi </span><div class="register-arrows" data-register-arrows hidden><button type="button" class="button-secondary" data-register-step="-1" aria-label="Sanalarni chapga surish">←</button><button type="button" class="button-secondary" data-register-step="1" aria-label="Sanalarni o‘ngga surish">→</button></div></div>
 <p id="register-feedback" role="status" aria-live="polite"></p>
 {% if coin_errors %}<div class="form-alert" role="alert">{{ coin_errors }}</div>{% endif %}
 {% if not sessions %}<p class="muted">Bugun faol dars yo‘q. Coin berishingiz mumkin.</p>{% endif %}
+{% if not month_lessons %}<p class="info-panel">Bu oyda dars rejalashtirilmagan. Coin berish jadvalga bog‘liq emas.</p>{% endif %}
 <div class="register-scroll" tabindex="0" role="region" aria-label="Davomat va coin jadvali">
-<table class="teacher-register"><thead><tr><th scope="col" class="register-person">O‘quvchi <small>{{ rows|length }} nafar</small></th>{% for lesson in month_lessons %}<th scope="col" data-register-date="{{ lesson.local_date|date:'Y-m-d' }}" {% if lesson.status == "cancelled" %}data-register-cancelled {% endif %}class="register-date{% if lesson.local_date == today %} register-today{% endif %}"><span>{{ lesson.local_date|date:'d.m' }}</span><small>{{ lesson.starts_at|time:'H:i' }}</small>{% if lesson.status == 'cancelled' %}<small>Bekor</small>{% endif %}</th>{% endfor %}<th scope="col" class="register-coin-heading" colspan="3"><div class="register-coin-head"><span>Bugun sizdan</span><span>Jami coin</span><span>+ Coin berish</span></div></th></tr></thead>
+<table class="teacher-register"><thead><tr><th scope="col" class="register-person">O‘quvchi <small>{{ rows|length }} nafar</small></th>{% for day in month_days %}
+<th scope="col" data-register-date="{{ day.date|date:'Y-m-d' }}"{% if day.lessons %} data-register-lesson-day{% endif %}
+    class="register-date{% if day.date == today %} register-today{% endif %}{% if not day.lessons %} register-no-lesson{% endif %}">
+  <span>{{ day.date|date:'d.m' }}</span>
+  <small>{{ day.weekday }}</small>
+  {% for lesson in day.lessons %}
+    <small class="register-lesson-time">{{ lesson.starts_at|time:'H:i' }}{% if lesson.status == 'cancelled' %} · Bekor{% endif %}</small>
+  {% endfor %}
+</th>
+{% endfor %}<th scope="col" class="register-coin-heading" colspan="3"><div class="register-coin-head"><span>Bugun sizdan</span><span>Jami coin</span><span>+ Coin berish</span></div></th></tr></thead>
 <tbody>{% for row in rows %}<tr id="student-{{ row.id }}" class="register-row"><th scope="row" class="register-person">{% if row.contact %}<a class="register-name" href="{% url 'academics:teaching-student' row.id %}">{{ row.name }}</a>{% else %}<span class="register-name">{{ row.name }}</span>{% endif %}{% if row.contact %}<span class="register-contact">{{ row.contact.student__parent_contact_name|default:'Ota-ona' }}</span><span class="register-phone">{{ row.contact.student__parent_contact|default:'Telefon kiritilmagan' }}</span>{% endif %}</th>
-{% for cell in row.cells %}
-<td {% if cell.lesson.local_date == today %}class="register-today"{% endif %}>
+{% for day in row.cells %}
+<td class="{% if not day.lessons %}register-no-lesson {% endif %}{% if day.date == today %}register-today{% endif %}">
+  {% for cell in day.lessons %}
+  <div class="register-session">
+    {% if day.lessons|length > 1 %}<small>{{ cell.lesson.starts_at|time:'H:i' }}</small>{% endif %}
   {% if cell.editable %}
-  <form method="post" class="register-mark">
+  <form method="post" class="register-mark" tabindex="-1">
     {% csrf_token %}
     <input type="hidden" name="action" value="mark">
     <input type="hidden" name="lesson_id" value="{{ cell.lesson.id }}">
     <input type="hidden" name="student_id" value="{{ row.id }}">
     <input type="hidden" name="expected_version" value="{{ cell.lesson.version }}">
+    {% if cell.mark == 'unmarked' %}
     <div class="register-mark-options">
       <button class="register-mark-present" type="submit" name="mark" value="present"
               aria-label="{{ row.name }} · {{ cell.lesson.local_date|date:'d.m' }} {{ cell.lesson.starts_at|time:'H:i' }} · Keldi"
@@ -25,16 +39,25 @@
               aria-label="{{ row.name }} · {{ cell.lesson.local_date|date:'d.m' }} {{ cell.lesson.starts_at|time:'H:i' }} · Kelmadi"
               aria-pressed="{% if cell.mark == 'absent' %}true{% else %}false{% endif %}" title="Kelmadi">×</button>
     </div>
-    <div class="register-mark-summary">
-      <span>{{ cell.label }}</span>
+    {% else %}
+    <div class="register-mark-result">
+      <span class="register-status mark-{{ cell.mark }}">{{ cell.label }}</span>
+      <button class="register-mark-clear" type="submit" name="mark" value="unmarked"
+              aria-label="{{ row.name }} · {{ cell.lesson.local_date|date:'d.m' }} {{ cell.lesson.starts_at|time:'H:i' }} · Belgini bekor qilish"
+              title="Belgini bekor qilish">↶</button>
     </div>
+    {% endif %}
   </form>
   {% else %}
     <span class="register-status mark-{{ cell.mark|default:'none' }}" title="{% if cell.lesson.status == 'cancelled' %}Dars bekor qilingan{% elif not cell.mark %}Dars ro‘yxatida yo‘q{% else %}Bu sanani tahrirlash mumkin emas{% endif %}">{{ cell.label }}</span>
   {% endif %}
+  </div>
+  {% empty %}
+    <span class="register-empty-day" title="Dars rejalashtirilmagan" aria-label="Dars rejalashtirilmagan">—</span>
+  {% endfor %}
 </td>
 {% endfor %}
 <td class="register-coins" colspan="3"><div class="register-coin-content"><strong class="register-earned">{% if row.coin %}{{ row.today_coin }}{% else %}—{% endif %}</strong><strong class="register-balance">{% if row.coin %}{{ row.coin.coin_balance }}{% else %}—{% endif %}</strong>
 {% if row.coin %}<form method="post" class="register-award">{% csrf_token %}<input type="hidden" name="action" value="coin">{{ row.award.key }}{{ row.award.student_id }}{{ row.award.category_id.as_hidden }}<div class="register-award-input"><label class="sr-only" for="{{ row.award.amount.id_for_label }}">{{ row.name }} uchun coin miqdori</label>{{ row.award.amount }}<button type="submit">+ Coin</button></div>{{ row.award.errors }}</form>{% else %}<small class="muted">—</small>{% endif %}</div></td></tr>{% empty %}<tr><td>Hozircha o‘quvchi yo‘q.</td></tr>{% endfor %}</tbody></table>
-{% if not month_lessons %}<p class="info-panel">Bu oyda dars rejalashtirilmagan. Coin berish jadvalga bog‘liq emas.</p>{% endif %}</div>
+</div>
 </section>

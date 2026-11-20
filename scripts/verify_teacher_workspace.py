@@ -1,4 +1,5 @@
 """Synthetic monthly teacher register: cell saves, inline coins and date locks."""
+import calendar
 import json
 from datetime import date
 from pathlib import Path
@@ -30,15 +31,30 @@ with sync_playwright() as p:
     assert page.locator('.parent-contact summary').count() == 0
     editable = row.locator('.register-mark').first
     assert page.locator(".register-topic, a[href*='/learning/topics/']").count() == 0
-    assert editable.locator("button[name=mark]").count() == 2
-    status = editable.locator('.register-mark-summary span')
+    assert page.get_by_text('Yaqin darslar', exact=True).count() == 0
+    page.get_by_role('button', name='Bugungi darsga', exact=True).click()
+    clear = editable.locator('.register-mark-clear')
+    status = editable.locator('.register-mark-result .register-status')
+    if clear.count():
+        status.hover()
+        clear.click()
+        expect(page.locator('#register-feedback')).to_have_text('Belgi bekor qilindi.')
     for value, label in [('absent', 'Kelmadi'), ('present', 'Keldi')]:
+        expect(editable.locator('.register-mark-options button')).to_have_count(2)
         button = editable.locator(f'button[value="{value}"]')
         button.click()
         expect(page.locator('#register-feedback')).to_have_text('Davomat saqlandi.')
         expect(status).to_have_text(label)
-        expect(button).to_have_attribute('aria-pressed', 'true')
-        expect(button).to_be_focused()
+        expect(status).to_have_class(f'register-status mark-{value}')
+        expect(editable.locator('.register-mark-options button')).to_have_count(0)
+        if value == 'absent':
+            page.get_by_role('heading', name='Davomat va coin', exact=True).hover()
+            expect(clear).to_have_css('opacity', '0')
+            status.hover()
+            expect(clear).to_have_css('opacity', '1')
+            clear.click()
+            expect(page.locator('#register-feedback')).to_have_text('Belgi bekor qilindi.')
+            expect(editable.locator('button[value="present"]')).to_be_focused()
     page.reload()
     expect(status).to_have_text('Keldi')
     # Other date cells have no writable form.
@@ -61,10 +77,12 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
         scroll = page.locator('.register-scroll')
         scroll.evaluate('(el) => el.scrollLeft = 0')
-        for value in ['present', 'absent']:
-            action = editable.locator(f'button[value="{value}"]')
-            action.scroll_into_view_if_needed()
-            action.click(trial=True)
+        page.get_by_role('button', name='Bugungi darsga', exact=True).click()
+        status_box = status.bounding_box()
+        scroll_box = scroll.bounding_box()
+        assert scroll_box['x'] <= status_box['x'] < scroll_box['x'] + scroll_box['width'], width
+        status.hover()
+        clear.click(trial=True)
         scroll.evaluate('(el) => el.scrollLeft = 0')
         page.screenshot(path=f'.local/teacher-register-{width}.png', full_page=True)
         award.locator('[name=amount]').scroll_into_view_if_needed()
@@ -97,8 +115,13 @@ with sync_playwright() as p:
     expect(page).to_have_url(base + weekly_path + '?month=' + selected_month)
     dates = page.locator('[data-register-date]').evaluate_all(
         '(nodes) => nodes.map(node => node.dataset.registerDate)')
-    assert len(dates) >= 12 and dates == sorted(set(dates)), dates
-    assert {date.fromisoformat(day).weekday() for day in dates} == {1, 3, 5}
+    first_day = date.fromisoformat(selected_month + '-01')
+    days = calendar.monthrange(first_day.year, first_day.month)[1]
+    assert dates == [first_day.replace(day=number).isoformat() for number in range(1, days + 1)], dates
+    lesson_dates = page.locator('[data-register-lesson-day]').evaluate_all(
+        '(nodes) => nodes.map(node => node.dataset.registerDate)')
+    assert len(lesson_dates) >= 12, lesson_dates
+    assert {date.fromisoformat(day).weekday() for day in lesson_dates} == {1, 3, 5}
     assert page.locator('.register-mark').count() == 0
     scroll = page.locator('.register-scroll')
     page.get_by_role('button', name='Sanalarni o‘ngga surish').click()
@@ -108,6 +131,14 @@ with sync_playwright() as p:
     expect(scroll.locator('tbody .register-award button').first).to_be_in_viewport()
     page.get_by_role('link', name='Joriy oy', exact=True).click()
     assert 'month=' not in page.url
+    touch_context = browser.new_context(storage_state=page.context.storage_state(),
+        viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+    touch = touch_context.new_page()
+    assert touch.goto(url).status == 200
+    touch.get_by_role('button', name='Bugungi darsga', exact=True).click()
+    touch_clear = touch.locator('#student-' + f['own']['students'][0]).locator('.register-mark-clear').first
+    expect(touch_clear).to_have_css('opacity', '1')
+    touch_clear.tap(trial=True)
     assert not errors, errors
     browser.close()
-print('PASS: desktop/mobile group shortcuts, selected month, direct attendance choices, coin, date restrictions, 4 viewports, foreign404.')
+print('PASS: full calendar, weekly lesson dates, scroll, colored attendance/reset, touch reset, coins, 4 viewports, foreign404.')

@@ -136,6 +136,7 @@ document.addEventListener('submit', async event => {
   const payload = new FormData(form);
   if (event.submitter?.name) payload.append(event.submitter.name, event.submitter.value);
   const isMark = form.matches('.register-mark');
+  const isClear = isMark && payload.get('mark') === 'unmarked';
   const row = form.closest('.register-row');
   const lessonId = form.elements.lesson_id?.value;
   const buttons = [...document.querySelectorAll('.teacher-register button')];
@@ -163,12 +164,11 @@ document.addEventListener('submit', async event => {
         if (item.elements.lesson_id.value === lessonId) item.elements.expected_version.value = updated.elements.expected_version.value;
       });
       form.replaceWith(updated);
-      const controls = [...updated.querySelectorAll('button')];
-      (controls.find(button => button.value === payload.get('mark')) ?? controls[0]).focus();
+      (isClear ? updated.querySelector('button[value="present"]') : updated)?.focus({preventScroll: true});
     } else {
       row.querySelector('.register-coins').replaceWith(updatedRow.querySelector('.register-coins'));
     }
-    feedback.textContent = isMark ? 'Davomat saqlandi.' : 'Coin berildi. Bugungi va jami coin yangilandi.';
+    feedback.textContent = isClear ? 'Belgi bekor qilindi.' : isMark ? 'Davomat saqlandi.' : 'Coin berildi. Bugungi va jami coin yangilandi.';
   } catch (_) {
     feedback.textContent = 'Natijani tekshirib bo‘lmadi. Qayta yuborishdan oldin sahifani yangilab, tarixni tekshiring.';
   } finally {
@@ -202,7 +202,7 @@ if (registerScroll && registerArrows) {
   updateArrows();
 }
 const registerToday = document.querySelector('[data-register-today-jump]');
-const todayColumn = registerScroll?.querySelector('th.register-today:not([data-register-cancelled])');
+const todayColumn = registerScroll?.querySelector('th.register-today');
 if (registerToday && todayColumn) {
   registerToday.hidden = false;
   registerToday.addEventListener('click', () => {

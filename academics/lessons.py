@@ -143,7 +143,7 @@ def visible_sessions(actor):
 
 
 @transaction.atomic
-def mark_attendance(*, actor, session_id, expected_version, marks, reason=''):
+def mark_attendance(*, actor, session_id, expected_version, marks, reason='', allow_clear=False):
     actor = User.objects.select_for_update().get(pk=actor.pk)
     session = visible_sessions(actor).select_for_update().filter(pk=session_id).first()
     if session is None:
@@ -160,6 +160,8 @@ def mark_attendance(*, actor, session_id, expected_version, marks, reason=''):
     if not marks or set(marks) - set(rows):
         raise ValidationError('Davomat faqat dars rosteri uchun belgilanadi.')
     allowed = {value for value, _ in SessionRoster.MARK_OPTIONS}
+    if allow_clear and actor.role == User.Role.TEACHER:
+        allowed.add(SessionRoster.Mark.UNMARKED)
     if any(value not in allowed and not (value == rows[key].mark == SessionRoster.Mark.UNMARKED)
            for key, value in marks.items()):
         raise ValidationError('Noto‘g‘ri davomat holati.')

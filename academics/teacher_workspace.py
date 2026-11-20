@@ -19,6 +19,9 @@ from .services import Conflict
 from .views import _errors
 
 
+WEEKDAYS = ('Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba')
+
+
 def workspace(request, group_id, management_group=None):
     management = management_group is not None
     if management and not is_management(request.user):
@@ -47,14 +50,16 @@ def workspace(request, group_id, management_group=None):
             lesson_id = forms.ChoiceField(choices=[(str(s['id']), str(s['id'])) for s in sessions])
             student_id = forms.UUIDField()
             expected_version = forms.IntegerField(min_value=1)
-            mark = forms.ChoiceField(choices=SessionRoster.MARK_OPTIONS)
+            mark = forms.ChoiceField(choices=(*SessionRoster.MARK_OPTIONS,
+                (SessionRoster.Mark.UNMARKED, SessionRoster.Mark.UNMARKED.label)))
         cell = CellForm(request.POST)
         cell_status = 400
         if cell.is_valid():
             data = cell.cleaned_data
             try:
                 lessons.mark_attendance(actor=request.user, session_id=data['lesson_id'],
-                    expected_version=data['expected_version'], marks={str(data['student_id']): data['mark']})
+                    expected_version=data['expected_version'], marks={str(data['student_id']): data['mark']},
+                    allow_clear=True)
             except (ValidationError, IntegrityError, Conflict) as exc:
                 cell_status = _errors(cell, exc)
             else:
@@ -143,7 +148,14 @@ def workspace(request, group_id, management_group=None):
     end = month.replace(day=calendar.monthrange(month.year, month.month)[1])
     month_lessons = list(lessons.visible_sessions(request.user).filter(group_id=group_id,
         local_date__range=(month, end)).order_by('local_date', 'starts_at', 'pk').values(
-            'id', 'local_date', 'starts_at', 'room__name', 'version', 'status')) if not management else []
+            'id', 'local_date', 'starts_at', 'version', 'status')) if not management else []
+    month_days = {}
+    if not management:
+        for number in range(1, end.day + 1):
+            day = month.replace(day=number)
+            month_days[day] = {'date': day, 'weekday': WEEKDAYS[day.weekday()], 'lessons': []}
+        for lesson in month_lessons:
+            month_days[lesson['local_date']]['lessons'].append(lesson)
     marks = {}
     known_students = {row['id'] for row in rows}
     for entry in SessionRoster.objects.filter(session_id__in=[lesson['id'] for lesson in month_lessons]).values(
@@ -158,16 +170,19 @@ def workspace(request, group_id, management_group=None):
         rows.sort(key=lambda row: (row['name'].casefold(), row['id']))
     for row in rows:
         row['cells'] = []
-        for lesson in month_lessons:
-            mark = SessionRoster.display_mark(marks.get((row['id'], lesson['id'])))
-            row['cells'].append(dict(lesson=lesson, mark=mark,
-                label=SessionRoster.Mark(mark).label if mark else '—',
-                editable=bool(mark and lesson['local_date'] == today and lesson['status'] != 'cancelled')))
+        for day in month_days.values():
+            cells = []
+            for lesson in day['lessons']:
+                mark = SessionRoster.display_mark(marks.get((row['id'], lesson['id'])))
+                cells.append(dict(lesson=lesson, mark=mark,
+                    label=SessionRoster.Mark(mark).label if mark else '—',
+                    editable=bool(mark and day['date'] == today and lesson['status'] != 'cancelled')))
+            row['cells'].append(dict(date=day['date'], lessons=cells))
     month_index = month.year * 12 + month.month - 1
     previous = date((month_index - 1) // 12, (month_index - 1) % 12 + 1, 1) if month_index > 12 else month
     following = date((month_index + 1) // 12, (month_index + 1) % 12 + 1, 1) if month_index < 119999 else month
     return dict(group=group, groups=selectors.teacher_group_rows(request.user), today=today,
         month=month, month_query=month_query, previous_month=previous, next_month=following, month_lessons=month_lessons,
-        show_today_jump=bool(sessions and month <= today <= end),
+        month_days=month_days.values(), show_today_jump=month <= today <= end,
         sessions=sessions, selected_session=session, attendance=attendance, rows=rows, status=status, management=management,
         coin_errors=award.errors if action == 'coin' else None)
