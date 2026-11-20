@@ -490,3 +490,10 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit — Guruh kunlari `ebddc7e`, dars sanalari `813e064`.
 - Tekshiruv — 152 PostgreSQL testi, Edge admin va teacher oqimi, Ruff va migratsiya tekshiruvi o‘tdi. Migratsiya ikkala lokal bazaga qo‘llangan.
 - Ochiq holat — O02 mustaqil admin mashqi.
+
+## 2026-11-20 — Jurnalda coin kiritish aniqroq ko‘rinadi
+
+- Sabab — Kiritilayotgan raqam kichik va coin boshqaruvlari bir tekis ko‘rinmasdi.
+- Tekshiruv — Edge’da 5 coin saqlandi, ikkala hisob yangilandi va maydon tozalandi. Coin maketi 320, 390, 768 va 1440 px da, darsga avtomatik surilish bilan birga tekshirildi. 152 PostgreSQL testi, Ruff va JS tekshiruvi o‘tdi.
+- Commit — `2505799`.
+- Keyingi qadam — Yangilangan lokal jurnalda coin miqdorini kiritib ko‘rish.

@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-20 — Jurnalda coin kiritish ko‘rinishi
+
+Coin miqdori 18 px, bugungi va jami hisoblar 16 px. Miqdor maydoni va tugma 44 px balandlikda, ustunlar sarlavhalar bilan tekis. Keng ekranda darsni markazlash o‘ngdagi qotirilgan coin ustunini hisobga oladi. Edge’da 5 coin haqiqiy saqlandi va maket 320, 390, 768, 1440 px da tekshirildi. 152 PostgreSQL testi, Ruff va JS sintaksisi o‘tdi. Kod `2505799`.
+
 ## 2026-11-20 — Guruh va davomat jurnali yangilanishlari GitHub main’da
 
 [D13](DECISIONS.md#d13--guruh-ochishda-dars-kunlari-2026-11-20) bo‘yicha yangi guruhga kamida bitta dars kuni kiritiladi. Oylik jurnal faqat dars sanalarini ko‘rsatadi va joriy oyda bugungi yoki eng yaqin navbatdagi darsni ochadi. Asosiy kod `ebddc7e`, jurnal kodi `813e064`. 152 PostgreSQL testi, Edge’dagi guruh yaratish va jadvalga o‘tish, Ruff va migratsiya tekshiruvi lokalda o‘tdi. Migratsiya asosiy lokal va training bazalariga qo‘llangan. O02 mustaqil admin mashqi ochiq.
