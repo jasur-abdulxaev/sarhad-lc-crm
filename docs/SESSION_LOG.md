@@ -483,3 +483,10 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit — ebddc7eb45aae0cc35397d9700e617ce7b342931 lokal main.
 - Ochiq holat — Lokal sinovga to‘siq yo‘q.
 - Keyingi qadam — Yangi guruh formasida dars kunlarini belgilab, jadvalga o‘tish.
+
+## 2026-11-20 — Guruh yaratish qarori va jurnal o‘zgarishlari GitHub main’da
+
+- Sabab — Foydalanuvchi D13 qarorini loyihaga qo‘llash, GitHub main’ga yuborish va loyiha qaydlarini saqlashni so‘radi.
+- Commit — Guruh kunlari `ebddc7e`, dars sanalari `813e064`.
+- Tekshiruv — 152 PostgreSQL testi, Edge admin va teacher oqimi, Ruff va migratsiya tekshiruvi o‘tdi. Migratsiya ikkala lokal bazaga qo‘llangan.
+- Ochiq holat — O02 mustaqil admin mashqi.

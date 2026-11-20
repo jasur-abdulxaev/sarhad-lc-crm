@@ -85,3 +85,7 @@ User haftada uch kunlik darsni birga kiritish zarurligini bildirdi. Bitta yarati
 ## D12 — Coin award sababsiz, 2026-11-18
 
 User tasdiqladi: coin berishda sabab so‘ralmaydi. Miqdor yetarli; muallif, sana, guruh/o‘quvchi va audit saqlanadi. Oldingi sababli award talabi shu qismda almashtirildi.
+
+## D13 — Guruh ochishda dars kunlari, 2026-11-20
+
+Yangi guruhni saqlash uchun kamida bitta hafta kuni tanlanadi. Saqlangan kunlar guruhdan haftalik jadval ochilganda oldindan belgilanadi. Dars sanalari o‘qituvchi biriktirilgach, xona, vaqt va davr kiritib jadval saqlanganda yaratiladi. Avvaldan saqlangan dars va davomat tarixi saqlanadi. Oylik jurnalda tanlangan oydagi o‘tilgan va rejalashtirilgan dars sanalari ko‘rsatiladi.

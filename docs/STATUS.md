@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-20 — Guruh va davomat jurnali yangilanishlari GitHub main’da
+
+[D13](DECISIONS.md#d13--guruh-ochishda-dars-kunlari-2026-11-20) bo‘yicha yangi guruhga kamida bitta dars kuni kiritiladi. Oylik jurnal faqat dars sanalarini ko‘rsatadi va joriy oyda bugungi yoki eng yaqin navbatdagi darsni ochadi. Asosiy kod `ebddc7e`, jurnal kodi `813e064`. 152 PostgreSQL testi, Edge’dagi guruh yaratish va jadvalga o‘tish, Ruff va migratsiya tekshiruvi lokalda o‘tdi. Migratsiya asosiy lokal va training bazalariga qo‘llangan. O02 mustaqil admin mashqi ochiq.
+
 ## 2026-11-20 — Guruh yaratishda dars kunlari majburiy
 
 Yangi guruhni saqlash uchun kamida bitta dars kuni tanlanadi. Guruhdan haftalik jadval ochilganda tanlangan kunlar oldindan belgilanadi. Avvalgi guruhlar va darslar migratsiyada saqlandi. 152 PostgreSQL testi, Edge’dagi admin va teacher oqimi, Ruff hamda migratsiya tekshiruvi o‘tdi. Migratsiya ikkala lokal muhitga qo‘llandi. Kod `ebddc7e`, lokal.
