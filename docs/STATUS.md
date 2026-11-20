@@ -4,7 +4,7 @@
 
 [Amaldagi arxitektura](ARCHITECTURE_CURRENT.md) kod bilan qayta solishtirildi. Oldindan tuzilgan dars jurnali yangi a’zolikni olmasligi tuzatildi. Qo‘shish va davrni qisqartirish kelgusi rejalashtirilgan darslarda a’zolik bilan bir tranzaksiyada ishlaydi. Bugungi va tarixiy ro‘yxatlar hamda kiritilgan natijalar saqlanadi.
 
-148 PostgreSQL testi, Ruff, migratsiya drift va 53 tadan havola tekshiruvi o‘tdi. Asosiy lokal bazada kelgusi dars ro‘yxatlarida nomuvofiqlik topilmadi. Training bazasidagi uchta yetishmagan satr audit bilan tiklandi. Ikkala lokal muhit readiness qaytardi. Kod `17bc131cf9badf5deb5635aa5ace7a094dce3341`, lokal.
+148 PostgreSQL testi, Ruff, migratsiya drift va 53 ta havola tekshiruvi o‘tdi. Asosiy lokal bazada kelgusi dars ro‘yxatlarida nomuvofiqlik topilmadi. Training bazasidagi uchta yetishmagan satr audit bilan tiklandi. Ikkala lokal muhit readiness qaytardi. Kod `17bc131cf9badf5deb5635aa5ace7a094dce3341` GitHub `main`ga yuborildi. Lokal asosiy va training konteynerlaridagi dars ro‘yxati servisi repodagi nusxaga tengligi tekshirildi.
 
 Bugungi darsga kech biriktirish, teacher almashishi va production vakolatlari bo‘yicha qarorlar arxitektura hujjatida ochiq qolgan. O02 mustaqil mashqi ochiq.
 

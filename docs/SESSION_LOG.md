@@ -428,3 +428,13 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit va PR — 17bc131cf9badf5deb5635aa5ace7a094dce3341 lokal main. Yangi PR yo‘q.
 - Ochiq — Bugungi darsga kech biriktirish, teacher almashishi siyosati, production vakolatlari va O02 ochiq.
 - Keyingi qadam — Arxitektura hujjatining 9-bo‘limidagi ochiq qarorlarni amaliy foydalanish natijasiga qarab baholash.
+
+
+## 2026-11-20 — Kelgusi dars ro‘yxati tuzatishi GitHub main tarmog‘ida
+
+- Natija — Kelgusi dars ro‘yxati tuzatishi va arxitektura hujjati GitHub main tarmog‘iga chiqdi
+- Sabab — Foydalanuvchi tasdiqlangan lokal o‘zgarishlarni tatbiq qilishni so‘radi.
+- Tekshiruv — GitHub main SHA lokal SHA bilan teng. Asosiy va training muhitlari readiness ready qaytardi. Ikkala konteynerdagi academics/services.py SHA256 ishchi nusxaga teng. Shu kod uchun oldingi 148 PostgreSQL testi o‘tgan.
+- Commit va PR — 850ff28c9956b66af73c616525be7c6c333d04bd GitHub main. Kod 17bc131. Yangi PR yo‘q.
+- Ochiq — Production muhiti ochiq. Bugungi darsga kech biriktirish, teacher almashishi va O02 alohida qarorlar.
+- Keyingi qadam — Kelgusi darslar rosteri bilan O02 amaliy natijasini qayd qilish.
