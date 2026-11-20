@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-20 — Oylik jurnalda faqat dars sanalari
+
+Tanlangan oyda o‘tilgan va rejalashtirilgan dars sanalari ko‘rinadi. Bir kundagi darslar bitta ustunda turadi. Joriy oy bugungi darsga ochiladi. Bugun dars bo‘lmasa shu oy ichidagi navbatdagi yoki oxirgi dars ko‘rinadi. 151 PostgreSQL testi, Edge brauzer sinovi, Ruff, JS sintaksisi va migratsiya tekshiruvi o‘tdi. Lokal kod `813e064`.
+
 ## 2026-11-20 — Jurnal bugungi sanadan ochiladi
 
 Joriy oy ochilganda va yangilanganda bugungi sana ism ustunidan keyingi ko‘rinadigan maydonning o‘rtasiga keladi. Oy boshi va oxirida holat jadval chetiga moslashadi. Edge’da 320, 390, 768 va 1440 px da ochish, yangilash va bugungi sanaga qaytish tekshirildi. Oy chetlari alohida brauzer sinovidan o‘tdi. Kod `8056c34`, lokal.

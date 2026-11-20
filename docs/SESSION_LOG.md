@@ -465,3 +465,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit — 8056c34e69c1b5d77a64b4a3d8c959072b680877 lokal main.
 - Ochiq holat — Lokal ko‘rikka to‘siq yo‘q.
 - Keyingi qadam — Natija lokal jurnalda ko‘rishga tayyor.
+
+
+## 2026-11-20 — Oylik jurnalda faqat dars sanalari qoldirildi
+
+- Sabab — Foydalanuvchi dars bo‘lmaydigan sanalar ustunlarini olib tashlashni so‘radi.
+- Tekshiruv — 151 PostgreSQL testi o‘tdi. Edge’da jadvalga mos sanalar, to‘rt ekran o‘lchami, avtomatik surilish, qatnashuv va coin oqimi o‘tdi. Ruff, JS sintaksisi va migratsiya tekshiruvi o‘tdi. Har ikkala lokal xizmat readiness 200.
+- Commit — 813e064737fb49e1950e6c642bb0d68c15f915ca lokal main.
+- Ochiq holat — Lokal ko‘rikka to‘siq yo‘q.
+- Keyingi qadam — Training jurnalida joriy va keyingi oy dars sanalarini ko‘rish.
