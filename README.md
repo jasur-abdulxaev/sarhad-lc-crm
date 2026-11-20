@@ -88,7 +88,7 @@ P2 brauzer sinovi (faqat lokal sun’iy bazada, server ishlayotganida):
 
 “Darslar va davomat” → alohida dars yoki haftalik jadval yarating. Haftaning har kuni uchun alohida qoida kiritiladi; jadval sanalari majburiy va oralig‘i ko‘pi bilan 366 kun. Barcha darslar bir transactionda yaratiladi: bitta collision bo‘lsa butun jadval rad etiladi. Xona, teacher va guruh to‘qnashuvlari tekshiriladi; qo‘shni vaqtlar ruxsat.
 
-Jadvalni almashtirish faqat ertadan va sabab bilan: eski kelajakdagi belgilanmagan darslar cancelled holatida saqlanadi, yangi qoida alohida yoziladi. Bugungi/eski roster, vaqt va davomat qayta yozilmaydi. P2 enrollment/assignment o‘zgarishi mavjud roster snapshotini avtomatik o‘zgartirmaydi; kelajak darslari kerak bo‘lsa jadvalni almashtiring.
+Jadvalni almashtirish faqat ertadan va sabab bilan: eski kelajakdagi belgilanmagan darslar cancelled holatida saqlanadi, yangi qoida alohida yoziladi. Bugungi va eski roster, vaqt va davomat qayta yozilmaydi. O‘quvchini biriktirish yoki davrini qisqartirish kelgusi rejalashtirilgan darslarning ro‘yxatiga tatbiq etiladi. Teacher biriktiruvi o‘zgarsa, mavjud darsdagi teacher jadvalni almashtirish orqali yangilanadi.
 
 Bekor qilish → yangi dars yaratishdagi “O‘rniga o‘tiladigan bekor dars” orqali makeup bog‘lanadi. Bitta bekor darsga bitta makeup; tarix o‘chirilmaydi. Teacher bugungi o‘z darsi rosterini belgilaydi; boshqa kun read-only va backend ATTENDANCE_DATE_LOCKED bilan rad etadi. Admin o‘tgan/bugungi davomatni sabab bilan tuzatadi; kelajakka hech kim belgilamaydi. Eski version 409; bulk atomik.
 

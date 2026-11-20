@@ -10,7 +10,7 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
 from . import lessons
-from .models import AuditEvent, Enrollment, LessonSchedule, LessonSession, Room, SessionRoster
+from .models import AuditEvent, Enrollment, LessonSchedule, LessonSession, Room, SessionRoster, Student
 from .services import Conflict
 from .tests import DataMixin
 
@@ -118,6 +118,52 @@ class LessonTests(DataMixin, TestCase):
         self.assertEqual(makeup.roster.get().student_id, self.student.pk)
         with self.assertRaises(ValidationError):
             self.create(local_date=self.today + timedelta(days=2), makeup_for=self.session.pk)
+
+    def test_new_enrollment_updates_only_eligible_future_rosters(self):
+        from_day = self.today + timedelta(days=1)
+        until_day = self.today + timedelta(days=2)
+        upcoming = self.create(local_date=from_day)
+        cancelled = self.create(local_date=until_day)
+        lessons.cancel_session(actor=self.admin, session_id=cancelled.pk, expected_version=1, reason='Sinov')
+        later = self.create(local_date=self.today + timedelta(days=3))
+        student = Student.objects.create(internal_code='LATE-JOIN', full_name='New roster student',
+            parent_contact_name='Guardian Demo', parent_contact='+999000000003')
+        self.login_as(self.admin)
+        url = reverse('academics:relation-add', args=[self.group.pk, 'enrollments'])
+        self.assertEqual(self.client.post(url, {
+            'student': student.pk, 'join_date': self.today.isoformat(), 'leave_date': until_day.isoformat(),
+        }).status_code, 302)
+
+        self.assertEqual(list(SessionRoster.objects.filter(student=student).values_list('session_id', flat=True)),
+                         [upcoming.pk])
+        upcoming.refresh_from_db()
+        self.session.refresh_from_db()
+        later.refresh_from_db()
+        self.assertEqual((upcoming.version, self.session.version, later.version), (2, 1, 1))
+
+    def test_closing_enrollment_preserves_past_today_and_future_results(self):
+        upcoming = self.create(local_date=self.today + timedelta(days=1))
+        with_grade = self.create(local_date=self.today + timedelta(days=2))
+        with_mark = self.create(local_date=self.today + timedelta(days=3))
+        cancelled = self.create(local_date=self.today + timedelta(days=4))
+        with_grade.roster.update(grade=0)
+        with_mark.roster.update(mark='present')
+        lessons.cancel_session(actor=self.admin, session_id=cancelled.pk, expected_version=1, reason='Sinov')
+        self.mark()
+        membership = Enrollment.objects.get(group=self.group, student=self.student)
+        self.login_as(self.admin)
+        url = reverse('academics:period-close', args=['enrollments', membership.pk])
+        self.assertEqual(self.client.post(url, {'end_date': self.today.isoformat(),
+            'expected_version': membership.version, 'reason': 'Sinov guruhdan chiqish'}).status_code, 302)
+
+        self.assertFalse(upcoming.roster.filter(student=self.student).exists())
+        self.assertEqual(self.session.roster.get(student=self.student).mark, 'present')
+        self.assertEqual(with_grade.roster.get(student=self.student).grade, 0)
+        self.assertEqual(with_mark.roster.get(student=self.student).mark, 'present')
+        self.assertTrue(cancelled.roster.filter(student=self.student).exists())
+        upcoming.refresh_from_db()
+        with_grade.refresh_from_db()
+        self.assertEqual((upcoming.version, with_grade.version), (2, 1))
 
     def test_collisions_adjacent_and_validation(self):
         with self.assertRaises(ValidationError):

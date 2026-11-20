@@ -57,7 +57,7 @@ Minimal F.I.Sh., markaz ichki ID, o‘quvchi telefoni ixtiyoriy; ota yoki ona te
 
 ### 4.4 Dars va davomat — qat’iy qoida
 
-LessonSession aniq sana, vaqt, xona va teacher snapshotiga ega; recurring jadvaldan yaratiladi. Status: scheduled/completed/cancelled. Davomatda Keldi va Kelmadi tanlanadi. Belgilanmagan katak yozuv kiritilishi kutilayotganini bildiradi. Bekor dars foiz denominatoriga kirmaydi. Darsda bo‘lgan o‘quvchilar session rosterida saqlanadi; keyingi guruh tarkibi tarixni o‘zgartirmaydi.
+LessonSession aniq sana, vaqt, xona va teacher snapshotiga ega; recurring jadvaldan yaratiladi. Status: scheduled/completed/cancelled. Davomatda Keldi va Kelmadi tanlanadi. Belgilanmagan katak yozuv kiritilishi kutilayotganini bildiradi. Bekor dars foiz denominatoriga kirmaydi. O‘quvchi guruhga qo‘shilganda yoki biriktirish davri qisqartirilganda kelgusi rejalashtirilgan darslar ro‘yxati moslanadi. Bugungi, o‘tgan, bekor qilingan darslar hamda davomat, baho yoki imtihon natijasi yozilgan satrlar saqlanadi.
 
 Teacher yozish sharti: active account + active teaching assignment + tegishli session + roster a’zosi + session cancelled emas + `server_now(Asia/Tashkent).date == session.local_date`. Shart har bir request ichida, saqlash transactioni vaqtida tekshiriladi; mijoz yuborgan sana/rol/teacher_id ishonchli emas. Session o‘tmishda yoki kelajakda bo‘lsa 403 `ATTENDANCE_DATE_LOCKED`. Begona obyekt uchun ma’lumot oshkor qilmaydigan 404. Teacher yo‘qlamani shu kun 23:59:59 gacha tahrirlay oladi; ertasi 00:00 dan read-only. Bir martalik bulk yo‘qlama atomik: bittasi invalid bo‘lsa barchasi bekor.
 

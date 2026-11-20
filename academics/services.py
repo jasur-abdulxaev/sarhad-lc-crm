@@ -2,12 +2,12 @@ from datetime import date, timedelta
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import F, Q
 from django.utils import timezone
 
 from accounts.models import User
 from accounts.policies import is_management
-from .models import AuditEvent, Course, Enrollment, Group, Room, Student, TeacherProfile, TeachingAssignment
+from .models import AuditEvent, Course, Enrollment, Group, LessonSession, Room, SessionRoster, Student, TeacherProfile, TeachingAssignment
 
 
 class Conflict(Exception):
@@ -132,6 +132,20 @@ def _within_group(group, start, end):
         raise ValidationError('Sana oralig‘i guruh sanalariga mos bo‘lishi kerak.')
 
 
+def _future_sessions(group_id, start, end):
+    sessions = LessonSession.objects.filter(
+        group_id=group_id, status='scheduled', local_date__gte=start, local_date__gt=timezone.localdate())
+    if end is not None:
+        sessions = sessions.filter(local_date__lte=end)
+    locked = list(sessions.select_for_update().order_by('pk').values_list('pk', 'local_date'))
+    today = timezone.localdate()
+    return [pk for pk, day in locked if day > today]
+
+
+def _bump_roster_versions(session_ids):
+    LessonSession.objects.filter(pk__in=session_ids).update(version=F('version') + 1, updated_at=timezone.now())
+
+
 @transaction.atomic
 def add_assignment(*, actor, group_id, teacher, start_date, end_date=None):
     actor = _actor(actor)
@@ -168,6 +182,12 @@ def add_enrollment(*, actor, group_id, student, join_date, leave_date=None, pric
                             leave_date=leave_date, price_override=price_override)
     enrollment.full_clean()
     enrollment.save()
+    session_ids = _future_sessions(group.pk, join_date, leave_date)
+    existing = set(SessionRoster.objects.filter(
+        session_id__in=session_ids, student=student).values_list('session_id', flat=True))
+    missing = [pk for pk in session_ids if pk not in existing]
+    SessionRoster.objects.bulk_create([SessionRoster(session_id=pk, student=student) for pk in missing])
+    _bump_roster_versions(missing)
     _audit(actor, enrollment, 'enrolled', ['student', 'join_date', 'leave_date', 'price_override'])
     return enrollment
 
@@ -194,6 +214,14 @@ def close_period(*, actor, model, pk, end_date, expected_version, reason):
     obj.version += 1
     obj.full_clean()
     obj.save()
+    if model == Enrollment and end_date != old_end and end_date < date.max:
+        session_ids = _future_sessions(group_id, end_date + timedelta(days=1), old_end)
+        unused = SessionRoster.objects.filter(
+            session_id__in=session_ids, student_id=obj.student_id, mark=SessionRoster.Mark.UNMARKED,
+            grade__isnull=True, exam_score__isnull=True)
+        changed = list(unused.values_list('session_id', flat=True))
+        unused.delete()
+        _bump_roster_versions(changed)
     _audit(actor, obj, 'period.closed', [field], reason, before=before)
     return obj
 

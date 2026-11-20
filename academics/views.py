@@ -207,7 +207,8 @@ def add_relation(request, group_id, relation):
         'extra_action_url': '' if assignment else reverse('academics:create', args=['students']) + '?group=' + str(group.pk),
         'extra_action_label': 'Yangi o‘quvchi yaratish',
         'guidance_title': 'Biriktirish sanasi',
-        'guidance_text': 'Boshlanish sanasi guruhga qo‘shiladigan kunni bildiradi. Oxirgi sanani bilmasangiz bo‘sh qoldiring.',
+        'guidance_text': ('Boshlanish sanasi guruhga qo‘shiladigan kunni bildiradi. Oxirgi sanani bilmasangiz bo‘sh qoldiring.'
+            if assignment else 'Tanlangan davrdagi kelgusi darslar ro‘yxatiga o‘quvchi qo‘shiladi. Bugungi va o‘tgan darslar ro‘yxati saqlanadi.'),
         'back': reverse('academics:detail', kwargs={'kind': 'groups', 'pk': group.pk})}, status=status)
 
 
@@ -229,7 +230,8 @@ def close_relation(request, relation, pk):
         else:
             return redirect('academics:detail', kind='groups', pk=obj.group_id)
     return render(request, 'academics/form.html', {'form': form, 'title': 'Davrni yakunlash',
-        'hint': 'Oxirgi sana ham faol kun hisoblanadi. Keyingi teacher yoki guruh davri ertasi kuni boshlanadi.',
+        'hint': ('Oxirgi sana ham faol kun hisoblanadi. Keyingi teacher davri ertasi kuni boshlanadi.'
+            if model == TeachingAssignment else 'Oxirgi sana ham faol kun. Undan keyingi rejalashtirilgan darslarda faqat natijasi kiritilmagan satrlar olib tashlanadi.'),
         'back': reverse('academics:detail', kwargs={'kind': 'groups', 'pk': obj.group_id})}, status=status)
 
 

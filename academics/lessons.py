@@ -41,6 +41,8 @@ def create_schedule(*, actor, group_id, room_id, weekday, start_date, end_date, 
             or weekday not in range(7)):
         raise ValidationError('Jadval bugundan boshlab ko‘pi bilan 366 kun oralig‘ida bo‘lsin.')
     if replace_id:
+        # Enrollment changes lock the group before touching any scheduled roster.
+        Group.objects.select_for_update().get(pk=group_id)
         old = LessonSchedule.objects.select_for_update().get(pk=replace_id)
         _version(old, expected_version)
         if not old.is_active or old.group_id != group_id or start_date <= tashkent_today() or not reason.strip():

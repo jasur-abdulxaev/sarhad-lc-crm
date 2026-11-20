@@ -1,8 +1,10 @@
 # Sarhad LC SRM — amaldagi arxitektura
 
-**2026-11-20, Asia/Tashkent · Git `main` · kod holati `fc4a5c7`.**
+**2026-11-20, Asia/Tashkent · Git `main` · joriy arxitektura va tanqidiy ko‘rik.**
 
 Sarhad bir o‘quv markazining xodimlar, guruhlar, darslar, davomat, coin, to‘lov va hisobot ishlarini yuritadigan tizim. Ushbu hujjat amaldagi kodni tasvirlaydi. Mahsulot qoidalari [PROJECT_SPEC.md](../PROJECT_SPEC.md)da, dastlabki texnik taklif [ARCHITECTURE.md](ARCHITECTURE.md)da, reliz va sinov dalillari [STATUS.md](STATUS.md)da.
+
+2026-11-20 ko‘rigida kelgusi dars ro‘yxati a’zolik o‘zgarganda eskirib qolishi tasdiqlandi va tuzatildi. 9-bo‘lim tuzatish chegarasini hamda hali hal qilinadigan qarorlarni ko‘rsatadi.
 
 ## 1. Tizim xaritasi
 
@@ -25,7 +27,7 @@ flowchart LR
 | Runtime | Python 3.13.18 konteynerda, Django 5.2.19, PostgreSQL 18.7 va psycopg 3.3.9 |
 | Web | Gunicorn 27.0.1 va WSGI, Django HTML templates, oddiy JavaScript, CSS, WhiteNoise |
 | Brauzer amallari | Ko‘p amallar oddiy GET va CSRF himoyali POST. Oylik jurnal bir katakni yoki coin yozuvini `fetch` bilan yuborib, qaytgan server HTMLidan tegishli bo‘lakni yangilaydi |
-| Arxitektura chegarasi | Bir Django ilovasi, bir PostgreSQL serveri. Amaldagi kodda alohida SPA, REST platformasi, Redis, Celery va fon scheduler yo‘q |
+| Arxitektura chegarasi | Bir Django ilovasi. Lokal Docker’da bitta PostgreSQL serverida asosiy, training va benchmark bazalari alohida. Jadval va moliyaviy hisob amallari xodim so‘rovi bilan bajariladi |
 | Kirish nuqtalari | [config/urls.py](../config/urls.py), [config/settings.py](../config/settings.py), [config/wsgi.py](../config/wsgi.py), [Dockerfile](../Dockerfile), [compose.yaml](../compose.yaml) |
 
 ## 2. Modullar va mas’uliyat
@@ -69,17 +71,25 @@ erDiagram
     STUDENT ||--o{ ENROLLMENT : "a’zolik"
     GROUP ||--o{ ENROLLMENT : "a’zolik"
     GROUP ||--o{ LESSON_SCHEDULE : "haftalik qoida"
+    ROOM ||--o{ LESSON_SCHEDULE : "rejadagi xona"
+    LESSON_SCHEDULE |o--o{ LESSON_SESSION : "ixtiyoriy qoida"
     GROUP ||--o{ LESSON_SESSION : "dars"
     ROOM ||--o{ LESSON_SESSION : "xona"
     USER ||--o{ LESSON_SESSION : "darsdagi teacher"
     LESSON_SESSION ||--o{ SESSION_ROSTER : "davomat"
     STUDENT ||--o{ SESSION_ROSTER : "ro‘yxat"
+    LESSON_SESSION ||--o| LESSON_EXAM : "imtihon"
+    GROUP ||--o{ STUDY_MATERIAL : "material havolasi"
     ENROLLMENT ||--o{ INVOICE : "oylik hisob"
     STUDENT ||--o{ PAYMENT : "tushum"
     PAYMENT ||--o{ ALLOCATION : "ajratma"
     INVOICE ||--o{ ALLOCATION : "ajratma"
+    PAYMENT ||--o{ REFUND : "pul qaytarish"
+    ALLOCATION ||--o{ ALLOCATION_REVERSAL : "ajratmani qaytarish"
+    INVOICE ||--o{ INVOICE_ADJUSTMENT : "hisob tuzatishi"
     STUDENT ||--o| COIN_WALLET : "hamyon"
     COIN_WALLET ||--o{ COIN_ENTRY : "coin tarixi"
+    REWARD ||--o{ REDEMPTION : "sovg‘a topshirish"
     USER ||--o{ SALARY_AGREEMENT : "maosh foizi"
 ```
 
@@ -101,7 +111,9 @@ O‘quv va hisobot kalendari `Asia/Tashkent`ga tayangan. Darsda `local_date` va 
 
 ### Guruh va jadval
 
-Admin kurs, xona, teacher va guruhni tayyorlaydi. Teacher va o‘quvchi guruhga davr bilan bog‘lanadi. Bitta dars yoki bir necha hafta kuni tanlanib jadval tuziladi. Har tanlangan kun uchun qoida, tanlangan davr uchun real dars satrlari yaratiladi. Bitta kesishuv butun yaratish tranzaksiyasini bekor qiladi. Xona, teacher va guruh kesishuvlari bir tranzaksiyaga tegishli PostgreSQL advisory lock ostida tekshiriladi. Roster yaratish paytida dars sanasiga mos enrollmentlardan tuziladi. Keyingi enrollment o‘zgarishi tarixiy roster satrlarini avtomatik o‘zgartirmaydi. Bekor qilingan dars va uning o‘rnini bosuvchi dars bog‘lanib saqlanadi.
+Admin kurs, xona, teacher va guruhni tayyorlaydi. Teacher va o‘quvchi guruhga davr bilan bog‘lanadi. Bitta dars yoki bir necha hafta kuni tanlanib jadval tuziladi. Har tanlangan kun uchun qoida, tanlangan davr uchun real dars satrlari yaratiladi. Bitta kesishuv butun yaratish tranzaksiyasini bekor qiladi. Xona, teacher va guruh kesishuvlari PostgreSQL advisory lock ostida tekshiriladi. Bekor qilingan dars va uning o‘rnini bosuvchi dars bog‘lanib saqlanadi.
+
+Dars yaratilganda ro‘yxat shu sanaga mos a’zolardan tuziladi. Yangi a’zolik ertangi va keyingi rejalashtirilgan darslarga qo‘llanadi. A’zolik yakuni ertaroq sanaga ko‘chirilsa, undan keyingi darslardan faqat shu o‘quvchining natijasi kiritilmagan satrlari chiqariladi. O‘zgargan dars versiyasi oshadi. Bugungi va o‘tgan kunlar, bekor qilingan darslar hamda yozilgan davomat, baho va imtihon natijalari saqlanadi.
 
 ### Davomat va o‘qituvchi jurnali
 
@@ -159,16 +171,17 @@ Forma validatsiyasi va ruxsatni o‘zgartirishda avval view, keyin servis va DB 
 | Lokal bench · `127.0.0.1:8443` | Ajratilgan benchmark bazasi va HTTPS yuklama profili | Compose’da profil bor, yozish paytidagi `docker compose ps`da ishlayotgani ko‘rinmadi |
 | Production | Markazning real ishlatish muhiti | Hosting, import, zaxira va tashqi reliz ochiq |
 
-[GitHub CI](../.github/workflows/ci.yml) Ruff, Django check, migratsiya drift, bo‘sh PostgreSQL bazaga migratsiya, statik fayllarni yig‘ish, testlar va deploy sozlamalarini tekshiradi. So‘nggi kod sessiyasida 146 PostgreSQL testi o‘tgan, Edge’da 320/390/768/1440 px jurnali va boshqaruv amallari tekshirilgan. Admin mashqi O02 uchun haqiqiy adminning mustaqil natijasi qolgan. Backup va lokal tiklash dalillari [DATABASE_AUDIT.md](DATABASE_AUDIT.md) hamda [STATUS.md](STATUS.md)da.
+[GitHub CI](../.github/workflows/ci.yml) Ruff, Django check, migratsiya drift, bo‘sh PostgreSQL bazaga migratsiya, statik fayllarni yig‘ish, testlar va deploy sozlamalarini tekshiradi. O02 uchun haqiqiy adminning mustaqil natijasi qolgan. Backup, brauzer va eng so‘nggi regressiya dalillari [DATABASE_AUDIT.md](DATABASE_AUDIT.md) hamda [STATUS.md](STATUS.md)da.
 
 GitHub kod va hujjatlar uchun, PostgreSQL amaldagi ma’lumot uchun, Obsidian loyiha xulosasi uchun, Notion loyiha markazi va sessiya qaydlari uchun ishlatiladi. Tafsilotlar [INTEGRATIONS.md](INTEGRATIONS.md)da.
 
-## 9. Takomillashtirish uchun ochiq masalalar
+## 9. Tanqidiy ko‘rik va ochiq qarorlar
 
 | Ko‘rib chiqiladigan qaror | Hozirgi dalil | O‘zgarish joyi |
 | --- | --- | --- |
 | Nazoratga yo‘naltirilgan ekranlar | Jurnal soddalashtirilgan. Baholar, imtihonlar va material havolalari alohida bo‘limlarda | [teaching_group.html](../templates/academics/teaching_group.html), [learning.py](../academics/learning.py) |
-| Guruh tarkibi va kelgusi darslar | Roster dars yaratilganda olinadi. Keyin qo‘shilgan o‘quvchi uchun kelgusi rosterga qanday o‘zgarish kiritilishi alohida qaror | [lessons.py](../academics/lessons.py), [services.py](../academics/services.py) |
+| Guruh tarkibi va kelgusi darslar | Avval tayyor dars ro‘yxati a’zolik o‘zgargach eskirib qolardi. Kelgusi rejalashtirilgan darslar uchun tuzatildi. Bugungi darsga kech biriktirish uchun alohida oqim ko‘zda tutilmagan | [lessons.py](../academics/lessons.py), [services.py](../academics/services.py), [test_lessons.py](../academics/test_lessons.py) |
+| Teacher almashishi | Mavjud dars teacherini qoida almashtirish bilan yangilash mumkin. O‘qituvchini avtomatik almashtirish dars tarixiga va invoice asosidagi maoshga ta’sir qiladi. Biznes qarori ochiq | [lessons.py](../academics/lessons.py), [payroll.py](../reporting/payroll.py) |
 | Schedule yuklama va chegaralar | Hozir yaratilish tranzaksiyalari global jadval lockidan o‘tadi. Ko‘p administratorli bir vaqtdagi yuklama uchun dalil qayta o‘lchanishi mumkin | [lessons.py](../academics/lessons.py), [benchmark_stage.py](../scripts/benchmark_stage.py) |
 | Production PostgreSQL vakolati | Oldingi lokal auditda runtime superuser bo‘lgan. Productionda runtime, migratsiya va backup rollari bo‘yicha qaror ochiq | [DATABASE_AUDIT.md](DATABASE_AUDIT.md), [OPERATIONS.md](OPERATIONS.md) |
 | Real import va tiklash | Lokal restore tekshirilgan. Haqiqiy ma’lumotlarni solishtirish, production backup va tiklash tartibi ochiq | [ROADMAP.md](ROADMAP.md), [OPERATIONS.md](OPERATIONS.md) |
