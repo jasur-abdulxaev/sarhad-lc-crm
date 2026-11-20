@@ -1,5 +1,13 @@
 # Joriy holat
 
+## 2026-11-20 — Darslarni sana va xona bo‘yicha topish
+
+Modme’da ochiq hisobdagi xona jadvali ko‘rildi. [O‘zgarishlar ro‘yxatiga](MODME_IMPROVEMENTS.md) 11-band qo‘shildi. Sarhad’ning **Darslar va davomat** sahifasida sana va xona birga tanlanadi. O‘qituvchi uchun variantlar va natijalar o‘ziga ko‘rinadigan darslardan olinadi.
+
+144 PostgreSQL testi, Ruff, migratsiya drift va Edge’da admin/teacher 320/390/768/1440 px tekshiruvlari o‘tdi. Training yangilandi. Kod `1fceb6583b838840601bf89cd204fe58a08e6e03`. Migratsiya kerak emas.
+
+Modme’ning boshqaruv menyulari ochilgan hisobda ko‘rinmadi. O02 mustaqil admin mashqi hali ochiq.
+
 ## 2026-11-20 — O02 mashqiga tayyorgarlik
 
 [Admin qo‘llanmasi](ADMIN_PRACTICE.md) treningdagi takroriy urinishlar uchun yangilandi. Urinish nomlari ajratiladi, majburiy maydonlar ko‘rsatildi va hisobotda boshlang‘ich qiymatlarga nisbatan farq tekshiriladi.

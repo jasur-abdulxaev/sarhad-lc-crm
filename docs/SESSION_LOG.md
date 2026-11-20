@@ -392,3 +392,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Tekshiruv — 2241e8b kodi bilan 143 PostgreSQL testi o‘tdi. Edge guruh, teacher jurnal va admin/superadmin oqimlari o‘tdi. O02 hisob-kitobidagi qarz 50 000, coin 100, qoldiq 1, maosh qoldig‘i 20 000 va pul harakati farqi +290 000. Snapshot va CSV mos. Hisob-kitob sinovi rollback qilindi.
 - Ochiq — Yordamsiz inson admin mashqi, Modme boshqaruv kabineti, haqiqiy import va production.
 - Keyingi qadam — Trainingda mustaqil O02 mashqi natijasini qayd qilish.
+
+
+## 2026-11-20 — Modme xona jadvali kuzatildi va Sarhad’da sana/xona filtrlari qo‘shildi
+
+- Sabab — Modme kabinetiga qayta kirilgach ko‘rinadigan jadval ish oqimidan davom etish.
+- Dalil — 144 PostgreSQL testi, Ruff, migratsiya drift va Edge admin/teacher 320/390/768/1440 px sinovlari o‘tdi. Training yangilandi. O‘qituvchiga begona xona yoki dars chiqmasligi tekshirildi.
+- Commit va PR — 1fceb6583b838840601bf89cd204fe58a08e6e03, main. Yangi PR yo‘q.
+- Ochiq — Ochiq Modme hisobida boshqaruv, to‘lov va hisobot bo‘limlari ko‘rinmadi. O02 mustaqil admin mashqi ochiq.
+- Keyingi qadam — Boshqaruv bo‘limlari vakolatli kabinetda ochilganda faqat kuzatuvni davom ettirish. Sarhad O02 natijasini qayd qilish.
