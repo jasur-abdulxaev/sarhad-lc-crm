@@ -50,6 +50,30 @@ class LessonTests(DataMixin, TestCase):
                 self.mark()
         self.assertEqual(SessionRoster.objects.get(session=self.session).mark, 'unmarked')
 
+    def test_lesson_list_date_room_filter_respects_teacher_scope(self):
+        foreign_room = Room.objects.create(name='Foreign schedule room', capacity=4)
+        future_room = Room.objects.create(name='Tomorrow schedule room', capacity=4)
+        tomorrow = self.today + timedelta(days=1)
+        future = self.create(local_date=tomorrow, room_id=future_room.pk)
+        foreign = self.create(group_id=self.foreign_group.pk, room_id=foreign_room.pk)
+        url = reverse('academics:lessons')
+
+        self.login_as(self.teacher)
+        response = self.client.get(url, {'day': 'today'})
+        self.assertEqual([row['id'] for row in response.context['page']], [self.session.pk])
+        self.assertNotContains(response, foreign_room.name)
+        response = self.client.get(url, {'date': tomorrow.isoformat(), 'room': future_room.pk})
+        self.assertEqual([row['id'] for row in response.context['page']], [future.pk])
+        self.assertEqual(response.context['selected_date'], tomorrow)
+        self.assertEqual(list(self.client.get(url, {'room': foreign_room.pk}).context['page']), [])
+        invalid = self.client.get(url, {'date': '2026-02-30'})
+        self.assertTrue(invalid.context['filter_errors'])
+        self.assertEqual(list(invalid.context['page']), [])
+
+        self.login_as(self.admin)
+        response = self.client.get(url, {'date': self.today.isoformat(), 'room': foreign_room.pk})
+        self.assertEqual([row['id'] for row in response.context['page']], [foreign.pk])
+
     def test_yesterday_tomorrow_and_midnight(self):
         for offset in [-1, 1]:
             LessonSession.objects.filter(pk=self.session.pk).update(local_date=self.today + timedelta(days=offset))

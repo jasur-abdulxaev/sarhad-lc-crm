@@ -14,6 +14,7 @@
 | 8 | Dars baholarini alohida bo‘limda yuritish. | Dars ro‘yxatidagi o‘quvchilar uchun 0–100 ball saqlanadi. Bo‘sh qiymat belgilanmagan holatni ifodalaydi. | Bajarildi |
 | 9 | Guruhga onlayn dars va o‘quv materiallari havolasini biriktirish. | O‘qituvchi o‘z guruhida havola qo‘shadi, ochadi, tahrirlaydi va arxivlaydi. | Bajarildi |
 | 10 | Darsga imtihon biriktirish va natijalarini yuritish. | Bir darsda bitta imtihon bo‘ladi. Natijalar dars ro‘yxati bo‘yicha saqlanadi va oddiy dars bahosidan alohida ko‘rinadi. | Bajarildi |
+| 11 | Modme’dagi xona jadvali asosida Sarhad darslar ro‘yxatiga sana va xona filtrlari qo‘shish. | Sana va xona birga ishlaydi. O‘qituvchi faqat o‘ziga ko‘rinadigan darslar va shu darslarning xonalarini ko‘radi. | Bajarildi |
 
 Sarhad LC’da sanalar bo‘yicha jurnal, ikki tomonga surish, bugungi va jami coin, jurnaldan coin berish hamda guruh reytingi avvaldan mavjud. Yuqoridagi bandlar shu imkoniyatlarga kirishni qisqartiradi.
 
@@ -42,3 +43,9 @@ Sarhad tekshiruvi: 140 PostgreSQL testi va Ruff o‘tdi. Edge’da desktop va mo
 Sarhad’da 7–10-bandlar guruh sahifasidagi alohida bo‘limlardan ochiladi. O‘qituvchi faqat o‘z faol guruhida, mavzu va baholash uchun o‘z darslari doirasida ishlaydi. Oddiy baho va imtihon natijasi dars kuni yoki undan keyin kiritiladi. Kelgusi imtihonga nom berish mumkin. Havolalar HTTP/HTTPS bo‘lishi kerak, arxivlangan havola tahrir uchun saqlanadi. Sarhad’da bu bosqichda video va fayllar havola orqali biriktiriladi.
 
 143 PostgreSQL testi, Ruff va migratsiya tekshiruvi o‘tdi. Alohida training bazasida 0006 migratsiyasi qo‘llandi. Edge’da mavzu jurnalda ko‘rindi, oddiy baho va imtihon natijasi alohida saqlandi, havola arxivlandi va begona guruh 404 qaytardi. 320, 390, 768 va 1440 px kengliklarda sahifalar tekshirildi.
+
+## 2026-11-20 — Xonalar bo‘yicha jadval
+
+Modme kabinetida dars jadvali vaqt ustunlari va xona satrlari bilan ko‘rindi. Ko‘rinadigan menyu biriktirilgan guruhlar, gamifikatsiya va hisobga tegishli bo‘limlarni qamrab oldi. Boshqaruv, to‘lov va hisobot menyulari ochilmadi.
+
+Sarhad’da **Darslar va davomat** sahifasida istalgan dars sanasi va xona tanlanadi. **Bugun** tugmasi faol xona filtrini saqlaydi. **Filtrlarni tozalash** sana va xonani bekor qiladi. O‘qituvchi uchun ruxsat doirasi amaldagi darslar selektori bilan tekshiriladi. 144 PostgreSQL testi, Ruff va migratsiya tekshiruvi o‘tdi.

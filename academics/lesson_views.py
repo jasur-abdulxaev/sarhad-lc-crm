@@ -24,6 +24,13 @@ class LessonForm(forms.Form):
         queryset=LessonSession.objects.filter(status='cancelled'), label_suffix='')
 
 
+class LessonListFilter(forms.Form):
+    date = forms.DateField(required=False, input_formats=['%Y-%m-%d'],
+                           error_messages={'invalid': 'Sanani YYYY-MM-DD shaklida kiriting.'})
+    room = forms.UUIDField(required=False, error_messages={'invalid': 'Xonani ro‘yxatdan tanlang.'})
+    group = forms.UUIDField(required=False)
+
+
 class ScheduleForm(LessonForm):
     local_date = None
     makeup_for = None
@@ -105,20 +112,29 @@ def lesson_cancel(request, pk):
 @require_GET
 def lesson_list(request):
     sessions = lessons.visible_sessions(request.user)
-    if request.GET.get('day') == 'today':
-        sessions = sessions.filter(local_date=lessons.tashkent_today())
-    group_id = request.GET.get('group')
+    today = lessons.tashkent_today()
+    filters = LessonListFilter(request.GET)
+    valid = filters.is_valid()
+    group_id = filters.cleaned_data.get('group')
     if group_id:
-        from uuid import UUID
-        try:
-            sessions = sessions.filter(group_id=UUID(group_id))
-        except ValueError:
-            sessions = sessions.none()
+        sessions = sessions.filter(group_id=group_id)
+    rooms = sessions.order_by('room__name', 'room_id').values('room_id', 'room__name').distinct()
+    selected_date = filters.cleaned_data.get('date')
+    if not selected_date and request.GET.get('day') == 'today':
+        selected_date = today
+    room_id = filters.cleaned_data.get('room')
+    if not valid:
+        sessions = sessions.none()
+    if selected_date:
+        sessions = sessions.filter(local_date=selected_date)
+    if room_id:
+        sessions = sessions.filter(room_id=room_id)
     rows = sessions.values(
         'id', 'group__name', 'room__name', 'local_date', 'starts_at', 'ends_at', 'status', 'schedule_id',
     )
     return render(request, 'academics/lessons.html', {'page': Paginator(rows, 25).get_page(request.GET.get('page')),
-        'today': lessons.tashkent_today(), 'today_only': request.GET.get('day') == 'today', 'group_filter': group_id or ''})
+        'today': today, 'selected_date': selected_date, 'group_filter': group_id or '',
+        'rooms': rooms, 'room_filter': room_id, 'filter_errors': filters.errors})
 
 
 @management_required
