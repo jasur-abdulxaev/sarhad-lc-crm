@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-20 — O‘qituvchi coin ayirishi
+
+D14 bo‘yicha o‘qituvchi faol guruhidagi faol o‘quvchining hamyonidan sabab bilan coin ayira oladi. Balansdan ortiq ayirish rad etiladi. Amal audit va coin tarixida saqlanadi, administrator xato ayirishni qaytara oladi. 154 PostgreSQL testi va Edge’da jurnaldan qo‘shish, ayirish va tarix sinovi o‘tdi. Migratsiya ikkala lokal bazaga qo‘llandi. Kod `591a648`.
+
 ## 2026-11-20 — Jurnalda coin kiritish ko‘rinishi
 
 Coin miqdori 18 px, bugungi va jami hisoblar 16 px. Miqdor maydoni va tugma 44 px balandlikda, ustunlar sarlavhalar bilan tekis. Keng ekranda darsni markazlash o‘ngdagi qotirilgan coin ustunini hisobga oladi. Edge’da 5 coin haqiqiy saqlandi va maket 320, 390, 768, 1440 px da tekshirildi. 152 PostgreSQL testi, Ruff va JS sintaksisi o‘tdi. Kod `2505799`.

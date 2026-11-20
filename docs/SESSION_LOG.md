@@ -497,3 +497,10 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Tekshiruv — Edge’da 5 coin saqlandi, ikkala hisob yangilandi va maydon tozalandi. Coin maketi 320, 390, 768 va 1440 px da, darsga avtomatik surilish bilan birga tekshirildi. 152 PostgreSQL testi, Ruff va JS tekshiruvi o‘tdi.
 - Commit — `2505799`.
 - Keyingi qadam — Yangilangan lokal jurnalda coin miqdorini kiritib ko‘rish.
+
+## 2026-11-20 — O‘qituvchiga coin ayirish qo‘shildi
+
+- Sabab — Foydalanuvchi o‘qituvchi ham coin ayira olishini so‘radi.
+- Tekshiruv — 154 PostgreSQL testi, Ruff va migratsiya tekshiruvi o‘tdi. Edge’da jurnaldan 5 coin qo‘shish, 2 coin ayirish va tarixni o‘qish tekshirildi. Migratsiya ikkala lokal bazaga qo‘llandi.
+- Commit — `591a648`.
+- Keyingi qadam — Lokal jurnalda **− Coin** orqali ayirishni ko‘rish.
