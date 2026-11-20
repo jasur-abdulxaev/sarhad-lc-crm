@@ -1,10 +1,17 @@
 from django import forms
 
 from accounts.models import User
-from .models import Course, Group, Room, Student
+from .models import Course, Group, Room, SessionRoster, Student
 
 
 DATE_WIDGET = forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')
+
+
+def attendance_field(*, label, mark, widget=None):
+    choices = SessionRoster.MARK_OPTIONS
+    if mark == SessionRoster.Mark.UNMARKED:
+        choices = ((SessionRoster.Mark.UNMARKED, SessionRoster.Mark.UNMARKED.label), *choices)
+    return forms.ChoiceField(label=label, choices=choices, initial=SessionRoster.display_mark(mark), widget=widget)
 
 
 class RecordForm(forms.ModelForm):

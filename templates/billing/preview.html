@@ -1,4 +1,4 @@
 {% extends 'base.html' %}{% block content %}<section class="card form-card"><h1>Hisobni tekshiring</h1><p>{{ enrollment.student }} · {{ enrollment.group.name }} · {{ month|date:'Y-m' }}</p>
 <p>Oylik tarif: {{ calculation.monthly_price }} so‘m</p><p>Hisobga olinadigan darslar: {{ calculation.eligible_lessons }}/{{ calculation.total_lessons }}</p><p>Hisoblangan summa: {{ calculation.gross }} so‘m</p><p>Chegirma: {{ calculation.discount }} so‘m</p><h2>To‘lanadi: {{ calculation.net }} so‘m</h2>
-<p>Muzlatilgan sanalar bepul; absent/excused summani o‘zgartirmaydi. Makeup asl oyda bir marta hisoblanadi. Oyning to‘liq jadvali kiritilganini tekshiring.</p>
+<p>Muzlatilgan sanalar bepul; davomat belgisi summani o‘zgartirmaydi. Makeup asl oyda bir marta hisoblanadi. Oyning to‘liq jadvali kiritilganini tekshiring.</p>
 <form method="post">{% csrf_token %}<input type="hidden" name="preview_token" value="{{ token }}"><button>Tekshirdim, invoice chiqarilsin</button></form><p><a href="{% url 'billing:issue' %}">Qayta hisoblash</a></p></section>{% endblock %}

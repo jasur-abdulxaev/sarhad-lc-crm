@@ -12,7 +12,7 @@ from django.db import IntegrityError, close_old_connections, transaction
 from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
-from academics.models import LessonSession
+from academics.models import LessonSession, SessionRoster
 from academics.services import Conflict
 from billing import services as billing
 from billing.tests import BillingMixin
@@ -44,6 +44,18 @@ class ReportingMixin(BillingMixin):
 class ReportingTests(ReportingMixin, TestCase):
     def setUp(self):
         self.fixture()
+
+    def test_legacy_attendance_is_folded_into_current_report_buckets(self):
+        session = LessonSession.objects.filter(group=self.group).earliest('local_date')
+        roster = SessionRoster.objects.create(session=session, student=self.student, mark='late')
+        self.assertEqual(self.report()['attendance'], {
+            'present': 1, 'absent': 0, 'unmarked': 0, 'completeness': 100, 'percent': 100,
+        })
+        roster.mark = 'excused'
+        roster.save(update_fields=['mark'])
+        self.assertEqual(self.report()['attendance'], {
+            'present': 0, 'absent': 1, 'unmarked': 0, 'completeness': 100, 'percent': 0,
+        })
 
     def test_actual_receipts_percentage_and_idempotent_sync(self):
         self.setup_payment()

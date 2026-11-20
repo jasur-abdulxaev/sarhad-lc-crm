@@ -13,6 +13,7 @@ from django.urls import reverse
 from gamification.forms import AwardForm
 from gamification import selectors as coin_selectors, services as coin_services
 from . import lessons, selectors
+from .forms import attendance_field
 from .models import SessionRoster
 from .services import Conflict
 from .views import _errors
@@ -46,7 +47,7 @@ def workspace(request, group_id, management_group=None):
             lesson_id = forms.ChoiceField(choices=[(str(s['id']), str(s['id'])) for s in sessions])
             student_id = forms.UUIDField()
             expected_version = forms.IntegerField(min_value=1)
-            mark = forms.ChoiceField(choices=SessionRoster.Mark.choices)
+            mark = forms.ChoiceField(choices=SessionRoster.MARK_OPTIONS)
         cell = CellForm(request.POST)
         cell_status = 400
         if cell.is_valid():
@@ -74,8 +75,8 @@ def workspace(request, group_id, management_group=None):
         fields['reason'] = forms.CharField(label='Davomatni saqlash sababi', max_length=300,
             widget=forms.TextInput(attrs={'form': 'attendance-form'}))
     for row in roster:
-        fields[str(row['student_id'])] = forms.ChoiceField(label=row['student__full_name'],
-            choices=SessionRoster.Mark.choices, initial=row['mark'], widget=forms.Select(attrs={'form': 'attendance-form'}))
+        fields[str(row['student_id'])] = attendance_field(label=row['student__full_name'],
+            mark=row['mark'], widget=forms.Select(attrs={'form': 'attendance-form'}))
     attendance_class = type('WorkspaceAttendanceForm', (forms.Form,), fields)
     action = request.POST.get('action') if request.method == 'POST' else None
     attendance = attendance_class(request.POST if action == 'attendance' else None)
@@ -142,7 +143,7 @@ def workspace(request, group_id, management_group=None):
     end = month.replace(day=calendar.monthrange(month.year, month.month)[1])
     month_lessons = list(lessons.visible_sessions(request.user).filter(group_id=group_id,
         local_date__range=(month, end)).order_by('local_date', 'starts_at', 'pk').values(
-            'id', 'local_date', 'starts_at', 'room__name', 'version', 'status', 'topic')) if not management else []
+            'id', 'local_date', 'starts_at', 'room__name', 'version', 'status')) if not management else []
     marks = {}
     known_students = {row['id'] for row in rows}
     for entry in SessionRoster.objects.filter(session_id__in=[lesson['id'] for lesson in month_lessons]).values(
@@ -158,7 +159,7 @@ def workspace(request, group_id, management_group=None):
     for row in rows:
         row['cells'] = []
         for lesson in month_lessons:
-            mark = marks.get((row['id'], lesson['id']))
+            mark = SessionRoster.display_mark(marks.get((row['id'], lesson['id'])))
             row['cells'].append(dict(lesson=lesson, mark=mark,
                 label=SessionRoster.Mark(mark).label if mark else '—',
                 editable=bool(mark and lesson['local_date'] == today and lesson['status'] != 'cancelled')))

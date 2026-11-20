@@ -19,7 +19,15 @@ from gamification.models import CoinEntry
 from .models import CashEntry, PayrollLine, ReportSnapshot
 from .payroll import lock_reporting, pending_sources
 
-FORMULA = 'management-month-v1'
+FORMULA = 'management-month-v2'
+
+
+def attendance_buckets(marks):
+    return {
+        'present': marks.get('present', 0) + marks.get('late', 0),
+        'absent': marks.get('absent', 0) + marks.get('excused', 0),
+        'unmarked': marks.get('unmarked', 0),
+    }
 
 
 def bounds(month):
@@ -110,10 +118,10 @@ def collect(month):
     roster = SessionRoster.objects.filter(session__local_date__gte=month,
         session__local_date__lt=end.date(), session__local_date__lte=timezone.localtime(cutoff, ZoneInfo('Asia/Tashkent')).date()).exclude(session__status='cancelled')
     marks = {row['mark']: row['count'] for row in roster.order_by().values('mark').annotate(count=Count('pk'))}
-    attendance = {mark: marks.get(mark, 0) for mark in SessionRoster.Mark.values}
+    attendance = attendance_buckets(marks)
     marked = sum(value for mark, value in attendance.items() if mark != 'unmarked')
     attendance['completeness'] = round(marked * 100 / sum(attendance.values()), 1) if sum(attendance.values()) else None
-    attendance['percent'] = round((attendance['present'] + attendance['late']) * 100 / marked, 1) if marked else None
+    attendance['percent'] = round(attendance['present'] * 100 / marked, 1) if marked else None
     entries = CoinEntry.objects.filter(created_at__gte=start, created_at__lt=cutoff)
     coin_totals = {row['kind']: row['amount'] for row in entries.order_by().values('kind').annotate(amount=Sum('amount'))}
     coins = {kind: coin_totals.get(kind, 0) for kind in CoinEntry.Kind.values}

@@ -28,8 +28,7 @@
            {% if item.id == session.pk %}aria-current="true"{% endif %}>
           {{ item.local_date|date:'d.m.Y' }} · {{ item.starts_at|time:'H:i' }}
         </a>
-        {% if item.exam__title %}<small>{{ item.exam__title }}</small>
-        {% elif item.topic %}<small>{{ item.topic }}</small>{% endif %}
+        {% if item.exam__title %}<small>{{ item.exam__title }}</small>{% endif %}
       </div>
       {% empty %}<p class="muted">Bu bo‘limda darslar yo‘q.</p>{% endfor %}
     {% endif %}

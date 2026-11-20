@@ -21,7 +21,6 @@ from .views import _errors
 
 
 SECTIONS = {
-    'topics': 'Dars mavzulari',
     'grades': 'Baholar',
     'materials': 'Darslar va materiallar',
     'exams': 'Imtihonlar',
@@ -30,10 +29,6 @@ SECTIONS = {
 
 class VersionedForm(forms.Form):
     expected_version = forms.IntegerField(min_value=1, widget=forms.HiddenInput)
-
-
-class TopicForm(VersionedForm):
-    topic = forms.CharField(label='Dars mavzusi', max_length=180, required=False)
 
 
 class ScoreForm(VersionedForm):
@@ -111,8 +106,6 @@ def _materials(request, actor, group, url):
 
 
 def _session_form(data, section, session, today):
-    if section == 'topics':
-        return TopicForm(data, initial={'topic': session.topic, 'expected_version': session.version}), []
     exam = LessonExam.objects.filter(session=session).first() if section == 'exams' else None
     rows = []
     if session.local_date <= today:
@@ -126,37 +119,30 @@ def _session_form(data, section, session, today):
 def _save_session(actor, section, form, session, rows):
     _version(session, form.cleaned_data['expected_version'])
     changes = []
-    if section == 'topics':
-        topic = form.cleaned_data['topic']
-        if topic != session.topic:
-            session.topic = topic
-            changes.append('topic')
-    else:
-        if section == 'exams':
-            exam, created = LessonExam.objects.get_or_create(
-                session=session, defaults={'title': form.cleaned_data['title']})
-            if not created and exam.title != form.cleaned_data['title']:
-                exam.title = form.cleaned_data['title']
+    if section == 'exams':
+        title = form.cleaned_data['title']
+        exam, created = LessonExam.objects.get_or_create(session=session, defaults={'title': title})
+        if created or exam.title != title:
+            if not created:
+                exam.title = title
                 exam.save(update_fields=['title'])
-                changes.append('title')
-            elif created:
-                changes.append('title')
-        field = 'grade' if section == 'grades' else 'exam_score'
-        changed = []
-        for row in rows:
-            key = f'score_{row.pk}'
-            if key not in form.data:
-                continue
-            score = form.cleaned_data[key]
-            if score != getattr(row, field):
-                setattr(row, field, score)
-                changed.append(row)
-        if changed:
-            SessionRoster.objects.bulk_update(changed, [field])
-            changes.append(field)
+            changes.append('title')
+    field = 'grade' if section == 'grades' else 'exam_score'
+    changed = []
+    for row in rows:
+        key = f'score_{row.pk}'
+        if key not in form.data:
+            continue
+        score = form.cleaned_data[key]
+        if score != getattr(row, field):
+            setattr(row, field, score)
+            changed.append(row)
+    if changed:
+        SessionRoster.objects.bulk_update(changed, [field])
+        changes.append(field)
     if changes:
         session.version += 1
-        session.save(update_fields=['topic', 'version', 'updated_at'])
+        session.save(update_fields=['version', 'updated_at'])
         _audit(actor, session, f'learning.{section}.saved', changes)
 
 
@@ -169,14 +155,14 @@ def _sessions(request, actor, group, section, url):
     data = request.POST if request.method == 'POST' else None
     if data is not None and key is None:
         raise Http404
-    fields = ['id', 'local_date', 'starts_at', 'topic']
+    fields = ['id', 'local_date', 'starts_at']
     if section == 'exams':
         fields.append('exam__title')
     page = Paginator(sessions.order_by('-local_date', 'starts_at', 'pk').values(*fields), 15).get_page(
         request.GET.get('page'))
     if not key:
         return {'page': page, 'status': 200}
-    selected = sessions.only('id', 'local_date', 'starts_at', 'topic', 'version')
+    selected = sessions.only('id', 'local_date', 'starts_at', 'version')
     if data is not None:
         selected = selected.select_for_update(no_key=True)
     session = get_object_or_404(selected, pk=key)

@@ -29,17 +29,18 @@ with sync_playwright() as p:
     assert row.locator('.register-phone').is_visible()
     assert page.locator('.parent-contact summary').count() == 0
     editable = row.locator('.register-mark').first
+    assert page.locator(".register-topic, a[href*='/learning/topics/']").count() == 0
+    assert editable.locator("button[name=mark]").count() == 2
     status = editable.locator('.register-mark-summary span')
-    for value, label in [('absent', 'Kelmadi'), ('present', 'Keldi'), ('unmarked', 'Belgilanmagan')]:
+    for value, label in [('absent', 'Kelmadi'), ('present', 'Keldi')]:
         button = editable.locator(f'button[value="{value}"]')
         button.click()
         expect(page.locator('#register-feedback')).to_have_text('Davomat saqlandi.')
         expect(status).to_have_text(label)
-        if value != 'unmarked':
-            expect(button).to_have_attribute('aria-pressed', 'true')
-            expect(button).to_be_focused()
+        expect(button).to_have_attribute('aria-pressed', 'true')
+        expect(button).to_be_focused()
     page.reload()
-    expect(status).to_have_text('Belgilanmagan')
+    expect(status).to_have_text('Keldi')
     # Other date cells have no writable form.
     assert row.locator('td:not(.register-today) .register-mark').count() == 0
     award = row.locator('.register-award')
@@ -51,7 +52,7 @@ with sync_playwright() as p:
     expect(page.locator('#register-feedback')).to_have_text('Coin berildi. Bugungi va jami coin yangilandi.')
     expect(row.locator('.register-balance')).to_have_text(str(before + 3))
     expect(row.locator('.register-earned')).to_have_text(str(today_before + 3))
-    expect(status).to_have_text('Belgilanmagan')
+    expect(status).to_have_text('Keldi')
     page.get_by_role('searchbox').fill('no-matching-student-xyz')
     expect(row).to_be_hidden()
     page.get_by_role('searchbox').fill('')

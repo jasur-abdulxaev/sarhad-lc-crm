@@ -30,14 +30,14 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':width,'height':1000})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
         page.screenshot(path=f'.local/management-workspace-{width}.png', full_page=True)
-    row.get_by_role('button', name='Kechikdi', exact=True).click()
+    row.get_by_role('button', name='Kelmadi', exact=True).click()
     row.get_by_role('button', name='Coin berish', exact=True).click()
     expect(page.get_by_text('Coin berildi.', exact=True)).to_be_visible()
     assert '/center/groups/' in page.url
-    expect(row.locator('.teacher-attendance select')).to_have_value('late')
+    expect(row.locator('.teacher-attendance select')).to_have_value('absent')
     page.get_by_label('Davomatni saqlash sababi', exact=True).fill('Synthetic admin attendance')
     page.get_by_role('button', name='Davomatni saqlash', exact=True).click()
-    expect(row.locator('.teacher-attendance select')).to_have_value('late')
+    expect(row.locator('.teacher-attendance select')).to_have_value('absent')
     for private in []:
         assert private not in page.locator('main').inner_text()
     assert page.locator('a[href^="tel:"]').count() == 0

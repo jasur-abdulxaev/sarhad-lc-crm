@@ -9,6 +9,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from accounts.policies import management_required
 from . import lessons
+from .forms import attendance_field
 from .models import Group, LessonSchedule, LessonSession, Room, SessionRoster
 from .views import _errors
 from .services import Conflict
@@ -168,8 +169,7 @@ def lesson_detail(request, pk):
     fields = {'expected_version': forms.IntegerField(widget=forms.HiddenInput, initial=session['version']),
               'reason': forms.CharField(label='Tuzatish sababi', max_length=300, required=request.user.role != 'TEACHER')}
     for row in rows:
-        fields[str(row['student_id'])] = forms.ChoiceField(label=row['student__full_name'],
-            choices=SessionRoster.Mark.choices, initial=row['mark'])
+        fields[str(row['student_id'])] = attendance_field(label=row['student__full_name'], mark=row['mark'])
     form_class = type('AttendanceForm', (forms.Form,), fields)
     form = form_class(request.POST if request.method == 'POST' else None)
     read_only = session['status'] == 'cancelled' or session['local_date'] > lessons.tashkent_today() or (

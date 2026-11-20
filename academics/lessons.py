@@ -123,10 +123,10 @@ def tashkent_today():
 def attendance_summary(session):
     marks = list(session.roster.values_list('mark', flat=True)) if session.status != 'cancelled' else []
     marked = sum(mark != 'unmarked' for mark in marks)
-    attended = sum(mark in ('present', 'late') for mark in marks)
+    attended = sum(SessionRoster.display_mark(mark) == SessionRoster.Mark.PRESENT for mark in marks)
     return {'marked': marked, 'unmarked': marks.count('unmarked'),
             'percent': round(attended * 100 / marked, 1) if marked else None,
-            'formula': 'present+late / present+late+absent+excused v1'}
+            'formula': 'present / (present+absent) v2'}
 
 
 def visible_sessions(actor):
@@ -157,16 +157,19 @@ def mark_attendance(*, actor, session_id, expected_version, marks, reason=''):
     rows = {str(row.student_id): row for row in session.roster.select_for_update()}
     if not marks or set(marks) - set(rows):
         raise ValidationError('Davomat faqat dars rosteri uchun belgilanadi.')
-    if any(value not in SessionRoster.Mark.values for value in marks.values()):
+    allowed = {value for value, _ in SessionRoster.MARK_OPTIONS}
+    if any(value not in allowed and not (value == rows[key].mark == SessionRoster.Mark.UNMARKED)
+           for key, value in marks.items()):
         raise ValidationError('Noto‘g‘ri davomat holati.')
     before = {key: rows[key].mark for key in marks}
     for key, value in marks.items():
-        rows[key].mark = value
-        rows[key].save(update_fields=['mark'])
+        if SessionRoster.display_mark(before[key]) != value:
+            rows[key].mark = value
+            rows[key].save(update_fields=['mark'])
     session.version += 1
     session.save(update_fields=['version', 'updated_at'])
     AuditEvent.objects.create(actor=actor, action='attendance.saved', entity='lessonsession',
-                              entity_id=session.pk, changes={'before': before, 'after': marks}, reason=reason)
+        entity_id=session.pk, changes={'before': before, 'after': {key: rows[key].mark for key in marks}}, reason=reason)
     return session
 
 

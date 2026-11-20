@@ -186,6 +186,7 @@ class LessonSchedule(Record):
 
 
 class LessonSession(Record):
+    # Retained for historical data created before lesson topics were removed.
     topic = models.CharField(max_length=180, blank=True)
     billing_superseded = models.BooleanField(default=False)
     schedule = models.ForeignKey(LessonSchedule, on_delete=models.PROTECT, null=True, blank=True)
@@ -216,6 +217,12 @@ class SessionRoster(models.Model):
         LATE = 'late', 'Kechikdi'
         ABSENT = 'absent', 'Kelmadi'
         EXCUSED = 'excused', 'Sababli'
+
+    MARK_OPTIONS = ((Mark.PRESENT, Mark.PRESENT.label), (Mark.ABSENT, Mark.ABSENT.label))
+
+    @classmethod
+    def display_mark(cls, mark):
+        return {cls.Mark.LATE: cls.Mark.PRESENT, cls.Mark.EXCUSED: cls.Mark.ABSENT}.get(mark, mark)
 
     session = models.ForeignKey(LessonSession, on_delete=models.PROTECT, related_name='roster')
     student = models.ForeignKey(Student, on_delete=models.PROTECT)

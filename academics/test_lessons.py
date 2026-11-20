@@ -35,10 +35,10 @@ class LessonTests(DataMixin, TestCase):
         self.assertEqual(SessionRoster.objects.get(session=self.session).mark, 'present')
         with self.assertRaises(Conflict):
             self.mark()
-        self.mark(expected_version=2, marks={str(self.student.pk): 'late'})
+        self.mark(expected_version=2, marks={str(self.student.pk): 'absent'})
         event = AuditEvent.objects.filter(action='attendance.saved').first()
         self.assertEqual(event.changes['before'][str(self.student.pk)], 'present')
-        self.assertEqual(event.changes['after'][str(self.student.pk)], 'late')
+        self.assertEqual(event.changes['after'][str(self.student.pk)], 'absent')
 
     def test_teacher_cannot_access_lessons_outside_group_active_dates(self):
         self.login_as(self.teacher)
@@ -217,7 +217,7 @@ class LessonTests(DataMixin, TestCase):
 
     def test_summary_unmarked_and_cancelled(self):
         self.assertEqual(lessons.attendance_summary(self.session)['unmarked'], 1)
-        self.mark(marks={str(self.student.pk): 'excused'})
+        self.mark(marks={str(self.student.pk): 'absent'})
         self.assertEqual(lessons.attendance_summary(self.session)['percent'], 0)
         self.session.status = 'cancelled'
         self.assertIsNone(lessons.attendance_summary(self.session)['percent'])
@@ -230,10 +230,31 @@ class LessonTests(DataMixin, TestCase):
         for private in ['PRIVATE-PHONE', 'PRIVATE-PARENT', 'PRIVATE-NOTES', '647301', '681301']:
             self.assertNotContains(response, private)
         self.assertEqual(self.client.post(url, {'expected_version': 1, str(self.student.pk): 'present'}).status_code, 302)
-        self.assertEqual(self.client.post(url, {'expected_version': 1, str(self.student.pk): 'late'}).status_code, 409)
+        self.assertEqual(self.client.post(url, {'expected_version': 1, str(self.student.pk): 'absent'}).status_code, 409)
+        for legacy in ['late', 'excused', 'unmarked']:
+            self.assertEqual(self.client.post(url, {'expected_version': 2, str(self.student.pk): legacy}).status_code, 400)
         self.assertEqual(self.client.get(reverse('academics:lesson-create')).status_code, 403)
         self.login_as(self.other)
         self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_legacy_marks_are_displayed_and_counted_without_overwriting_history(self):
+        self.login_as(self.teacher)
+        detail = reverse('academics:lesson-detail', args=[self.session.pk])
+        journal = reverse('academics:teaching-group', args=[self.group.pk])
+        roster = self.session.roster.get(student=self.student)
+        for old, current, percent in [('late', 'present', 100), ('excused', 'absent', 0)]:
+            roster.mark = old
+            roster.save(update_fields=['mark'])
+            field = self.client.get(detail).context['form'].fields[str(self.student.pk)]
+            self.assertEqual(field.initial, current)
+            self.assertEqual([value for value, _ in field.choices], ['present', 'absent'])
+            cell = self.client.get(journal).context['rows'][0]['cells'][0]
+            self.assertEqual(cell['mark'], current)
+            self.assertEqual(lessons.attendance_summary(self.session)['percent'], percent)
+            self.session.refresh_from_db()
+            self.mark(expected_version=self.session.version, marks={str(self.student.pk): current})
+            roster.refresh_from_db()
+            self.assertEqual(roster.mark, old)
 
 
 class ParallelLessonsTests(DataMixin, TransactionTestCase):

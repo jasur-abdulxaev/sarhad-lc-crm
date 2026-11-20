@@ -155,11 +155,11 @@ class ManagementWorkspaceTests(DataMixin, TestCase):
                 self.assertContains(response, 'Coinni tuzatish')
                 self.lesson.refresh_from_db()
                 data = dict(action='attendance', lesson_id=str(self.lesson.pk),
-                    expected_version=self.lesson.version, **{str(self.student.pk): 'late'})
+                    expected_version=self.lesson.version, **{str(self.student.pk): 'absent'})
                 self.assertEqual(self.client.post(self.url, data).status_code, 400)
                 data['reason'] = 'Admin tekshiruv'
                 self.assertEqual(self.client.post(self.url, data).status_code, 302)
-                self.assertEqual(SessionRoster.objects.get(session=self.lesson).mark, 'late')
+                self.assertEqual(SessionRoster.objects.get(session=self.lesson).mark, 'absent')
                 coin = dict(action='coin', student_id=str(self.student.pk), amount=4,
                     reason='Ragbat', key=str(uuid.uuid4()))
                 self.assertEqual(self.client.post(self.url, coin).status_code, 302)

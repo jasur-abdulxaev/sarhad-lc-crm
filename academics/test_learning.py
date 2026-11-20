@@ -23,22 +23,28 @@ class LearningTests(DataMixin, TestCase):
         url = reverse('academics:group-learning', args=[(group or self.group).pk, section])
         return url + (f'?lesson={lesson.pk}' if lesson else '')
 
-    def test_topic_grade_and_exam_are_separate_audited_and_versioned(self):
+    def test_legacy_topic_is_hidden_and_grade_and_exam_stay_separate(self):
+        self.lesson.topic = 'Legacy topic'
+        self.lesson.save(update_fields=['topic'])
         topic_url = self.url('topics', lesson=self.lesson)
-        self.assertEqual(self.client.post(topic_url, {'topic': 'Tenglamalar', 'expected_version': 1}).status_code, 302)
-        self.assertContains(self.client.get(reverse('academics:teaching-group', args=[self.group.pk])), 'Tenglamalar')
+        self.assertEqual(self.client.get(topic_url).status_code, 404)
+        self.assertEqual(self.client.post(topic_url, {'topic': 'New topic', 'expected_version': 1}).status_code, 404)
+        self.assertNotContains(self.client.get(reverse('academics:teaching-group', args=[self.group.pk])), 'Legacy topic')
         grade_url = self.url('grades', lesson=self.lesson)
         self.assertContains(self.client.get(grade_url), self.student.full_name)
+        self.assertNotContains(self.client.get(grade_url), 'Legacy topic')
         key = f'score_{self.roster.pk}'
-        self.assertEqual(self.client.post(grade_url, {key: 70, 'expected_version': 1}).status_code, 409)
-        self.assertEqual(self.client.post(grade_url, {key: 101, 'expected_version': 2}).status_code, 400)
-        self.assertEqual(self.client.post(grade_url, {key: 70, 'expected_version': 2}).status_code, 302)
+        self.assertEqual(self.client.post(grade_url, {key: 70, 'expected_version': 2}).status_code, 409)
+        self.assertEqual(self.client.post(grade_url, {key: 101, 'expected_version': 1}).status_code, 400)
+        self.assertEqual(self.client.post(grade_url, {key: 70, 'expected_version': 1}).status_code, 302)
         exam_url = self.url('exams', lesson=self.lesson)
-        self.assertEqual(self.client.post(exam_url, {key: 91, 'title': 'Oraliq', 'expected_version': 3}).status_code, 302)
+        self.assertEqual(self.client.post(exam_url, {key: 91, 'title': 'Oraliq', 'expected_version': 2}).status_code, 302)
         self.assertEqual(LessonExam.objects.get(session=self.lesson).title, 'Oraliq')
         self.roster.refresh_from_db()
+        self.lesson.refresh_from_db()
+        self.assertEqual(self.lesson.topic, 'Legacy topic')
         self.assertEqual((self.roster.grade, self.roster.exam_score, self.roster.mark), (70, 91, 'unmarked'))
-        self.assertEqual(AuditEvent.objects.filter(action__startswith='learning.').count(), 3)
+        self.assertEqual(AuditEvent.objects.filter(action__startswith='learning.').count(), 2)
 
     def test_permissions_and_future_scores(self):
         self.assertEqual(self.client.post(self.url('grades', lesson=self.future), {'expected_version': 1}).status_code, 404)
@@ -47,7 +53,7 @@ class LearningTests(DataMixin, TestCase):
             {'title': 'Rejadagi imtihon', 'expected_version': 1, f'score_{future_row.pk}': 99}).status_code, 302)
         future_row.refresh_from_db()
         self.assertIsNone(future_row.exam_score)
-        for section in ('topics', 'grades', 'materials', 'exams'):
+        for section in ('grades', 'materials', 'exams'):
             foreign = self.url(section, group=self.foreign_group)
             self.assertEqual(self.client.get(foreign).status_code, 404)
             self.assertEqual(self.client.post(foreign).status_code, 404)

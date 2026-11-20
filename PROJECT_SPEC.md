@@ -57,13 +57,13 @@ Minimal F.I.Sh., markaz ichki ID, o‘quvchi telefoni ixtiyoriy; ota yoki ona te
 
 ### 4.4 Dars va davomat — qat’iy qoida
 
-LessonSession aniq sana, vaqt, xona va teacher snapshotiga ega; recurring jadvaldan yaratiladi. Status: scheduled/completed/cancelled. Davomat: unmarked/present/late/absent/excused. Unmarked avtomatik absent emas. Bekor dars foiz denominatoriga kirmaydi. Darsda bo‘lgan o‘quvchilar session rosterida saqlanadi; keyingi guruh tarkibi tarixni o‘zgartirmaydi.
+LessonSession aniq sana, vaqt, xona va teacher snapshotiga ega; recurring jadvaldan yaratiladi. Status: scheduled/completed/cancelled. Davomatda Keldi va Kelmadi tanlanadi. Belgilanmagan katak yozuv kiritilishi kutilayotganini bildiradi. Bekor dars foiz denominatoriga kirmaydi. Darsda bo‘lgan o‘quvchilar session rosterida saqlanadi; keyingi guruh tarkibi tarixni o‘zgartirmaydi.
 
 Teacher yozish sharti: active account + active teaching assignment + tegishli session + roster a’zosi + session cancelled emas + `server_now(Asia/Tashkent).date == session.local_date`. Shart har bir request ichida, saqlash transactioni vaqtida tekshiriladi; mijoz yuborgan sana/rol/teacher_id ishonchli emas. Session o‘tmishda yoki kelajakda bo‘lsa 403 `ATTENDANCE_DATE_LOCKED`. Begona obyekt uchun ma’lumot oshkor qilmaydigan 404. Teacher yo‘qlamani shu kun 23:59:59 gacha tahrirlay oladi; ertasi 00:00 dan read-only. Bir martalik bulk yo‘qlama atomik: bittasi invalid bo‘lsa barchasi bekor.
 
 Admin bugun yoki o‘tmishdagi xatoni reason bilan tuzatadi, old/new/actor/server timestamp saqlanadi. Kelajak sanaga admin ham davomat qo‘ymaydi. Parallel tahrirda version conflict (409), jim ustidan yozish yo‘q. Jadvalni orqaga surib teacher vaqt cheklovini aylanib o‘tishiga ruxsat berilmaydi.
 
-Davomat foizi: present+late / (present+late+absent+excused) × 100; unmarked alohida completeness ko‘rsatkichi. Excusedni denominatorga qo‘shish — boshlang‘ich taklif; formula o‘zgarsa reportda versiya yoziladi.
+Davomat foizi — Keldi / (Keldi + Kelmadi) × 100. Belgilanmagan kataklar to‘liqlik ko‘rsatkichida hisobga olinadi. 2026-11-20 qaroriga ko‘ra avvalgi Kechikdi yozuvlari Keldi, avvalgi Sababli yozuvlari Kelmadi guruhida ko‘rsatiladi. Asl tarix saqlanadi. Jurnal sarlavhasida dars sanasi va vaqti ko‘rsatiladi.
 
 ### 4.5 Coin gamifikatsiya
 

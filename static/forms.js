@@ -93,7 +93,7 @@ attendanceSelects.forEach(select => {
   choices.className = 'attendance-choices';
   choices.setAttribute('role', 'group');
   choices.setAttribute('aria-label', select.closest('article').querySelector('h3').textContent + ' — davomat');
-  [...select.options].forEach(option => {
+  [...select.options].filter(option => option.value !== 'unmarked').forEach(option => {
     const button = document.createElement('button');
     button.type = 'button'; button.textContent = option.textContent;
     button.dataset.mark = option.value;
