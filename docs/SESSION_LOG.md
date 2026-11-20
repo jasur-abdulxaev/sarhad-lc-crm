@@ -447,3 +447,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit va PR — Namoyish qilingan kod df8852f GitHub main. Ilova kodi o‘zgarmadi.
 - Ochiq — Lokal namoyishda to‘siq bo‘lmadi. O02 mustaqil admin mashqi va production ochiq.
 - Keyingi qadam — Ochiq training jurnalida foydalanuvchi natijani ko‘rib chiqadi.
+
+
+## 2026-11-20 — To‘liq oylik jurnal va shu kuni davomatni bekor qilish qo‘shildi
+
+- Sabab — Foydalanuvchi barcha kalendar kunlari, tarixiy davomat, gorizontal surish va rangli belgi bo‘yicha tuzatish so‘radi.
+- Tekshiruv — 150 PostgreSQL testi, Ruff, JS, migratsiya drift va Edge 320/390/768/1440 px sinovlari o‘tdi. Fevral 28/29, to‘liq oy, Seshanba/Payshanba/Shanba darslari, o‘tgan kun yozuviga cheklov, hover/fokus va sensor bekor qilish tekshirildi. Ikkala lokal muhit readiness tayyor.
+- Commit va PR — 200a3a7022aceb1548e8e4a86f817b88bcd570d5 lokal main. Yangi PR yo‘q.
+- Ochiq — O02 mustaqil admin mashqi ochiq. Ushbu o‘zgarish lokal.
+- Keyingi qadam — Ochilgan lokal jurnalda yangi kalendarni ko‘rib chiqish.

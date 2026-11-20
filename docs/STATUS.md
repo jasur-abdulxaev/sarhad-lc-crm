@@ -1,5 +1,13 @@
 # Joriy holat
 
+## 2026-11-20 — To‘liq oylik jurnal va davomatni bekor qilish
+
+O‘qituvchi jurnalida oyning barcha haqiqiy sanalari va hafta kunlari chiqadi. Jadvaldagi darslar o‘z sanasi ustunida vaqt bilan ko‘rsatiladi. O‘tgan davomat o‘qish uchun ko‘rinadi, xonani kengaytirish o‘rniga jurnal ichidan yon tomonga suriladi. Pastdagi Yaqin darslar bloki olib tashlandi.
+
+Belgilangan katak yashil Keldi yoki qizil Kelmadi ko‘rsatadi. Shu dars kuni o‘qituvchi belgini bekor qilib, qayta belgilaydi. Kursor/klaviatura fokusi va sensor ekrani tekshirildi. O‘tgan darsni admin sabab bilan tuzatadi.
+
+150 PostgreSQL testi, Ruff, JS, migratsiya drift va Edge 320/390/768/1440 px sinovlari o‘tdi. Asosiy va training lokal muhitlari yangilandi. Kod `200a3a7022aceb1548e8e4a86f817b88bcd570d5`, lokal.
+
 ## 2026-11-20 — Kelgusi darslar jurnali lokal namoyishi
 
 Trainingda sun’iy guruhga avval uchta dars tuzildi, keyin ikkinchi o‘quvchi biriktirildi. Yangi o‘quvchining 20-noyabr katagi bo‘sh qoldi, 21 va 22-noyabr kataklari ro‘yxatga kirdi. Brauzerda avvaldan biriktirilgan o‘quvchining bugungi davomati Kelmadi → Keldi qilib o‘zgartirildi va sahifa yangilanganda Keldi turdi. Training jurnali ochiq qoldirildi. Ilova kodi `df8852f`; demo faqat sun’iy bazada bajarildi.
