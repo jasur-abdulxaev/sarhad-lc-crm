@@ -47,6 +47,8 @@ Admin teacher F.I.Sh., login, kontakt (ixtiyoriy), holat va izohni kiritadi. Inv
 
 ### 4.2 Kurs, xona, guruh
 
+Yangi guruh yaratish uchun kamida bitta dars kuni tanlanadi. Guruhdan haftalik jadval tuzilganda tanlangan kunlar oldindan belgilanadi. Dars sanalari o‘qituvchi, xona, vaqt va jadval davri tasdiqlangach yaratiladi.
+
 Kurs: nom, tavsif, standart oylik narx, holat. Xona: nom, sig‘im, holat. Guruh: kurs, nom, teacher, boshlanish/tugash sanasi, sig‘im, oylik tarif, holat (draft/active/completed/archived). Xona teacherga doimiy egalik sifatida emas, guruhning dars jadvaliga biriktiriladi; teacher dashboardida shu xona ko‘rinadi.
 
 Jadval: hafta kunlari, boshlanish/tugash soati, xona; amaldagi sanalar. Teacher yoki xonaning kesishuvchi darslarini, teskari vaqt va xona sig‘imidan ortiq guruhni rad etish. Qo‘shni 09:00–10:00 va 10:00–11:00 darslar kesishmaydi. Jadval o‘zgarsa faqat kelajak materializatsiya qilingan, hali o‘tilmagan sessionlar yangilanadi; tarix o‘zgarmaydi. Istisno dars/cancel/reschedule alohida audit bilan. 2026-11-14 tasdiq: bekor bo‘lgan dars boshqa kuni o‘tib beriladi; eski session va makeup aloqasi saqlanadi. Jadvalni admin/superadmin boshqaradi. MVPda yarim tundan o‘tuvchi dars rad etiladi.

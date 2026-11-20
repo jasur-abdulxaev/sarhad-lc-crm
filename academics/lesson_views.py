@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from accounts.policies import management_required
 from . import lessons
 from .forms import attendance_field
-from .models import Group, LessonSchedule, LessonSession, Room, SessionRoster
+from .models import WEEKDAYS, Group, LessonSchedule, LessonSession, Room, SessionRoster
 from .views import _errors
 from .services import Conflict
 
@@ -36,7 +36,7 @@ class ScheduleForm(LessonForm):
     local_date = None
     makeup_for = None
     weekdays = forms.TypedMultipleChoiceField(label='Dars bo‘ladigan hafta kunlari', coerce=int,
-        choices=list(enumerate(['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba'])),
+        choices=tuple(enumerate(WEEKDAYS)),
         widget=forms.CheckboxSelectMultiple(attrs={'class': 'weekday-options'}),
         help_text='Bir yoki bir nechta kunni tanlang. Tanlangan kunlarda xona va dars vaqti bir xil bo‘ladi.')
     start_date = forms.DateField(label='Jadval boshlanadigan sana', widget=forms.DateInput(attrs={'type': 'date'}),
@@ -60,10 +60,15 @@ def schedule_edit(request, pk=None):
     old = get_object_or_404(LessonSchedule, pk=pk) if pk else None
     form_class = ScheduleReplacementForm if old else ScheduleForm
     initial = {key: getattr(old, key) for key in form_class.base_fields if hasattr(old, key)} if old else {}
-    if not old:
-        initial['group_id'] = request.GET.get('group')
     if old:
         initial['expected_version'] = old.version
+    elif request.method == 'GET' and request.GET.get('group'):
+        group_filter = LessonListFilter({'group': request.GET['group']})
+        if group_filter.is_valid():
+            group_id = group_filter.cleaned_data['group']
+            initial['group_id'] = group_id
+            initial['weekdays'] = Group.objects.filter(pk=group_id, status=Group.Status.ACTIVE).values_list(
+                'planned_weekdays', flat=True).first()
     posted = request.POST.copy() if request.method == 'POST' else None
     if posted is not None and not old and 'weekdays' not in posted and 'weekday' in posted:
         posted.setlist('weekdays', posted.getlist('weekday'))

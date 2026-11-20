@@ -63,9 +63,18 @@ with sync_playwright() as p:
     admin.locator('[name=monthly_price]').fill('543701')
     admin.locator('[name=status]').select_option('active')
     save(admin)
+    expect(admin.locator('.field-planned_weekdays .field-errors')).to_contain_text('Kamida bitta dars kunini tanlang.')
+    admin.get_by_label('Seshanba', exact=True).check()
+    admin.get_by_label('Payshanba', exact=True).check()
+    save(admin)
     expect(admin.get_by_role('heading', name='Browser Group ' + suffix)).to_be_visible()
     group_url = admin.url
     group_id = group_url.rstrip('/').split('/')[-1]
+    admin.goto(BASE + f'/center/schedules/new/?group={group_id}')
+    expect(admin.get_by_label('Seshanba', exact=True)).to_be_checked()
+    expect(admin.get_by_label('Payshanba', exact=True)).to_be_checked()
+    expect(admin.get_by_label('Dushanba', exact=True)).not_to_be_checked()
+    admin.goto(group_url)
 
     admin.get_by_role('link', name='O‘qituvchi tanlash', exact=True).click()
     admin.locator('[name=teacher]').select_option(label='demo-teacher')

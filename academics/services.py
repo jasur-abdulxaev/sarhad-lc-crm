@@ -25,7 +25,8 @@ def _safe(obj):
     # Names, contacts and free-form student/profile content are not copied to audit.
     safe = {}
     for key in ('status', 'is_active', 'capacity', 'monthly_price', 'price_override',
-                'start_date', 'end_date', 'join_date', 'leave_date', 'group_id', 'teacher_id', 'student_id'):
+                'start_date', 'end_date', 'join_date', 'leave_date', 'group_id', 'teacher_id', 'student_id',
+                'planned_weekdays'):
         if hasattr(obj, key):
             value = getattr(obj, key)
             safe[key] = str(value) if value is not None else None
@@ -70,12 +71,14 @@ def save_record(*, actor, model, data, pk=None, expected_version=None):
     allowed = {
         Course: {'name', 'description', 'monthly_price', 'is_active'},
         Room: {'name', 'capacity', 'is_active'},
-        Group: {'name', 'course', 'capacity', 'start_date', 'end_date', 'monthly_price', 'status'},
+        Group: {'name', 'course', 'capacity', 'start_date', 'end_date', 'monthly_price', 'status', 'planned_weekdays'},
         Student: {'internal_code', 'full_name', 'phone', 'parent_contact', 'parent_contact_name', 'notes', 'status'},
     }[model]
     if set(data) - allowed:
         raise ValidationError('Noma’lum maydon.')
     obj = model.objects.select_for_update().get(pk=pk) if pk else model()
+    if model == Group and (not pk or obj.planned_weekdays) and not data.get('planned_weekdays', obj.planned_weekdays):
+        raise ValidationError('Kamida bitta dars kunini tanlang.')
     before = _safe(obj) if pk else None
     previous_course_id = obj.course_id if model == Group and pk else None
     if pk:

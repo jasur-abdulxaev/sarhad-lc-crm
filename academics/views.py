@@ -23,7 +23,7 @@ KINDS = {
 GUIDANCE = {
     'courses': ('Kurs', 'Kurs — ta’lim yo‘nalishi', 'Bu yerda yo‘nalish va standart narx yaratiladi. O‘qituvchi, o‘quvchi va jadval guruhga biriktiriladi.', 'Kursni saqlang, so‘ng Guruhlar bo‘limida shu kurs uchun guruh oching.'),
     'rooms': ('Xona', 'Dars o‘tiladigan joy', 'Xona sig‘imi jadvaldagi guruh sig‘imiga mos bo‘lishi kerak.', 'Guruh dars jadvalida xonani tanlang.'),
-    'groups': ('Guruh', 'Birga o‘qiydigan o‘quvchilar', 'Kurs, muddat va tarifni belgilang. O‘qituvchi va o‘quvchilar saqlashdan keyin biriktiriladi.', 'Guruhga o‘qituvchi va o‘quvchilarni qo‘shing, keyin dars jadvalini tuzing.'),
+    'groups': ('Guruh', 'Birga o‘qiydigan o‘quvchilar', 'Kurs, muddat, dars kunlari va tarifni belgilang. O‘qituvchi va o‘quvchilar saqlashdan keyin biriktiriladi.', 'Guruhga o‘qituvchi va o‘quvchilarni qo‘shing, keyin dars jadvalini tuzing.'),
     'students': ('O‘quvchi', 'O‘quvchi ma’lumotlari', 'Ichki ID takrorlanmas bo‘lishi kerak. Kontaktlar faqat boshqaruv uchun ko‘rinadi.', 'O‘quvchini guruhga qo‘shing va qo‘shilgan sanasini belgilang.'),
 }
 

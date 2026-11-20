@@ -14,12 +14,9 @@ from gamification.forms import AwardForm
 from gamification import selectors as coin_selectors, services as coin_services
 from . import lessons, selectors
 from .forms import attendance_field
-from .models import SessionRoster
+from .models import WEEKDAYS, SessionRoster
 from .services import Conflict
 from .views import _errors
-
-
-WEEKDAYS = ('Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba')
 
 
 def workspace(request, group_id, management_group=None):

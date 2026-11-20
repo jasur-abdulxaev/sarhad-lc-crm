@@ -1,7 +1,7 @@
 from django import forms
 
 from accounts.models import User
-from .models import Course, Group, Room, SessionRoster, Student
+from .models import WEEKDAYS, Course, Group, Room, SessionRoster, Student
 
 
 DATE_WIDGET = forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')
@@ -56,9 +56,24 @@ class RoomForm(RecordForm):
 
 
 class GroupForm(RecordForm):
+    planned_weekdays = forms.TypedMultipleChoiceField(label='Dars kunlari', coerce=int,
+        choices=tuple(enumerate(WEEKDAYS)), widget=forms.CheckboxSelectMultiple(attrs={'class': 'weekday-options'}),
+        error_messages={'required': 'Kamida bitta dars kunini tanlang.'},
+        help_text='Tanlangan kunlar guruh jadvalini tuzishda oldindan belgilanadi.')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        weekdays = self.fields['planned_weekdays']
+        weekdays.required = self.instance._state.adding or bool(self.instance.planned_weekdays)
+        if weekdays.required:
+            weekdays.help_text = 'Kamida bitta kunni tanlang. ' + weekdays.help_text
+
+    def clean_planned_weekdays(self):
+        return sorted(set(self.cleaned_data['planned_weekdays']))
+
     class Meta:
         model = Group
-        fields = ['name', 'course', 'capacity', 'start_date', 'end_date', 'monthly_price', 'status']
+        fields = ['name', 'course', 'capacity', 'start_date', 'end_date', 'planned_weekdays', 'monthly_price', 'status']
         help_texts = {'monthly_price': 'Shu guruhning oylik tarifi. Kurs kartasidan guruh ochilganda standart narx olinadi; saqlashdan oldin tekshiring.',
                       'status': 'Faol guruhga o‘qituvchi va o‘quvchilar biriktiriladi. Tayyorlanayotgan guruh o‘qituvchi kabinetida ko‘rinmaydi.'}
 

@@ -17,7 +17,7 @@ Mashq natijasini haqiqiy foydalanuvchi bajargandan keyingina O02 PASS deb yozami
 1. Admin bilan kiring. “Xodimlar”da `sinov-teacher` yarating. Vaqtinchalik parolni o‘zingiz tanlang va maxfiy saqlang.
 2. “Kurslar”da `Sinov kursi`, oylik narx `500000` yarating.
 3. “Xonalar”da `Sinov xona`, sig‘im `20` yarating.
-4. “Guruhlar”da `Sinov guruhi`, shu kurs, sig‘im20, narx500000, boshlanish bugun va holat “Faol” bo‘lsin.
+4. “Guruhlar”da `Sinov guruhi` oching. Shu kursni, sig‘im 20, narx 500000, boshlanish sanasi sifatida bugunni va “Faol” holatini tanlang. Dars kunlarida bugun va ertaga mos hafta kunlarini belgilang.
 5. Guruh kartasidagi “O‘qituvchi tanlash” orqali `sinov-teacher`ni bugundan biriktiring.
 6. “O‘quvchilar”da `SINOV-001`, ism `Sinov o‘quvchisi` yarating, ota yoki onadan bittasining sun’iy sinov telefoni va kontakt egasining ism-familiyasini to‘ldiring; o‘quvchining o‘z telefoni ixtiyoriy. Haqiqiy kontakt kiritmang.
 7. Guruh kartasidagi keyingi “O‘quvchi qo‘shish” qadamida o‘quvchini bugundan qo‘shing. Yangi o‘quvchini shu forma ichidagi havoladan yaratib qaytish ham mumkin. Qidiruv orqali guruh/o‘quvchini qayta toping.
