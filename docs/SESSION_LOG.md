@@ -474,3 +474,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit — 813e064737fb49e1950e6c642bb0d68c15f915ca lokal main.
 - Ochiq holat — Lokal ko‘rikka to‘siq yo‘q.
 - Keyingi qadam — Training jurnalida joriy va keyingi oy dars sanalarini ko‘rish.
+
+
+## 2026-11-20 — Yangi guruh yaratishda dars kunlari majburiy qilindi
+
+- Sabab — Foydalanuvchi dars bo‘ladigan hafta kunlarini guruh ochilganda tanlashni so‘radi.
+- Tekshiruv — 152 PostgreSQL testi, Edge admin va teacher oqimi, Ruff va migratsiya drift tekshiruvi o‘tdi. Kun tanlanmasa server 400 qaytardi. Tanlangan kunlar guruh jadvaliga oldindan olindi. Migratsiya asosiy lokal va training bazalariga qo‘llandi.
+- Commit — ebddc7eb45aae0cc35397d9700e617ce7b342931 lokal main.
+- Ochiq holat — Lokal sinovga to‘siq yo‘q.
+- Keyingi qadam — Yangi guruh formasida dars kunlarini belgilab, jadvalga o‘tish.

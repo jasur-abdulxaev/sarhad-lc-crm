@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-20 — Guruh yaratishda dars kunlari majburiy
+
+Yangi guruhni saqlash uchun kamida bitta dars kuni tanlanadi. Guruhdan haftalik jadval ochilganda tanlangan kunlar oldindan belgilanadi. Avvalgi guruhlar va darslar migratsiyada saqlandi. 152 PostgreSQL testi, Edge’dagi admin va teacher oqimi, Ruff hamda migratsiya tekshiruvi o‘tdi. Migratsiya ikkala lokal muhitga qo‘llandi. Kod `ebddc7e`, lokal.
+
 ## 2026-11-20 — Oylik jurnalda faqat dars sanalari
 
 Tanlangan oyda o‘tilgan va rejalashtirilgan dars sanalari ko‘rinadi. Bir kundagi darslar bitta ustunda turadi. Joriy oy bugungi darsga ochiladi. Bugun dars bo‘lmasa shu oy ichidagi navbatdagi yoki oxirgi dars ko‘rinadi. 151 PostgreSQL testi, Edge brauzer sinovi, Ruff, JS sintaksisi va migratsiya tekshiruvi o‘tdi. Lokal kod `813e064`.
