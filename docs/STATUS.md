@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-20 — Kelgusi darslar jurnali lokal namoyishi
+
+Trainingda sun’iy guruhga avval uchta dars tuzildi, keyin ikkinchi o‘quvchi biriktirildi. Yangi o‘quvchining 20-noyabr katagi bo‘sh qoldi, 21 va 22-noyabr kataklari ro‘yxatga kirdi. Brauzerda avvaldan biriktirilgan o‘quvchining bugungi davomati Kelmadi → Keldi qilib o‘zgartirildi va sahifa yangilanganda Keldi turdi. Training jurnali ochiq qoldirildi. Ilova kodi `df8852f`; demo faqat sun’iy bazada bajarildi.
+
 ## 2026-11-20 — Arxitektura ko‘rigi va kelgusi dars ro‘yxati
 
 [Amaldagi arxitektura](ARCHITECTURE_CURRENT.md) kod bilan qayta solishtirildi. Oldindan tuzilgan dars jurnali yangi a’zolikni olmasligi tuzatildi. Qo‘shish va davrni qisqartirish kelgusi rejalashtirilgan darslarda a’zolik bilan bir tranzaksiyada ishlaydi. Bugungi va tarixiy ro‘yxatlar hamda kiritilgan natijalar saqlanadi.

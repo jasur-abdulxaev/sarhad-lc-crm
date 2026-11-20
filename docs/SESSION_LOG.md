@@ -438,3 +438,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit va PR — 850ff28c9956b66af73c616525be7c6c333d04bd GitHub main. Kod 17bc131. Yangi PR yo‘q.
 - Ochiq — Production muhiti ochiq. Bugungi darsga kech biriktirish, teacher almashishi va O02 alohida qarorlar.
 - Keyingi qadam — Kelgusi darslar rosteri bilan O02 amaliy natijasini qayd qilish.
+
+
+## 2026-11-20 — Kelgusi dars jurnalining lokal namoyishi bajarildi
+
+- Sabab — Foydalanuvchi Sarhad’ni lokal holatda ishlatib ko‘rsatishni so‘radi.
+- Tekshiruv — Trainingdagi sun’iy guruhda uchta dars avval yaratildi. Keyin biriktirilgan o‘quvchi 21 va 22 noyabr darslariga tushdi, 20 noyabr katagi bo‘sh qoldi. Brauzerda Kelmadi → Keldi saqlandi va sahifa qayta ochilganda Keldi turdi.
+- Commit va PR — Namoyish qilingan kod df8852f GitHub main. Ilova kodi o‘zgarmadi.
+- Ochiq — Lokal namoyishda to‘siq bo‘lmadi. O02 mustaqil admin mashqi va production ochiq.
+- Keyingi qadam — Ochiq training jurnalida foydalanuvchi natijani ko‘rib chiqadi.
