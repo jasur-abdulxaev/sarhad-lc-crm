@@ -12,7 +12,7 @@ Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish
 
 1. [PROJECT_SPEC.md](PROJECT_SPEC.md) — to‘liq talablar va biznes qoidalari.
 2. [docs/ROADMAP.md](docs/ROADMAP.md) — bajarish bosqichlari, vazifalar va qabul mezonlari.
-3. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — taklif etilgan texnologiya, ma’lumotlar modeli va xavfsizlik.
+3. [docs/ARCHITECTURE_CURRENT.md](docs/ARCHITECTURE_CURRENT.md) — amaldagi modullar, ma’lumotlar modeli, rollar va ish oqimlari.
 4. [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) — asosiy sinov ssenariylari.
 5. [docs/RESEARCH.md](docs/RESEARCH.md) — o‘rganilgan mahsulotlar va qarorlar asoslari.
 6. [docs/OPERATIONS.md](docs/OPERATIONS.md) — admin bilan ishlash, reliz va tiklash tartibi.
