@@ -419,3 +419,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit va PR — 0d394c57cf3ad37348a2f5a53eeb9205d3a52a73 lokal main. Yangi PR yo‘q.
 - Ochiq — Arxitektura hujjati uchun to‘siq bo‘lmadi. O02, tashqi production va haqiqiy import ochiq.
 - Keyingi qadam — Hujjatning ochiq qarorlar bo‘limi orqali takomillashtirish taklifini amaldagi ish oqimi va qabul ssenariysiga bog‘lash.
+
+
+## 2026-11-20 — Sarhad arxitekturasi tanqidiy tekshirildi va kelgusi davomat ro‘yxati tuzatildi
+
+- Sabab — Foydalanuvchi taqdim etgan Markdown hujjatini kod bilan solishtirib, tasdiqlangan kamchilikni loyihaga tatbiq qilishni so‘radi.
+- Tekshiruv — 148 PostgreSQL testi, Ruff, migratsiya drift, 53 Markdown havolasi va 37 model nomi tekshirildi. Asosiy bazada kelgusi roster drift 0. Trainingda 3 o‘quvchi satri qo‘shildi, qayta tekshiruv drift 0. Asosiy va training readiness tayyor.
+- Commit va PR — 17bc131cf9badf5deb5635aa5ace7a094dce3341 lokal main. Yangi PR yo‘q.
+- Ochiq — Bugungi darsga kech biriktirish, teacher almashishi siyosati, production vakolatlari va O02 ochiq.
+- Keyingi qadam — Arxitektura hujjatining 9-bo‘limidagi ochiq qarorlarni amaliy foydalanish natijasiga qarab baholash.
