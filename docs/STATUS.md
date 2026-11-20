@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-20 — Jurnal bugungi sanadan ochiladi
+
+Joriy oy ochilganda va yangilanganda bugungi sana ism ustunidan keyingi ko‘rinadigan maydonning o‘rtasiga keladi. Oy boshi va oxirida holat jadval chetiga moslashadi. Edge’da 320, 390, 768 va 1440 px da ochish, yangilash va bugungi sanaga qaytish tekshirildi. Oy chetlari alohida brauzer sinovidan o‘tdi. Kod `8056c34`, lokal.
+
 ## 2026-11-20 — To‘liq oylik jurnal va davomatni bekor qilish
 
 O‘qituvchi jurnalida oyning barcha haqiqiy sanalari va hafta kunlari chiqadi. Jadvaldagi darslar o‘z sanasi ustunida vaqt bilan ko‘rsatiladi. O‘tgan davomat o‘qish uchun ko‘rinadi, xonani kengaytirish o‘rniga jurnal ichidan yon tomonga suriladi. Pastdagi Yaqin darslar bloki olib tashlandi.

@@ -456,3 +456,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit va PR — 200a3a7022aceb1548e8e4a86f817b88bcd570d5 lokal main. Yangi PR yo‘q.
 - Ochiq — O02 mustaqil admin mashqi ochiq. Ushbu o‘zgarish lokal.
 - Keyingi qadam — Ochilgan lokal jurnalda yangi kalendarni ko‘rib chiqish.
+
+
+## 2026-11-20 — Joriy oy jurnali bugungi sanadan ochiladi
+
+- Sabab — Foydalanuvchi jurnal ochilganda yoki yangilanganda bugungi sanani ko‘rishni so‘radi.
+- Tekshiruv — Edge’da 320, 390, 768 va 1440 px da ochish, yangilash va bugungi sanaga qaytish o‘tdi. Oyning birinchi, o‘rta va oxirgi kunlari alohida tekshirildi. Node sintaksisi va Ruff o‘tdi.
+- Commit — 8056c34e69c1b5d77a64b4a3d8c959072b680877 lokal main.
+- Ochiq holat — Lokal ko‘rikka to‘siq yo‘q.
+- Keyingi qadam — Natija lokal jurnalda ko‘rishga tayyor.
