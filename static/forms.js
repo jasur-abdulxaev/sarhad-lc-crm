@@ -205,12 +205,15 @@ const registerJump = document.querySelector('[data-register-jump]');
 const initialColumn = registerScroll?.querySelector('[data-register-initial]');
 if (registerJump && initialColumn) {
   const studentColumn = registerScroll.querySelector('th.register-person');
+  const coinColumn = registerScroll.querySelector('.register-coin-heading');
   const centerLesson = () => {
     const viewport = registerScroll.getBoundingClientRect();
     const date = initialColumn.getBoundingClientRect();
     const pinnedWidth = studentColumn.getBoundingClientRect().width;
+    const pinnedCoinWidth = getComputedStyle(coinColumn).position === 'sticky'
+      ? coinColumn.getBoundingClientRect().width : 0;
     const visibleCenter = viewport.left + registerScroll.clientLeft
-      + (pinnedWidth + registerScroll.clientWidth) / 2;
+      + (pinnedWidth + registerScroll.clientWidth - pinnedCoinWidth) / 2;
     registerScroll.scrollBy({left: date.left + date.width / 2 - visibleCenter});
   };
   registerJump.hidden = false;

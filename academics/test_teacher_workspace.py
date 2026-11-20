@@ -27,7 +27,7 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
     def test_coin_inline_without_lesson_and_idempotent(self):
         response = self.client.get(self.url)
         self.assertContains(response, 'Bugun faol dars yo‘q')
-        self.assertContains(response, '+ Coin berish')
+        self.assertContains(response, '<span>Coin berish</span>', html=True)
         data = self.coin_data()
         for _ in range(2):
             self.assertEqual(self.client.post(self.url, data).status_code, 302)

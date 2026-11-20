@@ -251,7 +251,7 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 .register-month{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.register-month strong{min-width:72px;text-align:center}.register-month .button{min-height:40px;padding:10px 12px;font-size:12px}
 .register-tools{display:flex;align-items:center;gap:12px;margin-top:24px;margin-bottom:16px;flex-wrap:wrap}.register-tools label{font-size:12px;color:var(--muted)}.register-tools input{width:220px}.register-legend{display:flex;align-items:center;gap:8px;font-size:12px;margin-left:auto}.register-legend i{width:8px;height:8px;border-radius:50%;background:#24815a}.register-legend i:nth-of-type(2){background:#bc3545}.register-legend small{margin-left:8px;color:var(--muted)}.register-hint{font-size:11px;color:var(--muted)}
 .register-scroll{max-width:100%;overflow:auto;isolation:isolate}.teacher-register{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}.teacher-register th,.teacher-register td{padding:14px 10px;border-bottom:1px solid #e9edf2;text-align:center;white-space:nowrap;vertical-align:middle}.teacher-register thead th{background:#f5f6fa;color:#667184;font-weight:600;height:65px}.teacher-register th small{display:block;font-weight:400;font-size:10px;margin-top:5px}.teacher-register .register-person{position:sticky;left:0;z-index:2;background:white;min-width:220px;max-width:260px;text-align:left;border-right:1px solid #e9edf2;padding-left:24px}.teacher-register thead .register-person{background:#f5f6fa;z-index:3}.register-name{display:block;font-size:13px;color:#273043;text-decoration:none;white-space:normal;overflow-wrap:anywhere}.register-contact{display:block;font-size:10px;color:var(--muted);margin-top:7px;font-weight:400;white-space:normal}.register-phone{display:block;font-size:11px;font-weight:500;color:#59657a;margin-top:3px}.teacher-register .register-today{background:#fff4f3}.teacher-register th.register-today{color:#b32c35}.register-status{display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:32px;border:1px solid #e0e5ec;border-radius:7px;background:#f5f7fa;color:#8090a1;font-size:10px;padding:7px 9px;font-weight:600}.register-mark{margin:0}.register-mark button{cursor:pointer}.mark-present{background:#e5f5ed;color:#19764b;border-color:#c1e6d2}.mark-absent{background:#fce9ec;color:#b32c45;border-color:#f0c5cc}.register-mark button:hover{box-shadow:0 0 0 3px #b32c3518}.register-mark button:focus-visible{outline:2px solid #b32c35;outline-offset:3px}.register-mark button:disabled{opacity:.5;cursor:wait}
-.register-coin-content,.register-coin-head{display:grid;grid-template-columns:76px 76px 200px;gap:10px;align-items:center}.register-coins{background:#fcfcfe}.register-earned{color:#95701c}.register-balance{color:#273043}.register-award{width:200px;margin:0;display:grid;gap:6px}.register-award-input{display:flex;gap:6px}.register-award input{min-width:0;font-size:11px;padding:8px;height:34px}.register-award-input input{width:104px}.register-award button{padding:7px 10px;white-space:nowrap;font-size:11px;min-height:34px}.register-award input[name=reason]{width:100%;background:#fff}.register-row:hover>.register-person{background:#fdfafb}.register-row[hidden]{display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.register-row:hover>.register-person{background:#fdfafb}.register-row[hidden]{display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:767px){.register-card{padding-top:20px}.register-card>.heading,.register-card>.register-tools,.register-card>p{margin-left:16px;margin-right:16px}.register-card>.heading{flex-direction:column}.register-legend{margin-left:0;flex-wrap:wrap}.register-legend small{margin-left:0}.register-tools input{width:100%}.teacher-register .register-person{min-width:150px;max-width:170px;padding-left:16px}.register-name{font-size:12px}.register-phone{font-size:10px}.teacher-register th,.teacher-register td{padding:12px 8px}.register-status{min-width:58px}}
 .register-scroll{position:relative}.register-award{position:relative}
 
@@ -297,11 +297,28 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 .learning-layout .card {min-width:0}
 .learning-layout .period small {overflow-wrap:anywhere}
 #today, #monthly-ranking {scroll-margin-top:90px}
-.register-coin-content,.register-coin-head {grid-template-columns:68px 58px 132px;gap:6px}
-.register-award {width:132px}
-.register-award-input input {width:64px}
-.register-coin-content .register-award-input button {flex:1}
+.register-coin-content,.register-coin-head {
+  display:grid;grid-template-columns:68px 58px 124px;gap:8px;align-items:center
+}
+.register-coin-head {white-space:normal;line-height:1.3}
+.register-coins {background:#fcfcfe}
+.register-earned,.register-balance {
+  font-size:16px;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere
+}
+.register-earned {color:#95701c}
+.register-balance {color:#273043}
+.register-award {margin:0;display:grid;gap:6px;white-space:normal}
+.register-award-input {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.register-award-input input {
+  appearance:textfield;height:44px;padding:0 8px;text-align:center;
+  font-size:18px;font-weight:600;font-variant-numeric:tabular-nums
+}
+.register-award-input input::-webkit-inner-spin-button,
+.register-award-input input::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
+.register-award-input button {height:44px;padding:0 9px;font-size:13px;white-space:nowrap}
 @container (min-width: 750px) {
+  .register-coin-content,.register-coin-head {grid-template-columns:76px 68px 168px}
+  .register-award-input button {min-width:76px}
   .teacher-register .register-coins,.teacher-register .register-coin-heading {
     position:sticky;
     right:0;

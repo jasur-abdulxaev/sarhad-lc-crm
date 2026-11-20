@@ -13,7 +13,9 @@ def expect_initial_lesson_position(page):
         const scroll = document.querySelector('.register-scroll');
         const lesson = scroll.querySelector('[data-register-initial]').getBoundingClientRect();
         const pinned = scroll.querySelector('th.register-person').getBoundingClientRect();
-        const end = scroll.getBoundingClientRect().left + scroll.clientLeft + scroll.clientWidth;
+        const coins = scroll.querySelector('.register-coin-heading');
+        const pinnedCoins = getComputedStyle(coins).position === 'sticky' ? coins.offsetWidth : 0;
+        const end = scroll.getBoundingClientRect().left + scroll.clientLeft + scroll.clientWidth - pinnedCoins;
         const expected = Math.max(pinned.right + lesson.width / 2,
             Math.min((pinned.right + end) / 2,
                 end - lesson.width / 2));
@@ -79,12 +81,16 @@ with sync_playwright() as p:
     award = row.locator('.register-award')
     before = int(row.locator('.register-balance').inner_text())
     today_before = int(row.locator('.register-earned').inner_text())
-    award.locator('[name=amount]').fill('3')
+    amount = award.locator('[name=amount]')
+    submit_coin = award.get_by_role('button', name='+ Coin', exact=True)
+    amount.fill('5')
+    expect(amount).to_have_value('5')
     assert award.locator('[name=reason]').count() == 0
-    award.get_by_role('button', name='+ Coin', exact=True).click()
+    submit_coin.click()
     expect(page.locator('#register-feedback')).to_have_text('Coin berildi. Bugungi va jami coin yangilandi.')
-    expect(row.locator('.register-balance')).to_have_text(str(before + 3))
-    expect(row.locator('.register-earned')).to_have_text(str(today_before + 3))
+    expect(row.locator('.register-balance')).to_have_text(str(before + 5))
+    expect(row.locator('.register-earned')).to_have_text(str(today_before + 5))
+    expect(amount).to_have_value('')
     expect(status).to_have_text('Keldi')
     page.get_by_role('searchbox').fill('no-matching-student-xyz')
     expect(row).to_be_hidden()
@@ -106,9 +112,21 @@ with sync_playwright() as p:
         clear.click(trial=True)
         scroll.evaluate('(el) => el.scrollLeft = 0')
         page.screenshot(path=f'.local/teacher-register-{width}.png', full_page=True)
-        award.locator('[name=amount]').scroll_into_view_if_needed()
+        amount.scroll_into_view_if_needed()
         scroll.evaluate('(el) => el.scrollLeft = el.scrollWidth')
-        expect(award.locator('[name=amount]')).to_be_in_viewport()
+        expect(amount).to_have_css('font-size', '18px')
+        expect(row.locator('.register-earned')).to_have_css('font-size', '16px')
+        input_box = amount.bounding_box()
+        button_box = submit_coin.bounding_box()
+        pinned_box = scroll.locator('thead .register-person').bounding_box()
+        assert input_box['height'] == button_box['height'] == 44, width
+        assert abs(input_box['y'] - button_box['y']) < 1, width
+        assert input_box['x'] >= pinned_box['x'] + pinned_box['width'] - 1, width
+        assert button_box['x'] + button_box['width'] <= scroll_box['x'] + scroll_box['width'] + 1, width
+        for index, selector in enumerate(['.register-earned', '.register-balance', '.register-award']):
+            heading = scroll.locator('.register-coin-head span').nth(index).bounding_box()
+            cell = row.locator(selector).bounding_box()
+            assert abs(heading['x'] - cell['x']) < 1 and abs(heading['width'] - cell['width']) < 1, width
     page.goto(url + '?month=2020-01')
     assert page.locator('.register-mark').count() == 0
     assert row.locator('.register-award').is_visible()
@@ -162,4 +180,4 @@ with sync_playwright() as p:
     assert not errors, errors
     browser.close()
 print('PASS: lesson dates only, automatic lesson centering on load and refresh, weekly lesson dates, '
-      'scroll, colored attendance/reset, touch reset, coins, 4 viewports, foreign404.')
+      'scroll, colored attendance/reset, touch reset, 5-coin award, coin layout on 4 viewports, foreign404.')
