@@ -1,5 +1,13 @@
 # Joriy holat
 
+## 2026-11-20 — O02 mashqiga tayyorgarlik
+
+[Admin qo‘llanmasi](ADMIN_PRACTICE.md) treningdagi takroriy urinishlar uchun yangilandi. Urinish nomlari ajratiladi, majburiy maydonlar ko‘rsatildi va hisobotda boshlang‘ich qiymatlarga nisbatan farq tekshiriladi.
+
+`2241e8b` kodi bilan 143 PostgreSQL testi o‘tdi. Edge’da yangi guruhni sozlash, o‘qituvchi jurnali, admin va superadmin guruh ekrani 320/390/768/1440 px kengliklarda o‘tdi. Training bazasida to‘lov, qaytarish, sovg‘a, maosh, hisobot va CSV bo‘yicha xizmatlar zanjiri sinovdan o‘tdi. Qarz 50 000, coin 100, sovg‘a qoldig‘i 1, to‘lanmagan maosh ulushi 20 000 va sof pul harakati farqi +290 000 chiqdi. Ushbu hisob-kitob sinovi bitta rollback tranzaksiyasida bajarildi.
+
+Training `127.0.0.1:8001` tayyor. O02 uchun haqiqiy adminning yordamsiz mashqi qolgan. Modme kirish sahifasida, boshqaruv kabineti kuzatilmadi.
+
 ## 2026-11-19 — Modme asosidagi o‘zgarishlar main tarmog‘ida
 
 [1–10-bandlar](MODME_IMPROVEMENTS.md) [PR #8](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/8) orqali GitHub `main`ga qo‘shildi. Merge commiti `b2e2057e41336522ea81bccf553950e26012aa55`. Lokal `main` yangilandi. Merge daraxti CI’dan o‘tgan PR daraxti bilan teng.

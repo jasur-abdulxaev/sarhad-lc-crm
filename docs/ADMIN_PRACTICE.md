@@ -8,7 +8,9 @@ Mashq natijasini haqiqiy foydalanuvchi bajargandan keyingina O02 PASS deb yozami
 - Manzil: http://127.0.0.1:8001/ . Oddiy lokal mashq muhiti, production emas.
 - Login/parol: ignored `.local/training-credentials.json` ichidagi `training-admin`.
 - `training-owner` superadmin; dastlabki mashq uchun admin yetarli.
-- Qayta seed hisoblarni yoki yozuvlarni almashtirmaydi. Qiyin joyda to‘xtab, ekran nomi/xato matnini yozib qo‘ying; parol yubormang.
+- Har urinish boshida qisqa belgi tanlang, masalan `N20A`. Uni yangi teacher logini, kurs, xona, guruh, o‘quvchi kodi va sovg‘a nomiga qo‘shing. Oldingi urinish yozuvlari saqlanadi.
+- “Hisobot va maosh”da joriy oy uchun sof tushum, xarajat, maosh to‘lovi va sof pul harakatini yozib oling. Oxirida shu raqamlarga nisbatan farqni tekshirasiz.
+- Qiyin joyda ekran nomi va xato matnini yozib qo‘ying. Parol yubormang.
 
 ## 1. Markazni tayyorlash
 
@@ -25,7 +27,7 @@ Mashq natijasini haqiqiy foydalanuvchi bajargandan keyingina O02 PASS deb yozami
 1. Chiqib teacher bilan kiring, talab qilingan yangi maxfiy parolni belgilang.
 2. “Mening guruhlarim”dan o‘z guruhingizni oching. “Davomat va coin” jurnalida o‘quvchi satriga 100 kiriting va “+ Coin”ni bosing. Dars hali yaratilmagan bo‘lsa ham jami coin 100 bo‘lishini tekshiring.
 3. `/billing/` va `/reports/`ni manzil satrida oching:403, pul yoki maosh ko‘rinmasin.
-4. Admin bilan qayta kiring. “Darslar va davomat”da bugun09:00–10:00 va ertaga09:00–10:00 ikkita alohida dars yarating.
+4. Admin bilan qayta kiring. “Darslar va davomat”da bugun va ertaga ikkita alohida dars yarating. Yangi guruh va xonani tanlang. O‘qituvchi guruh biriktiruvidan olinadi. Ikkalasiga 09:00–10:00 vaqtini kiriting.
 5. Teacher bilan guruh jurnaliga qayting. O‘quvchining bugungi sana katagida ✓ (Keldi) tugmasini bosing. Sahifani yangilab saqlanganini ko‘ring. × (Kelmadi) tugmasini, keyin ↶ (Belgini olib tashlash) tugmasini bosib, har bir holat saqlanganini tekshiring. Yakunda ✓ tugmasi bilan “Keldi”ni qaytaring.
 6. Ertangi sana ustunidagi katak faqat ko‘rish uchun bo‘lsin. Teacherning o‘zi yangi dars yoki begona guruh boshqara olmasin.
 
@@ -35,21 +37,21 @@ Bu sun’iy hisobda oy uchun faqat shu ikki dars rejalashtirilgan. Haqiqiy ishda
 
 1. Admin → “To‘lovlar” → shu enrollment → tarif/chegirma: joriy oyning birinchi sanasidan shu oyga500000 va10% chegirma, sabab bilan.
 2. “Invoice hisoblash”: joriy oyning birinchi sanasi. Preview: gross500000, chegirma50000, net450000. Tekshirib tasdiqlang.
-3. Invoice orqali200000, so‘ng250000 to‘lov qabul qiling. Qarz0 bo‘lsin.
-4. Ikkinchi receipt ichida50000 refund qayd eting. Invoice qarzi50000ga qaytsin; eski receipt o‘zgarmasin.
+3. Invoice orqali 200 000, so‘ng 250 000 so‘m to‘lov qabul qiling. Har safar to‘lov usuli va haqiqiy vaqt maydonini to‘ldiring. Qarz 0 bo‘lsin.
+4. Ikkinchi to‘lov qaydidan 50 000 so‘mni qaytaring. Qaytarish vaqti va sababini kiriting. Invoice qarzi 50 000 so‘mga qaytadi, avvalgi to‘lov qaydi tarixda turadi.
 
 ## 4. Sovg‘a
 
-1. Admin “Coin va mukofotlar”da `Sinov daftar`, narx80coin, qoldiq1 yaratsin.
-2. Shu o‘quvchiga bir dona haqiqatan topshirilgan deb qayd eting. Balans20, qoldiq0 bo‘lsin.
-3. Topshirishni sabab bilan bekor qiling. Balans100, qoldiq1 bo‘lsin. Yana bekor qilish qo‘shimcha coin/stock bermasin.
+1. Admin “Coin va mukofotlar”da `Sinov daftar`, narx 80 coin, qoldiq 1 bo‘lgan faol sovg‘a yaratsin. O‘zgarish sababiga sinov yozuvi ekanini kiriting.
+2. Shu o‘quvchiga bir dona topshirilganini sabab bilan qayd eting. Balans 20, qoldiq 0 bo‘lsin.
+3. Topshirishni sabab bilan bekor qiling. Balans 100, qoldiq 1 bo‘lsin. Yana bekor qilish qo‘shimcha coin yoki qoldiq bermasin.
 
 ## 5. Maosh va hisobot
 
-1. “Hisobot/maosh” → teacher foizlari: shu teacherga bugundan30% kelishuv kiriting.30% faqat mashq qiymati.
-2. “Maosh hisobini yangilash”: sof ajratilgan tushum400000dan ulush120000 bo‘lsin.
-3. “Xarajat/maosh to‘lovi”da teacherga100000 haqiqiy payout, so‘ng10000 sun’iy xarajat kiriting.
-4. Hisobot: net receipts400000, payout100000, xarajat10000, sof pul harakati290000. Teacherning qolgan ulushi20000.
+1. “Hisobot va maosh” → teacher foizlari bo‘limida shu teacherga birinchi dars sanasidan 30% belgilang. Kelishuv sababiga sinov yozuvi ekanini kiriting.
+2. “Maosh hisobini yangilash”ni bosing. Shu teacherning sof ajratilgan 400 000 so‘m tushumdan ulushi 120 000 so‘m bo‘lsin.
+3. “Xarajat/maosh to‘lovi”da teacherga 100 000 so‘m maosh to‘lovi, so‘ng 10 000 so‘m xarajat kiriting. Har ikkisiga kategoriya, sabab va to‘lov vaqtini kiriting.
+4. Joriy oy hisobotida boshida yozib olgan raqamlarga nisbatan sof tushum 400 000, maosh to‘lovi 100 000, xarajat 10 000 va sof pul harakati 290 000 so‘mga oshganini tekshiring. Yangi teacherning qolgan ulushi 20 000 so‘m bo‘lsin.
 5. Sabab bilan snapshot saqlang va CSVni yuklang. CSV va ekrandagi jami summalarni solishtiring.
 6. Teacher bilan qayta kiring: o‘z maoshi/foizi va CSV eksportiga ham403 qaytsin.
 
@@ -59,7 +61,7 @@ Shu shaklda yozing; maxfiy parol yoki haqiqiy ma’lumot qo‘shmang:
 
 - Qaysi bosqichlarni o‘zingiz bajardingiz:1–5.
 - Yordamsiz yakunlandi / to‘xtagan ekran va xato matni.
-- Yakuniy qarz50000, coin100, stock1, teacher qoldiq20000, cash290000 mosmi?
+- Yakuniy qarz 50 000 so‘m, balans 100 coin, sovg‘a qoldig‘i 1, teacher ulushi qoldig‘i 20 000 so‘m va sof pul harakati farqi +290 000 so‘mga tengmi?
 - Tushunarsiz tugma, atama yoki ortiqcha qadam bormi?
 
 Foydalanuvchining amaldagi natijasi hali olinmagan. Avtomatik brauzer tekshiruvi bu mashqning o‘rnini bosmaydi.

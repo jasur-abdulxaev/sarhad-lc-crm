@@ -383,3 +383,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit va PR — b2e2057e41336522ea81bccf553950e26012aa55, https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/8, merged.
 - Ochiq — Modme boshqaruv kabineti kuzatilmagan. Production, real import va O02 ochiq.
 - Keyingi qadam — Asosiy lokal muhitda yangilangan jurnalni qabul qilish va O02 admin mashqini davom ettirish.
+
+
+## 2026-11-20 — O02 mashqiga tayyorgarlik
+
+- Sabab — Modme asosidagi relizdan keyin P7 qabul mashqidan davom etish.
+- Natija — Training ishga tushdi. Qo‘llanmada takroriy urinish nomlari, majburiy maydonlar va hisobotdagi farq tekshiruvi aniqlandi.
+- Tekshiruv — 2241e8b kodi bilan 143 PostgreSQL testi o‘tdi. Edge guruh, teacher jurnal va admin/superadmin oqimlari o‘tdi. O02 hisob-kitobidagi qarz 50 000, coin 100, qoldiq 1, maosh qoldig‘i 20 000 va pul harakati farqi +290 000. Snapshot va CSV mos. Hisob-kitob sinovi rollback qilindi.
+- Ochiq — Yordamsiz inson admin mashqi, Modme boshqaruv kabineti, haqiqiy import va production.
+- Keyingi qadam — Trainingda mustaqil O02 mashqi natijasini qayd qilish.
