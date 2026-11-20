@@ -1,5 +1,13 @@
 # Joriy holat
 
+## 2026-11-20 — Jurnal va davomat soddalashtirildi
+
+Foydalanuvchi nazoratga mos jurnal so‘radi. Dars mavzusi havolalari va bo‘limi olib tashlandi. Bugungi katakda ikkita amal bor: Keldi va Kelmadi. Belgilanmagan katak yozuv kiritilishini kutadi. Teacher shu kunning o‘zida ikkala holat orasida o‘zgartira oladi.
+
+Oldingi Kechikdi yozuvi Keldi, Sababli yozuvi Kelmadi sifatida ko‘rsatiladi va joriy hisobotda shu tarzda sanaladi. Asl davomat, mavzu ma’lumotlari, audit va saqlangan hisobot nusxalari saqlandi. Migratsiya talab qilinmadi.
+
+146 PostgreSQL testi, Ruff, JS sintaksisi, migratsiya drift va Edge teacher/admin/superadmin oqimlari o‘tdi. Edge’da 320/390/768/1440 px ko‘rildi. Lokal asosiy va training muhitlari tayyor. Kod `90cae7dac3fdf9a5d964a88ac4a3e09152ed6ee4`. O02 mustaqil admin mashqi ochiq.
+
 ## 2026-11-20 — Darslarni sana va xona bo‘yicha topish
 
 Modme’da ochiq hisobdagi xona jadvali ko‘rildi. [O‘zgarishlar ro‘yxatiga](MODME_IMPROVEMENTS.md) 11-band qo‘shildi. Sarhad’ning **Darslar va davomat** sahifasida sana va xona birga tanlanadi. O‘qituvchi uchun variantlar va natijalar o‘ziga ko‘rinadigan darslardan olinadi.

@@ -401,3 +401,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit va PR — 1fceb6583b838840601bf89cd204fe58a08e6e03, main. Yangi PR yo‘q.
 - Ochiq — Ochiq Modme hisobida boshqaruv, to‘lov va hisobot bo‘limlari ko‘rinmadi. O02 mustaqil admin mashqi ochiq.
 - Keyingi qadam — Boshqaruv bo‘limlari vakolatli kabinetda ochilganda faqat kuzatuvni davom ettirish. Sarhad O02 natijasini qayd qilish.
+
+
+## 2026-11-20 — Davomat Keldi va Kelmadi holatlariga ixchamlashtirildi, dars mavzulari olib tashlandi
+
+- Sabab — Foydalanuvchi Sarhad SRM jurnalida dars mavzusi o‘rniga davomat nazoratiga e’tibor berishni so‘radi.
+- Tekshiruv — 146 PostgreSQL testi, Ruff, JS sintaksisi, migratsiya drift va Edge teacher/admin/superadmin oqimlari o‘tdi. 320/390/768/1440 px. Eski Kechikdi va Sababli yozuvlari ko‘rinishda Keldi va Kelmadi hisobida, asl tarix saqlandi. Asosiy lokal va training tayyor.
+- Commit va PR — 90cae7dac3fdf9a5d964a88ac4a3e09152ed6ee4 main. Yangi PR yo‘q.
+- Ochiq — O02 mustaqil admin mashqi ochiq.
+- Keyingi qadam — Yangilangan ikki holatli jurnal bilan O02 mustaqil admin mashqi natijasini qayd qilish.
