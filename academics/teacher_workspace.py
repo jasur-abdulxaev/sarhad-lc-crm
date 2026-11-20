@@ -147,15 +147,16 @@ def workspace(request, group_id, management_group=None):
             row['award'] = form
     end = month.replace(day=calendar.monthrange(month.year, month.month)[1])
     month_lessons = list(lessons.visible_sessions(request.user).filter(group_id=group_id,
-        local_date__range=(month, end)).order_by('local_date', 'starts_at', 'pk').values(
-            'id', 'local_date', 'starts_at', 'version', 'status')) if not management else []
+        local_date__range=(month, end)).exclude(status='cancelled').order_by('local_date', 'starts_at', 'pk').values(
+            'id', 'local_date', 'starts_at', 'version')) if not management else []
     month_days = {}
-    if not management:
-        for number in range(1, end.day + 1):
-            day = month.replace(day=number)
-            month_days[day] = {'date': day, 'weekday': WEEKDAYS[day.weekday()], 'lessons': []}
-        for lesson in month_lessons:
-            month_days[lesson['local_date']]['lessons'].append(lesson)
+    for lesson in month_lessons:
+        day = lesson['local_date']
+        month_days.setdefault(day, {'date': day, 'weekday': WEEKDAYS[day.weekday()], 'lessons': []})
+        month_days[day]['lessons'].append(lesson)
+    initial_day = None
+    if month <= today <= end:
+        initial_day = next((day for day in month_days if day >= today), None) or next(reversed(month_days), None)
     marks = {}
     known_students = {row['id'] for row in rows}
     for entry in SessionRoster.objects.filter(session_id__in=[lesson['id'] for lesson in month_lessons]).values(
@@ -176,13 +177,13 @@ def workspace(request, group_id, management_group=None):
                 mark = SessionRoster.display_mark(marks.get((row['id'], lesson['id'])))
                 cells.append(dict(lesson=lesson, mark=mark,
                     label=SessionRoster.Mark(mark).label if mark else '—',
-                    editable=bool(mark and day['date'] == today and lesson['status'] != 'cancelled')))
+                    editable=bool(mark and day['date'] == today)))
             row['cells'].append(dict(date=day['date'], lessons=cells))
     month_index = month.year * 12 + month.month - 1
     previous = date((month_index - 1) // 12, (month_index - 1) % 12 + 1, 1) if month_index > 12 else month
     following = date((month_index + 1) // 12, (month_index + 1) % 12 + 1, 1) if month_index < 119999 else month
     return dict(group=group, groups=selectors.teacher_group_rows(request.user), today=today,
         month=month, month_query=month_query, previous_month=previous, next_month=following, month_lessons=month_lessons,
-        month_days=month_days.values(), show_today_jump=month <= today <= end,
+        month_days=month_days.values(), initial_day=initial_day,
         sessions=sessions, selected_session=session, attendance=attendance, rows=rows, status=status, management=management,
         coin_errors=award.errors if action == 'coin' else None)

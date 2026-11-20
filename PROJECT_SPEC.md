@@ -63,7 +63,7 @@ Teacher yozish sharti: active account + active teaching assignment + tegishli se
 
 Admin bugun yoki o‘tmishdagi xatoni reason bilan tuzatadi, old/new/actor/server timestamp saqlanadi. Kelajak sanaga admin ham davomat qo‘ymaydi. Parallel tahrirda version conflict (409), jim ustidan yozish yo‘q. Jadvalni orqaga surib teacher vaqt cheklovini aylanib o‘tishiga ruxsat berilmaydi.
 
-Davomat foizi — Keldi / (Keldi + Kelmadi) × 100. Belgilanmagan kataklar to‘liqlik ko‘rsatkichida hisobga olinadi. Avvalgi Kechikdi yozuvlari Keldi, avvalgi Sababli yozuvlari Kelmadi guruhida ko‘rsatiladi. Asl tarix saqlanadi. Jurnalda kalendar oyining barcha kunlari turadi, saqlangan darslar vaqt bilan ko‘rsatiladi. Teacher o‘sha dars kuni qo‘yilgan belgini bekor qilishi va qayta belgilashi mumkin. Bekor qilish auditga yoziladi. O‘tgan darsni admin sabab bilan tuzatadi.
+Davomat foizi — Keldi / (Keldi + Kelmadi) × 100. Belgilanmagan kataklar to‘liqlik ko‘rsatkichida hisobga olinadi. Avvalgi Kechikdi yozuvlari Keldi, avvalgi Sababli yozuvlari Kelmadi guruhida ko‘rsatiladi. Asl tarix saqlanadi. Jurnalda tanlangan oyda o‘tilgan yoki rejalashtirilgan dars sanalari vaqt bilan ko‘rsatiladi. Teacher o‘sha dars kuni qo‘yilgan belgini bekor qilishi va qayta belgilashi mumkin. Bekor qilish auditga yoziladi. O‘tgan darsni admin sabab bilan tuzatadi.
 
 ### 4.5 Coin gamifikatsiya
 

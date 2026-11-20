@@ -1,10 +1,10 @@
 # Teacher oylik jurnali — 2026-11-18
 
-Mening guruhlarim → guruh. Ism ostida ota-ona nomi va telefoni ko‘rinadi, faqat admin tahrirlaydi. Jurnalda tanlangan oyning barcha kalendar kunlari va hafta kunlari ko‘rsatiladi. Saqlangan jadvalga mos darslar o‘z sanasi ustunida vaqt bilan ajralib turadi. Bir kunda bir nechta dars bo‘lsa, har biri shu ustunda alohida belgilanadi. Bugungi dars uchun Keldi va Kelmadi bor. Saqlangach rangli holat ko‘rinadi. Belgini bekor qilish tugmasi kursor yoki klaviatura fokusi bilan chiqadi, sensor ekranda ko‘rinib turadi. Dars kuni belgini bekor qilib, qayta belgilash mumkin. O‘tgan dars davomati o‘qish uchun ochiq. Jadval o‘z oynasida yon tomonga suriladi.
+Mening guruhlarim → guruh. Ism ostida ota-ona nomi va telefoni ko‘rinadi, faqat admin tahrirlaydi. Jurnalda tanlangan oyda o‘tilgan yoki rejalashtirilgan dars sanalari hafta kuni bilan ko‘rsatiladi. Saqlangan jadvalga mos darslar o‘z sanasi ustunida vaqt bilan ajralib turadi. Bir kunda bir nechta dars bo‘lsa, har biri shu ustunda alohida belgilanadi. Bugungi dars uchun Keldi va Kelmadi bor. Saqlangach rangli holat ko‘rinadi. Belgini bekor qilish tugmasi kursor yoki klaviatura fokusi bilan chiqadi, sensor ekranda ko‘rinib turadi. Dars kuni belgini bekor qilib, qayta belgilash mumkin. O‘tgan dars davomati o‘qish uchun ochiq. Jadval o‘z oynasida yon tomonga suriladi.
 
 Bugun sizdan va Jami coin yonma-yon. Faqat miqdor shu satrda kiritiladi; sabab so‘ralmaydi, + Coin bosilganda ikkala hisob yangilanadi. Coin darsga/ko‘rilayotgan oyga bog‘liq emas: bugungi va joriy balansni ko‘rsatadi. Telefon ekranida ism ustuni qoladi, jadval ichida gorizontal scroll bor. JSsiz ham oddiy POST ishlaydi. Xato/conflictda holat xabari ko‘rsatiladi; tarixni tekshirmasdan coin qayta berilmasin.
 
-Joriy oy ochilganda yoki yangilanganda bugungi sana qotirilgan ism ustunidan keyingi ko‘rinadigan maydon o‘rtasiga suriladi. Oy chetida jadval mavjud joygacha suriladi. Eski yoki kelgusi oy birinchi sanadan ochiladi.
+Joriy oy ochilganda yoki yangilanganda bugungi dars qotirilgan ism ustunidan keyingi ko‘rinadigan maydon o‘rtasiga suriladi. Bugun dars bo‘lmasa, oyning navbatdagi darsi yoki oxirgi o‘tilgan darsi ko‘rinadi. Oy chetida jadval mavjud joygacha suriladi. Eski yoki kelgusi oy birinchi darsdan ochiladi.
 
 ## 2026-11-18 — teacher oylik davomat jurnali
 

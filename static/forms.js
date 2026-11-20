@@ -201,21 +201,21 @@ if (registerScroll && registerArrows) {
   new ResizeObserver(updateArrows).observe(registerScroll);
   updateArrows();
 }
-const registerToday = document.querySelector('[data-register-today-jump]');
-const todayColumn = registerScroll?.querySelector('th.register-today');
-if (registerToday && todayColumn) {
+const registerJump = document.querySelector('[data-register-jump]');
+const initialColumn = registerScroll?.querySelector('[data-register-initial]');
+if (registerJump && initialColumn) {
   const studentColumn = registerScroll.querySelector('th.register-person');
-  const centerToday = () => {
+  const centerLesson = () => {
     const viewport = registerScroll.getBoundingClientRect();
-    const date = todayColumn.getBoundingClientRect();
+    const date = initialColumn.getBoundingClientRect();
     const pinnedWidth = studentColumn.getBoundingClientRect().width;
     const visibleCenter = viewport.left + registerScroll.clientLeft
       + (pinnedWidth + registerScroll.clientWidth) / 2;
     registerScroll.scrollBy({left: date.left + date.width / 2 - visibleCenter});
   };
-  registerToday.hidden = false;
-  registerToday.addEventListener('click', centerToday);
+  registerJump.hidden = false;
+  registerJump.addEventListener('click', centerLesson);
   window.addEventListener('pageshow', event => {
-    if (!event.persisted) requestAnimationFrame(centerToday);
+    if (!event.persisted) requestAnimationFrame(centerLesson);
   });
 }

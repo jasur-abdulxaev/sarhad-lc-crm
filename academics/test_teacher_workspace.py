@@ -1,4 +1,3 @@
-import calendar
 import uuid
 from unittest.mock import patch
 from datetime import time, timedelta
@@ -114,16 +113,17 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         self.assertContains(response, '+999000000001')
         self.assertNotContains(response, 'parent-contact')
         self.assertEqual(len(response.context['month_lessons']), 1)
-        self.assertTrue(response.context['rows'][0]['cells'][self.today.day - 1]['lessons'][0]['editable'])
+        self.assertTrue(response.context['rows'][0]['cells'][0]['lessons'][0]['editable'])
         self.assertNotContains(response, 'Yaqin darslar')
         response = self.client.get(self.url, {'month': '2020-01'})
         self.assertEqual(len(response.context['month_lessons']), 0)
+        self.assertNotContains(response, 'data-register-date=')
         self.assertEqual(len(response.context['rows']), 1)
         self.assertContains(response, '+ Coin')
         self.assertEqual(self.client.get(self.url, {'month': 'bad'}).status_code, 200)
 
     def test_dashboard_journal_and_group_ranking_links(self):
-        self.assertContains(self.client.get(self.url), 'Bugungi sanaga')
+        self.assertNotContains(self.client.get(self.url), 'data-register-jump')
         lesson = self.create_lesson()
         dashboard = self.client.get(reverse('dashboard'))
         self.assertContains(dashboard, f'href="{self.url}#today"')
@@ -132,15 +132,16 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         self.assertNotContains(dashboard, foreign_group_url)
         self.assertContains(dashboard, reverse('academics:lesson-detail', args=[lesson.pk]))
         response = self.client.get(self.url)
-        self.assertContains(response, 'data-register-today-jump')
-        self.assertNotContains(self.client.get(self.url, {'month': '2020-01'}), 'data-register-today-jump')
+        self.assertContains(response, 'Bugungi darsga')
+        self.assertEqual(response.context['initial_day'], self.today)
+        self.assertNotContains(self.client.get(self.url, {'month': '2020-01'}), 'data-register-jump')
         ranking_url = reverse('coins:group', args=[self.group.pk])
         self.assertContains(response, f'href="{ranking_url}#monthly-ranking"')
         self.assertContains(self.client.get(ranking_url), 'id="monthly-ranking"')
         foreign_ranking_url = reverse('coins:group', args=[self.foreign_group.pk])
         self.assertEqual(self.client.get(foreign_ranking_url).status_code, 404)
 
-    def test_month_shows_all_days_and_marks_scheduled_days_and_historical_rosters(self):
+    def test_month_shows_only_lesson_days_and_keeps_historical_rosters(self):
         start = self.today - timedelta(days=7)
         weekdays = [1, 3, 5]
         with patch('academics.lessons.tashkent_today', return_value=start):
@@ -159,9 +160,8 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
                     and (start + timedelta(days=offset)).weekday() in weekdays]
         self.assertEqual([lesson['local_date'] for lesson in response.context['month_lessons']], expected)
         days = list(response.context['month_days'])
-        self.assertEqual([day['date'].day for day in days],
-            list(range(1, calendar.monthrange(self.today.year, self.today.month)[1] + 1)))
-        self.assertEqual([day['date'] for day in days if day['lessons']], expected)
+        self.assertEqual([day['date'] for day in days], expected)
+        self.assertContains(response, 'data-register-date=', count=len(expected))
         row = response.context['rows'][0]
         self.assertEqual(row['id'], str(self.student.pk))
         self.assertIsNone(row.get('contact'))
@@ -170,22 +170,37 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         self.assertEqual([cell['editable'] for day in row['cells'] for cell in day['lessons']],
                          [day == self.today for day in expected])
         if historical:
-            past = row['cells'][historical.local_date.day - 1]['lessons'][0]
+            past = next(day['lessons'][0] for day in row['cells'] if day['date'] == historical.local_date)
             self.assertEqual((past['label'], past['editable']), ('Keldi', False))
 
-    def test_calendar_handles_february_and_multiple_lessons_on_same_date(self):
-        for month, length in [('2024-02', 29), ('2025-02', 28)]:
-            response = self.client.get(self.url, {'month': month})
-            self.assertEqual(len(response.context['month_days']), length)
-            self.assertContains(response, f'data-register-date="{month}-{length}"')
-            self.assertNotContains(response, f'data-register-date="{month}-{length + 1}"')
+    def test_multiple_lessons_share_one_date_column(self):
         first = self.create_lesson()
         second = lessons.create_session(actor=self.admin, group_id=self.group.pk, room_id=self.room.pk,
             local_date=self.today, starts_at=time(12), ends_at=time(13))
         response = self.client.get(self.url)
-        cells = response.context['rows'][0]['cells'][self.today.day - 1]['lessons']
+        cells = response.context['rows'][0]['cells'][0]['lessons']
         self.assertEqual([cell['lesson']['id'] for cell in cells], [first.pk, second.pk])
         self.assertContains(response, f'data-register-date="{self.today}"', count=1)
+
+    def test_current_month_opens_at_next_or_last_lesson_without_cancelled_dates(self):
+        first = self.today.replace(day=1)
+        cancelled_day = first.replace(day=2)
+        next_day = first.replace(day=4)
+        with patch('academics.lessons.tashkent_today', return_value=first):
+            self.create_lesson(first)
+            cancelled = self.create_lesson(cancelled_day)
+            lessons.cancel_session(actor=self.admin, session_id=cancelled.pk, expected_version=1,
+                                   reason='Schedule change')
+            self.create_lesson(next_day)
+        with patch('academics.lessons.tashkent_today', return_value=cancelled_day):
+            response = self.client.get(self.url)
+            self.assertEqual(response.context['initial_day'], next_day)
+            self.assertContains(response, 'Navbatdagi darsga')
+            self.assertNotContains(response, f'data-register-date="{cancelled_day}"')
+        with patch('academics.lessons.tashkent_today', return_value=first.replace(day=5)):
+            response = self.client.get(self.url)
+            self.assertEqual(response.context['initial_day'], next_day)
+            self.assertContains(response, 'Oxirgi darsga')
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)

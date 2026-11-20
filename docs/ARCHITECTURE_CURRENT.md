@@ -117,7 +117,7 @@ Dars yaratilganda ro‘yxat shu sanaga mos a’zolardan tuziladi. Yangi a’zoli
 
 ### Davomat va o‘qituvchi jurnali
 
-O‘qituvchi guruh → oy → dars sanasini ochadi. Jurnal ustunlari tanlangan oyning haqiqiy kalendar kunlari bo‘yicha tuziladi. Amaldagi dars o‘z sanasi ustunida vaqt bilan ko‘rsatiladi. **Keldi** va **Kelmadi** tanlovlari saqlangach rangli holatga aylanadi. O‘qituvchi darsning o‘sha kuni belgini bekor qilib, qayta belgilashi mumkin. Dars yo‘q katak tire bilan ko‘rinadi. Server yozish paytida foydalanuvchi, guruh, dars, roster va Toshkent sanasini qayta tekshiradi. `LessonSession.version` eskirgan formaning ustidan yozishini to‘xtatadi. Audit belgilash va bekor qilishda oldingi hamda keyingi holatni saqlaydi.
+O‘qituvchi guruh → oy → dars sanasini ochadi. Jurnal ustunlari tanlangan oydagi o‘tilgan va rejalashtirilgan dars sanalaridan tuziladi. Har bir dars o‘z sanasi ustunida vaqt bilan ko‘rsatiladi. **Keldi** va **Kelmadi** tanlovlari saqlangach rangli holatga aylanadi. O‘qituvchi darsning o‘sha kuni belgini bekor qilib, qayta belgilashi mumkin. Server yozish paytida foydalanuvchi, guruh, dars, roster va Toshkent sanasini qayta tekshiradi. `LessonSession.version` eskirgan formaning ustidan yozishini to‘xtatadi. Audit belgilash va bekor qilishda oldingi hamda keyingi holatni saqlaydi.
 
 Avvalgi `late` ko‘rinishda Keldi, `excused` Kelmadi hisobiga kiradi. Asl ma’lumot va avval saqlangan hisobot nusxalari saqlanadi. Yangi foiz — Keldi / (Keldi + Kelmadi), belgilanmagan darslar to‘liqlikda alohida sanaladi. Bekor dars hisobdan chiqadi. Mavzu havolasi va eski `topics` sahifasi olib tashlangan.
 

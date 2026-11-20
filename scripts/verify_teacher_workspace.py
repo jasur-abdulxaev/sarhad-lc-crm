@@ -1,5 +1,4 @@
 """Synthetic monthly teacher register: cell saves, inline coins and date locks."""
-import calendar
 import json
 from datetime import date
 from pathlib import Path
@@ -9,19 +8,19 @@ assert '_training_' in f['database']
 base = 'http://127.0.0.1:8001'
 
 
-def expect_today_position(page):
+def expect_initial_lesson_position(page):
     page.wait_for_function("""() => {
         const scroll = document.querySelector('.register-scroll');
-        const today = scroll.querySelector('th.register-today').getBoundingClientRect();
+        const lesson = scroll.querySelector('[data-register-initial]').getBoundingClientRect();
         const pinned = scroll.querySelector('th.register-person').getBoundingClientRect();
         const end = scroll.getBoundingClientRect().left + scroll.clientLeft + scroll.clientWidth;
-        const expected = Math.max(pinned.right + today.width / 2,
+        const expected = Math.max(pinned.right + lesson.width / 2,
             Math.min((pinned.right + end) / 2,
-                end - today.width / 2));
-        return Math.abs(today.left + today.width / 2 - expected) < 2
-            || (scroll.scrollLeft < 2 && today.left >= pinned.right - 1 && today.right <= end + 1)
+                end - lesson.width / 2));
+        return Math.abs(lesson.left + lesson.width / 2 - expected) < 2
+            || (scroll.scrollLeft < 2 && lesson.left >= pinned.right - 1 && lesson.right <= end + 1)
             || (scroll.scrollWidth - scroll.clientWidth - scroll.scrollLeft < 2
-                && today.left >= pinned.right - 1 && today.right <= end + 1);
+                && lesson.left >= pinned.right - 1 && lesson.right <= end + 1);
     }""")
 
 
@@ -50,7 +49,7 @@ with sync_playwright() as p:
     editable = row.locator('.register-mark').first
     assert page.locator(".register-topic, a[href*='/learning/topics/']").count() == 0
     assert page.get_by_text('Yaqin darslar', exact=True).count() == 0
-    expect_today_position(page)
+    expect_initial_lesson_position(page)
     clear = editable.locator('.register-mark-clear')
     status = editable.locator('.register-mark-result .register-status')
     if clear.count():
@@ -96,10 +95,10 @@ with sync_playwright() as p:
         scroll = page.locator('.register-scroll')
         scroll.evaluate('(el) => el.scrollLeft = el.scrollWidth')
         page.reload()
-        expect_today_position(page)
+        expect_initial_lesson_position(page)
         scroll.evaluate('(el) => el.scrollLeft = 0')
         page.get_by_role('button', name='Bugungi darsga', exact=True).click()
-        expect_today_position(page)
+        expect_initial_lesson_position(page)
         status_box = status.bounding_box()
         scroll_box = scroll.bounding_box()
         assert scroll_box['x'] <= status_box['x'] < scroll_box['x'] + scroll_box['width'], width
@@ -137,13 +136,10 @@ with sync_playwright() as p:
     expect(page).to_have_url(base + weekly_path + '?month=' + selected_month)
     dates = page.locator('[data-register-date]').evaluate_all(
         '(nodes) => nodes.map(node => node.dataset.registerDate)')
-    first_day = date.fromisoformat(selected_month + '-01')
-    days = calendar.monthrange(first_day.year, first_day.month)[1]
-    assert dates == [first_day.replace(day=number).isoformat() for number in range(1, days + 1)], dates
-    lesson_dates = page.locator('[data-register-lesson-day]').evaluate_all(
-        '(nodes) => nodes.map(node => node.dataset.registerDate)')
-    assert len(lesson_dates) >= 12, lesson_dates
-    assert {date.fromisoformat(day).weekday() for day in lesson_dates} == {1, 3, 5}
+    assert dates == sorted(set(dates)) and len(dates) >= 12, dates
+    assert all(day.startswith(selected_month + '-') for day in dates), dates
+    assert {date.fromisoformat(day).weekday() for day in dates} == {1, 3, 5}
+    expect(page.locator('[data-register-date] .register-lesson-time')).to_have_count(len(dates))
     assert page.locator('.register-mark').count() == 0
     scroll = page.locator('.register-scroll')
     assert scroll.evaluate('(el) => el.scrollLeft') < 2
@@ -154,16 +150,16 @@ with sync_playwright() as p:
     expect(scroll.locator('tbody .register-award button').first).to_be_in_viewport()
     page.get_by_role('link', name='Joriy oy', exact=True).click()
     assert 'month=' not in page.url
-    expect_today_position(page)
+    expect_initial_lesson_position(page)
     touch_context = browser.new_context(storage_state=page.context.storage_state(),
         viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
     touch = touch_context.new_page()
     assert touch.goto(url).status == 200
-    expect_today_position(touch)
+    expect_initial_lesson_position(touch)
     touch_clear = touch.locator('#student-' + f['own']['students'][0]).locator('.register-mark-clear').first
     expect(touch_clear).to_have_css('opacity', '1')
     touch_clear.tap(trial=True)
     assert not errors, errors
     browser.close()
-print('PASS: full calendar, automatic today centering on load and refresh, weekly lesson dates, '
+print('PASS: lesson dates only, automatic lesson centering on load and refresh, weekly lesson dates, '
       'scroll, colored attendance/reset, touch reset, coins, 4 viewports, foreign404.')
