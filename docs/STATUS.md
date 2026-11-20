@@ -1,5 +1,11 @@
 # Joriy holat
 
+## 2026-11-20 — Amaldagi arxitektura xaritasi
+
+[ARCHITECTURE_CURRENT.md](ARCHITECTURE_CURRENT.md) `fc4a5c7` holatidagi amaldagi kod asosida yozildi va README orqali ochiladi. Unda modullar, ruxsatlar, 37 ta model, asosiy ma’lumot oqimlari, joriy muhitlar va takomillashtirish uchun ochiq qarorlar bor.
+
+50 ta Markdown havola, 37 ta model nomi, 9 bo‘lim, 2 diagramma bloki va README havolasi tekshirildi. Hujjat commit `0d394c57cf3ad37348a2f5a53eeb9205d3a52a73`da lokal saqlandi. O02, production va haqiqiy import ochiq.
+
 ## 2026-11-20 — Jurnal va davomat soddalashtirildi
 
 Foydalanuvchi nazoratga mos jurnal so‘radi. Dars mavzusi havolalari va bo‘limi olib tashlandi. Bugungi katakda ikkita amal bor: Keldi va Kelmadi. Belgilanmagan katak yozuv kiritilishini kutadi. Teacher shu kunning o‘zida ikkala holat orasida o‘zgartira oladi.

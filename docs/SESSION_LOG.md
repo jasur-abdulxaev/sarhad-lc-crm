@@ -410,3 +410,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Commit va PR — 90cae7dac3fdf9a5d964a88ac4a3e09152ed6ee4 main. Yangi PR yo‘q.
 - Ochiq — O02 mustaqil admin mashqi ochiq.
 - Keyingi qadam — Yangilangan ikki holatli jurnal bilan O02 mustaqil admin mashqi natijasini qayd qilish.
+
+
+## 2026-11-20 — Sarhad LC amaldagi arxitekturasi Markdown hujjatiga jamlandi
+
+- Sabab — Foydalanuvchi keyin o‘zi takomillashtirishi uchun to‘liq tahrirlanadigan arxitektura faylini so‘radi.
+- Tekshiruv — docs/ARCHITECTURE_CURRENT.md kodning fc4a5c7 holatidan yozildi. 50 havola, 37 domen modeli, 9 bo‘lim, 2 diagramma bloki, README havolasi va Git diff tekshirildi. 8000 va 8001 readiness tayyor.
+- Commit va PR — 0d394c57cf3ad37348a2f5a53eeb9205d3a52a73 lokal main. Yangi PR yo‘q.
+- Ochiq — Arxitektura hujjati uchun to‘siq bo‘lmadi. O02, tashqi production va haqiqiy import ochiq.
+- Keyingi qadam — Hujjatning ochiq qarorlar bo‘limi orqali takomillashtirish taklifini amaldagi ish oqimi va qabul ssenariysiga bog‘lash.
