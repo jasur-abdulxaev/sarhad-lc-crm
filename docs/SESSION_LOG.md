@@ -504,3 +504,12 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Tekshiruv — 154 PostgreSQL testi, Ruff va migratsiya tekshiruvi o‘tdi. Edge’da jurnaldan 5 coin qo‘shish, 2 coin ayirish va tarixni o‘qish tekshirildi. Migratsiya ikkala lokal bazaga qo‘llandi.
 - Commit — `591a648`.
 - Keyingi qadam — Lokal jurnalda **− Coin** orqali ayirishni ko‘rish.
+
+## 2026-11-21 — Sun’iy pilot auditi va tuzatishlar
+
+- Natija — Synthetic pilot bazasi tayyor. Backup tekshiruvida D14 qaytarish yozuvini tanish, trainingdan alohida bazaga restore va jurnalda uzilgan javobdan so‘ng bir xil kalit bilan coin yuborish tuzatildi. Qabul sinovlari hamda O02 yo‘riqnomasi joriy oqimga moslandi.
+- Sabab — MVP oqimlarini avvalgi hisobotga tayanmasdan verifikatsiya qilish va pilotga to‘sqinlik qilayotgan xatolarni tuzatish.
+- Commit — lokal `codex/pilot-audit`, kod `e05426a4959586fd48c75b2491c246268ba0ff56`. Yangi PR yo‘q. GitHub `main` `ca19f7f77a9e984134ea9c9bcf56a2780301f85c`. Boshlang‘ich lokal diff asl worktree’da saqlandi.
+- Tekshiruv — 154 PostgreSQL test, Ruff, JS sintaksisi, migratsiya va deploy settings/static tekshiruvlari o‘tdi. 7 Edge ssenariysi va tiklangan muhitda qo‘shimcha browser smoke o‘tdi. Backupda 41 model jadvali mos, pul/coin/maosh yig‘indilari tekshirildi. Dalillar [ACCEPTANCE.md](ACCEPTANCE.md) va ignored `.local` papkasida.
+- To‘siq — O02 haqiqiy admin natijasi kutilmoqda. P7 formal qabul ochiq. Production va real import alohida.
+- Keyingi qadam — admin [mustaqil mashq](ADMIN_PRACTICE.md) natijasini qayd etadi. Remote integratsiya alohida ruxsat bilan bajariladi.

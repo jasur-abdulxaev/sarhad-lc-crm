@@ -1,6 +1,61 @@
 # Qabul sinovlari
 
-Bu umumiy qabul rejasi. P1ning bajarilgan dalili quyidagi qaydda; qolgan modullar NOT RUN. Har bajarilganda commit, muhit, buyruq/amal va actual natija qayd etilsin. Faqat UI skrinshot authorization dalili emas.
+## 2026-11-21 — Sun’iy pilot auditi
+
+Joriy dalillar alohida PostgreSQL 18.7 bazasi va lokal Edge’dan olingan. Pastdagi oldingi sessiya qaydlari tarixiy dalil. Jadvalda test nomlarining ajratib turuvchi qismi keltirilgan.
+
+| ID | Holat | Joriy dalil |
+| --- | --- | --- |
+| A01 | PASS | `accounts/tests.py` owner admin yaratishi, admin teacher yaratishi va rolni oshirish so‘rovi rad etilishini tekshirdi. `verify_browser.py` tayinlash zanjirini Edge’da bajardi. |
+| A02 | PASS | Academics, billing, coin va reporting testlari teacherga boshqaruv GET/POST, maosh va CSVni rad etdi. Teacher sahifasida xususiy telefon, izoh va narx qiymatlari chiqmasligi tekshirildi. |
+| A03 | PASS | `test_teacher_foreign_ids_are_404`, `test_scope_and_bulk_atomicity`, `test_single_cell_save_replay_dates_and_scope`. Edge’da begona guruh 404. |
+| A04 | PASS | `test_disable_and_reenable_invalidates_existing_sessions` va Edge’da ochiq teacher sessiyasi blokdan keyin login sahifasiga qaytdi. |
+| A05 | PASS | `test_last_owner_protected`, `test_parallel_disabling_owners_keeps_one_active`. Rolni tushirish amali mavjud emas. |
+| S01 | PASS | `test_teacher_and_room_collisions_independent_of_group`, `test_parallel_empty_slot_allows_only_one`. |
+| S02 | PASS | `test_collisions_adjacent_and_validation` tutash vaqtlarni qabul qildi. |
+| S03 | PASS | `test_schedule_revision_preserves_today_and_roster`, `test_schedule_collision_rolls_back_all_dates`. |
+| S04 | PASS | `test_closing_enrollment_preserves_past_today_and_future_results` yangi guruhga biriktirishdan keyin eski roster, belgi va coin muallifi saqlanishini tekshirdi. |
+| D01 | PASS | `test_today_edit_conflict_audit` va Edge’da Kelmadi → bekor qilish → Keldi → sahifa yangilanganda Keldi. |
+| D02 | PASS | `test_single_cell_save_replay_dates_and_scope` va `test_yesterday_tomorrow_and_midnight`. Edge’da boshqa sana kataklari tahrirsiz. |
+| D03 | PASS | UTC 18:59:59–19:00:00 o‘tishi bilan Toshkent sanasi o‘zgardi va eski darsga yozish rad etildi. |
+| D04 | PASS | `test_cancel_makeup_roster_history`, `test_scope_and_bulk_atomicity`. Bekor dars va rosterda yo‘q o‘quvchi rad etildi. |
+| D05 | PASS | `test_admin_reason_past_and_future`, `test_past_correction_stays_on_existing_audited_lesson_form`. |
+| D06 | PASS | `test_today_edit_conflict_audit`, `test_inline_attendance_and_stale_version`. Eski versiyaga 409. |
+| D07 | PASS | `test_summary_unmarked_and_cancelled`, `test_legacy_attendance_is_folded_into_current_report_buckets`. |
+| C01 | PASS | `test_no_lesson_sunday_night_award_and_edit_history`. Edge’da darsga bog‘liq bo‘lmagan guruhda 100 coin. |
+| C02 | PASS | `test_expired_future_foreign_inactive_teacher_student`, `test_assignment_expiring_while_waiting_for_wallet_lock`. |
+| C03 | PASS | `test_idempotency_mismatch`, `test_parallel_duplicate_award`. Edge’da bir xil kalit bilan qayta yuborilganda balans bir marta oshdi. |
+| C04 | PASS | `test_invalid_amount_reason_and_category` yaroqsiz miqdorlarni rad etdi. D12 bo‘yicha sababsiz berish ruxsat etildi. D14 bo‘yicha ayirishda sabab va yetarli balans talab qilindi. |
+| C05 | PASS | `test_same_wallet_two_redemptions_only_one`. 100 − 80 = 20, parallel ikkinchi topshirish rad etildi. |
+| C06 | PASS | `test_last_stock_two_students`. |
+| C07 | PASS | `test_spent_award_reversal_debt_is_private_next_award_allowed`. |
+| C08 | PASS | `test_redeem_stock_price_snapshot_and_cancel_once`, `test_parallel_cancel_returns_stock_once`, Edge’da bekor qilishdan keyin 100 coin. |
+| C09 | PASS | `test_monthly_group_ranking_reversal_redeem_adjustment_ties`, `test_tashkent_month_boundary`. |
+| F01 | PASS | `test_partial_payment_refund_reconciliation` va Edge. 500 000 − 10% = 450 000. 200 000 + 250 000 dan keyin qarz 0. |
+| F02 | PASS | `test_full_discount_zero_invoice_and_overdue`, `test_terms_validation_replacement_snapshot`. |
+| F03 | PASS | `test_credit_and_cross_student_block`. 500 000 tushum, 450 000 ajratma, 50 000 avans. |
+| F04 | PASS | `test_partial_payment_refund_reconciliation` va Edge’da 50 000 refunddan keyin qarz 50 000, sof tushum 400 000. |
+| F05 | PASS | `test_duplicate_payment_parallel`, `test_overallocate_overrefund_parallel`. |
+| F06 | PASS | `test_terms_validation_replacement_snapshot` eski 450 000 invoice va yangi tarifdagi 540 000 invoice’ni tekshirdi. |
+| F07 | PASS | `test_invoice_idempotency_and_stale_preview`, `test_invoice_unique_parallel`. |
+| F08 | PASS | `test_proration_rounding_and_freeze`, `test_paid_freeze_reprice_releases_credit_then_refund`. Oy o‘rtasida qo‘shilish, muzlatish va chiqish proratsiyasi hamda avvalgi 250 000 qarz saqlanishi tekshirildi. |
+| F09 | PASS | `test_refund_limits_idempotency`, `test_overallocate_overrefund_parallel`. |
+| R01 | PASS | `test_tashkent_month_cash_boundary_and_backdated_live_report`. |
+| R02 | PASS | `test_report_cash_is_not_accrual_and_csv_matches` va Edge’da haqiqiy payout/xarajat. |
+| R03 | PASS | `test_csv_injection_and_snapshot_versions` va Edge’da saqlangan nusxa hamda CSV summalari. |
+| R04 | PASS | `test_csv_injection_and_snapshot_versions` formulaga o‘xshash ismni CSVda oddiy matn sifatida himoyaladi. |
+| O01 | PASS | Yangi baza va alohida app konteynerida SHA-256, 41 model jadvali, ledger, migratsiya va owner login mos. Edge’da admin invoice/refund/maosh, teacher davomat va 403/404, yangi coin yozuvi va reload. Manba coin balansi saqlandi. Restore 10.011 s, to‘liq drill 15.547 s. |
+| O02 | BLOCKED | Haqiqiy adminning yordamsiz natijasi olinmagan. Admin [qo‘llanma](ADMIN_PRACTICE.md) bo‘yicha 1–5-qadamlarni bajarib, yakuniy summalar va to‘xtagan joyni qayd etadi. |
+| O03 | PASS | Edge’da 320/390/768/1440 px jurnal, 390 px da saqlangan POST javobi uzilganda xabar, o‘sha kalit bilan 5 coin bir marta va reload orqali qoldiq tekshirildi. |
+| P01 | PASS | `test_teacher_change_individual_percentages_by_lesson` va Edge. 200 000 tushum ikki teacherdagi 30%/50% bo‘yicha 30 000 + 50 000 ulush berdi. |
+| P02 | PASS | `test_teacher_all_reports_payroll_cash_and_exports_denied` va Edge’da report, export va foiz kelishuvlari 403. |
+| P03 | PASS | `test_actual_receipts_percentage_and_idempotent_sync`. 500 000 gross, 450 000 net, 200 000 tushum, 30% = 60 000 ulush. |
+| P04 | PASS | Reporting testlari receipt oyi, kech ajratilgan avans, refund correction, teacher almashishi va makeup egaligini tekshirdi. |
+| F10 | PASS | `test_proration_rounding_and_freeze`: 600 000 × 5/12 = 250 000 preview va tasdiqdan oldin invoice yozilmagan. |
+| F11 | PASS | `test_absent_excused_do_not_reduce_fee`. |
+| F12 | PASS | `test_future_naive_payment_and_no_due`. To‘lov uchun overdue va avtomatik coin yo‘q. Adminning takroriy bir xil kalitli award’i bitta auditli ledger yozuviga olib keldi. |
+
+## Ssenariylar
 
 | ID | Ssenariy | Kutilgan natija |
 | --- | --- | --- |
@@ -23,7 +78,7 @@ Bu umumiy qabul rejasi. P1ning bajarilgan dalili quyidagi qaydda; qolgan modulla
 | C01 | Yakshanba yoki kechasi faol teacher o‘z studentiga coin beradi | Ruxsat; attendance/date gate ishlamaydi |
 | C02 | Assignment tugagan teacher eski studentiga coin beradi | Rad; tarix ko‘rish siyosati saqlanadi |
 | C03 | Bir key bilan duplicate coin request; key reused other amount | Bir ledger; boshqa payload409 |
-| C04 | Coin=0, negative, decimal yoki sababsiz | Rad; wallet o‘zgarmaydi |
+| C04 | Coin 0, manfiy yoki kasr. D12 bo‘yicha sababsiz berish. D14 bo‘yicha sababsiz ayirish | Yaroqsiz miqdor va sababsiz ayirish rad. Musbat coin berishda sabab ixtiyoriy |
 | C05 | Balance100, reward80, ikki parallel redemption | Faqat bittasi; balance20; stock mos |
 | C06 | Stock1, ikki student parallel redeem | Faqat bitta redemption |
 | C07 | Earn10, spend10, admin awardni reverse qiladi | Balance−10 correction debt; redeem blok; keyingi earn mumkin |
@@ -54,7 +109,7 @@ Bu umumiy qabul rejasi. P1ning bajarilgan dalili quyidagi qaydda; qolgan modulla
 
 2026-11-14 P1: A01 va A04 PASS; A05ning bloklash/parallel bloklash qismi PASS (rol tushirish endpointi yo‘q). A02ning staff boshqaruv qismi PASS, moliya/export hali NOT RUN. A03 uchun faqat scope helper tekshirildi, real academics obyektlari NOT RUN. Qolgan modullar NOT RUN. Dalil: accounts/tests.py, scripts/verify_browser.py, docs/STATUS.md.
 
-## Yangi kelishuvlar uchun qo‘shimcha ssenariylar — NOT RUN
+## Qo‘shimcha ssenariylar
 
 | ID | Ssenariy | Kutilgan natija |
 | --- | --- | --- |

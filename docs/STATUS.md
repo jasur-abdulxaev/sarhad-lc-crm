@@ -1,5 +1,14 @@
 # Joriy holat
 
+## 2026-11-21 — Sun’iy pilot auditi
+
+`codex/pilot-audit` tarmog‘idagi `e05426a4959586fd48c75b2491c246268ba0ff56` sun’iy pilotga texnik jihatdan tayyor. [Qabul jadvali](ACCEPTANCE.md) 48 mezondan 47 tasi PASS va O02 BLOCKED ekanini ko‘rsatadi. Ishchi `main` va GitHub `main` tekshiruvda `ca19f7f77a9e984134ea9c9bcf56a2780301f85c` edi. Audit lokal alohida worktree’da. Boshlang‘ich uchta lokal UI/test o‘zgarishi asl worktree’da saqlangan va audit nusxasida sinovdan o‘tgan. Yangi PR ochilmagan.
+
+- Coin ayirish qaytarilganda restore ledger tekshiruvining xato ogohlantirishi tuzatildi. Restore skripti training manbasidan yangi bazaga tekshiruv o‘tkaza oladi. Coin so‘rovining javobi uzilsa jurnal shu miqdor va saqlangan kalit bilan qayta yuborishni ko‘rsatadi. Admin mashqidagi tugmalar amaldagi jurnalga moslandi.
+- PostgreSQL 18.7 da 154/154 test 21.546 soniyada o‘tdi. Ruff, JS sintaksisi, migratsiya drift, noldan migrate, deploy settings, static collect va diff tekshiruvlari o‘tdi. Edge’da owner → admin → teacher, guruh va jadval, to‘lov/refund, coin/sovg‘a, maosh/CSV oqimlari va jurnalning 4 ekran o‘lchami tekshirildi. Jurnalda boshqa sana va begona guruhga cheklov, saqlash/reload va uzilgan javobdan so‘ng bitta award tekshirildi.
+- Sun’iy backup SHA-256 bilan tekshirilib yangi bazaga tiklandi. 41 model jadvali fingerprinti va moliya/coin/maosh ledgerlari mos. Owner login, admin invoice/refund/hisobot, teacher dars/403/404, faqat tiklangan nusxada coin yozish va reload o‘tdi. Restore 10.011 s, to‘liq drill 15.547 s. Arxiv, manifest va sinov loglari audit worktree’ning ignored `.local` papkasida.
+- O02 uchun haqiqiy admin [qo‘llanma](ADMIN_PRACTICE.md) bo‘yicha [lokal mashq muhitida](http://127.0.0.1:8001/) yordamsiz 1–5-bosqichlarni bajarishi va yakuniy summalar hamda qiyin joylarni qayd etishi kerak. Pilotdan ishlab chiqarishga o‘tish, real import va hosting/backup sozlash alohida topshiriq. Ishlayotgan darsga shu kuni qo‘shilgan o‘quvchi rosteri va teacher almashganda oldindan yaratilgan kelgusi darslar uchun siyosat egasi bilan alohida tasdiqlanadi. Audit amaldagi siyosatni saqladi.
+
 ## 2026-11-20 — O‘qituvchi coin ayirishi
 
 D14 bo‘yicha o‘qituvchi faol guruhidagi faol o‘quvchining hamyonidan sabab bilan coin ayira oladi. Balansdan ortiq ayirish rad etiladi. Amal audit va coin tarixida saqlanadi, administrator xato ayirishni qaytara oladi. 154 PostgreSQL testi va Edge’da jurnaldan qo‘shish, ayirish va tarix sinovi o‘tdi. Migratsiya ikkala lokal bazaga qo‘llandi. Kod `591a648`.
