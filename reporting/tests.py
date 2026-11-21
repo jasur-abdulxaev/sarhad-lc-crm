@@ -58,7 +58,9 @@ class ReportingTests(ReportingMixin, TestCase):
         })
 
     def test_actual_receipts_percentage_and_idempotent_sync(self):
-        self.setup_payment()
+        self.terms()
+        invoice, payment = self.setup_payment()
+        self.assertEqual((invoice.gross, invoice.net, payment.amount), (500000, 450000, 200000))
         payroll.sync_payroll(actor=self.admin)
         self.assertEqual(billing.total(PayrollLine.objects.all()), 60000)
         count = PayrollSource.objects.count()

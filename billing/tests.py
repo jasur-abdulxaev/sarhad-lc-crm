@@ -13,6 +13,8 @@ from django.utils import timezone
 from academics.models import AuditEvent, Enrollment, LessonSession, Room
 from academics.services import Conflict
 from academics.tests import DataMixin
+from gamification.models import CoinEntry
+from gamification.services import award
 from . import invoicing, services
 from .models import IdempotencyRecord, Invoice, Payment, Refund
 
@@ -77,6 +79,7 @@ class BillingTests(BillingMixin, TestCase):
         self.terms()
         invoice = self.issue()
         payment = self.pay(amount=500000, invoice_id=invoice.pk)
+        self.assertEqual((payment.amount, services.invoice_state(invoice)['paid']), (500000, 450000))
         self.assertEqual(services.available(payment), 50000)
         with self.assertRaises(ValidationError):
             services.allocate_credit(actor=self.admin, payment_id=payment.pk, invoice_id=invoice.pk, amount=1, key=uuid.uuid4())
@@ -111,6 +114,9 @@ class BillingTests(BillingMixin, TestCase):
         self.terms(monthly_price=600000, discount_kind='none', discount_value=0)
         self.enrollment.join_date = self.month + timedelta(days=7)
         self.enrollment.save()
+        calculation = invoicing.preview(actor=self.admin, enrollment_id=self.enrollment.pk, month=self.month)
+        self.assertEqual(calculation['net'], 250000)
+        self.assertFalse(Invoice.objects.exists())
         invoice = self.issue()
         self.assertEqual(invoice.net, 250000)
         services.freeze_enrollment(actor=self.admin, enrollment_id=self.enrollment.pk,
@@ -119,7 +125,13 @@ class BillingTests(BillingMixin, TestCase):
         self.assertEqual(calculation['net'], 150000)
         self.assertEqual(invoicing.rounded(Decimal('2.5')), 3)
         self.assertEqual(invoicing.rounded(Decimal('2.49')), 2)
+        self.enrollment.leave_date = self.month + timedelta(days=9)
+        self.enrollment.save(update_fields=['leave_date'])
+        calculation = invoicing.preview(actor=self.admin, enrollment_id=self.enrollment.pk, month=self.month)
+        self.assertEqual(calculation['net'], 50000)
+        invoice.refresh_from_db()
         self.assertEqual(invoice.net, 250000)
+        self.assertEqual(services.invoice_state(invoice)['debt'], 250000)
 
     def test_paid_freeze_reprice_releases_credit_then_refund(self):
         invoice = self.issue()
@@ -165,6 +177,16 @@ class BillingTests(BillingMixin, TestCase):
         self.assertFalse(terms.is_active)
         invoice.refresh_from_db()
         self.assertEqual(invoice.net, 450000)
+        next_month = (self.month.replace(day=28) + timedelta(days=4)).replace(day=1)
+        earlier_lesson = LessonSession.objects.filter(group=self.group).first()
+        LessonSession.objects.create(group=self.group, teacher=self.teacher, room=earlier_lesson.room,
+            local_date=next_month, starts_at=time(9), ends_at=time(10))
+        self.terms(start_month=next_month, end_month=next_month, monthly_price=600000, discount_value=10)
+        preview = invoicing.preview(actor=self.admin, enrollment_id=self.enrollment.pk, month=next_month)
+        new_invoice = self.issue(month=next_month, fingerprint=preview['fingerprint'])
+        self.assertEqual((new_invoice.gross, new_invoice.net), (600000, 540000))
+        invoice.refresh_from_db()
+        self.assertEqual(invoice.net, 450000)
 
     def test_refund_limits_idempotency(self):
         payment = self.pay(amount=100)
@@ -199,7 +221,17 @@ class BillingTests(BillingMixin, TestCase):
         for value in [timezone.now() + timedelta(days=1), datetime(2026, 1, 1)]:
             with self.assertRaises(ValidationError):
                 self.pay(received_at=value)
-        self.assertEqual(services.invoice_state(self.issue())['status'], 'unpaid')
+        invoice = self.issue()
+        self.assertEqual(services.invoice_state(invoice)['status'], 'unpaid')
+        received = timezone.now() - timedelta(days=max(0, self.today.day - 10))
+        self.pay(amount=200000, invoice_id=invoice.pk, received_at=received)
+        self.assertEqual(services.invoice_state(invoice)['status'], 'partial')
+        self.assertFalse(CoinEntry.objects.exists())
+        key = uuid.uuid4()
+        for _ in range(2):
+            award(actor=self.admin, group_id=self.group.pk, student_id=self.student.pk, amount=10, key=key)
+        self.assertEqual(CoinEntry.objects.get().amount, 10)
+        self.assertEqual(AuditEvent.objects.filter(action='coin.award').count(), 1)
 
     def test_full_discount_zero_invoice_and_overdue(self):
         self.terms(discount_value=100)

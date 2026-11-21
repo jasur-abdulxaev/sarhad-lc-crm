@@ -8,7 +8,9 @@ from playwright.sync_api import expect, sync_playwright
 BASE = 'http://127.0.0.1:8000'
 credentials = json.loads(Path('.local/demo-credentials.json').read_text())
 suffix = secrets.token_hex(4)
+admin_login = f'e2e-admin-{suffix}'
 teacher_login = f'e2e-teacher-{suffix}'
+admin_temp_password = secrets.token_urlsafe(24)
 temp_password = secrets.token_urlsafe(24)
 new_password = secrets.token_urlsafe(24)
 errors = []
@@ -30,15 +32,33 @@ with sync_playwright() as p:
     expect(owner.get_by_role('heading', name='Salom, Sinov')).to_be_visible()
     owner.get_by_role('link', name='Ro‘yxatni ochish', exact=False).click()
     owner.get_by_role('link', name='+ Xodim yaratish').click()
-    owner.get_by_label('Login').fill(teacher_login)
-    owner.get_by_label('Ism').fill('Suniy teacher')
-    owner.get_by_label('Rol:', exact=True).select_option('TEACHER')
-    owner.get_by_label('Vaqtinchalik parol').fill(temp_password)
+    owner.get_by_label('Login', exact=True).fill(admin_login)
+    owner.get_by_label('Ism', exact=True).fill('Suniy admin')
+    owner.locator('[name=role]').select_option('ADMIN')
+    owner.get_by_label('Vaqtinchalik parol').fill(admin_temp_password)
     owner.get_by_role('button', name='Saqlash').click()
-    row = owner.get_by_role('row').filter(has_text=teacher_login)
+    expect(owner.get_by_role('row').filter(has_text=admin_login)).to_be_visible()
+
+    admin_context = browser.new_context()
+    admin = admin_context.new_page()
+    sign_in(admin, admin_login, admin_temp_password)
+    expect(admin).to_have_url(BASE + '/password/')
+    admin.locator('[name=old_password]').fill(admin_temp_password)
+    admin.locator('[name=new_password1]').fill(new_password)
+    admin.locator('[name=new_password2]').fill(new_password)
+    admin.get_by_role('button', name='Saqlash').click()
+    expect(admin.get_by_role('heading', name='Salom, Suniy admin')).to_be_visible()
+    admin.goto(BASE + '/staff/create/')
+    assert admin.locator('select[name=role] option').all_text_contents() == ['O‘qituvchi']
+    admin.get_by_label('Login', exact=True).fill(teacher_login)
+    admin.get_by_label('Ism', exact=True).fill('Suniy teacher')
+    admin.locator('[name=role]').select_option('TEACHER')
+    admin.get_by_label('Vaqtinchalik parol').fill(temp_password)
+    admin.get_by_role('button', name='Saqlash').click()
+    row = admin.get_by_role('row').filter(has_text=teacher_login)
     expect(row).to_be_visible()
     row.get_by_role('link', name='Holat', exact=True).click()
-    state_url = owner.url
+    state_url = admin.url
 
     mobile_context = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
     teacher = mobile_context.new_page()
@@ -63,13 +83,8 @@ with sync_playwright() as p:
     teacher.goto(BASE)
     expect(teacher).to_have_url(BASE + '/login/?next=/')
 
-    admin_context = browser.new_context()
-    admin = admin_context.new_page()
-    sign_in(admin, 'demo-admin', credentials['demo-admin'])
-    admin.goto(BASE + '/staff/create/')
-    assert admin.locator('select[name=role] option').all_text_contents() == ['O‘qituvchi']
     owner.goto(BASE)
     owner.screenshot(path='.local/owner-desktop.png', full_page=True)
     assert not errors, errors
     browser.close()
-print('PASS: browser login -> create teacher -> forced password change -> mobile -> 403 -> block/revoke; admin role choices.')
+print('PASS: browser login -> owner creates admin -> admin creates teacher -> forced password change -> mobile -> 403 -> block/revoke; admin role choices.')

@@ -29,9 +29,11 @@ def inspect():
     for wallet in CoinWallet.objects.all():
         if total(wallet.entries.all()) != wallet.balance:
             errors.append(f'wallet:{wallet.pk}')
+    reversible_coin_kinds = {CoinEntry.Kind.EARN, CoinEntry.Kind.REDEEM, CoinEntry.Kind.DEDUCTION}
     for entry in CoinEntry.objects.filter(reversal_of__isnull=False).select_related('reversal_of'):
         original = entry.reversal_of
-        if entry.amount != -original.amount or entry.wallet_id != original.wallet_id or original.kind not in ('earn', 'redeem'):
+        if (entry.amount != -original.amount or entry.wallet_id != original.wallet_id
+                or original.kind not in reversible_coin_kinds):
             errors.append(f'coin-reversal:{entry.pk}')
     for redemption in Redemption.objects.select_related('entry'):
         if redemption.entry.kind != 'redeem' or redemption.entry.amount != -redemption.quantity * redemption.unit_price:

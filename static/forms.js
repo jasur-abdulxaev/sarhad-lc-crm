@@ -139,8 +139,9 @@ document.addEventListener('submit', async event => {
   const isClear = isMark && payload.get('mark') === 'unmarked';
   const row = form.closest('.register-row');
   const lessonId = form.elements.lesson_id?.value;
-  const buttons = [...document.querySelectorAll('.teacher-register button')];
-  buttons.forEach(button => { button.disabled = true; });
+  const controls = [...document.querySelectorAll('.teacher-register button:enabled'),
+    ...form.querySelectorAll('input:not([type=hidden]):enabled, select:enabled')];
+  controls.forEach(control => { control.disabled = true; });
   feedback.textContent = isMark ? 'Davomat saqlanmoqda…' : 'Coin saqlanmoqda…';
   try {
     const response = await fetch(location.href, {method: 'POST', body: payload, credentials: 'same-origin'});
@@ -170,10 +171,12 @@ document.addEventListener('submit', async event => {
     }
     feedback.textContent = isClear ? 'Belgi bekor qilindi.' : isMark ? 'Davomat saqlandi.' : 'Coin berildi. Bugungi va jami coin yangilandi.';
   } catch (_) {
-    feedback.textContent = 'Natijani tekshirib bo‘lmadi. Qayta yuborishdan oldin sahifani yangilab, tarixni tekshiring.';
+    feedback.textContent = isMark
+      ? 'Natijani tekshirib bo‘lmadi. Sahifani yangilab, davomatni tekshiring.'
+      : 'Coin natijasini tekshirib bo‘lmadi. Sahifani yangilamasdan, shu miqdor bilan qayta yuboring.';
   } finally {
     registerBusy = false;
-    buttons.forEach(button => { button.disabled = false; });
+    controls.forEach(control => { control.disabled = false; });
   }
 });
 document.querySelector('[data-register-search]')?.addEventListener('input', event => {

@@ -300,22 +300,32 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 .register-coin-content,.register-coin-head {
   display:grid;grid-template-columns:68px 58px 124px;gap:8px;align-items:center
 }
-.register-coin-head {white-space:normal;line-height:1.3}
-.register-coins {background:#fcfcfe}
+.register-coin-head {text-align:left;white-space:normal;line-height:1.3}
+.teacher-register .register-coin-heading {background:#f5f1e8;color:#514433}
+.teacher-register .register-coins {background:#fffdf8}
 .register-earned,.register-balance {
+  display:flex;align-items:center;gap:5px;text-align:left;color:#283043;
   font-size:16px;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere
 }
-.register-earned {color:#95701c}
-.register-balance {color:#273043}
+.register-coin-icon {
+  width:19px;height:19px;padding:1px;border-radius:50%;
+  background:#ffd66b;color:#7c4d0c;fill:none
+}
 .register-award {margin:0;display:grid;gap:6px;white-space:normal}
-.register-award-input {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.register-award-input {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .register-award-input input {
   appearance:textfield;height:44px;padding:0 8px;text-align:center;
   font-size:18px;font-weight:600;font-variant-numeric:tabular-nums
 }
 .register-award-input input::-webkit-inner-spin-button,
 .register-award-input input::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
-.register-award-input button {height:44px;padding:0 9px;font-size:13px;white-space:nowrap}
+.register-award-input button {
+  height:44px;padding:0 6px;font-size:14px;white-space:nowrap;
+  border-color:#d7dce4;background:#f4f6f9;color:#515e70
+}
+.register-award-input input:valid + button:not(:disabled) {border-color:#d79b2a;background:#eab447;color:#362208}
+.register-award-input input:valid + button:not(:disabled):hover {background:#e0a634}
+.register-award-input button:disabled {opacity:.6;cursor:wait}
 .register-deduct {
   justify-self:end;display:inline-flex;align-items:center;justify-content:center;min-height:28px;
   min-width:60px;font-size:12px;font-weight:600
@@ -323,15 +333,12 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 @media (pointer:coarse) {.register-deduct {min-height:44px}}
 @container (min-width: 750px) {
   .register-coin-content,.register-coin-head {grid-template-columns:76px 68px 168px}
-  .register-award-input button {min-width:76px}
   .teacher-register .register-coins,.teacher-register .register-coin-heading {
     position:sticky;
     right:0;
     z-index:1;
     border-left:1px solid #e9edf2;
-    background:#fcfcfe;
   }
-  .teacher-register .register-coin-heading {background:#f5f6fa}
 }
 @media(max-width:767px) {
   .register-card>.heading {align-items:flex-start}

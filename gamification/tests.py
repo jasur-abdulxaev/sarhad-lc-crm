@@ -15,6 +15,7 @@ from django.urls import reverse
 from academics.models import AuditEvent, Enrollment
 from academics.services import Conflict
 from academics.tests import DataMixin
+from billing.management.commands.verify_integrity import inspect
 from . import selectors, services
 from .models import CoinCategory, CoinEntry, CoinRequest, CoinWallet, Redemption, Reward
 
@@ -147,6 +148,7 @@ class CoinTests(CoinMixin, TestCase):
         self.assertEqual(self.client.post(reversal, {'key': uuid.uuid4(), 'reason': 'Sinov qaytarish'}).status_code, 302)
         self.assertEqual(self.reconcile(), 100)
         self.assertEqual(CoinEntry.objects.get(pk=original.pk).amount, 100)
+        self.assertEqual(inspect()['integrity'], 'pass')
         self.login_as(self.teacher)
         self.assertContains(self.client.get(reverse('coins:history')), 'Ayirish administrator tomonidan qaytarildi.')
 

@@ -52,7 +52,7 @@ with sync_playwright() as p:
     admin.locator('[name=parent_contact_name]').fill('Guardian Demo')
     admin.locator('[name=notes]').fill('PRIVATE-NOTES-' + suffix)
     save(admin)
-    expect(admin.get_by_role('heading', name='Browser Student ' + suffix)).to_be_visible()
+    expect(admin.get_by_role('heading', name='Browser Student ' + suffix, exact=True)).to_be_visible()
     student_id = admin.url.rstrip('/').split('/')[-1]
 
     admin.goto(BASE + '/center/groups/new/')
@@ -85,7 +85,9 @@ with sync_playwright() as p:
     admin.locator('[name=join_date]').fill(today)
     admin.locator('[name=price_override]').fill('513701')
     save(admin)
-    expect(admin.get_by_role('link', name=f'Browser Student {suffix}')).to_be_visible()
+    expect(admin.get_by_role('link', name=f'Browser Student {suffix}', exact=True)).to_be_visible()
+    admin.reload()
+    expect(admin.get_by_role('link', name=f'Browser Student {suffix}', exact=True)).to_be_visible()
     admin.screenshot(path='.local/p2-admin-group-desktop.png', full_page=True)
 
     mobile_context = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
@@ -94,11 +96,11 @@ with sync_playwright() as p:
     sign_in(teacher, 'demo-teacher')
     teacher.goto(BASE + '/center/teaching/groups/')
     teacher.get_by_role('link', name='Browser Group ' + suffix, exact=False).click()
-    expect(teacher.get_by_role('link', name='Browser Student ' + suffix)).to_be_visible()
+    expect(teacher.get_by_role('link', name='Browser Student ' + suffix, exact=True)).to_be_visible()
     assert teacher.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
     teacher.screenshot(path='.local/p2-teacher-group-mobile.png', full_page=True)
-    teacher.get_by_role('link', name='Browser Student ' + suffix).click()
-    expect(teacher.get_by_role('heading', name='Browser Student ' + suffix)).to_be_visible()
+    teacher.get_by_role('link', name='Browser Student ' + suffix, exact=True).click()
+    expect(teacher.get_by_role('heading', name='Browser Student ' + suffix, exact=True)).to_be_visible()
     html = teacher.content()
     for forbidden in ['PRIVATE-PHONE', 'PRIVATE-NOTES', '573701', '543701', '513701']:
         assert forbidden not in html, forbidden

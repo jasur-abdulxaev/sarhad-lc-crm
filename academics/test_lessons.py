@@ -142,6 +142,12 @@ class LessonTests(DataMixin, TestCase):
         self.assertEqual((upcoming.version, self.session.version, later.version), (2, 1, 1))
 
     def test_closing_enrollment_preserves_past_today_and_future_results(self):
+        from uuid import uuid4
+
+        from gamification.services import award
+
+        coin = award(actor=self.teacher, group_id=self.group.pk, student_id=self.student.pk,
+            amount=5, key=uuid4())
         upcoming = self.create(local_date=self.today + timedelta(days=1))
         with_grade = self.create(local_date=self.today + timedelta(days=2))
         with_mark = self.create(local_date=self.today + timedelta(days=3))
@@ -155,6 +161,15 @@ class LessonTests(DataMixin, TestCase):
         url = reverse('academics:period-close', args=['enrollments', membership.pk])
         self.assertEqual(self.client.post(url, {'end_date': self.today.isoformat(),
             'expected_version': membership.version, 'reason': 'Sinov guruhdan chiqish'}).status_code, 302)
+
+        self.assertEqual(self.client.post(
+            reverse('academics:relation-add', args=[self.foreign_group.pk, 'enrollments']),
+            {'student': self.student.pk, 'join_date': upcoming.local_date.isoformat()},
+        ).status_code, 302)
+        self.assertTrue(Enrollment.objects.filter(group=self.foreign_group, student=self.student,
+            join_date=upcoming.local_date).exists())
+        coin.refresh_from_db()
+        self.assertEqual((coin.actor_id, coin.group_id), (self.teacher.pk, self.group.pk))
 
         self.assertFalse(upcoming.roster.filter(student=self.student).exists())
         self.assertEqual(self.session.roster.get(student=self.student).mark, 'present')
