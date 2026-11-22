@@ -22,7 +22,7 @@
 ## Stage 1
 
 - [x] R10 — refund va ajratma vaqt tartibi. Docker build, Ruff, migratsiya/deploy va PostgreSQL 155/155 o‘tdi. Toshkent oy chegarasi, credit, refund va payroll regressiyasi o‘tdi.
-- [ ] R11 — Deduction reversal bilan restore — boshlanmagan. Pilotda nomzod tuzatish bor.
+- [x] R11 — 157/157 test. Qonuniy deduction reversali tanildi; noto‘g‘ri amount, wallet va kind rad etildi. Yangi sun’iy bazaga restore, 41 fingerprint, migrate check va owner login o‘tdi.
 - [ ] R12 — Superadmin MFA va login throttle — boshlanmagan. MFA/recovery tanlovi kerak.
 - [ ] R13 — DB rollari va HTTPS — boshlanmagan. Stage proxy/DB kirishi kerak.
 - [ ] R14 — Material concurrency, snapshot 4xx, coin retry — boshlanmagan.

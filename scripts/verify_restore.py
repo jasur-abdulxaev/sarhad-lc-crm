@@ -70,7 +70,8 @@ def main():
     if hashlib.sha256(archive.read_bytes()).hexdigest() != digest:
         raise RuntimeError('Backup hash mismatch; restore refused.')
     run(docker + ['pg_restore', '-U', env['PGUSER'], '-d', target, '--exit-on-error', '--no-owner', '--no-privileges', container_archive], env=env)
-    runner = ['docker', 'compose', 'run', '--rm', '-T', '-e', 'PGDATABASE=' + target, 'runner', 'python', 'manage.py']
+    runner = ['docker', 'compose', 'run', '--rm', '-T', '-e', 'PGDATABASE=' + target,
+        '-e', 'SARHAD_ISOLATED_DB_KIND=', 'runner', 'python', 'manage.py']
     actual = json.loads(run(runner + ['verify_integrity', '--json'], env=env))
     if actual != expected:
         raise RuntimeError('Restored database fingerprints differ; source database preserved.')

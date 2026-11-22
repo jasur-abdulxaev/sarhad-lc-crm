@@ -2,14 +2,47 @@ import io
 import os
 import subprocess
 import sys
+import uuid
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import transaction
 from django.test import TestCase
 
 from academics.models import Student
+from academics.tests import DataMixin
 from billing.management.commands.verify_integrity import inspect
-from gamification.models import CoinWallet
+from gamification import services as coins
+from gamification.models import CoinEntry, CoinWallet
+
+
+class CoinReversalIntegrityTests(DataMixin, TestCase):
+    def test_valid_deduction_reversal(self):
+        context = dict(actor=self.teacher, group_id=self.group.pk, student_id=self.student.pk)
+        coins.award(**context, amount=10, key=uuid.uuid4())
+        entry = coins.deduct(**context, amount=4, reason='Test', key=uuid.uuid4())
+        coins.reverse_award(actor=self.admin, entry_id=entry.pk, reason='Test', key=uuid.uuid4())
+        self.assertEqual(inspect()['integrity'], 'pass')
+
+    def test_wrong_reversal_amount_wallet_and_kind_are_rejected(self):
+        cases = [
+            (CoinEntry.Kind.DEDUCTION, -4, False),
+            (CoinEntry.Kind.DEDUCTION, 4, True),
+            (CoinEntry.Kind.ADJUSTMENT, 4, False),
+        ]
+        for kind, amount, different_wallet in cases:
+            with self.subTest(kind=kind, amount=amount, different_wallet=different_wallet), transaction.atomic():
+                original_wallet = CoinWallet.objects.create(student=self.student, balance=-4)
+                original = CoinEntry.objects.create(wallet=original_wallet, kind=kind, amount=-4,
+                    group=self.group, actor=self.admin)
+                wallet = CoinWallet.objects.create(student=self.foreign, balance=0) if different_wallet else original_wallet
+                wallet.balance += amount
+                wallet.save(update_fields=['balance'])
+                reversal = CoinEntry.objects.create(wallet=wallet, kind=CoinEntry.Kind.REVERSAL,
+                    amount=amount, reversal_of=original, actor=self.admin)
+                with self.assertRaisesRegex(CommandError, f'coin-reversal:{reversal.pk}'):
+                    inspect()
+                transaction.set_rollback(True)
 
 
 class IntegrityChecksTests(TestCase):
