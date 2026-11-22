@@ -2,6 +2,10 @@
 
 Lokal ilova ishlayapti; training/bench ishlab turibdi, tashqi production ishga tushirilmagan. 2026-11-19 baza/sana va production to‘siqlari: [DATABASE_AUDIT.md](DATABASE_AUDIT.md).
 
+## Lokal ishga tushirish
+
+[README’dagi Docker yo‘riqnomasi](../README.md#lokal-ishga-tushirish-powershell-va-docker) DB, migratsiya, lokal Gunicorn va test buyruqlarini bir joyda beradi. Birinchi startdan keyin `/health/ready/` va `/login/` 200 qaytarishini tekshiring. Readiness DB ulanishini tekshiradi. Sxemani `migrate` qadami tayyorlaydi. Lokal HTTP uchun `DJANGO_DEBUG=1` qo‘llanadi.
+
 ## Dastlabki sozlash
 
 Superadmin admin yaratadi → admin teacher/kurs/xona kiritadi → guruh va jadval tuzadi → o‘quvchilarni biriktiradi → narx/chegirma siyosatini tekshiradi → sinov invoice/payment/coin yozuvlarini sun’iy muhitda bajaradi. Productionga demo ma’lumotni aralashtirmaslik.

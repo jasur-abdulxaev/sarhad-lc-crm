@@ -55,7 +55,26 @@
   {% endfor %}
 </td>
 {% endfor %}
-<td class="register-coins" colspan="3"><div class="register-coin-content"><strong class="register-earned">{% if row.coin %}{{ row.today_coin }}{% else %}—{% endif %}</strong><strong class="register-balance">{% if row.coin %}{{ row.coin.coin_balance }}{% else %}—{% endif %}</strong>
-{% if row.coin %}<form method="post" class="register-award">{% csrf_token %}<input type="hidden" name="action" value="coin">{{ row.award.key }}{{ row.award.student_id }}{{ row.award.category_id.as_hidden }}<div class="register-award-input"><label class="sr-only" for="{{ row.award.amount.id_for_label }}">{{ row.name }} uchun coin miqdori</label>{{ row.award.amount }}<button type="submit">+ Coin</button></div>{{ row.award.errors }}<a class="register-deduct" href="{% url 'coins:deduct' group.id row.id %}" aria-label="{{ row.name }} uchun coin ayirish">− Coin</a></form>{% else %}<small class="muted">—</small>{% endif %}</div></td></tr>{% empty %}<tr><td>Hozircha o‘quvchi yo‘q.</td></tr>{% endfor %}</tbody></table>
+<td class="register-coins" colspan="3">
+  <div class="register-coin-content">
+    {% if row.coin %}
+    <strong class="register-earned"><svg class="icon register-coin-icon" aria-hidden="true"><use href="#i-coin"/></svg><span>{{ row.today_coin }}</span></strong>
+    <strong class="register-balance"><svg class="icon register-coin-icon" aria-hidden="true"><use href="#i-coin"/></svg><span>{{ row.coin.coin_balance }}</span></strong>
+    <form method="post" class="register-award">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="coin">
+      {{ row.award.key }}{{ row.award.student_id }}{{ row.award.category_id.as_hidden }}
+      <div class="register-award-input">
+        <label class="sr-only" for="{{ row.award.amount.id_for_label }}">{{ row.name }} uchun coin miqdori</label>
+        {{ row.award.amount }}<button type="submit" aria-label="Coin berish">Coin</button>
+      </div>
+      {{ row.award.errors }}
+      <a class="register-deduct" href="{% url 'coins:deduct' group.id row.id %}" aria-label="{{ row.name }} uchun coin ayirish">− Coin</a>
+    </form>
+    {% else %}
+    <strong class="register-earned">—</strong><strong class="register-balance">—</strong><small class="muted">—</small>
+    {% endif %}
+  </div>
+</td></tr>{% empty %}<tr><td>Hozircha o‘quvchi yo‘q.</td></tr>{% endfor %}</tbody></table>
 </div>
 </section>

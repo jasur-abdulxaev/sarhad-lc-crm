@@ -1,5 +1,23 @@
 # Joriy holat
 
+## 2026-11-22 — R01 tugadi: jurnal tugmasi va test moslandi
+
+Joriy jurnal dizaynidagi `Coin` tugmasining accessible nomi `Coin berish`. Django testi shu tugmani dars bo‘lmagan oyda ham tekshiradi. Edge sinovi 0 qiymat rad etilishi, tugma holati, belgilar saqlanishi, coin berish/ayirish, davomatni bekor qilish, touch va begona guruh 404 natijasini tekshirdi. 320, 390, 768 va 1440 px tekshiruvlari o‘tdi.
+
+Alohida sun’iy PostgreSQL 18.7 muhitida Docker build, migratsiya va 154/154 test o‘tdi. Ruff, migration drift, deploy check va JS sintaksisi o‘tdi. Sinov bazasi `ca19f7f` va ishchi nusxadagi to‘rtta R01 fayli. Yangi commit/PR yo‘q. [Stage 0 yopildi](PROGRESS.md#stage-0). Keyingi vazifa R10, refundning orqaga sanalishi bo‘yicha siyosat Stage 1da aniqlanadi.
+
+## 2026-11-22 — R00 tugadi: Docker orqali lokal ishga tushirish
+
+[README](../README.md#lokal-ishga-tushirish-powershell-va-docker) va [operatsiyalar](OPERATIONS.md#lokal-ishga-tushirish) yo‘riqnomalari yangilandi. Toza `ca19f7f` Git nusxasi, alohida Compose loyihasi va yangi PostgreSQL 18.7 volume bilan build, static yig‘ish, migrate, interaktiv superadmin yaratish va Gunicorn smoke o‘tdi. Live, ready, login va CSS 200, 154/154 test, lint, migration drift va deploy check o‘tdi. Paket o‘rnatish qatlami Docker keshidan olindi.
+
+R00 [bajarildi](PROGRESS.md#stage-0). Uchta avvalgi lokal jurnal fayli va ulardagi test nomi farqi R01 doirasida ochiq. Yangi commit/PR yo‘q. Keyingi vazifa R01.
+
+## 2026-11-22 — Topshirib olish auditi va tasdiq uchun reja
+
+GitHub `main` bilan teng `ca19f7f` holati hamda uchta avvaldan tahrirlangan ishchi fayl alohida tekshirildi. Windowsda dependency o‘rnatildi, Application Control psycopg DLLni blokladi. Docker build, Gunicorn HTTP smoke, migratsiya, Ruff va deploy check o‘tdi. Toza `HEAD` 154/154, ishchi nusxa 153/154. Jurnal tugmasi matni bo‘yicha bitta test yiqildi. Sun’iy bazada refund sanasi bilan allocation tartibi nomuvofiqligi va deduction reversal uchun yolg‘on integrity xatosi tasdiqlandi.
+
+[Audit](AUDIT.md) bahosi 62/100. [Roadmap](ROADMAP.md) va [checklist](PROGRESS.md) yozildi. Yangi commit yoki PR ochilmadi. O02, production konfiguratsiyasi va haqiqiy import ochiq. Keyingi qadam — reja tasdig‘idan so‘ng R00.
+
 ## 2026-11-20 — O‘qituvchi coin ayirishi
 
 D14 bo‘yicha o‘qituvchi faol guruhidagi faol o‘quvchining hamyonidan sabab bilan coin ayira oladi. Balansdan ortiq ayirish rad etiladi. Amal audit va coin tarixida saqlanadi, administrator xato ayirishni qaytara oladi. 154 PostgreSQL testi va Edge’da jurnaldan qo‘shish, ayirish va tarix sinovi o‘tdi. Migratsiya ikkala lokal bazaga qo‘llandi. Kod `591a648`.

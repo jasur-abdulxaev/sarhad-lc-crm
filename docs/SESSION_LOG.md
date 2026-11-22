@@ -1,5 +1,32 @@
 # Sessiyalar
 
+## 2026-11-22 — R01: jurnal tugmasi va test mosligi
+
+- Natija: oldindan tahrirlangan jurnal UI saqlandi. Django testi coin tugmasining matni va accessible nomini tekshiradi. Edge testiga 0 qiymatdagi tugma ko‘rinishi va coin saqlangach belgilar qayta ko‘rinishi tekshiruvi qo‘shildi.
+- Sabab: ishchi nusxadagi test joriy `Coin berish` boshqaruvi o‘rniga avvalgi `+ Coin` matnini kutgan.
+- Commit/PR: sinov asosi `ca19f7f` va to‘rtta lokal R01 fayli. Yangi commit/PR yo‘q. Taklif `fix: align teacher journal coin controls and tests`.
+- Tekshiruv: Docker build va migratsiya, PostgreSQL 154/154 test 32.025 s, Ruff, migration drift, deploy check va JS sintaksisi o‘tdi. Alohida sun’iy muhitda Edge 320/390/768/1440 px, coin berish/ayirish, davomat/touch, oylik navigatsiya va begona guruh 404 o‘tdi.
+- To‘siq: Stage 1 uchun orqaga sanalangan refund siyosati kerak. Restore, MFA va production vakolatlari ochiq.
+- Keyingi qadam: Stage 0 yakunlandi, Stage 1 boshlash ko‘rsatmasidan keyin R10. Notion yetkazilishi vault outboxda qayd qilinadi.
+
+## 2026-11-22 — R00: Docker orqali lokal ishga tushirish
+
+- Natija: README va OPERATIONS yo‘riqnomalarida Compose DB, runner, migratsiya, bootstrap, Gunicorn, HTTP smoke, test va stop tartibi yozildi. PROGRESS’da R00 bajarildi.
+- Sabab: Windows Application Control psycopg DLLini bloklagan hostda bir xil lokal ishga tushirish yo‘li kerak.
+- Commit/PR: sinov bazasi toza `ca19f7f` Git nusxasi. Yangi commit/PR yo‘q. Taklif: `docs: document Docker-first local setup`.
+- Tekshiruv: yangi sun’iy PostgreSQL 18.7 volume, Docker build va static, migratsiya, interaktiv owner bootstrap, Gunicorn live/ready/login/CSS 200. 154/154 test 33.219 s, Ruff, migration drift va deploy check o‘tdi. Paket qatlami keshdan olindi.
+- To‘siq: Windows native driver siyosati saqlanmoqda. Jurnal UI test farqi R01da. Refund va deduction restore reliz to‘siqlari Stage 1da.
+- Keyingi qadam: R01 — joriy jurnal tugmasi va testlarni moslash. Notion yetkazilishi vault outboxda qayd qilinadi.
+
+## 2026-11-22 — Topshirib olish auditi
+
+- Natija: [audit](AUDIT.md), [roadmap](ROADMAP.md) va [progress](PROGRESS.md) yozildi. Production tayyorgarligi 62/100.
+- Sabab: topshirib olishdan oldin joriy ishlaydigan yo‘llar, regressiyalar va reliz to‘siqlarini tekshirish.
+- Commit/PR: tekshirilgan GitHub `main` `ca19f7f`. `e05426a`/`aa3d96a` tarixiy pilot tarmog‘ida. Yangi commit/PR yo‘q.
+- Tekshiruv: Docker build, Gunicorn smoke, migratsiya, Ruff va deploy check o‘tdi. Toza `HEAD` 154/154, ishchi nusxa 153/154. Sun’iy rollback tranzaksiyasida refund/ajratma chronology va deduction reversal reconciliation muammolari tasdiqlandi.
+- To‘siq: Windows Application Control psycopgni bloklaydi. O02, production MFA/DB/TLS va real import ochiq. OSV batch timeout, to‘liq dependency va image zaiflik qamrovi tekshirilmagan.
+- Keyingi qadam: roadmap tasdiqlangach Stage 0, R00. Notion yetkazish dalili vault outboxda yuritiladi.
+
 ## 2026-11-14 — loyiha boshlang‘ich hujjatlari
 
 - Natija: Sarhad LC uchun mustaqil CRM papkasi va bosqichli texnik spetsifikatsiya yaratildi.

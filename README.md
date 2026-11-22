@@ -29,44 +29,58 @@ Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish
 
 Hujjatlardagi barcha pul/coin misollari sun’iy; haqiqiy o‘quvchi ma’lumotlarini repoga kiritmang. Muddat, budjet, production domeni va hosting tanlanmagan.
 
-## Lokal ishga tushirish (PowerShell)
+## Lokal ishga tushirish (PowerShell va Docker)
 
-Python 3.13, Docker Desktop ishlayotgan bo‘lsin. Tekshirilgan muhit: Python 3.13.18, Django 5.2.19, PostgreSQL 18.7.
+Docker Desktop Linux konteynerlari rejimida ishlayotgan bo‘lsin. Ilova va PostgreSQL Compose orqali ishga tushadi. Lokal brauzer sinoviga Python 3.13 va Edge kerak.
+
+Yangi nusxada `.env` yarating. Buyruq mavjud sozlamani saqlaydi:
 
 ```powershell
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
+```
+
+Fayldagi `DJANGO_SECRET_KEY` va `PGPASSWORD` placeholderlarini alohida tasodifiy lokal qiymatlarga almashtiring. `DJANGO_DEBUG=1` lokal HTTP uchun. `PGPORT` band bo‘lsa, `.env`da boshqa bo‘sh host portini tanlang. Runner DBga Compose tarmog‘ida ulanadi.
+
+```powershell
+docker compose up -d --wait db
+docker compose build runner
+docker compose run --rm runner python manage.py migrate --noinput
+docker compose run --rm runner python manage.py bootstrap_owner
+docker compose run --rm -d --name sarhad-local-web --publish 127.0.0.1:8000:8000 runner
+```
+
+`bootstrap_owner` faqat birinchi ishga tushirishda kerak va parolni interaktiv oladi. Superadmin admin yaratadi, admin teacher yaratadi. Yangi xodim birinchi kirishda parolini almashtiradi.
+
+Gunicorn tayyor bo‘lgach, ikkala so‘rov ham HTTP 200 qaytaradi:
+
+```powershell
+(Invoke-WebRequest -Uri http://127.0.0.1:8000/health/ready/).StatusCode
+(Invoke-WebRequest -Uri http://127.0.0.1:8000/login/).StatusCode
+```
+
+Brauzerda [Sarhad LC CRM](http://127.0.0.1:8000/)ni oching. Lokal server logi `docker logs sarhad-local-web` orqali ko‘rinadi. Ish tugagach `docker stop sarhad-local-web` va `docker compose stop db` bilan xizmatlarni to‘xtating. PostgreSQL volume saqlanadi.
+
+```powershell
+docker compose run --rm runner python manage.py test --noinput
+docker compose run --rm runner python manage.py makemigrations --check --dry-run
+docker compose run --rm runner ruff check .
+docker compose run --rm -e DJANGO_DEBUG=0 runner python manage.py check --deploy --fail-level WARNING
+```
+
+Windows’dagi Application Control `psycopg` DLLni bloklasa, yuqoridagi runner buyruqlari orqali davom eting. Lokal Python yo‘lini ishlatish uchun Python 3.13 venv yarating, `requirements.txt`ni o‘rnating va PostgreSQL drayveri yuklanishini tekshiring. Modul bo‘limlaridagi `scripts/dev.ps1` buyruqlariga Docker muqobili `docker compose run --rm runner python manage.py <amal>`.
+
+### Sun’iy demo va Edge sinovi
+
+```powershell
+docker compose run --rm runner python manage.py shell -c "exec(open('scripts/seed_demo.py', encoding='utf-8').read())"
 py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
-```
-
-`.env` ichidagi secret va DB parolini tasodifiy lokal qiymatlarga almashtiring; fayl Gitga kirmaydi. So‘ng:
-
-```powershell
-docker compose up -d --wait
-.\scripts\dev.ps1 migrate --noinput
-.\scripts\dev.ps1 bootstrap_owner
-.\scripts\dev.ps1 runserver 127.0.0.1:8000
-```
-
-Brauzer: http://127.0.0.1:8000/ . `bootstrap_owner` parolni interaktiv oladi, tayyor umumiy parol yo‘q. Superadmin admin yaratadi; admin teacher yaratadi. Yangi xodim birinchi kirishda parolini almashtiradi. Bu lokal development server; production server emas.
-
-```powershell
-.\scripts\dev.ps1 test --noinput
-.\scripts\dev.ps1 makemigrations --check --dry-run
-.\.venv\Scripts\ruff.exe check .
-```
-
-Ixtiyoriy, faqat sun’iy lokal demo va Edge bilan brauzer sinovi:
-
-```powershell
-.\scripts\dev.ps1 shell -c "exec(open('scripts/seed_demo.py', encoding='utf-8').read())"
 .\.venv\Scripts\python.exe -m pip install -r requirements-browser.txt
 .\.venv\Scripts\python.exe scripts/verify_browser.py
 ```
 
-Demo parollari ignored `.local/demo-credentials.json`ga tasodifiy yaratiladi. Sinov yangi sun’iy teacher hisobini yaratib bloklaydi; real bazada ishlatmang. `seed_demo` qayta ishga tushirilganda mavjud hisoblarni almashtirmaydi. DB to‘xtatish: `docker compose stop`; volume saqlanadi. `docker compose down -v` ma’lumotlarni o‘chiradi va odatiy ish tartibida qo‘llanmaydi.
+Demo parollari ignored `.local/demo-credentials.json`ga tasodifiy yaratiladi. Sinov yangi sun’iy teacher hisobini yaratib bloklaydi. Demo seed va brauzer yozuvlari sun’iy bazada bajariladi. `seed_demo` qayta ishga tushirilganda mavjud hisoblar saqlanadi.
 
-Framework manbalari (2026-11-14 tekshirildi): [Django support](https://www.djangoproject.com/download/), [Python compatibility](https://docs.djangoproject.com/en/5.2/releases/5.2/), [PostgreSQL support](https://www.postgresql.org/support/versioning/). Dependencylar `requirements.txt`da aniq pin qilingan; yangilash alohida test bilan bajariladi.
+Framework manbalari (2026-11-14 tekshirildi): [Django support](https://www.djangoproject.com/download/), [Python compatibility](https://docs.djangoproject.com/en/5.2/releases/5.2/), [PostgreSQL support](https://www.postgresql.org/support/versioning/). Dependencylar `requirements.txt`da aniq pin qilingan.
 
 ## Markaz ma’lumotlari (P2)
 

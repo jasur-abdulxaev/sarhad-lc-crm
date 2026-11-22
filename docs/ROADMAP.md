@@ -1,5 +1,50 @@
 # Ishlab chiqish bosqichlari
 
+## 2026-11-22 — tasdiqlash uchun reja
+
+[Audit](AUDIT.md) asosidagi yangi R vazifalari quyidagi P0–P8 tarixini davom ettiradi. Reja tasdiqlangach, bir vaqtda bitta vazifa bajariladi. Har vazifadan keyin build/test, [progress](PROGRESS.md) va Conventional Commit taklifi beriladi. Har bosqich yakunida davom etish ko‘rsatmasi kutiladi. Stek yoki yangi kutubxona alohida tasdiqlanadi.
+
+### Stage 0 — ishga tushirish to‘siqlari
+
+| ID | Daraja | Vazifa | Fayllar | Hajm | Bog‘liqlik | Qabul mezoni |
+| --- | --- | --- | --- | --- | --- | --- |
+| R00 | Medium | A12. Docker-first start | `README.md`, `docs/OPERATIONS.md`, zarur bo‘lsa `.github/workflows/ci.yml` | S | — | Toza checkout va sun’iy PostgreSQLda build, migrate, Gunicorn, login/ready 200 va test ishga tushadi. Windows Application Control cheklovida Docker yo‘li ishlaydi. |
+| R01 | Medium | A03. Jurnal UI va testini moslash | `templates/academics/teacher_register.html`, `academics/test_teacher_workspace.py`, `scripts/verify_teacher_workspace.py`, `static/app.css` | S | R00 | Uchta avvalgi lokal tahrir ko‘rib chiqiladi. Accessible coin tugmasi, 320/390/768/1440 px brauzer tekshiruvi va PostgreSQL suite o‘tadi. |
+
+### Stage 1 — relizni to‘sayotgan buglar va xavfsizlik
+
+| ID | Daraja | Vazifa | Fayllar | Hajm | Bog‘liqlik | Qabul mezoni |
+| --- | --- | --- | --- | --- | --- | --- |
+| R10 | High | A01. Refund sanasi va tarixiy hisob | `billing/services.py`, `billing/tests.py`, `reporting/reports.py`, `reporting/payroll.py`, `reporting/tests.py`, `docs/DECISIONS.md` | L | R01, backdated refund siyosati | Refund o‘zidan keyingi effective allocationga reversal yaratmaydi. Rad etish yoki boshqa hisoblash siyosati tasdiqlanadi. Oy cutoffida avans, qarz, CSV, payroll va reconciliation mos. Tarixiy nomuvofiqliklar read-only hisobotda aniqlanadi; tuzatish tasdiqlangan reversal/correction orqali. |
+| R11 | High | A02. Deduction reversal bilan restore | `billing/management/commands/verify_integrity.py`, `billing/test_integrity.py`, `gamification/tests.py`, `scripts/verify_restore.py` | M | R10 | `e05426a` diffi ko‘rib chiqiladi. Qonuniy deduction reversal o‘tadi, noto‘g‘ri sign/wallet/kind rad etiladi. Yangi bazaga restore, migrations, 41 fingerprint va login o‘tadi. |
+| R12 | High | A07. Superadmin MFA va login throttle | `accounts/views.py`, `accounts/services.py`, `accounts/tests.py`, `config/settings.py`, `docs/OPERATIONS.md` | L | R11, MFA va recovery tanlovi | Stage’da superadmin login va recovery, proxy ortida ishonchli client IP va throttle, disable/resetda sessiya bekor bo‘lishi tekshiriladi. Teacher/admin vakolatlari saqlanadi. |
+| R13 | High | A06. DB rollari va HTTPS | `config/settings.py`, `.env.example`, `compose.yaml`, `docs/OPERATIONS.md`, `accounts/tests.py` | M | R12, stage proxy/DB kirishi | Stage app roli `NOSUPERUSER/NOCREATEROLE/NOCREATEDB`; migrator va backup alohida. Runtime tarix triggerlarini o‘zgartira olmaydi. TLS, readiness, secure cookie, role/export deny testlari o‘tadi. |
+| R14 | Medium | A04/A05/A08. Parallel edit, snapshot va coin retry | `academics/learning.py`, `academics/test_learning.py`, `reporting/views.py`, `reporting/tests.py`, `static/forms.js`, `scripts/verify_teacher_workspace.py` | M | R13 | Bir xil material versiyasining parallel tahririda bitta saqlash va 409. Yaroqsiz yoki yo‘q snapshot UI/CSVda kelishilgan 4xx. Javob yo‘qolgach bir xil coin yuborish bitta ledger yozuvi bilan yakunlanadi. Pilot diffi va joriy UI uyg‘un. |
+
+### Stage 2 — qolgan asosiy funksiyalar va qabul
+
+| ID | Daraja | Vazifa | Fayllar | Hajm | Bog‘liqlik | Qabul mezoni |
+| --- | --- | --- | --- | --- | --- | --- |
+| R20 | Medium | A13. Excel/daftar importi va reconciliation | `academics/management/commands/`, `billing/management/commands/`, tegishli testlar, `docs/OPERATIONS.md` | L | R14, ustun mappingi va ledger manbasi tasdiqlanishi | Sun’iy faylda dry-run, qator xatolari, duplicate detection, takroriy import, rollback, o‘quvchi/qoldiq yig‘indisi sinovdan o‘tadi. Haqiqiy manba alohida ruxsat bilan. |
+| R21 | Medium | A13. O02 mustaqil admin qabul mashqi | `docs/ADMIN_PRACTICE.md`, `docs/ACCEPTANCE.md`, `docs/STATUS.md` | M | R20, mustaqil admin | Admin yozma yo‘riqnoma bilan sun’iy muhitda oqimni yordamsiz bajaradi. Natija va qayta mashq sharti qayd qilinadi. |
+
+### Stage 3 — arxitektura va kontensiya
+
+| ID | Daraja | Vazifa | Fayllar | Hajm | Bog‘liqlik | Qabul mezoni |
+| --- | --- | --- | --- | --- | --- | --- |
+| R30 | Low | A09. View/service chegaralari | `academics/teacher_workspace.py`, `academics/views.py`, `academics/learning.py`, `academics/lessons.py`, `academics/selectors.py` | M | R21 | Private view dependency uziladi. HTTP status, teacher projection, authorization va transaction xatti-harakati saqlanadi. Billing/coin takrori bir xil shartnoma dalillansa umumlashtiriladi. |
+| R31 | Medium | A10. Payroll va integrity xarajatini o‘lchash | `reporting/payroll.py`, `reporting/reports.py`, `billing/management/commands/verify_integrity.py`, `scripts/benchmark_stage.py` | M | R30 | 1000 student/50 guruh/20 parallel profilda list p95 <2 s va yozish p95 <1 s. Payroll lock va reconciliation query count o‘lchanadi. Muammo dalillansa optimallashtiriladi va hisob tengligi test qilinadi. |
+
+### Stage 4 — regressiya, kuzatuv va chiqarish
+
+| ID | Daraja | Vazifa | Fayllar | Hajm | Bog‘liqlik | Qabul mezoni |
+| --- | --- | --- | --- | --- | --- | --- |
+| R40 | Medium | A11/A14. CI, dependency va brauzer | `.github/workflows/ci.yml`, `Dockerfile`, `requirements*.txt`, `scripts/verify_*`, `docs/ACCEPTANCE.md` | M | R31 | Toza build, migrations, advisory/image scan, role va asosiy browser smoke avtomatik. Pin yangilash sababi va regressiya dalili bor. |
+| R41 | High | A06/A11/A13. Staging, monitoring, backup/rollback | `config/settings.py`, `accounts/views.py`, `scripts/verify_restore.py`, `docs/OPERATIONS.md`, `README.md` | L | R40, hosting, backup joyi va retention | Sog‘liq, 5xx/DB va backup alertlari tekshiriladi. Tashqi shifrlangan nusxadan restore va rollback o‘lchanadi. RPO/RTO kelishiladi. README joriy qarorlarga mos. |
+| R42 | High | P8. Nazoratli production pilot va topshirish | `docs/ACCEPTANCE.md`, `docs/OPERATIONS.md`, `docs/STATUS.md`, `docs/SESSION_LOG.md` | L | R41, production va haqiqiy import ruxsati | Nazorat guruhida login, guruh, davomat, coin, to‘lov va hisobot smoke o‘tadi. Import reconciliation, rollback dalili va O02 bor. Egasi topshirishni tasdiqlaydi. |
+
+## Tarixiy P0–P8 rejasi
+
 Sana: 2026-11-14. Bu ketma-ket reja; vaqt/budjet majburiyati emas. Har bosqichdan so‘ng demo, tegishli test, docs/STATUS.md va sessiya qaydi yangilanadi. GitHub Issues ochilsa shu IDlar bilan bog‘lanadi; ikki mustaqil tracker yaratilmaydi.
 
 | ID | Bosqich va vazifalar | Dependency | Qabul mezoni |

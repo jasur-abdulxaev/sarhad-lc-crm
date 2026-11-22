@@ -1,0 +1,38 @@
+# Auditdan keyingi ishlar
+
+2026-11-22. [Audit](AUDIT.md) va [bosqichlar rejasi](ROADMAP.md) tayyor. Stage 0 yakunlandi. Stage 1 boshlash ko‘rsatmasi kutilmoqda. Har vazifada holat, sana, build/test dalili, to‘siq va commit taklifi shu yerda yangilanadi.
+
+## Bajarilgan tahlil
+
+- [x] Phase 0 — stek, install, build, start va mavjud testlar tekshirildi.
+- [x] Phase 1 — kod va release tayyorgarligi auditi, ikki sun’iy domen regressiyasi.
+- [x] Phase 2 — roadmap va qabul mezonlari yozildi.
+
+## Stage 0
+
+- [x] R00 — Docker-first start — 2026-11-22 bajarildi. Toza `ca19f7f` Git nusxasi va yangi PostgreSQL 18.7 volume: build/static, migratsiya, interaktiv owner bootstrap, Gunicorn live/ready/login/static 200, 154/154 test, Ruff, migration drift va deploy check o‘tdi. Paket o‘rnatish qatlami keshdan olindi. Commit taklifi `docs: document Docker-first local setup`.
+- [x] R01 — Jurnal UI va test mosligi — 2026-11-22 bajarildi. Django testi `Coin berish` accessible nomini va `Coin` matnini tekshiradi. Edge 320/390/768/1440 px’da maydon/tugma hizalanishi, 0 rad etilishi, coin berish/ayirish, balans, davomat va begona guruh 404 o‘tdi. PostgreSQL 154/154, build, Ruff, migration drift, deploy check va JS sintaksisi o‘tdi. Commit taklifi `fix: align teacher journal coin controls and tests`.
+
+## Stage 1
+
+- [ ] R10 — Refund sanasi va tarixiy hisob — boshlanmagan. Refund siyosati kerak.
+- [ ] R11 — Deduction reversal bilan restore — boshlanmagan. Pilotda nomzod tuzatish bor.
+- [ ] R12 — Superadmin MFA va login throttle — boshlanmagan. MFA/recovery tanlovi kerak.
+- [ ] R13 — DB rollari va HTTPS — boshlanmagan. Stage proxy/DB kirishi kerak.
+- [ ] R14 — Material concurrency, snapshot 4xx, coin retry — boshlanmagan.
+
+## Stage 2
+
+- [ ] R20 — Excel/daftar importi va reconciliation — boshlanmagan. Mapping va siyosat kerak.
+- [ ] R21 — O02 admin qabul mashqi — boshlanmagan. Mustaqil admin ishtiroki kerak.
+
+## Stage 3
+
+- [ ] R30 — View/service chegaralari — boshlanmagan.
+- [ ] R31 — Payroll va integrity yuklama o‘lchovi — boshlanmagan.
+
+## Stage 4
+
+- [ ] R40 — CI, dependency va browser regressiyasi — boshlanmagan.
+- [ ] R41 — Staging, monitoring, backup/rollback — boshlanmagan. Hosting va retention qarori kerak.
+- [ ] R42 — Production pilot va topshirish — boshlanmagan. Production va haqiqiy import ruxsati kerak.

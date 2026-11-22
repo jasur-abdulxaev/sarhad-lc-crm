@@ -119,7 +119,7 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         self.assertEqual(len(response.context['month_lessons']), 0)
         self.assertNotContains(response, 'data-register-date=')
         self.assertEqual(len(response.context['rows']), 1)
-        self.assertContains(response, '+ Coin')
+        self.assertContains(response, '<button type="submit" aria-label="Coin berish">Coin</button>', html=True)
         self.assertEqual(self.client.get(self.url, {'month': 'bad'}).status_code, 200)
 
     def test_dashboard_journal_and_group_ranking_links(self):
