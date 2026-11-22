@@ -6,9 +6,10 @@ import re
 from django.apps import apps
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
-from django.db.models import Sum
+from django.db.models import F, Sum
+from django.db.models.functions import Coalesce
 
-from billing.models import Allocation, Invoice, Payment
+from billing.models import Allocation, AllocationReversal, Invoice, Payment, Refund
 from billing.services import available, invoice_state, total
 from gamification.models import CoinEntry, CoinWallet, Redemption
 from reporting.models import PayrollLine, PayrollPosition
@@ -16,6 +17,12 @@ from reporting.models import PayrollLine, PayrollPosition
 
 def inspect():
     errors = []
+    early_refunds = Refund.objects.filter(paid_at__lt=F('payment__received_at'))
+    early_reversals = AllocationReversal.objects.filter(refund__isnull=False).annotate(
+        allocation_time=Coalesce('allocation__effective_at', 'allocation__created_at')).filter(
+        refund__paid_at__lt=F('allocation_time'))
+    errors.extend(f'refund-date:{pk}' for pk in early_refunds.values_list('pk', flat=True)[:20])
+    errors.extend(f'refund-allocation-date:{pk}' for pk in early_reversals.values_list('pk', flat=True)[:20])
     for payment in Payment.objects.all():
         if available(payment) < 0 or total(payment.refunds.all()) > payment.amount:
             errors.append(f'payment:{payment.pk}')

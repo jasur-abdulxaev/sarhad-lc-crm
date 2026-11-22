@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D15 — Refund sanasi va tarixiy ledger, 2026-11-22
+
+Avtonom sessiyadagi ehtiyotkor qaror. Bitta to‘lovning yangi refund vaqti receipt, mavjud ajratma, adjustment reversali va oldingi refundlarning eng kech sanasidan oldin bo‘lolmaydi. Teng vaqtga ruxsat bor. Refund avansni birinchi iste’mol qiladi, so‘ng mavjud ajratmalarni oxirgidan boshlab qaytaradi. Server vaqt tartibini student row lock ichida tekshiradi. Oldingi nomuvofiq yozuvlar `verify_integrity` orqali faqat o‘qiladi. Ma’lumotni qayta yozish yoki yopilgan oy hisobini avtomatik o‘zgartirish qabul qilinmadi.
+
 Sana: 2026-11-14. User-stated talablar PROJECT_SPEC.md §2 da. Bu jadvaldagi takliflar egasi bilan kelishilmaguncha tasdiqlangan siyosat emas. P1–P3 ishini to‘xtatmaydigan savollar javobsiz bo‘lsa davom etiladi; production oldida relevant gate yopiladi.
 
 | ID | Savol | Boshlang‘ich taklif | Qachon zarur |

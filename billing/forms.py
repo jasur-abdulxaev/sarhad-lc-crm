@@ -41,8 +41,8 @@ class AllocationForm(RequestForm):
 class RefundForm(RequestForm):
     amount = forms.IntegerField(label='Qaytariladigan summa', min_value=1, max_value=MAX_MONEY)
     paid_at = forms.DateTimeField(label='Qaytarish vaqti (Toshkent)',
-        initial=lambda: timezone.localtime().replace(second=0, microsecond=0),
-        widget=forms.DateTimeInput(format='%Y-%m-%dT%H:%M', attrs={'type': 'datetime-local'}))
+        initial=lambda: timezone.localtime().replace(microsecond=0),
+        widget=forms.DateTimeInput(format='%Y-%m-%dT%H:%M:%S', attrs={'type': 'datetime-local', 'step': '1'}))
     reason = forms.CharField(label='Sabab', max_length=300)
 
 

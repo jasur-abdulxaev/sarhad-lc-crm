@@ -6,7 +6,7 @@ from uuid import UUID
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from django.utils import timezone
 
 from academics.models import AuditEvent, Enrollment, Student
@@ -132,9 +132,15 @@ def refund_payment(*, actor, payment_id, amount, paid_at, reason, key):
     Student.objects.select_for_update().get(pk=payment.student_id)
     if paid_at < payment.received_at or amount > payment.amount - total(payment.refunds.all()):
         raise ValidationError('Qaytarish receipt sanasidan oldin yoki qolgan summadan katta bo‘lolmaydi.')
+    allocations = payment.allocations.all()
+    later_allocations = allocations.filter(
+        Q(effective_at__gt=paid_at) | Q(effective_at__isnull=True, created_at__gt=paid_at))
+    later_adjustments = AllocationReversal.objects.filter(allocation__payment=payment, adjustment__created_at__gt=paid_at)
+    if later_allocations.exists() or payment.refunds.filter(paid_at__gt=paid_at).exists() or later_adjustments.exists():
+        raise ValidationError('Qaytarish vaqti shu to‘lovning oxirgi ajratma, tuzatish yoki qaytarishidan oldin bo‘lolmaydi.')
     release = max(0, amount - available(payment))
     refund = Refund.objects.create(payment=payment, amount=amount, paid_at=paid_at, reason=reason, actor=actor)
-    for allocation in payment.allocations.order_by('-created_at', '-pk'):
+    for allocation in allocations.order_by('-created_at', '-pk'):
         remaining = allocation.amount - total(allocation.reversals.all())
         part = min(release, remaining)
         if part:

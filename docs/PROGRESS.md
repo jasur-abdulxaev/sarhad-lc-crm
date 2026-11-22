@@ -1,6 +1,12 @@
 # Auditdan keyingi ishlar
 
-2026-11-22. [Audit](AUDIT.md) va [bosqichlar rejasi](ROADMAP.md) tayyor. Stage 0 yakunlandi. Stage 1 boshlash ko‘rsatmasi kutilmoqda. Har vazifada holat, sana, build/test dalili, to‘siq va commit taklifi shu yerda yangilanadi.
+2026-11-22. [Audit](AUDIT.md) va [bosqichlar rejasi](ROADMAP.md) tayyor. Stage 0 yakunlandi va avtonom davom ettirish tasdiqlandi.
+
+## Avtonom ish boshlanishi
+
+- Keep-awake jarayoni bitta nusxada ishlayotgani tasdiqlandi. Uchta AC quvvat sozlamasi muvaffaqiyatli qo‘llandi.
+- GitHub zaxira tegi `backup/pre-autopilot-20261122-1301` yuborildi. Checkpoint `d5c30e5`.
+- Boshlang‘ich Docker build, dependency check, Ruff, migratsiya, deploy check va **154/154** PostgreSQL testi o‘tdi. Test bazasi alohida, hostga port ochilmagan.
 
 ## Bajarilgan tahlil
 
@@ -15,7 +21,7 @@
 
 ## Stage 1
 
-- [ ] R10 — Refund sanasi va tarixiy hisob — boshlanmagan. Refund siyosati kerak.
+- [x] R10 — refund va ajratma vaqt tartibi. Docker build, Ruff, migratsiya/deploy va PostgreSQL 155/155 o‘tdi. Toshkent oy chegarasi, credit, refund va payroll regressiyasi o‘tdi.
 - [ ] R11 — Deduction reversal bilan restore — boshlanmagan. Pilotda nomzod tuzatish bor.
 - [ ] R12 — Superadmin MFA va login throttle — boshlanmagan. MFA/recovery tanlovi kerak.
 - [ ] R13 — DB rollari va HTTPS — boshlanmagan. Stage proxy/DB kirishi kerak.

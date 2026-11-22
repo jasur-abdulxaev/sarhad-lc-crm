@@ -91,6 +91,30 @@ class ReportingTests(ReportingMixin, TestCase):
         payroll.sync_payroll(actor=self.admin)
         self.assertEqual(billing.total(PayrollLine.objects.all()), 30000)
 
+    def test_refund_cannot_reverse_next_month_allocation(self):
+        self.agreement()
+        invoice = self.issue()
+        boundary, _ = reports.bounds(self.month)
+        previous = (self.month - timedelta(days=1)).replace(day=1)
+        payment = self.pay(amount=200000, received_at=boundary - timedelta(days=2))
+        with patch('django.utils.timezone.now', return_value=boundary + timedelta(minutes=10)):
+            allocation = billing.allocate_credit(actor=self.admin, payment_id=payment.pk, invoice_id=invoice.pk,
+                amount=200000, key=uuid.uuid4())
+            refund = dict(actor=self.admin, payment_id=payment.pk, amount=50000, reason='Sinov', key=uuid.uuid4())
+            with self.assertRaises(ValidationError):
+                billing.refund_payment(**refund, paid_at=boundary - timedelta(seconds=1))
+            self.assertFalse(payment.refunds.exists())
+            self.assertFalse(allocation.reversals.exists())
+            closed = reports.month_report(actor=self.admin, month=previous)
+            self.assertEqual(closed['summary']['credit'], 200000)
+            self.assertEqual(closed['summary']['refunds'], 0)
+            billing.refund_payment(**refund, paid_at=allocation.effective_at)
+            payroll.sync_payroll(actor=self.admin)
+            self.assertEqual(billing.total(PayrollLine.objects.all()), 45000)
+        with patch('django.utils.timezone.now', return_value=boundary + timedelta(minutes=11)):
+            self.assertEqual(self.report()['summary']['refunds'], 50000)
+            self.assertEqual(billing.invoice_state(invoice)['debt'], invoice.net - 150000)
+
     def test_late_receipt_belongs_to_received_month(self):
         self.agreement()
         invoice = self.issue()
