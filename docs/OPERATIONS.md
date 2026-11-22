@@ -8,6 +8,10 @@ Lokal ilova ishlayapti; training/bench ishlab turibdi, tashqi production ishga t
 
 ## Dastlabki sozlash
 
+Production superadmin TOTP bilan kiradi. Deploy secret store’da `SARHAD_OWNER_MFA_KEYS` JSON mappingidan foydalaning: kalit hisob UUIDsi, qiymat authenticatorga xavfsiz yetkazilgan 32 belgili tasodifiy Base32 seed. Lokal sun’iy sinovda `SARHAD_OWNER_MFA=1` uni yoqadi. Seed yo‘q yoki mos kelmasa superadmin login rad etiladi.
+
+Authenticator yo‘qolsa vakolatli operator hisob egasini tasdiqlaydi, yangi seedni secret store orqali barcha workerga tarqatadi va `python manage.py revoke_owner_sessions <login>` bilan eski sessiyalarni bekor qiladi. Yangi authenticator bilan kirishni va avvalgi sessiyaning rad etilishini tekshiring.
+
 Superadmin admin yaratadi → admin teacher/kurs/xona kiritadi → guruh va jadval tuzadi → o‘quvchilarni biriktiradi → narx/chegirma siyosatini tekshiradi → sinov invoice/payment/coin yozuvlarini sun’iy muhitda bajaradi. Productionga demo ma’lumotni aralashtirmaslik.
 
 ## Kundalik

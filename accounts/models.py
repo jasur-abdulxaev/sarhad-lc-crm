@@ -14,6 +14,7 @@ class User(AbstractUser):
     role = models.CharField(max_length=12, choices=Role.choices, default=Role.TEACHER)
     session_version = models.PositiveIntegerField(default=1)
     must_change_password = models.BooleanField(default=True)
+    last_mfa_step = models.BigIntegerField(default=-1)
 
     class Meta:
         constraints = [models.CheckConstraint(

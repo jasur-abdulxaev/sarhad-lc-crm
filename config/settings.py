@@ -1,3 +1,4 @@
+import json
 import os
 import re
 from pathlib import Path
@@ -49,6 +50,15 @@ DATABASES = {'default': {
 }}
 isolated_kind = os.environ.get('SARHAD_ISOLATED_DB_KIND')
 RUNTIME_ENVIRONMENT = isolated_kind or ('development' if DEBUG else 'production')
+OWNER_MFA_REQUIRED = RUNTIME_ENVIRONMENT == 'production' or os.environ.get('SARHAD_OWNER_MFA') == '1'
+try:
+    OWNER_MFA_KEYS = json.loads(os.environ.get('SARHAD_OWNER_MFA_KEYS', '{}'))
+except ValueError:
+    raise ImproperlyConfigured('SARHAD_OWNER_MFA_KEYS JSON mapping kerak.') from None
+if not isinstance(OWNER_MFA_KEYS, dict) or any(
+        not isinstance(value, str) or not re.fullmatch(r'[A-Z2-7]{32}', value)
+        for value in OWNER_MFA_KEYS.values()):
+    raise ImproperlyConfigured('SARHAD_OWNER_MFA_KEYS qiymatlari 32 belgili Base32 bo‘lsin.')
 if isolated_kind and (isolated_kind not in ('training', 'bench') or not re.fullmatch(
         r'[A-Za-z_][A-Za-z0-9_]*_' + isolated_kind + r'_[0-9a-f]{12}', DATABASES['default']['NAME'])):
     raise ImproperlyConfigured('Isolated validation database required; configured source database refused.')

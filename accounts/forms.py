@@ -1,10 +1,18 @@
 from django import forms
+from django.conf import settings
 from .models import User
 
 
 class LoginForm(forms.Form):
     username = forms.CharField(label='Login', max_length=150)
     password = forms.CharField(label='Parol', widget=forms.PasswordInput)
+    mfa_code = forms.CharField(label='Superadmin tasdiqlash kodi', max_length=6, required=False,
+        widget=forms.PasswordInput(attrs={'inputmode': 'numeric', 'autocomplete': 'one-time-code'}))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not settings.OWNER_MFA_REQUIRED:
+            self.fields.pop('mfa_code')
 
 
 class StaffForm(forms.Form):

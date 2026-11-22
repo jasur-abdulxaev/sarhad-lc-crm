@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, connection, transaction
@@ -45,6 +46,8 @@ def sign_in(request):
         if user is not None:
             login(request, user)
             request.session['account_version'] = user.session_version
+            if user.role == User.Role.SUPERADMIN and settings.OWNER_MFA_REQUIRED:
+                request.session['owner_mfa'] = True
             return redirect('password-change' if user.must_change_password else 'dashboard')
         status = 429 if throttled else 200
         form.add_error(None, 'Kirish vaqtincha cheklangan. Keyinroq urinib ko‘ring.' if throttled else 'Login yoki parol noto‘g‘ri.')

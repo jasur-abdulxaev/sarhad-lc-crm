@@ -1,4 +1,5 @@
 from django.contrib.auth import logout
+from django.conf import settings
 from django.shortcuts import redirect
 from django.utils.cache import patch_cache_control
 
@@ -10,7 +11,9 @@ class AccountSecurityMiddleware:
     def __call__(self, request):
         was_authenticated = request.user.is_authenticated or '_auth_user_id' in request.session
         if request.user.is_authenticated:
-            if request.session.get('account_version') != request.user.session_version:
+            needs_owner_factor = (settings.OWNER_MFA_REQUIRED and request.user.role == 'SUPERADMIN'
+                and request.session.get('owner_mfa') is not True)
+            if request.session.get('account_version') != request.user.session_version or needs_owner_factor:
                 logout(request)
                 response = redirect('login')
                 patch_cache_control(response, no_store=True, private=True)

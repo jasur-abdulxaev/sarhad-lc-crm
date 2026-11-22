@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D16 — Superadmin ikkinchi faktori, 2026-11-22
+
+Avtonom tanlov: production superadmin uchun parol va TOTP. Seed har hisob UUIDsi uchun deploy muhitida alohida saqlanadi. Takroriy kod vaqt qadami DB lock ostida rad etiladi. Lost-factor recovery uchun vakolatli operator seedni xavfsiz almashtiradi va shu hisob sessiyalarini bekor qiladi. PyOTP kutubxonasi TOTPni standart algoritm bilan hisoblash uchun pin qilindi. [PyOTP](https://pypi.org/project/PyOTP/2.12.1/)
+
 ## D15 — Refund sanasi va tarixiy ledger, 2026-11-22
 
 Avtonom sessiyadagi ehtiyotkor qaror. Bitta to‘lovning yangi refund vaqti receipt, mavjud ajratma, adjustment reversali va oldingi refundlarning eng kech sanasidan oldin bo‘lolmaydi. Teng vaqtga ruxsat bor. Refund avansni birinchi iste’mol qiladi, so‘ng mavjud ajratmalarni oxirgidan boshlab qaytaradi. Server vaqt tartibini student row lock ichida tekshiradi. Oldingi nomuvofiq yozuvlar `verify_integrity` orqali faqat o‘qiladi. Ma’lumotni qayta yozish yoki yopilgan oy hisobini avtomatik o‘zgartirish qabul qilinmadi.

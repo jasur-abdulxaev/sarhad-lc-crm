@@ -1,7 +1,12 @@
 from datetime import timedelta
+from hmac import compare_digest
+import re
+
+import pyotp
 
 from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
+from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
@@ -17,8 +22,26 @@ def _keys(username, ip):
     )]
 
 
+def _confirm_owner_factor(user, mfa_code, now):
+    backend = user.backend
+    user = User.objects.select_for_update().get(pk=user.pk)
+    seed = settings.OWNER_MFA_KEYS.get(str(user.pk))
+    if not user.is_active or user.role != User.Role.SUPERADMIN or not seed or not re.fullmatch(r'[0-9]{6}', mfa_code):
+        return None
+    totp = pyotp.TOTP(seed)
+    step = totp.timecode(now)
+    for offset in (0, -1, 1):
+        matched_step = step + offset
+        if matched_step > user.last_mfa_step and compare_digest(totp.at(now, counter_offset=offset), mfa_code):
+            user.last_mfa_step = matched_step
+            user.save(update_fields=['last_mfa_step'])
+            user.backend = backend
+            return user
+    return None
+
+
 @transaction.atomic
-def attempt_login(request, username, password):
+def attempt_login(request, username, password, mfa_code=''):
     # Lock in a stable order; limits shared by every worker via PostgreSQL.
     buckets = []
     for key in sorted(_keys(username, request.META.get('REMOTE_ADDR', 'unknown'))):
@@ -28,6 +51,8 @@ def attempt_login(request, username, password):
     if any(b.blocked_until and b.blocked_until > now for b in buckets):
         return None, True
     user = authenticate(request, username=username, password=password)
+    if user is not None and user.role == User.Role.SUPERADMIN and settings.OWNER_MFA_REQUIRED:
+        user = _confirm_owner_factor(user, mfa_code, now)
     for bucket in buckets:
         if bucket.blocked_until and bucket.blocked_until <= now:
             bucket.failures = 0
