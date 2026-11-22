@@ -34,6 +34,10 @@ Restore drill: ishlab turgan DBga yozmasdan yangi muhit → backup hash tekshir 
 
 ## Reliz va rollback
 
+Production DB uchun migrator schema va jadval egasi bo‘ladi. Runtime login roliga `NOSUPERUSER NOCREATEROLE NOCREATEDB NOREPLICATION NOBYPASSRLS`, schema uchun faqat `USAGE`, kerakli jadvallarga `SELECT, INSERT, UPDATE, DELETE`, sequencelarga `USAGE, SELECT` bering. Runtime rol migrator a’zosi bo‘lmasin, schema `CREATE`, jadval `TRUNCATE` va triggerlarni boshqarish huquqi berilmasin. Backup roli uchun kerakli jadval va sequencelarda o‘qish huquqi yetarli. Default privilege va `btree_gist` migratsiya oldidan DBA tomonidan tekshiriladi.
+
+HTTPS ingress Django’ga faqat o‘zining peer IP manzilidan ulansin. `SARHAD_TRUSTED_PROXY_IPS`ga ingressning aniq IP manzillarini kiriting. Ingress kiruvchi forwarding sarlavhalarini almashtirib, bitta `X-Forwarded-Proto` va bitta `X-Forwarded-For` uzatadi. Ilova faqat ko‘rsatilgan proxy qiymatlarini qabul qiladi. Production PostgreSQL uchun CA sozlangach `PGSSLMODE=verify-full` ishlating.
+
 CI green → staging migratsiya → demo+ACCEPTANCE → DB backup → production migration → smoke. Destructive migration faqat alohida kelishuv bilan. Rollbackda eski kod yangi sxemaga mosligi oldindan tekshiriladi; backup restore yangi yozuvlarni yo‘qotishi mumkinligi sabab ma’lumotni ko‘r-ko‘rona orqaga qaytarmaslik. Production real write smoke yozuvlarini ham tarixni buzmasdan izohli reversal qilish.
 
 ## Hodisalar

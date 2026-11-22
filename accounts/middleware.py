@@ -1,7 +1,26 @@
+from ipaddress import ip_address
+
 from django.contrib.auth import logout
 from django.conf import settings
 from django.shortcuts import redirect
 from django.utils.cache import patch_cache_control
+
+
+class TrustedProxyMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        proto = request.META.pop('HTTP_X_FORWARDED_PROTO', '')
+        client = request.META.pop('HTTP_X_FORWARDED_FOR', '')
+        if request.META.get('REMOTE_ADDR') in settings.TRUSTED_PROXY_IPS:
+            if proto in ('http', 'https'):
+                request.META['HTTP_X_FORWARDED_PROTO'] = proto
+            try:
+                request.META['REMOTE_ADDR'] = str(ip_address(client))
+            except ValueError:
+                pass
+        return self.get_response(request)
 
 
 class AccountSecurityMiddleware:

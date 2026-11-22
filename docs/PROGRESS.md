@@ -24,7 +24,7 @@
 - [x] R10 — refund va ajratma vaqt tartibi. Docker build, Ruff, migratsiya/deploy va PostgreSQL 155/155 o‘tdi. Toshkent oy chegarasi, credit, refund va payroll regressiyasi o‘tdi.
 - [x] R11 — 157/157 test. Qonuniy deduction reversali tanildi; noto‘g‘ri amount, wallet va kind rad etildi. Yangi sun’iy bazaga restore, 41 fingerprint, migrate check va owner login o‘tdi.
 - [x] R12 — production superadmin TOTP va operator recovery. Build va PostgreSQL 159/159 o‘tdi. Takroriy kod, eski sessiya va recovery tekshirildi; proxy chegarasi R13da tekshiriladi.
-- [ ] R13 — DB rollari va HTTPS — boshlanmagan. Stage proxy/DB kirishi kerak.
+- [x] R13 — 162/162 test, alohida PostgreSQL migrator/runtime/backup rollari, TLS readiness 200, secure cookie va teacher CSV 403 tasdiqlandi. Runtime schema yaratish, trigger va truncate huquqiga ega emas.
 - [ ] R14 — Material concurrency, snapshot 4xx, coin retry — boshlanmagan.
 
 ## Stage 2

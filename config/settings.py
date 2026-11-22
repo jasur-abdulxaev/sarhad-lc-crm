@@ -1,6 +1,7 @@
 import json
 import os
 import re
+from ipaddress import ip_address
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -16,6 +17,7 @@ INSTALLED_APPS = [
     'django.contrib.messages', 'django.contrib.staticfiles', 'django.contrib.postgres', 'accounts', 'academics', 'billing', 'gamification', 'reporting',
 ]
 MIDDLEWARE = [
+    'accounts.middleware.TrustedProxyMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -48,6 +50,16 @@ DATABASES = {'default': {
     'CONN_MAX_AGE': 0 if DEBUG else 60,
     'CONN_HEALTH_CHECKS': True,
 }}
+if sslmode := os.environ.get('PGSSLMODE'):
+    if sslmode not in ('disable', 'allow', 'prefer', 'require', 'verify-ca', 'verify-full'):
+        raise ImproperlyConfigured('PGSSLMODE qiymati noto‘g‘ri.')
+    DATABASES['default']['OPTIONS'] = {'sslmode': sslmode}
+try:
+    TRUSTED_PROXY_IPS = frozenset(str(ip_address(ip.strip())) for ip in
+        os.environ.get('SARHAD_TRUSTED_PROXY_IPS', '').split(',') if ip.strip())
+except ValueError:
+    raise ImproperlyConfigured('SARHAD_TRUSTED_PROXY_IPS aniq IP manzillardan iborat bo‘lsin.') from None
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 isolated_kind = os.environ.get('SARHAD_ISOLATED_DB_KIND')
 RUNTIME_ENVIRONMENT = isolated_kind or ('development' if DEBUG else 'production')
 OWNER_MFA_REQUIRED = RUNTIME_ENVIRONMENT == 'production' or os.environ.get('SARHAD_OWNER_MFA') == '1'

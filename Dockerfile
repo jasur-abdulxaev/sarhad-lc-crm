@@ -9,4 +9,4 @@ COPY . .
 RUN DJANGO_SECRET_KEY=build-only-static-files-placeholder-8562814 DJANGO_DEBUG=0 python manage.py collectstatic --noinput
 RUN useradd --create-home --uid 10001 sarhad && chown -R sarhad:sarhad /app
 USER sarhad
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--threads", "10", "--access-logfile", "-"]
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--forwarded-allow-ips=", "--workers", "2", "--threads", "10", "--access-logfile", "-"]
