@@ -35,7 +35,7 @@
 ## Stage 3
 
 - [x] R30 — forma xatolari umumiy helperga, dars scope selektorga ko‘chirildi. Xato statuslari va xabarlar regressiyasi, Docker build va 168/168 test o‘tdi.
-- [ ] R31 — Payroll va integrity yuklama o‘lchovi — boshlanmagan.
+- [ ] R31 — bloklangan. 1 000 o‘quvchi, 50 guruh, 20 parallel foydalanuvchida dastlab coin POST+redirect p95 1,25 s. Birinchi prototipda parallel test yiqildi. Tuzatilgan prototipda 169/169 va integrity 59 so‘rov/1,13 s o‘tdi, ammo Windows mijozida coin p95 1,55 s va report 2,02 s, Linux mijozida coin 1,66 s va report 3,59 s bo‘ldi. Maqsadlar 1 s va 2 s. Prototip kodining lokal tahrirlari qaytarildi.
 
 ## Stage 4
 
