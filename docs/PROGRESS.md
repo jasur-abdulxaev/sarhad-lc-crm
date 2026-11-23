@@ -39,6 +39,6 @@
 
 ## Stage 4
 
-- [ ] R40 — CI, dependency va browser regressiyasi — boshlanmagan.
+- [ ] R40 — GitHub CI konfiguratsiyasi qo‘shildi. Build, 168/168 test va 3 rolning Edge smoke sinovi o‘tdi. 13 pin bo‘yicha PyPI advisory qaytarmadi. Image scan registry tekshiruvi davom etmoqda.
 - [ ] R41 — Staging, monitoring, backup/rollback — boshlanmagan. Hosting va retention qarori kerak.
 - [ ] R42 — Production pilot va topshirish — boshlanmagan. Production va haqiqiy import ruxsati kerak.

@@ -44,6 +44,8 @@ Restore drill: ishlab turgan DBga yozmasdan yangi muhit → backup hash tekshir 
 
 ## Reliz va rollback
 
+GitHub Actions sun’iy bazada owner, admin va teacher browser smoke, Python advisory va container image tekshiruvlarini bajaradi. Image tekshiruvi tuzatishi mavjud High/Critical topilmalarni reliz dalili sifatida ko‘radi. [PyPA audit](https://github.com/pypa/gh-action-pip-audit/tree/v1.1.0) · [Trivy](https://github.com/aquasecurity/trivy-action/releases/tag/v0.36.0)
+
 Production DB uchun migrator schema va jadval egasi bo‘ladi. Runtime login roliga `NOSUPERUSER NOCREATEROLE NOCREATEDB NOREPLICATION NOBYPASSRLS`, schema uchun faqat `USAGE`, kerakli jadvallarga `SELECT, INSERT, UPDATE, DELETE`, sequencelarga `USAGE, SELECT` bering. Runtime rol migrator a’zosi bo‘lmasin, schema `CREATE`, jadval `TRUNCATE` va triggerlarni boshqarish huquqi berilmasin. Backup roli uchun kerakli jadval va sequencelarda o‘qish huquqi yetarli. Default privilege va `btree_gist` migratsiya oldidan DBA tomonidan tekshiriladi.
 
 HTTPS ingress Django’ga faqat o‘zining peer IP manzilidan ulansin. `SARHAD_TRUSTED_PROXY_IPS`ga ingressning aniq IP manzillarini kiriting. Ingress kiruvchi forwarding sarlavhalarini almashtirib, bitta `X-Forwarded-Proto` va bitta `X-Forwarded-For` uzatadi. Ilova faqat ko‘rsatilgan proxy qiymatlarini qabul qiladi. Production PostgreSQL uchun CA sozlangach `PGSSLMODE=verify-full` ishlating.
