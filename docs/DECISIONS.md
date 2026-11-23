@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D17 — Excel/daftar import chegarasi, 2026-11-23
+
+Avtonom qaror: UTF-8 CSV importida mavjud balans ledger bilan solishtiriladi. Yangi student uchun nol boshlang‘ich balans talab etiladi. Ochilish balanslari moliyaviy manba va siyosat tasdiqlangach alohida auditli operatsiya bo‘ladi. Haqiqiy fayl, ustun mappingi va production import ushbu sessiyada tekshirilmaydi.
+
 ## D16 — Superadmin ikkinchi faktori, 2026-11-22
 
 Avtonom tanlov: production superadmin uchun parol va TOTP. Seed har hisob UUIDsi uchun deploy muhitida alohida saqlanadi. Takroriy kod vaqt qadami DB lock ostida rad etiladi. Lost-factor recovery uchun vakolatli operator seedni xavfsiz almashtiradi va shu hisob sessiyalarini bekor qiladi. PyOTP kutubxonasi TOTPni standart algoritm bilan hisoblash uchun pin qilindi. [PyOTP](https://pypi.org/project/PyOTP/2.12.1/)

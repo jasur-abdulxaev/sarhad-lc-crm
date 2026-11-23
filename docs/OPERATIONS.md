@@ -16,6 +16,16 @@ Superadmin admin yaratadi → admin teacher/kurs/xona kiritadi → guruh va jadv
 
 ## Kundalik
 
+### CSV importi
+
+Excel yoki daftardagi ustunlarni UTF-8 CSVga quyidagi sarlavha bilan ko‘chiring:
+
+```csv
+internal_code,full_name,phone,parent_contact_name,parent_contact,notes,status,debt_uzs,credit_uzs
+```
+
+`status` qiymatlari `active`, `paused`, `left`, `archived`. Telefon va raqamlarni Excel eksportidan oldin matn formatida saqlang. Qarz va avans butun UZSda beriladi. Avval `docker compose run --rm runner python manage.py import_students .local/students.csv --actor <admin-login>` orqali tekshiring. Natijada yangi va mavjud o‘quvchilar soni hamda deklaratsiya qilingan va solishtirilgan balans yig‘indilari chiqadi. Mos kelsa `--apply` faqat yangi o‘quvchilarni qo‘shadi. Bir xato butun yozuvni bekor qiladi. Mavjud o‘quvchi rekvizitlari mos bo‘lsa o‘zgarishsiz qoladi. Haqiqiy fayl, mapping va moliyaviy ochilish yozuvlari production pilotidan oldin alohida tasdiqlanadi.
+
 Admin: bugungi jadvaldagi konflikt/cancellation, unmarked davomat, qabul qilingan to‘lovlar, qarzdorlar va anomal coin. Teacher: bugungi dars → roster → davomat → saqlangan holat; coin istalgan vaqtda alohida amal. Xato davomat ertasi kuni admin tomonidan sabab bilan tuzatiladi.
 
 ## Oy yakuni

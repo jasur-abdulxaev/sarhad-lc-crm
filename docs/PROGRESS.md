@@ -29,8 +29,8 @@
 
 ## Stage 2
 
-- [ ] R20 — Excel/daftar importi va reconciliation — boshlanmagan. Mapping va siyosat kerak.
-- [ ] R21 — O02 admin qabul mashqi — boshlanmagan. Mustaqil admin ishtiroki kerak.
+- [x] R20 — 2026-11-23. CSV dry-run, atomik yozish, qayta import, duplicate/rollback va ledger balanslari sun’iy ma’lumot bilan tekshirildi. Docker build va PostgreSQL 167/167 o‘tdi. Haqiqiy manba bo‘yicha mapping R42ga bog‘liq.
+- [ ] R21 — bloklangan. [O02 mashqi](ADMIN_PRACTICE.md) uchun haqiqiy admin mustaqil ishlashi va natijani qayd qilishi kerak.
 
 ## Stage 3
 
