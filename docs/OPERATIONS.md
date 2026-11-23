@@ -54,4 +54,11 @@ CI green → staging migratsiya → demo+ACCEPTANCE → DB backup → production
 
 ## Hodisalar
 
+### Monitoring va stage sinovi
+
+- `/health/live/` jarayonni, `/health/ready/` DBni tekshiradi. Readiness 503 bo‘lsa Gunicorn stderrda `database_readiness_unavailable` yozuvi paydo bo‘ladi. Operator ketma-ket 503 javoblari, 5xx darajasi va backup vazifasi natijasini tanlangan monitoring tizimiga ulang.
+- Gunicorn access logida usul, URL path, status va ishlash vaqti bor. Query string va cookie yozilmaydi. Keyingi incidentda tashqi monitor vaqtini shu log bilan solishtiring.
+- Stage’da har reliz uchun eski va yangi image digestini yozing, yangi ajratilgan DBga backup tiklang, migratsiya va smoke o‘tkazing. Rollbackda avval eski image yangi sxemada ishlashini sun’iy nusxada tekshiring. Mos kelmasa rollback o‘rniga forward migration yoki tasdiqlangan tiklash yo‘li tanlanadi.
+- Tashqi shifrlangan backup manzili, retention, alert oluvchisi va RPO/RTO hosting tanlangach belgilanadi. Tashqi saqlovdan qayta olish, hash, restore, login, moliya reconciliation va ketgan vaqt alohida qayd qilinadi.
+
 Ruxsatsiz kirish: hisob/sessionni revoke, logni sanitizatsiya bilan saqla, actor scope aniqlanadi. Pul/coin farqi: tegishli mutationni vaqtincha yop, ledger reconciliation, sabab va correction yozuvi. Production muammo, mas’ul shaxs, vaqt va keyingi qadam sessionga yoziladi. Real parol/token yoki student ro‘yxatini chat/Notionga ko‘chirmaslik.

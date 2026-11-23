@@ -10,6 +10,8 @@ Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish
 
 ## O‘qish tartibi
 
+2026-11-23 avtonom sessiya yakuni [PROGRESS.md](docs/PROGRESS.md)da. Lokal build, restore va smoke natijalari qayd etilgan. Yuklama, mustaqil admin mashqi, image skani va tashqi staging production pilotidan oldin yopiladi.
+
 1. [PROJECT_SPEC.md](PROJECT_SPEC.md) — to‘liq talablar va biznes qoidalari.
 2. [docs/ROADMAP.md](docs/ROADMAP.md) — bajarish bosqichlari, vazifalar va qabul mezonlari.
 3. [docs/ARCHITECTURE_CURRENT.md](docs/ARCHITECTURE_CURRENT.md) — amaldagi modullar, ma’lumotlar modeli, rollar va ish oqimlari.

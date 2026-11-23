@@ -39,6 +39,6 @@
 
 ## Stage 4
 
-- [ ] R40 — GitHub CI konfiguratsiyasi qo‘shildi. Build, 168/168 test va 3 rolning Edge smoke sinovi o‘tdi. 13 pin bo‘yicha PyPI advisory qaytarmadi. Image scan registry tekshiruvi davom etmoqda.
-- [ ] R41 — Staging, monitoring, backup/rollback — boshlanmagan. Hosting va retention qarori kerak.
-- [ ] R42 — Production pilot va topshirish — boshlanmagan. Production va haqiqiy import ruxsati kerak.
+- [ ] R40 — image skani bloklangan. GitHub CI workflow `9c93c99`da yuborildi. Build, 168/168 test, uch rolning Edge smoke sinovi va 13 pin uchun PyPI tekshiruvi o‘tdi. Trivy mirrorida DNS xatosi, GHCR orqali deadline, ECR orqali EOF bo‘ldi. Hosted skan natijasi tasdiqlanmagan.
+- [ ] R41 — tashqi stage bloklangan. Lokal build, 169/169 test, sanitizatsiyalangan readiness/access log, 41 fingerprint, MFA login va ikki image bilan rollback smoke o‘tdi. Lokal restore va tekshiruv 7,6 s. Tashqi monitoring, shifrlangan offsite backup, retention va RPO/RTO dalili hostingga bog‘liq.
+- [ ] R42 — bloklangan. Production pilot uchun R21, R31, R40 va R41 yopilishi, haqiqiy manba mappingi va production kirishi kerak.

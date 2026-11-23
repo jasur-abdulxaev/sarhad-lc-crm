@@ -46,7 +46,7 @@ services:
     volumes:
       - ./.local/tls:/tls:ro
     ports: ["127.0.0.1:8443:8443"]
-    command: [gunicorn, "config.wsgi:application", --bind, "0.0.0.0:8443", "--forwarded-allow-ips=", --workers, "4", --threads, "5", --certfile, /tls/cert.pem, --keyfile, /tls/key.pem]
+    command: [gunicorn, "config.wsgi:application", --bind, "0.0.0.0:8443", "--forwarded-allow-ips=", --workers, "4", --threads, "5", --certfile, /tls/cert.pem, --keyfile, /tls/key.pem, --access-logfile, "-", --access-logformat, "%(m)s %(U)s %(s)s %(D)s"]
     depends_on:
       db:
         condition: service_healthy

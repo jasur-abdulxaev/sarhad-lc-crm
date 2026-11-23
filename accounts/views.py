@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
@@ -5,7 +7,7 @@ from django.contrib.auth.forms import PasswordChangeForm
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.exceptions import PermissionDenied
-from django.db import IntegrityError, connection, transaction
+from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -14,6 +16,9 @@ from . import services
 from .forms import LoginForm, ResetForm, StaffForm, StateForm
 from .models import SecurityEvent, User
 from .policies import is_management, management_required
+
+
+logger = logging.getLogger(__name__)
 
 
 def csrf_failure(request, reason=''):
@@ -30,9 +35,10 @@ def health_ready(request):
     try:
         with connection.cursor() as cursor:
             cursor.execute('SELECT 1')
-    except Exception:
-        return JsonResponse({'status': 'unavailable'}, status=503)
-    return JsonResponse({'status': 'ready'})
+    except DatabaseError:
+        logger.warning('database_readiness_unavailable')
+        return JsonResponse({'status': 'unavailable'}, status=503, headers={'Cache-Control': 'no-store'})
+    return JsonResponse({'status': 'ready'}, headers={'Cache-Control': 'no-store'})
 
 
 @require_http_methods(['GET', 'POST'])
