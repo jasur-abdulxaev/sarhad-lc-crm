@@ -1,6 +1,9 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import time, timedelta
+from threading import Barrier
 
-from django.test import TestCase, override_settings
+from django.db import close_old_connections
+from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
 from . import lessons
@@ -74,3 +77,29 @@ class LearningTests(DataMixin, TestCase):
         self.assertEqual(self.client.post(f'{url}?material={item.pk}', {
             **data, 'archived': 'on', 'expected_version': 1}).status_code, 302)
         self.assertNotContains(self.client.get(url), 'href="https://example.org/lesson"')
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class ParallelMaterialTests(DataMixin, TransactionTestCase):
+    def test_only_one_update_of_a_material_version_is_saved(self):
+        self.setUpTestData()
+        item = StudyMaterial.objects.create(group=self.group, title='Initial material',
+            kind='online_lesson', url='https://example.org/lesson')
+        url = reverse('academics:group-learning', args=[self.group.pk, 'materials']) + f'?material={item.pk}'
+        barrier = Barrier(2, timeout=10)
+
+        def update(title):
+            close_old_connections()
+            try:
+                client = self.login_as(self.teacher, Client())
+                barrier.wait()
+                return client.post(url, {'title': title, 'kind': item.kind, 'url': item.url,
+                    'expected_version': 1}).status_code
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sorted(pool.map(update, ['Version A', 'Version B'])), [302, 409])
+        item.refresh_from_db()
+        self.assertEqual(item.version, 2)
+        self.assertEqual(AuditEvent.objects.filter(action='learning.material.saved').count(), 1)

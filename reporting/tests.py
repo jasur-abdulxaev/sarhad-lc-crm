@@ -45,6 +45,12 @@ class ReportingTests(ReportingMixin, TestCase):
     def setUp(self):
         self.fixture()
 
+    def test_snapshot_errors_are_4xx_for_html_and_csv(self):
+        self.login_as(self.admin)
+        for url in ('/reports/', '/reports/export.csv'):
+            self.assertEqual(self.client.get(url, {'snapshot': 'invalid'}).status_code, 400)
+            self.assertEqual(self.client.get(url, {'snapshot': uuid.uuid4()}).status_code, 404)
+
     def test_legacy_attendance_is_folded_into_current_report_buckets(self):
         session = LessonSession.objects.filter(group=self.group).earliest('local_date')
         roster = SessionRoster.objects.create(session=session, student=self.student, mark='late')

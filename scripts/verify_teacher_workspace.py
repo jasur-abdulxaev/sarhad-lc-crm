@@ -1,11 +1,13 @@
 """Synthetic monthly teacher register: cell saves, inline coins and date locks."""
 import json
+import os
 from datetime import date
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 f = json.loads(Path('.local/teacher-preview.json').read_text(encoding='utf-8'))
 assert '_training_' in f['database']
-base = 'http://127.0.0.1:8001'
+base = os.environ.get('SARHAD_TEACHER_TEST_URL', 'http://127.0.0.1:8001')
+assert base.startswith('http://127.0.0.1:')
 
 
 def expect_initial_lesson_position(page):
@@ -93,6 +95,19 @@ with sync_playwright() as p:
     expect(submit_coin).to_have_css('background-color', 'rgb(234, 180, 71)')
     page.locator('.register-scroll').screenshot(path='.local/teacher-register-coins-active.png')
     assert award.locator('[name=reason]').count() == 0
+    key = award.locator('[name=key]').input_value()
+
+    def lose_saved_response(route):
+        assert route.request.method == 'POST'
+        response = route.fetch(max_redirects=0)
+        assert response.status == 302
+        route.abort()
+
+    page.route(url, lose_saved_response, times=1)
+    submit_coin.click()
+    expect(page.locator('#register-feedback')).to_contain_text('shu miqdor bilan qayta yuboring')
+    expect(amount).to_have_value('5')
+    expect(award.locator('[name=key]')).to_have_value(key)
     submit_coin.click()
     expect(page.locator('#register-feedback')).to_have_text('Coin berildi. Bugungi va jami coin yangilandi.')
     expect(row.locator('.register-balance')).to_have_text(str(before + 5))
