@@ -16,7 +16,7 @@ from . import lessons, selectors
 from .forms import attendance_field
 from .models import WEEKDAYS, SessionRoster
 from .services import Conflict
-from .views import _errors
+from .form_errors import add_form_errors
 
 
 def workspace(request, group_id, management_group=None):
@@ -58,7 +58,7 @@ def workspace(request, group_id, management_group=None):
                     expected_version=data['expected_version'], marks={str(data['student_id']): data['mark']},
                     allow_clear=True)
             except (ValidationError, IntegrityError, Conflict) as exc:
-                cell_status = _errors(cell, exc)
+                cell_status = add_form_errors(cell, exc)
             else:
                 return redirect(reverse('academics:teaching-group', args=[group_id]) + month_query)
         from django.http import JsonResponse
@@ -107,7 +107,7 @@ def workspace(request, group_id, management_group=None):
                     data['category_id'] = data['category_id'].pk if data['category_id'] else None
                     coin_services.award(actor=request.user, group_id=group_id, **data)
             except (ValidationError, IntegrityError, Conflict) as exc:
-                status = _errors(active_form, exc)
+                status = add_form_errors(active_form, exc)
             else:
                 messages.success(request, 'Davomat saqlandi.' if action == 'attendance' else 'Coin berildi.')
                 url = reverse('academics:detail', args=['groups', group_id]) if management else reverse('academics:teaching-group', args=[group_id])

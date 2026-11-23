@@ -11,7 +11,7 @@ from accounts.policies import management_required
 from . import lessons
 from .forms import attendance_field
 from .models import WEEKDAYS, Group, LessonSchedule, LessonSession, Room, SessionRoster
-from .views import _errors
+from .form_errors import add_form_errors
 from .services import Conflict
 
 
@@ -82,7 +82,7 @@ def schedule_edit(request, pk=None):
                 data['weekdays'] = [data.pop('weekday')]
             lessons.create_schedules(actor=request.user, replace_id=pk, **data)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('academics:lessons')
     elif request.method == 'POST':
@@ -105,7 +105,7 @@ def lesson_cancel(request, pk):
         try:
             lessons.cancel_session(actor=request.user, session_id=pk, **form.cleaned_data)
         except (ValidationError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('academics:lessons')
     elif request.method == 'POST':
@@ -155,7 +155,7 @@ def lesson_create(request):
         try:
             session = lessons.create_session(actor=request.user, **data)
         except (ValidationError, IntegrityError) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('academics:lesson-detail', pk=session.pk)
     elif request.method == 'POST':
@@ -189,7 +189,7 @@ def lesson_detail(request, pk):
         try:
             lessons.mark_attendance(actor=request.user, session_id=pk, expected_version=expected, marks=data, reason=reason)
         except (ValidationError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('academics:lesson-detail', pk=pk)
     elif request.method == 'POST':

@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from accounts.policies import is_management
+from .selectors import visible_sessions
 from .models import AuditEvent, Enrollment, Group, LessonSchedule, LessonSession, Room, SessionRoster
 from .services import _actor, _version
 
@@ -129,17 +130,6 @@ def attendance_summary(session):
     return {'marked': marked, 'unmarked': marks.count('unmarked'),
             'percent': round(attended * 100 / marked, 1) if marked else None,
             'formula': 'present / (present+absent) v2'}
-
-
-def visible_sessions(actor):
-    if not actor.is_active:
-        return LessonSession.objects.none()
-    if is_management(actor):
-        return LessonSession.objects.all()
-    if actor.role != User.Role.TEACHER:
-        return LessonSession.objects.none()
-    from .selectors import current_groups
-    return LessonSession.objects.filter(teacher=actor, group__in=current_groups(actor))
 
 
 @transaction.atomic

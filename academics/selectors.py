@@ -1,8 +1,11 @@
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Count, Exists, OuterRef, Q
 from django.http import Http404
 from django.utils import timezone
 
-from .models import Enrollment, Group, Student, TeachingAssignment
+from accounts.models import User
+from accounts.policies import is_management
+
+from .models import Enrollment, Group, LessonSession, Student, TeachingAssignment
 from .contacts import valid_contact_phone
 
 
@@ -16,15 +19,23 @@ def current_groups(user):
     ).filter(Q(end_date__isnull=True) | Q(end_date__gte=today)) if user.is_active and user.role == 'TEACHER' else Group.objects.none()
 
 
+def visible_sessions(actor):
+    if not actor.is_active:
+        return LessonSession.objects.none()
+    if is_management(actor):
+        return LessonSession.objects.all()
+    if actor.role != User.Role.TEACHER:
+        return LessonSession.objects.none()
+    return LessonSession.objects.filter(teacher=actor, group__in=current_groups(actor))
+
+
 def teacher_group_rows(user):
-    from .lessons import visible_sessions
     today = timezone.localdate()
     groups = list(current_groups(user).values('id', 'name', 'course__name', 'status'))
     ids = [row['id'] for row in groups]
     members = Enrollment.objects.filter(group_id__in=ids, join_date__lte=today,
         student__status__in=[Student.Status.ACTIVE, Student.Status.PAUSED]).filter(
             Q(leave_date__isnull=True) | Q(leave_date__gte=today))
-    from django.db.models import Count
     counts = {row['group_id']: row['total'] for row in members.values('group_id').annotate(total=Count('pk'))}
     sessions = list(visible_sessions(user).filter(group_id__in=ids, local_date=today).exclude(
         status='cancelled').values('group_id', 'starts_at', 'ends_at', 'room__name'))

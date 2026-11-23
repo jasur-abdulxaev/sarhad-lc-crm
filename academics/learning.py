@@ -17,7 +17,7 @@ from . import lessons
 from .models import Group, LessonExam, SessionRoster, StudyMaterial
 from .selectors import current_groups
 from .services import Conflict, _audit, _version
-from .views import _errors
+from .form_errors import add_form_errors
 
 
 SECTIONS = {
@@ -97,7 +97,7 @@ def _materials(request, actor, group, url):
                 record.save()
                 _audit(actor, record, 'learning.material.saved', form.changed_data)
         except (Conflict, IntegrityError) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             messages.success(request, 'Havola saqlandi.')
             return redirect(url)
@@ -173,7 +173,7 @@ def _sessions(request, actor, group, section, url):
             with transaction.atomic():
                 _save_session(actor, section, form, session, rows)
         except (Conflict, IntegrityError, ValidationError) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             messages.success(request, 'Ma’lumot saqlandi.')
             return redirect(f'{url}?lesson={session.pk}')

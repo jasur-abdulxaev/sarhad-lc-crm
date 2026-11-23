@@ -12,7 +12,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from accounts.policies import management_required
 from academics.models import Enrollment
 from academics.services import Conflict
-from academics.views import _errors
+from academics.form_errors import add_form_errors
 from . import forms, invoicing, services
 from .models import BillingTerms, EnrollmentFreeze, Invoice, Payment
 
@@ -67,7 +67,7 @@ def issue(request):
         try:
             calculation = invoicing.preview(actor=request.user, enrollment_id=data['enrollment_id'].pk, month=data['month'])
         except ValidationError as exc:
-            _errors(form, exc)
+            add_form_errors(form, exc)
         else:
             token = signing.dumps({'actor': str(request.user.pk), 'enrollment': str(data['enrollment_id'].pk),
                 'month': str(data['month']), 'due': str(data['due_date']) if data['due_date'] else None,
@@ -115,7 +115,7 @@ def payment_create(request):
         try:
             payment = services.receive_payment(actor=request.user, **data)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('billing:payment', pk=payment.pk)
     elif request.method == 'POST':
@@ -138,7 +138,7 @@ def payment_action(request, pk, action):
         try:
             (services.allocate_credit if action == 'allocate' else services.refund_payment)(actor=request.user, payment_id=pk, **data)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('billing:payment', pk=pk)
     elif request.method == 'POST':
@@ -157,7 +157,7 @@ def adjustment(request, pk):
         try:
             services.adjust_invoice(actor=request.user, invoice_id=pk, **form.cleaned_data)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('billing:invoice', pk=pk)
     elif request.method == 'POST':
@@ -180,7 +180,7 @@ def terms_edit(request, enrollment_id, pk=None):
         try:
             services.create_terms(actor=request.user, enrollment_id=enrollment_id, replace_id=pk, **form.cleaned_data)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('billing:enrollment', pk=enrollment_id)
     elif request.method == 'POST':
@@ -198,7 +198,7 @@ def freeze(request, enrollment_id):
         try:
             services.freeze_enrollment(actor=request.user, enrollment_id=enrollment_id, **form.cleaned_data)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('billing:enrollment', pk=enrollment_id)
     elif request.method == 'POST':
@@ -216,7 +216,7 @@ def unfreeze(request, pk):
         try:
             services.cancel_freeze(actor=request.user, freeze_id=pk, **form.cleaned_data)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('billing:enrollment', pk=obj.enrollment_id)
     elif request.method == 'POST':

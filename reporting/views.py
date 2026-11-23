@@ -12,7 +12,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from accounts.policies import management_required
 from academics.lessons import tashkent_today
 from academics.services import Conflict
-from academics.views import _errors
+from academics.form_errors import add_form_errors
 from . import forms, payroll, reports
 from .models import CashEntry, PayrollLine, ReportSnapshot, SalaryAgreement
 
@@ -109,7 +109,7 @@ def agreement_create(request):
         try:
             payroll.create_agreement(actor=request.user, **data)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('reports:agreements')
     elif request.method == 'POST':
@@ -127,7 +127,7 @@ def agreement_close(request, pk):
         try:
             payroll.close_agreement(actor=request.user, agreement_id=pk, **form.cleaned_data)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('reports:agreements')
     elif request.method == 'POST':
@@ -153,7 +153,7 @@ def cash_create(request):
         try:
             payroll.record_cash(actor=request.user, **data)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('reports:cash')
     elif request.method == 'POST':
@@ -171,7 +171,7 @@ def cash_reverse(request, pk):
         try:
             payroll.reverse_cash(actor=request.user, entry_id=pk, **form.cleaned_data)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('reports:cash')
     elif request.method == 'POST':
@@ -190,7 +190,7 @@ def payroll_correct(request):
         try:
             payroll.manual_correction(actor=request.user, **data)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('reports:index')
     elif request.method == 'POST':

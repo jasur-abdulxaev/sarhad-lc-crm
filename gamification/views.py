@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from accounts.policies import is_management, management_required
 from academics.models import Student
 from academics.services import Conflict
-from academics.views import _errors
+from academics.form_errors import add_form_errors
 from . import forms, selectors, services
 from .models import CoinCategory, CoinEntry, Redemption, Reward
 
@@ -44,7 +44,7 @@ def group(request, pk):
         try:
             services.award(actor=request.user, group_id=pk, **data)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('coins:group', pk=pk)
     elif request.method == 'POST':
@@ -67,7 +67,7 @@ def deduct(request, group_id, student_id):
             try:
                 entry = services.deduct(actor=request.user, group_id=group_id, student_id=student_id, **form.cleaned_data)
             except (ValidationError, IntegrityError, Conflict) as exc:
-                status = _errors(form, exc)
+                status = add_form_errors(form, exc)
             else:
                 messages.success(request, f"{student['full_name']} hamyonidan {-entry.amount} coin ayirildi.")
                 return redirect(back)
@@ -105,7 +105,7 @@ def catalog_edit(request, kind, pk=None):
             services.save_catalog(actor=request.user, model=model, data=data, key=key,
                 pk=pk, expected_version=expected, reason=reason)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('coins:index')
     elif request.method == 'POST':
@@ -125,7 +125,7 @@ def redeem(request):
         try:
             services.redeem(actor=request.user, **data)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('coins:redemptions')
     elif request.method == 'POST':
@@ -160,7 +160,7 @@ def correction(request, pk, action):
             else:
                 services.adjust(actor=request.user, student_id=pk, **form.cleaned_data)
         except (ValidationError, IntegrityError, Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('coins:history')
     elif request.method == 'POST':

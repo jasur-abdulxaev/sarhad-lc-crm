@@ -34,7 +34,7 @@
 
 ## Stage 3
 
-- [ ] R30 — View/service chegaralari — boshlanmagan.
+- [x] R30 — forma xatolari umumiy helperga, dars scope selektorga ko‘chirildi. Xato statuslari va xabarlar regressiyasi, Docker build va 168/168 test o‘tdi.
 - [ ] R31 — Payroll va integrity yuklama o‘lchovi — boshlanmagan.
 
 ## Stage 4

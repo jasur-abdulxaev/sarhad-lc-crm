@@ -10,6 +10,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from accounts.models import User
 from accounts.policies import management_required
+from .form_errors import add_form_errors
 from . import forms, selectors, services
 from .models import AuditEvent, Course, Enrollment, Group, Room, Student, TeacherProfile, TeachingAssignment
 
@@ -33,18 +34,6 @@ def _config(kind):
     if kind not in KINDS:
         raise Http404
     return KINDS[kind]
-
-
-def _errors(form, error):
-    if isinstance(error, services.Conflict):
-        form.add_error(None, str(error))
-        return 409
-    if isinstance(error, IntegrityError):
-        form.add_error(None, 'Takroriy yoki ziddiyatli yozuv. Ma’lumotlarni tekshiring.')
-        return 400
-    for message in error.messages:
-        form.add_error(None, message)
-    return 400
 
 
 @management_required
@@ -105,7 +94,7 @@ def record_edit(request, kind, pk=None):
         try:
             obj = services.save_record(actor=request.user, model=model, data=data, pk=pk, expected_version=expected)
         except (ValidationError, IntegrityError, services.Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             messages.success(request, 'Ma’lumot saqlandi.')
             if return_group:
@@ -159,7 +148,7 @@ def record_archive(request, kind, pk):
         try:
             services.archive_record(actor=request.user, model=model, pk=pk, **form.cleaned_data)
         except (ValidationError, services.Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('academics:detail', kind=kind, pk=pk)
     return render(request, 'academics/form.html', {'form': form, 'title': f'Arxivlash: {obj}',
@@ -184,7 +173,7 @@ def add_relation(request, group_id, relation):
         try:
             (services.add_assignment if assignment else services.add_enrollment)(actor=request.user, group_id=group.pk, **form.cleaned_data)
         except (ValidationError, IntegrityError) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('academics:detail', kind='groups', pk=group.pk)
     elif request.method == 'POST':
@@ -226,7 +215,7 @@ def close_relation(request, relation, pk):
         try:
             services.close_period(actor=request.user, model=model, pk=pk, **form.cleaned_data)
         except (ValidationError, IntegrityError, services.Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('academics:detail', kind='groups', pk=obj.group_id)
     return render(request, 'academics/form.html', {'form': form, 'title': 'Davrni yakunlash',
@@ -260,7 +249,7 @@ def teacher_edit(request, pk):
         try:
             services.save_teacher(actor=request.user, teacher_id=pk, **form.cleaned_data)
         except (ValidationError, services.Conflict) as exc:
-            status = _errors(form, exc)
+            status = add_form_errors(form, exc)
         else:
             return redirect('academics:teachers')
     return render(request, 'academics/form.html', {'form': form, 'title': 'O‘qituvchi profili', 'back': reverse('academics:teachers')}, status=status)
