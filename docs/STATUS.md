@@ -1,5 +1,11 @@
 # Joriy holat
 
+## 2026-11-23 — Avtonom sessiya yakuni
+
+14 ta roadmap bandining 9 tasi bajarildi. R21, R31, R40, R41 va R42 to‘siqlari ochiq. Tekshirilgan kod `main`ga yuborildi. Yakuniy lokal build, Ruff, migratsiya mosligi, deploy check va PostgreSQL 169/169 o‘tdi. Edge rol chegaralari va ayni coin kaliti bilan retry tasdiqlandi. Lokal restore 41 mos fingerprint, MFA login va ikki image’da readiness/login HTTP 200 qaytardi.
+
+Production uchun O02 mustaqil admin mashqi, yuklama mezoni, image skani, tashqi staging va offsite restore kerak. [Yakuniy hisobot](FINAL_REPORT.md) · [Progress](PROGRESS.md)
+
 ## 2026-11-22 — R01 tugadi: jurnal tugmasi va test moslandi
 
 Joriy jurnal dizaynidagi `Coin` tugmasining accessible nomi `Coin berish`. Django testi shu tugmani dars bo‘lmagan oyda ham tekshiradi. Edge sinovi 0 qiymat rad etilishi, tugma holati, belgilar saqlanishi, coin berish/ayirish, davomatni bekor qilish, touch va begona guruh 404 natijasini tekshirdi. 320, 390, 768 va 1440 px tekshiruvlari o‘tdi.

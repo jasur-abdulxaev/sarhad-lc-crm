@@ -1,5 +1,13 @@
 # Sessiyalar
 
+## 2026-11-22–23 — Avtonom roadmap
+
+- Natija: refund chronology, coin restore, owner MFA, proxy/DB rollari, coin retry, CSV import va view refaktori yakunlandi. CI skan konfiguratsiyasi va lokal logging/restore tekshiruvi qo‘shildi.
+- Dalil: zaxira tegi `backup/pre-autopilot-20261122-1301` (`d5c30e5`). Oxirgi tekshirilgan kod `82ea751`. Oraliq commitlar [hisobot](FINAL_REPORT.md)da.
+- Tekshiruv: Docker build, PostgreSQL 169/169, Ruff, migration drift/deploy, Edge rol smoke va coin retry, 41 jadval fingerprinti bilan restore, MFA login va ikki image rollback smoke.
+- Ochiq: R21 admin mustaqil mashqi, R31 p95, R40 Trivy skani, R41 hosting/alert/offsite restore, R42 real import va production pilot.
+- Davom nuqtasi: p95 o‘lchovi va hosted CI skan dalili, so‘ng O02 hamda staging qabul mezonlari.
+
 ## 2026-11-22 — R01: jurnal tugmasi va test mosligi
 
 - Natija: oldindan tahrirlangan jurnal UI saqlandi. Django testi coin tugmasining matni va accessible nomini tekshiradi. Edge testiga 0 qiymatdagi tugma ko‘rinishi va coin saqlangach belgilar qayta ko‘rinishi tekshiruvi qo‘shildi.
