@@ -30,7 +30,7 @@
 ## Stage 2
 
 - [x] R20 — 2026-11-23. CSV dry-run, atomik yozish, qayta import, duplicate/rollback va ledger balanslari sun’iy ma’lumot bilan tekshirildi. Docker build va PostgreSQL 167/167 o‘tdi. Haqiqiy manba bo‘yicha mapping R42ga bog‘liq.
-- [ ] R21 — bloklangan. [O02 mashqi](ADMIN_PRACTICE.md) uchun haqiqiy admin mustaqil ishlashi va natijani qayd qilishi kerak.
+- [ ] R21 — 2026-11-24 mashqqa tayyor. Training joriy kodga yangilandi, accounts.0002 migratsiyasi o‘tdi. Ready/login HTTP 200, Django check va 41 jadval integrity PASS. Qo‘llanmadagi coin tugmasi va davomatni bekor qilish tartibi tuzatildi. [O02 mashqi](ADMIN_PRACTICE.md)ning haqiqiy admin natijasi kutilmoqda.
 
 ## Stage 3
 

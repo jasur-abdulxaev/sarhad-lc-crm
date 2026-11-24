@@ -1,5 +1,14 @@
 # Sessiyalar
 
+## 2026-11-24 — O02 mashqiga tayyorlash
+
+- Natija: joriy kod bilan mavjud isolated training muhiti localhost:8001da ishga tushdi. ADMIN_PRACTICEdagi coin/davomat ko‘rsatmalari moslandi.
+- Sabab: keyingi ochiq R21 mezonini admin mustaqil bajarishi uchun muhit va aniq yo‘riqnoma kerak.
+- Commit: boshlang‘ich main 8558fb8; ushbu hujjat o‘zgarishi alohida commitda saqlanadi.
+- Tekshiruv: isolated training va faol training-admin tasdiqlandi, accounts.0002 qo‘llandi, ready/login 200, Django check va 41 jadval integrity PASS.
+- To‘siq: haqiqiy adminning yordamsiz mashq natijasi kutilmoqda.
+- Keyingi qadam: ADMIN_PRACTICE 1–5 amallari, so‘ng natijalarni qayd qilish. Loyiha tashqarisiga yozish cheklovi sabab vault/Notion yetkazilishi pending.
+
 2026-11-24 yakuniy dalil — [GitHub CI 45334594884](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45334594884) completed/success. R31 va R40 yopildi. 170 lokal test, hosted test/browser va dependency/image scan o‘tdi.
 
 ## 2026-11-24 — R31/R40 qayta tekshiruv

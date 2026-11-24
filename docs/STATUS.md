@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-24 — O02 mustaqil mashq muhiti tayyor
+
+Mavjud localhost:8001 training alohida bazasi tekshirildi, training-admin faol va parol almashtirish talabi yo‘q. Joriy Docker image bilan accounts.0002 migratsiyasi qo‘llandi va training qayta ishga tushdi. Ready/login 200, Django check va ledger integrity (41 jadval) PASS. ADMIN_PRACTICE amaldagi coin tugmasi va davomatni almashtirishga moslandi. O02 hali foydalanuvchi natijasini kutmoqda.
+
 2026-11-24 yakuniy dalil — [GitHub CI 45334594884](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45334594884) completed/success. R31 va R40 yopildi. 170 lokal test, hosted test/browser va dependency/image scan o‘tdi.
 
 ## 2026-11-24 — R31 yuklama mezoni bajarildi, image skani tuzatildi
