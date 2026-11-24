@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D19 — Vendored pkg_resources skani, 2026-11-24
+
+CI 45334267144 pip 26.3 yangilangach faqat CVE-2025-47273ni qaytardi. Advisory setuptools.package_index.PackageIndex uchun. Image tekshiruvida setuptools import qilinmaydi, stdlib daraxtida package_index.py soni nol; faqat pip._vendor.pkg_resources bor. Shu bitta CVE 2027-01-24gacha .trivyignore.yaml orqali istisno qilindi. CI har buildda setuptools va package_index.py yo‘qligini tekshiradi; shart buzilsa skandan oldin job yiqiladi. [Setuptools advisory](https://github.com/pypa/setuptools/security/advisories/GHSA-5rjg-fvgr-3xxf)
+
 ## D18 — Container paket o‘rnatuvchisi, 2026-11-24
 
 GitHub CI run 45117502686 containerdagi pip 26.2.2 tarkibidagi msgpack, urllib3 va setuptools uchun beshta High topilma qaytardi. Docker buildda pip 26.3 aniq pin bilan yangilanadi. Shu versiya vendored msgpack va urllib3 yangilanishlarini o‘z ichiga oladi. Image skani va to‘liq test qayta bajariladi. [Rasmiy pip changelog](https://pip.pypa.io/en/stable/news/#v26-3)

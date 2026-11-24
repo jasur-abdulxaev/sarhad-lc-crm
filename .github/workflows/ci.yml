@@ -67,12 +67,16 @@ jobs:
           inputs: requirements-server.txt requirements-browser.txt
       - name: Build deployable container
         run: docker build --tag sarhad-ci:local .
+      - name: Verify scoped setuptools advisory exception
+        run: |
+          docker run --rm sarhad-ci:local python -c "import importlib.util; import sysconfig; from pathlib import Path; assert importlib.util.find_spec('setuptools') is None; assert not any(Path(sysconfig.get_path('stdlib')).rglob('package_index.py'))"
       - name: Scan image for known fixable vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         env:
           TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db:2
         with:
           image-ref: sarhad-ci:local
+          trivyignores: .trivyignore.yaml
           scanners: vuln
           severity: CRITICAL,HIGH
           ignore-unfixed: true

@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+from collections import defaultdict
 
 from django.apps import apps
 from django.core.management.base import BaseCommand, CommandError
@@ -9,10 +10,13 @@ from django.db import connection, transaction
 from django.db.models import F, Sum
 from django.db.models.functions import Coalesce
 
-from billing.models import Allocation, AllocationReversal, Invoice, Payment, Refund
-from billing.services import available, invoice_state, total
+from billing.models import Allocation, AllocationReversal, Invoice, InvoiceAdjustment, Payment, Refund
 from gamification.models import CoinEntry, CoinWallet, Redemption
 from reporting.models import PayrollLine, PayrollPosition
+
+
+def _totals(model, field):
+    return dict(model.objects.order_by().values(field).annotate(total=Sum('amount')).values_list(field, 'total'))
 
 
 def inspect():
@@ -23,18 +27,29 @@ def inspect():
         refund__paid_at__lt=F('allocation_time'))
     errors.extend(f'refund-date:{pk}' for pk in early_refunds.values_list('pk', flat=True)[:20])
     errors.extend(f'refund-allocation-date:{pk}' for pk in early_reversals.values_list('pk', flat=True)[:20])
+    refunds = _totals(Refund, 'payment_id')
+    paid = _totals(Allocation, 'payment_id')
+    returned_allocations = _totals(AllocationReversal, 'allocation__payment_id')
     for payment in Payment.objects.all():
-        if available(payment) < 0 or total(payment.refunds.all()) > payment.amount:
+        returned = refunds.get(payment.pk, 0)
+        allocated = paid.get(payment.pk, 0) - returned_allocations.get(payment.pk, 0)
+        if payment.amount - returned - allocated < 0 or returned > payment.amount:
             errors.append(f'payment:{payment.pk}')
+    changes = _totals(InvoiceAdjustment, 'invoice_id')
+    billed = _totals(Allocation, 'invoice_id')
+    released = _totals(AllocationReversal, 'allocation__invoice_id')
     for invoice in Invoice.objects.all():
-        state = invoice_state(invoice)
-        if invoice.gross - invoice.discount != invoice.net or state['obligation'] < 0 or state['paid'] > state['obligation']:
+        obligation = invoice.net + changes.get(invoice.pk, 0)
+        applied = billed.get(invoice.pk, 0) - released.get(invoice.pk, 0)
+        if invoice.gross - invoice.discount != invoice.net or obligation < 0 or applied > obligation:
             errors.append(f'invoice:{invoice.pk}')
+    reversals = _totals(AllocationReversal, 'allocation_id')
     for allocation in Allocation.objects.all():
-        if total(allocation.reversals.all()) > allocation.amount:
+        if reversals.get(allocation.pk, 0) > allocation.amount:
             errors.append(f'allocation:{allocation.pk}')
+    balances = _totals(CoinEntry, 'wallet_id')
     for wallet in CoinWallet.objects.all():
-        if total(wallet.entries.all()) != wallet.balance:
+        if balances.get(wallet.pk, 0) != wallet.balance:
             errors.append(f'wallet:{wallet.pk}')
     reversible_kinds = {CoinEntry.Kind.EARN, CoinEntry.Kind.REDEEM, CoinEntry.Kind.DEDUCTION}
     for entry in CoinEntry.objects.filter(reversal_of__isnull=False).select_related('reversal_of'):
@@ -44,12 +59,16 @@ def inspect():
     for redemption in Redemption.objects.select_related('entry'):
         if redemption.entry.kind != 'redeem' or redemption.entry.amount != -redemption.quantity * redemption.unit_price:
             errors.append(f'redemption:{redemption.pk}')
+    payroll = defaultdict(dict)
+    lines = PayrollLine.objects.order_by().values('allocation_id', 'teacher_id').annotate(
+        total=Sum('amount')).values_list('allocation_id', 'teacher_id', 'total')
+    for allocation_id, teacher_id, amount in lines:
+        if amount:
+            payroll[allocation_id][str(teacher_id)] = amount
     for position in PayrollPosition.objects.select_related('allocation'):
-        if position.remaining != position.allocation.amount - total(position.allocation.reversals.all()):
+        if position.remaining != position.allocation.amount - reversals.get(position.pk, 0):
             errors.append(f'payroll-position:{position.pk}')
-        shares = {str(row['teacher_id']): row['amount'] for row in PayrollLine.objects.filter(
-            allocation_id=position.pk).values('teacher_id').annotate(amount=Sum('amount')) if row['amount']}
-        if shares != position.shares:
+        if payroll.get(position.pk, {}) != position.shares:
             errors.append(f'payroll-shares:{position.pk}')
     if errors:
         raise CommandError('Ledger integrity failed: ' + ', '.join(errors[:20]))

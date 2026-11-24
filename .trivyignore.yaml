@@ -1,0 +1,8 @@
+vulnerabilities:
+  - id: CVE-2025-47273
+    expired_at: 2027-01-24
+    statement: >-
+      pip 26.3 vendors pkg_resources from setuptools 70.3.0.
+      The affected setuptools.package_index.PackageIndex is absent.
+      CI asserts that setuptools and package_index.py are absent.
+      See docs/DECISIONS.md D19 and GHSA-5rjg-fvgr-3xxf.

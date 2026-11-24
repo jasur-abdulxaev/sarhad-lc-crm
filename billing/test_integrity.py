@@ -6,8 +6,9 @@ import uuid
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.db import transaction
+from django.db import connection, transaction
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 
 from academics.models import Student
 from academics.tests import DataMixin
@@ -46,6 +47,16 @@ class CoinReversalIntegrityTests(DataMixin, TestCase):
 
 
 class IntegrityChecksTests(TestCase):
+    def test_wallet_count_does_not_increase_reconciliation_queries(self):
+        with CaptureQueriesContext(connection) as before:
+            self.assertEqual(inspect()['integrity'], 'pass')
+        students = Student.objects.bulk_create([
+            Student(internal_code=f'COUNTCHECK{index}', full_name='Synthetic check') for index in range(20)])
+        CoinWallet.objects.bulk_create([CoinWallet(student=student) for student in students])
+        with CaptureQueriesContext(connection) as after:
+            self.assertEqual(inspect()['integrity'], 'pass')
+        self.assertEqual(len(after), len(before))
+
     def test_corrupt_wallet_cache_is_detected_without_repairing_history(self):
         student = Student.objects.create(internal_code='CHECK001', full_name='Synthetic check')
         wallet = CoinWallet.objects.create(student=student, balance=10)
