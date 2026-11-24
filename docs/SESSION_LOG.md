@@ -1,5 +1,16 @@
 # Sessiyalar
 
+2026-11-24 yakuniy dalil — [GitHub CI 45334594884](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45334594884) completed/success. R31 va R40 yopildi. 170 lokal test, hosted test/browser va dependency/image scan o‘tdi.
+
+## 2026-11-24 — R31/R40 qayta tekshiruv
+
+- Natija: container pip 26.3, D19 setuptools istisnosi, mavjud bo‘lmagan PackageIndex uchun CI asserti va integrity agregatlari guruhlanishi.
+- Sabab: GitHub `45117502686` image jobida 5 High. Keyingi `45334267144` runida faqat CVE-2025-47273 qoldi. U pipning pkg_resources qismiga SBOM orqali bog‘langan, ta’sirlangan package_index.py image’da topilmadi.
+- Commit: `75f2f0a`, `da3426e`, main’ga yuborildi.
+- Tekshiruv: build, Ruff, migration drift, deploy check, 170/170 PostgreSQL test. Ikki HTTPS benchmark PASS. Yakuniy students/billing/report/coin p95 178,95/720,07/1422,31/638,33 ms. Integrity 59 query/0,519 s. Oldingi FAIL natijalari R31da saqlanadi; ular joriy PASSga almashtirib talqin qilinmaydi.
+- To‘siq: O02 mustaqil admin mashqi, tashqi stage/offsite restore va production pilot ochiq. GitHub yangilangan CI natijasi alohida qayd qilinadi.
+- Keyingi qadam: CI yakuni, keyin O02 va tashqi staging. Oxirgi avtonom ko‘rsatmada loyiha tashqarisiga yozish cheklangani sabab Obsidian/Notion uchun sessiya nusxasi ignored .local’da qoldiriladi.
+
 ## 2026-11-22–23 — Avtonom roadmap
 
 - Natija: refund chronology, coin restore, owner MFA, proxy/DB rollari, coin retry, CSV import va view refaktori yakunlandi. CI skan konfiguratsiyasi va lokal logging/restore tekshiruvi qo‘shildi.

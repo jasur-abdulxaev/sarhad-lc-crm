@@ -1,5 +1,15 @@
 # Sarhad LC avtonom sessiyasining yakuni
 
+2026-11-24 yakuniy dalil — [GitHub CI 45334594884](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45334594884) completed/success. R31 va R40 yopildi. 170 lokal test, hosted test/browser va dependency/image scan o‘tdi.
+
+## 2026-11-24 — davom sessiyasi
+
+R31 yuklama mezoni bajarildi. So‘nggi 1 000 student/50 guruh/20 parallel HTTPS o‘lchovda report p95 1,422 s, coin POST+redirect 0,638 s. Integrity 59 query va 0,519 s. Docker build va 170 test o‘tdi.
+
+R40 oldingi CI topilmalari bo‘yicha pip 26.3ga yangilandi. Setuptools PackageIndex mavjud emasligi CI assertida tekshiriladi; faqat CVE-2025-47273 uchun 2027-01-24gacha muddatli istisno kiritildi. GitHub run `45334594884`ning image/dependency jobi success. To‘liq running browser/test yakuni PROGRESSda saqlanadi. Kod `75f2f0a` va `da3426e`.
+
+Quyidagi 2026-11-23 hisobot o‘sha vaqtdagi holat sifatida saqlandi. R31 va R40ning keyingi natijalari uchun PROGRESSga qarang. O02, tashqi staging va production pilot ochiq. Obsidian/Notionga ushbu sessiya yuborilmadi; loyiha tashqarisiga yozish cheklovi sabab pending sessiya ignored .local’da saqlandi.
+
 2026-11-23, Asia/Tashkent. Zaxira tegi `backup/pre-autopilot-20261122-1301` GitHub’da `d5c30e5` commitiga bog‘langan. Boshlang‘ich 154 test alohida PostgreSQL bazasida o‘tdi. Keep-awake jarayoni boshlanishda tekshirildi va uchta AC quvvat sozlamasi qo‘llandi.
 
 ## Yakunlangan ishlar

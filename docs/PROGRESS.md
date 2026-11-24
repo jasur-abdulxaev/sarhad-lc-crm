@@ -1,6 +1,6 @@
 # Auditdan keyingi ishlar
 
-2026-11-23. Avtonom navbat yakunlandi. 14 banddan 9 tasi bajarildi va 5 tasi aniq to‘siq bilan qayd etildi. [Audit](AUDIT.md) · [Bosqichlar rejasi](ROADMAP.md) · [Yakuniy hisobot](FINAL_REPORT.md)
+2026-11-24. 14 banddan 11 tasi bajarildi. R21, R41 va R42 tashqi qabul shartlariga bog‘liq. R31 yuklama va R40 image skani yopildi. [Audit](AUDIT.md) · [Bosqichlar rejasi](ROADMAP.md) · [Yakuniy hisobot](FINAL_REPORT.md)
 
 ## Avtonom ish boshlanishi
 
@@ -35,12 +35,12 @@
 ## Stage 3
 
 - [x] R30 — forma xatolari umumiy helperga, dars scope selektorga ko‘chirildi. Xato statuslari va xabarlar regressiyasi, Docker build va 168/168 test o‘tdi.
-- [ ] R31 — bloklangan. 1 000 o‘quvchi, 50 guruh, 20 parallel foydalanuvchida dastlab coin POST+redirect p95 1,25 s. Birinchi prototipda parallel test yiqildi. Tuzatilgan prototipda 169/169 va integrity 59 so‘rov/1,13 s o‘tdi, ammo Windows mijozida coin p95 1,55 s va report 2,02 s, Linux mijozida coin 1,66 s va report 3,59 s bo‘ldi. Maqsadlar 1 s va 2 s. Prototip kodining lokal tahrirlari qaytarildi.
+- [x] R31 — 2026-11-24. 1 000 student/50 guruh/20 parallel profilda har route uchun 120 sample. Linux HTTPS mijozida students p95 178,95 ms, billing 720,07 ms, report 1422,31 ms, coin POST+redirect 638,33 ms. Integrity agregatlari guruhlandi: 59 query/0,519 s. Oldingi o‘lchov 6,359 s va query logger chegarasiga yetgan. Payroll no-op 13 query/0,095 s, 3 lock query/0,004 s. Docker build va 170/170 test o‘tdi. Avvalgi FAIL natijalari tarixiy SESSION_LOG va FINAL_REPORTda saqlanadi.
 
 ## Stage 4
 
-- [ ] R40 — image skani bloklangan. GitHub CI workflow `9c93c99`da yuborildi. Build, 168/168 test, uch rolning Edge smoke sinovi va 13 pin uchun PyPI tekshiruvi o‘tdi. Trivy mirrorida DNS xatosi, GHCR orqali deadline, ECR orqali EOF bo‘ldi. Hosted skan natijasi tasdiqlanmagan.
+- [x] R40 — 2026-11-24. Pip 26.3 va D19 bo‘yicha faqat CVE-2025-47273 uchun muddatli istisno. GitHub CI 45334594884 to‘liq success: PostgreSQL test, browser smoke, dependency va image scan. Zaif PackageIndex moduli yo‘qligi CI assertida tekshiriladi.
 - [ ] R41 — tashqi stage bloklangan. Lokal build, 169/169 test, sanitizatsiyalangan readiness/access log, 41 fingerprint, MFA login va ikki image bilan rollback smoke o‘tdi. Lokal restore va tekshiruv 7,6 s. Tashqi monitoring, shifrlangan offsite backup, retention va RPO/RTO dalili hostingga bog‘liq.
 - [ ] R42 — bloklangan. Production pilot uchun R21, R31, R40 va R41 yopilishi, haqiqiy manba mappingi va production kirishi kerak.
 
-ALL TASKS DONE
+2026-11-24: GitHub CI 45334594884 success. R21, R41, R42 uchun tashqi qabul kutiladi.

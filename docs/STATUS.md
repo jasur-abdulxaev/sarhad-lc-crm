@@ -1,5 +1,13 @@
 # Joriy holat
 
+2026-11-24 yakuniy dalil — [GitHub CI 45334594884](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45334594884) completed/success. R31 va R40 yopildi. 170 lokal test, hosted test/browser va dependency/image scan o‘tdi.
+
+## 2026-11-24 — R31 yuklama mezoni bajarildi, image skani tuzatildi
+
+Container pip 26.3ga yangilandi. CI oldingi beshta High topilmadan to‘rttasi yo‘qolganini tasdiqladi. Qolgan setuptools CVE uchun D19 bo‘yicha muddatli istisno va zaif modul yo‘qligi asserti qo‘shildi. Kod commitlari `75f2f0a` va `da3426e`.
+
+Integrity hisoblari guruhlanib, query soni yozuvlarga mutanosib o‘sishi cheklandi. Lokal build, Ruff, migratsiya/deploy va 170/170 test o‘tdi. 20 parallel HTTPS profilida report p95 1,422 s, coin yozuvi 0,638 s; integrity 59 query va 0,519 s. Yangilangan GitHub CI natijasi PROGRESSda qayd etiladi. O02, tashqi stage va production pilot ochiq.
+
 ## 2026-11-23 — Avtonom sessiya yakuni
 
 14 ta roadmap bandining 9 tasi bajarildi. R21, R31, R40, R41 va R42 to‘siqlari ochiq. Tekshirilgan kod `main`ga yuborildi. Yakuniy lokal build, Ruff, migratsiya mosligi, deploy check va PostgreSQL 169/169 o‘tdi. Edge rol chegaralari va ayni coin kaliti bilan retry tasdiqlandi. Lokal restore 41 mos fingerprint, MFA login va ikki image’da readiness/login HTTP 200 qaytardi.
