@@ -3,7 +3,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt requirements-server.txt ./
-RUN python -m pip install -r requirements-server.txt
+RUN python -m pip install --upgrade pip==26.3 \
+    && python -m pip install -r requirements-server.txt
 ENV DJANGO_STATIC_ROOT=/opt/sarhad-static
 COPY . .
 RUN DJANGO_SECRET_KEY=build-only-static-files-placeholder-8562814 DJANGO_DEBUG=0 python manage.py collectstatic --noinput

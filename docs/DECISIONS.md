@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D18 — Container paket o‘rnatuvchisi, 2026-11-24
+
+GitHub CI run 45117502686 containerdagi pip 26.2.2 tarkibidagi msgpack, urllib3 va setuptools uchun beshta High topilma qaytardi. Docker buildda pip 26.3 aniq pin bilan yangilanadi. Shu versiya vendored msgpack va urllib3 yangilanishlarini o‘z ichiga oladi. Image skani va to‘liq test qayta bajariladi. [Rasmiy pip changelog](https://pip.pypa.io/en/stable/news/#v26-3)
+
 ## D17 — Excel/daftar import chegarasi, 2026-11-23
 
 Avtonom qaror: UTF-8 CSV importida mavjud balans ledger bilan solishtiriladi. Yangi student uchun nol boshlang‘ich balans talab etiladi. Ochilish balanslari moliyaviy manba va siyosat tasdiqlangach alohida auditli operatsiya bo‘ladi. Haqiqiy fayl, ustun mappingi va production import ushbu sessiyada tekshirilmaydi.
