@@ -16,6 +16,14 @@ Loyiha P7 qabulida. 25-noyabr hisobotining bazasi `327eb80`, audit bazasi `5ccc6
 Har bosqich uchun alohida branch va kichik PR. Bosqich yakunida dalil va PR holati ko‘rib chiqiladi.
 
 
+## R41 prod-like ish paketi
+
+| ID | Ish | Egasi | Holat | Bog‘liqlik va tugadi mezoni |
+| --- | --- | --- | --- | --- |
+| B1/B2 | Compose/TLS, muhit sozlamalari va DB rollari | Agent | Lokal sinov o‘tdi, review kerak | Docker va PostgreSQL; lokal TLS, readiness, runtime DDL rad etilishi, yashil CI |
+| B3/B4 | Shifrlangan offsite backup, restore, log va alert | Agent, Jasurbek | Rejada | Lokal S3 sinovi, monitoring dalili; tashqi resurs egasidan |
+| B5/B6/B7 | CI/CD, lokal prod-like va DR | Agent, Jasurbek | Rejada | R41 konfiguratsiya ko‘rigi, lokal restore va rollback dalili, tashqi muhit qabuli |
+
 ## R vazifalari va P8 qabul holati
 
 2026-11-25 holati. **P7 ochiq.** R00–R42 bo‘yicha 14 vazifadan 11 tasi bajarilgan. D19 skan istisnosi alohida kuzatiladi. Quyidagi jadval joriy holat uchun asosiy manba. [Progress](PROGRESS.md) dalillar tarixini, [Roadmap](ROADMAP.md) talab va bog‘liqliklarni saqlaydi.

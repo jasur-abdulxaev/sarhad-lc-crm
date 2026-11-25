@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D20 — R41 ingress va PostgreSQL rollari, 2026-11-25
+
+Nginx + alohida ACME jarayoni va Caddy solishtirildi. Caddy tanlandi. U TLS sertifikatini olish va yangilashni bir xizmatda yuritadi. WhiteNoise statik fayllarni ilova image’idan uzatadi. Django forwarded sarlavhalarini faqat ajratilgan tarmoqdagi Caddy peer IP’dan qabul qiladi. PostgreSQL porti hostda ochilmaydi. Runtime DML, migrator schema egasi, backup SELECT roli. Migratsiyadan so‘ng runtime’dan migration tarixini va audit yozuvlarini o‘zgartirish vakolati olib tashlanadi. Lokal CA bilan sinov tashqi DNS/ACME qabulidan alohida. [Caddy sozlamalari](https://caddyserver.com/docs/automatic-https) · [R41 muhit](ops/ENVIRONMENT.md)
+
 ## D19 — Vendored pkg_resources skani, 2026-11-24
 
 CI 45334267144 pip 26.3 yangilangach faqat CVE-2025-47273ni qaytardi. Advisory setuptools.package_index.PackageIndex uchun. Image tekshiruvida setuptools import qilinmaydi, stdlib daraxtida package_index.py soni nol; faqat pip._vendor.pkg_resources bor. Shu bitta CVE 2027-01-24gacha .trivyignore.yaml orqali istisno qilindi. CI har buildda setuptools va package_index.py yo‘qligini tekshiradi; shart buzilsa skandan oldin job yiqiladi. [Setuptools advisory](https://github.com/pypa/setuptools/security/advisories/GHSA-5rjg-fvgr-3xxf)

@@ -1,5 +1,9 @@
 # Auditdan keyingi ishlar
 
+## 2026-11-25 — R41 prod-like asos
+
+Caddy lokal CA, readiness va PostgreSQLning runtime/migrator/backup rollari sun’iy bazada sinaldi. Uch HTTPS manzil 200, runtime ALTER rad etildi. Docker QA 173/173. [Server tayyorgarligi](ops/SERVER_SETUP.md). Offsite backup, alert va CI/CD qabul dalillari ochiq.
+
 ## Joriy holat — 2026-11-25
 
 Har bir R vazifasining egasi, holati, dalili va keyingi qadami [STATUS jadvalida](STATUS.md#r-vazifalari-va-p8-qabul-holati). [Roadmap](ROADMAP.md#p8-rejasi-va-qabul) qabul mezonlarini belgilaydi. 25-noyabr auditida Docker/PostgreSQL 18.7da 170/170 qayta o‘tdi. [Audit, buyruqlar va CI](SESSION_LOG.md#2026-11-25--1-bosqich-p8-tayyorgarlik-auditi)

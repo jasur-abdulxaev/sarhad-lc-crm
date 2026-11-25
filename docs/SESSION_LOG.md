@@ -1,5 +1,13 @@
 # Sessiyalar
 
+## 2026-11-25 — B1/B2 · R41 prod-like asos
+
+- Natija — [R41 Compose](../deploy/docker-compose.prod.yml), Caddy, ichki PostgreSQL tarmog‘i, DB rollari, readiness va [migratsiya tartibi](ops/MIGRATIONS.md). Qaror D20.
+- Git — audit merge `e0c15cb`. R41 branch `chore/r41-prod-like`. A bloki [PR #10](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/10) va [yashil CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45564583137)da, mustaqil admin natijasi ochiq.
+- Buyruqlar — Docker build, Compose `config --quiet`, `up -d --wait db`, `run --rm -T migrate` va `up -d --wait app proxy`. Lokal Caddy CA bilan `/healthz/`, `/readyz/`, `/login/` HTTP 200, HSTS mavjud. `psql` privilege tekshiruvida runtime DML, audit va migration tarixiga cheklov, backup SELECT, runtime ALTER rad etilishi tekshirildi. Test stack to‘xtatildi, volume saqlandi.
+- Test — alohida Docker PostgreSQL 18.7da Ruff, drift, deploy check va `manage.py test --noinput --keepdb` 173/173 (42,294 s). İlk urinishlarda shell CRLF va proxy IP ajratish muammolari tuzatildi. Windows TLS revocation farqi lokal CA bilan Python SSL clientda tekshirildi.
+- Ochiq — tashqi staging, backup/restore, monitoring, CI/CD, migration xavf gate’i va egasi qabuli. Keyingi qadam — lokal shifrlangan backup va restore.
+
 ## 2026-11-25 — 1-bosqich P8 tayyorgarlik auditi
 
 - Natija — P8 rejasi, joriy 14 vazifa va D19 holati, dalil chegaralari va qarorlar [STATUS](STATUS.md)da. [PROGRESS](PROGRESS.md) hamda [ROADMAP](ROADMAP.md) shu jadvalga bog‘landi. Ilova va CI konfiguratsiyasi diffdan tashqarida.

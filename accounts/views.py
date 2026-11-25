@@ -8,6 +8,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.exceptions import PermissionDenied
 from django.db import DatabaseError, IntegrityError, connection, transaction
+from django.db.migrations.executor import MigrationExecutor
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -39,6 +40,22 @@ def health_ready(request):
         logger.warning('database_readiness_unavailable')
         return JsonResponse({'status': 'unavailable'}, status=503, headers={'Cache-Control': 'no-store'})
     return JsonResponse({'status': 'ready'}, headers={'Cache-Control': 'no-store'})
+
+
+@require_GET
+def deployment_ready(request):
+    database_response = health_ready(request)
+    if database_response.status_code != 200:
+        return database_response
+    try:
+        executor = MigrationExecutor(connection)
+        pending = executor.migration_plan(executor.loader.graph.leaf_nodes())
+    except DatabaseError:
+        logger.warning('database_readiness_unavailable')
+        pending = True
+    if pending:
+        return JsonResponse({'status': 'unavailable'}, status=503, headers={'Cache-Control': 'no-store'})
+    return database_response
 
 
 @require_http_methods(['GET', 'POST'])

@@ -1,0 +1,7 @@
+{
+    admin off
+}
+
+{$SARHAD_SITE} {
+    import proxy-common.caddy
+}
