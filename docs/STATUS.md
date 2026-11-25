@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-25 — Umumiy holat hisoboti
+
+[Bajarilgan ishlar va joriy bosqich hisoboti](PROJECT_REPORT_2026-11-25.md) tayyorlandi. Hisobot bazasi `327eb80`, lokal va GitHub main teng, shu commitning CI 45344056259 natijasi success. 14 audit vazifasidan 11 tasi bajarilgan; R21/O02, R41 va R42 ochiq. Ushbu sessiyada ilova kodi o‘zgarmadi, oldingi test dalillari sanasi bilan keltirildi. Keyingi qadam — mustaqil admin mashqi.
+
 ## 2026-11-24 — O02 mustaqil mashq muhiti tayyor
 
 Mavjud localhost:8001 training alohida bazasi tekshirildi, training-admin faol va parol almashtirish talabi yo‘q. Joriy Docker image bilan accounts.0002 migratsiyasi qo‘llandi va training qayta ishga tushdi. Ready/login 200, Django check va ledger integrity (41 jadval) PASS. ADMIN_PRACTICE amaldagi coin tugmasi va davomatni almashtirishga moslandi. O02 hali foydalanuvchi natijasini kutmoqda.

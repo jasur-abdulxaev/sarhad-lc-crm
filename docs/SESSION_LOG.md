@@ -559,3 +559,10 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Tekshiruv — 154 PostgreSQL testi, Ruff va migratsiya tekshiruvi o‘tdi. Edge’da jurnaldan 5 coin qo‘shish, 2 coin ayirish va tarixni o‘qish tekshirildi. Migratsiya ikkala lokal bazaga qo‘llandi.
 - Commit — `591a648`.
 - Keyingi qadam — Lokal jurnalda **− Coin** orqali ayirishni ko‘rish.
+# 2026-11-25 — Umumiy loyiha hisoboti
+
+- Natija va sabab — Foydalanuvchi so‘roviga ko‘ra `PROJECT_REPORT_2026-11-25.md`da funksiyalar, bajarilgan bosqichlar, dalillar, xavflar va keyingi ishlar jamlandi.
+- Commit/PR — Hisobot uchun tekshirilgan kod `327eb806eeb43b1a99dbabbe0c17ea0f171976e4`, GitHub main bilan teng; yangi PR yo‘q. Hisobot commitini ushbu faylning Git tarixidan aniqlash mumkin.
+- Tekshiruv — Shu commitning CI 45344056259 completed/success; progress va roadmap solishtirildi. Faqat hujjatlar o‘zgardi, ilova testlari qayta bajarilmadi.
+- Ochiq — R21/O02, R41, R42; tashqi qaydlar sinxronlangani da’vo qilinmaydi.
+- Keyingi qadam — Admin mustaqil mashqi va uning natijasini qayd etish.
