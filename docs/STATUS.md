@@ -16,6 +16,23 @@ Loyiha P7 qabulida. 25-noyabr hisobotining bazasi `327eb80`, audit bazasi `5ccc6
 Har bosqich uchun alohida branch va kichik PR. Bosqich yakunida dalil va PR holati ko‘rib chiqiladi.
 
 
+## Bloklar bo‘yicha ijro
+
+2026-11-25. [Audit PR #9](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/9) yashil CI bilan squash merge qilindi. Lokal va GitHub main `e0c15cb`da teng. Pilot sanasi aniqlanmagan.
+
+| ID | Ish | Egasi | Holat | Bog‘liqlik va tugadi mezoni |
+| --- | --- | --- | --- | --- |
+| A · R21/O02 | Alohida training, seed/reset, besh mashq dalili va qabul hujjatlari | Agent, admin | Lokal texnik rehearsal o‘tdi, admin kutilmoqda | Audit; sun’iy rehearsal va yashil CI, mustaqil admin natijasi alohida |
+| B · R41 | Staging/production konfiguratsiyasi, DB rollari, backup va deploy | Agent, Jasurbek | Rejada | A; prod-like lokal sinov, tashqi infra dalili egasidan |
+| C · R42 | Mapping, import hisoboti, reversal rehearsal, pilot | Agent, Jasurbek | Rejada | B; sun’iy rehearsal, real reconciliation va qo‘lda qabul |
+| D · D19 | Advisory, rol matritsasi va xavfsizlik auditi | Agent | Rejada | C; testlar va har topilma uchun dalil yoki issue |
+| E · R31 | Performance va parallel oqim regressiyalari | Agent | Rejada | D; p95 va parallel test natijalari |
+| F · P8 | Runbook, rol qo‘llanmalari va topshirish | Agent, Jasurbek, admin | Rejada | E; hujjatlar va egasi qabuli |
+| G | GitHub → Obsidian/Notion dalil sinxroni | Agent | G1 bajarildi, avtomatik skript rejada | Har merge; dalilga tayangan va takroriy yozuvsiz sinxron |
+
+G1. Obsidian sessiya xulosasi 25-noyabr auditiga mos. Notion hubning yuqoridagi holat matni 18-noyabr tarixini, oxirgi sessiya esa 25-noyabr auditini ko‘rsatadi. Eski holatni saqlab, agent boshqaradigan yangilanadigan xulosa qo‘shish rejalangan.
+
+
 ## R vazifalari va P8 qabul holati
 
 2026-11-25 holati. **P7 ochiq.** R00–R42 bo‘yicha 14 vazifadan 11 tasi bajarilgan. D19 skan istisnosi alohida kuzatiladi. Quyidagi jadval joriy holat uchun asosiy manba. [Progress](PROGRESS.md) dalillar tarixini, [Roadmap](ROADMAP.md) talab va bog‘liqliklarni saqlaydi.

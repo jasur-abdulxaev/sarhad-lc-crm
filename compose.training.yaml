@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: sarhad_training
+      POSTGRES_HOST_AUTH_METHOD: trust
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "sarhad_training", "-d", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [database]
+    volumes: [training_pgdata:/var/lib/postgresql]
+
+  web:
+    build: .
+    image: sarhad-o02-local:training
+    environment:
+      DJANGO_DEBUG: "1"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DJANGO_SECRET_KEY:
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: sarhad_training
+      PGDATABASE: ${TRAINING_DATABASE:?Run the training reset script}
+      SARHAD_ISOLATED_DB_KIND: training
+      RUFF_CACHE_DIR: /tmp/ruff
+    ports: ["127.0.0.1:8002:8000"]
+    networks: [database, loopback_ingress]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready/', timeout=3).close()"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+
+networks:
+  database:
+    internal: true
+  loopback_ingress:
+
+volumes:
+  training_pgdata:

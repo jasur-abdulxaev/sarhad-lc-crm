@@ -1,5 +1,13 @@
 # Sessiyalar
 
+## 2026-11-25 — A · R21/O02 texnik rehearsal
+
+- Natija — alohida Compose training, fixture/reset, besh mashq texnik regressiyasi, qabul va issue shablonlari. [UAT matritsasi](acceptance/UAT_MATRIX.md)
+- Sabab — O02ni boshqaruvdan ajratilgan lokal sun’iy muhitda takrorlash va admin natijasini yozma olish.
+- Git — [audit merge](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/9) `e0c15cb`; A branch `feat/r21-o02-training`.
+- Tekshiruv — `ENV=training bash scripts/training_reset.sh` bilan yangi DB va 40 avvalgi o‘quvchi yozuvi saqlandi, DB konteyner ID o‘zgarmadi, readiness HTTP 200. Production env bilan launcher 2 kodi bilan rad etdi. Docker build, Ruff, migration drift, deploy check va alohida PostgreSQL 18.7da `python manage.py test --noinput --keepdb` 171/171 (49,435 s). Dastlabki to‘liq urinish reset DBga parallel bo‘lib, ulanish uzildi. Qayta sinov alohida QA PostgreSQLda bajarildi.
+- Ochiq — mustaqil admin mashqi va qabul qaydi. Keyingi qadam — R41 lokal prod-like konfiguratsiyasi.
+
 ## 2026-11-25 — 1-bosqich P8 tayyorgarlik auditi
 
 - Natija — P8 rejasi, joriy 14 vazifa va D19 holati, dalil chegaralari va qarorlar [STATUS](STATUS.md)da. [PROGRESS](PROGRESS.md) hamda [ROADMAP](ROADMAP.md) shu jadvalga bog‘landi. Ilova va CI konfiguratsiyasi diffdan tashqarida.
