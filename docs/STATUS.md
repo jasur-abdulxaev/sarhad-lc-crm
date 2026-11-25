@@ -1,5 +1,13 @@
 # Joriy holat
 
+## CORE-5 — yig‘ma tekshiruv va topshirish
+
+2026-11-25. Reja `chore/core-handover` branchda bajarildi. [PR #16](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/16) egasi tasdig‘i bilan main’ga qo‘shildi, merge `0c3560c1b490733c07137685c2279dceb5a91919`. Uning head commitiga [CI 45661076240](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45661076240) success.
+
+Shu ilova bazasida Docker/PostgreSQL 18.7 to‘liq **173/173 (34,386 s)**, build, Ruff, migration drift va deploy check PASS. Yangi ajratilgan sun’iy trainingda Edge 390×844 teacher va 1366×900 admin oqimi o‘tdi. Guruh/assignment/enrollment, darsdan oldingi award, bugun/ertaga dars, bugungi davomat readback va ertangi read-only, sovg‘a/reversal 100 → 20 → 100 hamda teacher moliya/CSV 403 tasdiqlandi. QA konteynerlari to‘xtatildi, training DB saqlandi.
+
+[D24 mustaqil mashq va natija shakli](acceptance/CORE_HANDOVER.md) tayyor. **Agentning yig‘ma texnik tekshiruvi o‘tdi, mustaqil inson qabuli ochiq.** Keyingi qadam — admin/teacher shu shaklni to‘ldiradi, egasi qabulni qayd qiladi. To‘liq O02, tashqi staging/monitoring, offsite restore va pilot P8 shartlari ochiq.
+
 ## CORE-4 — coin va gamifikatsiya
 
 2026-11-25. Reja alohida `fix/core-coin-acceptance` branchda bajarildi. Darsdan tashqari award, HTTP retry/mismatch, sababli va balansdan ortiq ayirish, hamyon/reyting, sovg‘a va cancellation, parallel balans/stock hamda audit atomikligi tekshirildi. HTTP zanjirida balans 100 → 95 → 15 → 95, stock 1 → 0 → 1, reyting 100. Duplicate so‘rovlar natijani ko‘paytirmadi. [Qabul dalillari](ACCEPTANCE.md#core-4--coin-va-gamifikatsiya-2026-11-25).

@@ -1,5 +1,16 @@
 # Sessiyalar
 
+## 2026-11-25 — CORE-5 yig‘ma topshirish rehearsal
+
+- Natija — yangi sun’iy PostgreSQLda Edge admin 1366×900 va teacher 390×844 orqali guruh, assignment, enrollment, darsdan tashqari 100 coin, bugun/ertaga dars, bugungi davomat readback, ertangi read-only, sovg‘a/reversal 100 → 20 → 100 va finance/CSV 403 o‘tdi. Brauzer oltita PASS qaydi chiqardi.
+- Sabab — main’dagi asosiy oqimlarni birgalikda tekshirish va D24 inson qabulini amaldagi tor ko‘lam bilan aniq ajratish.
+- Buyruqlar — `docker build -t sarhad-core5-check:local .`, ajratilgan PostgreSQLda `ruff check .`, `python manage.py makemigrations --check --dry-run`, `python manage.py check --deploy --fail-level WARNING`, `python manage.py test --noinput --keepdb`, yangi training bazasida migrate/seed_o02 va `node .local/core-write-smoke.cjs`.
+- Tekshiruv — Docker/PostgreSQL 18.7, 173/173 (34,386 s), barcha checks PASS. Training parollari faqat vaqtinchalik process xotirasida uzatildi. QA konteynerlari to‘xtatildi, sun’iy DB saqlandi. Uchta yo‘riqnoma faylining nisbiy havolalari tekshirildi.
+- Git — baza `0c3560c`, branch `chore/core-handover`. Egasi tasdiqlagan PR #16 main’ga squash merge qilindi, head CI 45661076240 success.
+- Topshirish — `docs/acceptance/CORE_HANDOVER.md` besh mashq va bo‘sh inson natija jadvalini beradi. ADMIN_PRACTICE va ACCEPTANCE_LOG joriy shaklga havola qiladi.
+- Ochiq — mustaqil admin/teacher natijasi va egasi qabuli. Agent rehearsal’i O02 yoki P8ni yopmadi. Keyingi qadam — inson mashqi, qayd etilgan nuqson bo‘lsa kichik fix.
+
+
 ## 2026-11-25 — CORE-4 coin HTTP qabul regressiyasi
 
 - Natija — award, sababli ayirish, sovg‘a va cancellation HTTP zanjiri qayta yuborilgan so‘rovlarda bir martalik. Balans 100 → 95 → 15 → 95, reyting 100, stock 1 → 0 → 1. Yakunda to‘rtta ledger, request va audit yozuvi. Teacher cancellation 403, sababsiz/ortiqcha ayirish 400, o‘zgartirilgan award retry 409.
