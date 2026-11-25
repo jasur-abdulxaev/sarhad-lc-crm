@@ -9,8 +9,8 @@ D24 bo‘yicha admin guruh va darsni tayyorlaydi, teacher davomat va coinni sina
 
 ## Kirish
 
-- Manzil: http://127.0.0.1:8001/ . Oddiy lokal mashq muhiti, production emas.
-- Login/parol: ignored `.local/training-credentials.json` ichidagi `training-admin`.
+- Manzil: http://127.0.0.1:8002/ . Ajratilgan lokal O02 mashq muhiti.
+- Login/parol: training operatori bergan `training-admin`. Operator uchun reset buyruqlari [texnik sinov jadvalida](acceptance/UAT_MATRIX.md).
 - `training-owner` superadmin; dastlabki mashq uchun admin yetarli.
 - Har urinish boshida qisqa belgi tanlang, masalan `N20A`. Uni yangi teacher logini, kurs, xona, guruh, o‘quvchi kodi va sovg‘a nomiga qo‘shing. Oldingi urinish yozuvlari saqlanadi.
 - “Hisobot va maosh”da joriy oy uchun sof tushum, xarajat, maosh to‘lovi va sof pul harakatini yozib oling. Oxirida shu raqamlarga nisbatan farqni tekshirasiz.
@@ -61,7 +61,7 @@ Bu sun’iy hisobda oy uchun faqat shu ikki dars rejalashtirilgan. Haqiqiy ishda
 
 ## Natijani qaytarish
 
-Shu shaklda yozing; maxfiy parol yoki haqiqiy ma’lumot qo‘shmang:
+[Qabul qaydi](acceptance/ACCEPTANCE_LOG.md) nusxasini to‘ldiring. Maxfiy parol yoki haqiqiy ma’lumot qo‘shmang.
 
 - Qaysi bosqichlarni o‘zingiz bajardingiz:1–5.
 - Yordamsiz yakunlandi / to‘xtagan ekran va xato matni.

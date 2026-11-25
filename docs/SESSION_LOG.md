@@ -1,11 +1,27 @@
 # Sessiyalar
 
+## 2026-11-25 — CORE-1–CORE-5 brauzer yozuvlari
+
+- Ajratilgan Docker/PostgreSQL 18.7 QA tarmog‘i va yangi sun’iy training bazasi ishlatildi. O02 operator trainingi alohida ishlayapti.
+- Edge desktop admin orqali guruh, teacher biriktiruvi, o‘quvchi va enrollment yaratildi. Teacher jurnalini darsdan oldin ochib 100 coin berdi.
+- Admin bugun va ertaga ikki dars yaratdi. Edge 390×844 teacher jurnalida bugungi belgi yozildi va reload’da saqlandi, ertangi katak tahrirga yopiq.
+- Admin sovg‘a yaratdi, topshirdi va qaytardi. Teacher ko‘rinishidagi hamyon 100 → 20 → 100 bo‘ldi. Billing, report, payroll va CSV manzillarida teacher 403 oldi.
+- Ilova kodi bo‘yicha ushbu qadamda tuzatish talab qilinmadi. [Training PR #10](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/10) joriy D24 main bilan moslandi. Mustaqil admin/teacher walkthrough ochiq.
+
 ## 2026-11-25 — D24 besh kunlik topshirish
 
 - Natija — dars, guruh, davomat va gamifikatsiya qat’iy ko‘lam sifatida AGENTS va spetsifikatsiyaga kiritildi. Moliya ishlari egasi qayta ochguncha pauzada. Ishchi taqvim 25–29-noyabr, Asia/Tashkent.
 - Git — baza `e0c15cb`, docs branch `docs/core-five-day-scope`. [Hujjat diffi](https://github.com/jasur-abdulxaev/sarhad-lc-crm/compare/main...docs/core-five-day-scope)
 - Tekshiruv — Docker build va PostgreSQL 18.7da `python manage.py test academics.tests academics.test_lessons academics.test_teacher_workspace gamification.tests --noinput --keepdb` 87/87 (20,620 s), to‘liq suite 170/170 (42,396 s). Ruff, drift va deploy check o‘tdi. Training Edge 390×844 admin guruh/dars/sovg‘a va teacher jurnal/coin, billing/report/CSV 403 o‘tdi.
 - Ochiq — mustaqil admin/teacher walkthrough va egasi qabuli. Keyingi qadam — [jadval va qabul rejasi](ROADMAP.md#besh-kunlik-asosiy-oqim-rejasi).
+
+## 2026-11-25 — A · R21/O02 texnik rehearsal
+
+- Natija — alohida Compose training, fixture/reset, besh mashq texnik regressiyasi, qabul va issue shablonlari. [UAT matritsasi](acceptance/UAT_MATRIX.md)
+- Sabab — O02ni boshqaruvdan ajratilgan lokal sun’iy muhitda takrorlash va admin natijasini yozma olish.
+- Git — [audit merge](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/9) `e0c15cb`; A branch `feat/r21-o02-training`.
+- Tekshiruv — `ENV=training bash scripts/training_reset.sh` bilan yangi DB va 40 avvalgi o‘quvchi yozuvi saqlandi, DB konteyner ID o‘zgarmadi, readiness HTTP 200. Production env bilan launcher 2 kodi bilan rad etdi. Docker build, Ruff, migration drift, deploy check va alohida PostgreSQL 18.7da `python manage.py test --noinput --keepdb` 171/171 (49,435 s). Dastlabki to‘liq urinish reset DBga parallel bo‘lib, ulanish uzildi. Qayta sinov alohida QA PostgreSQLda bajarildi.
+- Ochiq — mustaqil admin mashqi va qabul qaydi. Keyingi qadam — R41 lokal prod-like konfiguratsiyasi.
 
 ## 2026-11-25 — 1-bosqich P8 tayyorgarlik auditi
 

@@ -1,5 +1,9 @@
 # Auditdan keyingi ishlar
 
+## 2026-11-25 — R21/O02 training tayyorgarligi
+
+[Texnik matritsa](acceptance/UAT_MATRIX.md), [qabul qaydi](acceptance/ACCEPTANCE_LOG.md), birinchi kun qo‘llanmasi va GitHub issue formasi qo‘shildi. Besh oqimning avtomatik sinovi va 171/171 lokal PostgreSQL testi o‘tdi. Reset yangi sun’iy bazani faollashtirdi, avvalgi 40 o‘quvchili bazani va PostgreSQL konteynerini saqladi. Mustaqil admin qabuli kutilmoqda.
+
 ## Joriy holat — 2026-11-25
 
 Har bir R vazifasining egasi, holati, dalili va keyingi qadami [STATUS jadvalida](STATUS.md#r-vazifalari-va-p8-qabul-holati). [Roadmap](ROADMAP.md#p8-rejasi-va-qabul) qabul mezonlarini belgilaydi. 25-noyabr auditida Docker/PostgreSQL 18.7da 170/170 qayta o‘tdi. [Audit, buyruqlar va CI](SESSION_LOG.md#2026-11-25--1-bosqich-p8-tayyorgarlik-auditi)

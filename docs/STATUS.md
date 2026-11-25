@@ -4,6 +4,8 @@
 
 **2026-11-25.** Darslar, guruhlar, davomat va coin/gamifikatsiya faol topshirish ko‘lami. To‘lov va moliyaviy rivojlantirish egasi qayta ochguncha pauzada. Ishchi qabul sanasi 29-noyabr, 25-noyabr birinchi kun deb olindi. [Qat’iy ko‘lam](../AGENTS.md#qatiy-joriy-kolam--darslar-guruhlar-davomat-gamifikatsiya) · [Reja](ROADMAP.md#besh-kunlik-asosiy-oqim-rejasi) · [Qabul](ACCEPTANCE.md#besh-kunlik-asosiy-oqim-qabuli)
 
+Yangi ajratilgan trainingda admin guruhdan darsgacha, teacher darsdan oldingi coindan mobil davomatgacha bajardi. Sovg‘a va reversal hamyoni 100 → 20 → 100 qildi. [Brauzer yozuvlari](SESSION_LOG.md#2026-11-25--core-1core-5-brauzer-yozuvlari)
+
 Birinchi kun avtomatik tekshiruvi o‘tdi. Docker/PostgreSQL 18.7da asosiy oqimlar 87/87, to‘liq suite 170/170. Ruff, migratsiya va deploy tekshiruvi o‘tdi. Lokal trainingda Edge 390×844 admin guruh/dars/sovg‘a va teacher jurnal/coin sahifalari ishladi, teacher moliya va CSV manzillarida 403 oldi. Mustaqil walkthrough va egasi qabuli ochiq. Pastdagi P8 to‘liq reja tarixiy reliz ko‘lamini va kelajakdagi tashqi qabul shartlarini saqlaydi.
 
 ## 2026-11-25 — P7dan P8ga o‘tish rejasi
@@ -20,6 +22,23 @@ Loyiha P7 qabulida. 25-noyabr hisobotining bazasi `327eb80`, audit bazasi `5ccc6
 | P8 | Nazoratli pilot va topshirish | Jasurbek, admin | Pilot muddati kelishiladi | O02, R41, R42, xavfsizlik ko‘rigi | Kelishilgan pilot mezonlari bajarilgan va egasi qabulni yozma tasdiqlagan |
 
 Har bosqich uchun alohida branch va kichik PR. Bosqich yakunida dalil va PR holati ko‘rib chiqiladi.
+
+
+## Bloklar bo‘yicha ijro
+
+2026-11-25. [Audit PR #9](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/9) yashil CI bilan squash merge qilindi. Lokal va GitHub main `e0c15cb`da teng. Pilot sanasi aniqlanmagan.
+
+| ID | Ish | Egasi | Holat | Bog‘liqlik va tugadi mezoni |
+| --- | --- | --- | --- | --- |
+| A · R21/O02 | Alohida training, seed/reset, besh mashq dalili va qabul hujjatlari | Agent, admin | Lokal texnik rehearsal o‘tdi, admin kutilmoqda | Audit; sun’iy rehearsal va yashil CI, mustaqil admin natijasi alohida |
+| B · R41 | Staging/production konfiguratsiyasi, DB rollari, backup va deploy | Agent, Jasurbek | Rejada | A; prod-like lokal sinov, tashqi infra dalili egasidan |
+| C · R42 | Mapping, import hisoboti, reversal rehearsal, pilot | Agent, Jasurbek | Rejada | B; sun’iy rehearsal, real reconciliation va qo‘lda qabul |
+| D · D19 | Advisory, rol matritsasi va xavfsizlik auditi | Agent | Rejada | C; testlar va har topilma uchun dalil yoki issue |
+| E · R31 | Performance va parallel oqim regressiyalari | Agent | Rejada | D; p95 va parallel test natijalari |
+| F · P8 | Runbook, rol qo‘llanmalari va topshirish | Agent, Jasurbek, admin | Rejada | E; hujjatlar va egasi qabuli |
+| G | GitHub → Obsidian/Notion dalil sinxroni | Agent | G1 bajarildi, avtomatik skript rejada | Har merge; dalilga tayangan va takroriy yozuvsiz sinxron |
+
+G1. Obsidian sessiya xulosasi 25-noyabr auditiga mos. Notion hubning yuqoridagi holat matni 18-noyabr tarixini, oxirgi sessiya esa 25-noyabr auditini ko‘rsatadi. Eski holatni saqlab, agent boshqaradigan yangilanadigan xulosa qo‘shish rejalangan.
 
 
 ## R vazifalari va P8 qabul holati
