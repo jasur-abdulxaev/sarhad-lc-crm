@@ -16,6 +16,10 @@ Loyiha P7 qabulida. 25-noyabr hisobotining bazasi `327eb80`, audit bazasi `5ccc6
 Har bosqich uchun alohida branch va kichik PR. Bosqich yakunida dalil va PR holati ko‘rib chiqiladi.
 
 
+## D19 skan istisnosi sinovi
+
+D1 · Agent · Lokal sinov o‘tdi, main uchun review kerak. Pip 26.3 faqat build qatlamida. App image’da istisnosiz Trivy 0 High/Critical (fixable) va Docker PostgreSQL 170/170. Main hali D19 bilan.
+
 ## R vazifalari va P8 qabul holati
 
 2026-11-25 holati. **P7 ochiq.** R00–R42 bo‘yicha 14 vazifadan 11 tasi bajarilgan. D19 skan istisnosi alohida kuzatiladi. Quyidagi jadval joriy holat uchun asosiy manba. [Progress](PROGRESS.md) dalillar tarixini, [Roadmap](ROADMAP.md) talab va bog‘liqliklarni saqlaydi.

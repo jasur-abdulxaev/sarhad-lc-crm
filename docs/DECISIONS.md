@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D23 — D19 istisnosini olib tashlash sinovi, 2026-11-25
+
+Pip 26.3 PyPI’dagi amaldagi stable versiya. Runtime image’da build vositalarini saqlash va multi-stage build variantlari solishtirildi. Multi-stage venv tanlandi. Pip 26.3 dependency build qatlamida ishlaydi. Final image’da pip, setuptools, ensurepip va package_index.py yo‘qligi tekshirildi. Lokal Trivy 0.76.2 `--ignorefile /dev/null --ignore-unfixed --severity HIGH,CRITICAL` natijasi 0 ta. Xavfsizlik istisnosi ushbu branchda olib tashlandi. Main uchun switch faqat CI va reviewdan keyin kuchga kiradi. [pip reliz yozuvi](https://pip.pypa.io/en/stable/news/#v26-3)
+
 ## D19 — Vendored pkg_resources skani, 2026-11-24
 
 CI 45334267144 pip 26.3 yangilangach faqat CVE-2025-47273ni qaytardi. Advisory setuptools.package_index.PackageIndex uchun. Image tekshiruvida setuptools import qilinmaydi, stdlib daraxtida package_index.py soni nol; faqat pip._vendor.pkg_resources bor. Shu bitta CVE 2027-01-24gacha .trivyignore.yaml orqali istisno qilindi. CI har buildda setuptools va package_index.py yo‘qligini tekshiradi; shart buzilsa skandan oldin job yiqiladi. [Setuptools advisory](https://github.com/pypa/setuptools/security/advisories/GHSA-5rjg-fvgr-3xxf)
