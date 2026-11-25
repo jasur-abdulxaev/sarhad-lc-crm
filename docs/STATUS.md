@@ -18,6 +18,8 @@ Har bosqich uchun alohida branch va kichik PR. Bosqich yakunida dalil va PR hola
 
 ## P8 texnik dalillar navbati — 2026-11-25
 
+Yig‘ma lokal QA nusxasida PostgreSQL **185/185** va app image’ning istisnosiz Trivy skanida **0 tuzatish mavjud High/Critical**. [Sessiya dalili](SESSION_LOG.md#2026-11-25--p8-yigma-lokal-qa)
+
 | Blok | Holat va egasi | Dalil | Keyingi qadam |
 | --- | --- | --- | --- |
 | 0 | Audit main’da | [#9](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/9), [main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45563405716) | Qabul gate’larini yopish |

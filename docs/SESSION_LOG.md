@@ -1,5 +1,12 @@
 # Sessiyalar
 
+## 2026-11-25 — P8 yig‘ma lokal QA
+
+- Natija — audit main `e0c15cb` ustiga A, B, C, D/E va G branchlaridagi test qilinadigan fayllar ajratilgan detached worktree’da birlashtirildi. Main yoki PR head o‘zgarmadi.
+- Buyruqlar — `docker compose --profile backup --profile release config --quiet`, `docker build`, `ruff check .`, `makemigrations --check --dry-run`, `check --deploy --fail-level WARNING`, `test --noinput --keepdb`.
+- Dalil — PostgreSQL 18.7da **185/185, 78,560 s**. Yig‘ma app image’da Trivy 0.76.2, cache’dagi shu kun vuln DB, `--ignorefile /dev/null --ignore-unfixed --severity HIGH,CRITICAL`, Debian 0 va Python 0. [D19 branch CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45569360073)
+- Ochiq — P8 tashqi qabul va PR navbati. Keyingi qadam — PR #10–12 ko‘rigi va tashqi muhitni egasi bilan tayyorlash.
+
 ## 2026-11-25 — P8 topshirish hujjatlari
 
 - Git — branch `docs/p8-handover`.
