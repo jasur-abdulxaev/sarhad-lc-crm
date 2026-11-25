@@ -1,5 +1,12 @@
 # Sessiyalar
 
+## 2026-11-25 — B3 · R41 shifrlangan backup va DR
+
+- Natija — age + rclone + custom pg_dump, SQL snapshot, checksum marker, timer va yangi DBga restore. [Buyruqlar va lokal dalil](ops/DR_DRILL_2026-11-25.md)
+- Git — branch `chore/r41-encrypted-backup`, prod-like baza [PR #11](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/11).
+- Tekshiruv — `ENV=test bash scripts/verify_offsite_drill.sh` ikki marta. Yakuniy run backup read-only rolida 174312 bayt shifrlangan obyekt, restore DB 41 fingerprint, readiness, login, migratsiya PASS, 7,414 s. Alohida QA PostgreSQLda build, Ruff, migration drift, deploy check va 173/173 (31,057 s).
+- Ochiq — tashqi bucket, retention, RPO/RTO tasdig‘i va monitoring. Keyingi qadam — monitoring/reliz branch tekshiruvi.
+
 ## 2026-11-25 — B1/B2 · R41 prod-like asos
 
 - Natija — [R41 Compose](../deploy/docker-compose.prod.yml), Caddy, ichki PostgreSQL tarmog‘i, DB rollari, readiness va [migratsiya tartibi](ops/MIGRATIONS.md). Qaror D20.

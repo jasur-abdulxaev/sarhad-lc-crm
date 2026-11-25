@@ -1,5 +1,9 @@
 # Auditdan keyingi ishlar
 
+## 2026-11-25 — R41 shifrlangan lokal DR
+
+pg_dump va fingerprint bitta snapshotdan olindi, age va rclone orqali MinIOga yuborildi. Yangi lokal DB restore, 41 fingerprint, migration, login va readiness o‘tdi. O‘lchov 7,414 s. [DR dalili](ops/DR_DRILL_2026-11-25.md). Tashqi restore, retention va heartbeat qabul qilinishi kerak.
+
 ## 2026-11-25 — R41 prod-like asos
 
 Caddy lokal CA, readiness va PostgreSQLning runtime/migrator/backup rollari sun’iy bazada sinaldi. Uch HTTPS manzil 200, runtime ALTER rad etildi. Docker QA 173/173. [Server tayyorgarligi](ops/SERVER_SETUP.md). Offsite backup, alert va CI/CD qabul dalillari ochiq.

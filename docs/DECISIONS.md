@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D21 — R41 backup siyosati, 2026-11-25
+
+Boshlang‘ich tanlov — kunlik custom pg_dump, age, rclone va 35 kunlik S3 lifecycle taklifi. Kichik hajm va mavjud fingerprint tekshiruvi bilan mos. WAL/pgBackRest qisqaroq RPO yoki nuqtaviy restore kelishilganda ko‘riladi. RPO ≤24 soat va RTO ≤4 soat egasi tasdig‘ini kutadi. [Backup tartibi](ops/BACKUP_RESTORE.md)
+
 ## D20 — R41 ingress va PostgreSQL rollari, 2026-11-25
 
 Nginx + alohida ACME jarayoni va Caddy solishtirildi. Caddy tanlandi. U TLS sertifikatini olish va yangilashni bir xizmatda yuritadi. WhiteNoise statik fayllarni ilova image’idan uzatadi. Django forwarded sarlavhalarini faqat ajratilgan tarmoqdagi Caddy peer IP’dan qabul qiladi. PostgreSQL porti hostda ochilmaydi. Runtime DML, migrator schema egasi, backup SELECT roli. Migratsiyadan so‘ng runtime’dan migration tarixini va audit yozuvlarini o‘zgartirish vakolati olib tashlanadi. Lokal CA bilan sinov tashqi DNS/ACME qabulidan alohida. [Caddy sozlamalari](https://caddyserver.com/docs/automatic-https) · [R41 muhit](ops/ENVIRONMENT.md)
