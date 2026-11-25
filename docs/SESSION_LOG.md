@@ -1,5 +1,15 @@
 # Sessiyalar
 
+## 2026-11-25 — 1-bosqich P8 tayyorgarlik auditi
+
+- Natija — P8 rejasi, joriy 14 vazifa va D19 holati, dalil chegaralari va qarorlar [STATUS](STATUS.md)da. [PROGRESS](PROGRESS.md) hamda [ROADMAP](ROADMAP.md) shu jadvalga bog‘landi. Ilova va CI konfiguratsiyasi diffdan tashqarida.
+- Sabab — mustaqil O02, tashqi stage/offsite restore va real importdan oldin 25-noyabr hisobotini kod va testlar bilan solishtirish.
+- Git — audit bazasi [`5ccc67b`](https://github.com/jasur-abdulxaev/sarhad-lc-crm/commit/5ccc67b54e0696ed4a5ce9daf90dcd413797ec2d), branch `chore/p8-stage-1-audit`. Hujjat auditi [`f59067d`](https://github.com/jasur-abdulxaev/sarhad-lc-crm/commit/f59067d336648fe04a683b1738f40fa4c387eb2d), [PR #9](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/9).
+- Buyruqlar va natija — `git fetch origin main`, `git rev-parse HEAD origin/main`, `git diff --stat 327eb80..5ccc67b` joriy audit bazasini tasdiqladi. `docker desktop start`dan so‘ng `docker build -t sarhad-p8-audit:5ccc67b .` o‘tdi. Docker’da yangi tarmoq va tashqi porti yo‘q PostgreSQL 18.7 konteyneri yaratildi. Image runner orqali `ruff check .` PASS, `python manage.py makemigrations --check --dry-run` o‘zgarish topmadi, `DJANGO_DEBUG=0 python manage.py check --deploy --fail-level WARNING` PASS, `python manage.py test --noinput --keepdb` **170/170 (35,292 s)**. DB konteyneri to‘xtatildi, test bazasi saqlandi. Lokal image’da workflow ishlatadigan `find_spec('setuptools')` va stdlibdagi `package_index.py` yo‘qligi assertlari PASS.
+- Kod dalili — [Toshkent sanasi, scope va davomat](../academics/lessons.py), [coin scope va transaction](../gamification/services.py), [to‘lov](../billing/services.py), [teacher finance/CSV uchun server deny](../scripts/verify_ci_browser.py), [import reconciliation testlari](../academics/test_student_import.py), [readiness 503 testi](../accounts/test_health_logs.py).
+- GitHub dalili — [45344056259](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45344056259) 170 test (22,525 s), [45560570070](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45560570070) 170 test (19,319 s). Ikkalasida PostgreSQL test, browser role smoke va dependency/image skani success. [Oldingi R40 skani](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45334594884) ham success. D19 istisnosi 2027-01-24gacha saqlangan.
+- Ochiq — O02 natijasi, tashqi hosting/restore va real import qoldiqlari/pilot; yuklama raqamlari hamda lokal restore bu sessiyada qayta o‘lchanmadi. Keyingi qadam — bosqich PR ko‘rigidan keyin R21/O02 tayyorgarligi.
+
 ## 2026-11-24 — O02 mashqiga tayyorlash
 
 - Natija: joriy kod bilan mavjud isolated training muhiti localhost:8001da ishga tushdi. ADMIN_PRACTICEdagi coin/davomat ko‘rsatmalari moslandi.

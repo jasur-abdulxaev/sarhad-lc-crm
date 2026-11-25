@@ -1,6 +1,12 @@
 # Ishlab chiqish bosqichlari
 
-## 2026-11-22 — tasdiqlash uchun reja
+## P8 rejasi va qabul
+
+[Joriy reja, egalar, vaqt va tugadi mezonlari](STATUS.md#2026-11-25--p7dan-p8ga-otish-rejasi) hamda [har vazifaning joriy holati](STATUS.md#r-vazifalari-va-p8-qabul-holati) STATUSda yuritiladi. [PROGRESS](PROGRESS.md) avvalgi o‘lchov va sinovlarni saqlaydi.
+
+P8ga kirish O02 mustaqil admin mashqi, tashqi staging va alert sinovi, shifrlangan offsite restore, yozilgan RPO/RTO, muvaffaqiyatli real dry-run va nol reconciliation farqi, kelishilgan guruh va pilot mezonlariga bog‘liq. Pilotdan keyin egasi qabulni tasdiqlaydi. D19 bo‘yicha istisno yoki uning olib tashlanishi reliz tekshiruvida dalillanadi.
+
+## 2026-11-22 — audit ish paketining tarixiy rejasi
 
 [Audit](AUDIT.md) asosidagi yangi R vazifalari quyidagi P0–P8 tarixini davom ettiradi. Reja tasdiqlangach, bir vaqtda bitta vazifa bajariladi. Har vazifadan keyin build/test, [progress](PROGRESS.md) va Conventional Commit taklifi beriladi. Har bosqich yakunida davom etish ko‘rsatmasi kutiladi. Stek yoki yangi kutubxona alohida tasdiqlanadi.
 
@@ -32,7 +38,7 @@
 
 | ID | Daraja | Vazifa | Fayllar | Hajm | Bog‘liqlik | Qabul mezoni |
 | --- | --- | --- | --- | --- | --- | --- |
-| R30 | Low | A09. View/service chegaralari | `academics/teacher_workspace.py`, `academics/views.py`, `academics/learning.py`, `academics/lessons.py`, `academics/selectors.py` | M | R21 | Private view dependency uziladi. HTTP status, teacher projection, authorization va transaction xatti-harakati saqlanadi. Billing/coin takrori bir xil shartnoma dalillansa umumlashtiriladi. |
+| R30 | Low | A09. View/service chegaralari | `academics/teacher_workspace.py`, `academics/views.py`, `academics/learning.py`, `academics/lessons.py`, `academics/selectors.py` | M | R14 (texnik), R21 mustaqil qabul P8da | Private view dependency uziladi. HTTP status, teacher projection, authorization va transaction xatti-harakati saqlanadi. Billing/coin takrori bir xil shartnoma dalillansa umumlashtiriladi. |
 | R31 | Medium | A10. Payroll va integrity xarajatini o‘lchash | `reporting/payroll.py`, `reporting/reports.py`, `billing/management/commands/verify_integrity.py`, `scripts/benchmark_stage.py` | M | R30 | 1000 student/50 guruh/20 parallel profilda list p95 <2 s va yozish p95 <1 s. Payroll lock va reconciliation query count o‘lchanadi. Muammo dalillansa optimallashtiriladi va hisob tengligi test qilinadi. |
 
 ### Stage 4 — regressiya, kuzatuv va chiqarish

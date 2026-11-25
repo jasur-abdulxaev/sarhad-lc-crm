@@ -1,5 +1,11 @@
 # Auditdan keyingi ishlar
 
+## Joriy holat — 2026-11-25
+
+Har bir R vazifasining egasi, holati, dalili va keyingi qadami [STATUS jadvalida](STATUS.md#r-vazifalari-va-p8-qabul-holati). [Roadmap](ROADMAP.md#p8-rejasi-va-qabul) qabul mezonlarini belgilaydi. 25-noyabr auditida Docker/PostgreSQL 18.7da 170/170 qayta o‘tdi. [Audit, buyruqlar va CI](SESSION_LOG.md#2026-11-25--1-bosqich-p8-tayyorgarlik-auditi)
+
+## Tarixiy dalillar — 2026-11-22–24
+
 2026-11-24. 14 banddan 11 tasi bajarildi. R21, R41 va R42 tashqi qabul shartlariga bog‘liq. R31 yuklama va R40 image skani yopildi. [Audit](AUDIT.md) · [Bosqichlar rejasi](ROADMAP.md) · [Yakuniy hisobot](FINAL_REPORT.md)
 
 ## Avtonom ish boshlanishi
