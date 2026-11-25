@@ -1,5 +1,11 @@
 # Joriy holat
 
+## CORE-6 — jurnal yuklamasi va parallel yozish
+
+2026-11-25. `chore/core-load-check` branchda [izolyatsiyalangan benchmark](CORE_PERFORMANCE.md) bajarildi. 384 sun’iy o‘quvchi, 16 guruh, 8 teacher, 224 dars, 8 parallel request clienti. Har oqimda 48 sample. Jurnal GET p95 926,17 ms, coin POST + jurnal GET p95 1359,98 ms. O‘lchov bitta Python processda Django HTTP test clienti bilan, tarmoq/TLS/login/Gunicorn taqsimotisiz. Production SLA tasdiqlanmadi, bu keyingi server bahosi uchun baza.
+
+Bitta katak versiyasiga parallel yozish 302/409, bitta audit. Bitta coin kaliti retryida bitta yozuv. 49 entry/request/award auditi va hamyon yig‘indilari mos. Bo‘sh bo‘lmagan benchmark DB rad etildi. Docker build, Ruff, drift, deploy check va PostgreSQL 173/173 (28,764 s) PASS. Ilova mantiqi o‘zgarmadi. Mustaqil inson qabuli ochiq.
+
 ## CORE-5 — yig‘ma tekshiruv va topshirish
 
 2026-11-25. Reja `chore/core-handover` branchda bajarildi. [PR #16](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/16) egasi tasdig‘i bilan main’ga qo‘shildi, merge `0c3560c1b490733c07137685c2279dceb5a91919`. Uning head commitiga [CI 45661076240](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45661076240) success.

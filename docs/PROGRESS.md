@@ -1,5 +1,15 @@
 # Auditdan keyingi ishlar
 
+## 2026-11-25 — CORE-6 jurnal yuklamasi va parallel yozish
+
+- Natija — 384/16/8 sun’iy profil, 224 dars, 8 parallel teacher, har oqimda 48 sample. Jurnal GET p95 926,17 ms. Coin POST va jurnal GET p95 1359,98 ms. Bitta Python processdagi Django HTTP test client o‘lchovi, production SLA emas.
+- Yaxlitlik — bitta katakka parallel yozish 302/409 va bitta attendance audit. Parallel bir xil coin key bitta yozuv yaratdi. 49 entry, 49 request, 49 award auditi, barcha hamyonlar ledgerga teng. Nonempty DB guard PASS.
+- Sabab — tarixiy moliyaviy yuklama profilidan alohida, joriy D24 jurnal oqimi va retry chegaralarini o‘lchash. `scripts/benchmark_core.py` va `docs/CORE_PERFORMANCE.md` qayta bajarish uchun saqlandi.
+- Buyruqlar — `docker build`, `ruff check .`, `makemigrations --check --dry-run`, `check --deploy --fail-level WARNING`, `test --noinput --keepdb`, yangi benchmark DBda migrate va manage.py shell orqali benchmark. Mos bo‘lmagan dastlabki DB nomi settings himoyasida rad etildi, qat’iy formatga moslangach bajarildi.
+- Tekshiruv — PostgreSQL 18.7 to‘liq 173/173 (28,764 s), barcha checks PASS. Yakuniy skript Ruff va real benchmarkdan o‘tdi. QA konteynerlari to‘xtatildi, DB saqlandi. Ilova mantiqiga tuzatish kiritilmadi.
+- Git — baza `90d36a3`, branch `chore/core-load-check`. Keyingi qadam — PR ko‘rigi va haqiqiy Gunicorn profilidagi performance bahosi. Mustaqil admin/teacher va egasi qabuli ochiq.
+
+
 ## 2026-11-25 — CORE-5 yig‘ma topshirish rehearsal
 
 - Natija — yangi sun’iy PostgreSQLda Edge admin 1366×900 va teacher 390×844 orqali guruh, assignment, enrollment, darsdan tashqari 100 coin, bugun/ertaga dars, bugungi davomat readback, ertangi read-only, sovg‘a/reversal 100 → 20 → 100 va finance/CSV 403 o‘tdi. Brauzer oltita PASS qaydi chiqardi.
