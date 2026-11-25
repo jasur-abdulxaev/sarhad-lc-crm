@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     'django.contrib.messages', 'django.contrib.staticfiles', 'django.contrib.postgres', 'accounts', 'academics', 'billing', 'gamification', 'reporting',
 ]
 MIDDLEWARE = [
+    'config.observability.RequestTelemetryMiddleware',
     'accounts.middleware.TrustedProxyMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
@@ -112,3 +113,14 @@ SECURE_HSTS_SECONDS = 0 if DEBUG else 31536000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
 SECURE_HSTS_PRELOAD = not DEBUG
 X_FRAME_OPTIONS = 'DENY'
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'telemetry': {'class': 'logging.StreamHandler'},
+                 'discard_request': {'class': 'logging.NullHandler'}},
+    'loggers': {'sarhad.telemetry': {'handlers': ['telemetry' if os.environ.get('SARHAD_REQUEST_LOG') == '1' else 'discard_request'], 'level': 'INFO', 'propagate': False}},
+}
+if not DEBUG:
+    LOGGING['loggers']['django.request'] = {'handlers': ['discard_request'], 'propagate': False}
+    LOGGING['loggers']['django.security'] = {'handlers': ['discard_request'], 'propagate': False}

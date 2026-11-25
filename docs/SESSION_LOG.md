@@ -1,5 +1,12 @@
 # Sessiyalar
 
+## 2026-11-25 — B4 · R41 monitoring
+
+- Natija — request ID, JSON log, rotation, DSN orqali opt-in, xato turi va frame allowlist. [Qoidalar](ops/ALERTS.md)
+- Git — `chore/r41-observability`, PR navbati.
+- Tekshiruv — PostgreSQL 175/175 (32,216 s), Ruff, drift, deploy check. Sentry SDK init `docker run --network none` bilan o‘tdi. Dastlab SDK 2.x log parametrini 3.0 uchun moslashtirdik.
+- Ochiq — real endpoint, tashqi 5xx/DB/disk/TLS/backup alert signallari va oluvchi.
+
 ## 2026-11-25 — B1/B2 · R41 prod-like asos
 
 - Natija — [R41 Compose](../deploy/docker-compose.prod.yml), Caddy, ichki PostgreSQL tarmog‘i, DB rollari, readiness va [migratsiya tartibi](ops/MIGRATIONS.md). Qaror D20.

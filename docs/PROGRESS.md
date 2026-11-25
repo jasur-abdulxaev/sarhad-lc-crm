@@ -1,5 +1,9 @@
 # Auditdan keyingi ishlar
 
+## 2026-11-25 — R41 monitoring tayyorgarligi
+
+JSON request ID, route/status/latency logi, Sentry allowlist, Prometheus va Loki qoidalari. Lokal 175/175, Python Sentry SDK 3.0.0 tarmoqsiz init PASS. Tashqi ingest va alert marshruti operator dalilini kutmoqda. [Qoidalar](ops/ALERTS.md)
+
 ## 2026-11-25 — R41 prod-like asos
 
 Caddy lokal CA, readiness va PostgreSQLning runtime/migrator/backup rollari sun’iy bazada sinaldi. Uch HTTPS manzil 200, runtime ALTER rad etildi. Docker QA 173/173. [Server tayyorgarligi](ops/SERVER_SETUP.md). Offsite backup, alert va CI/CD qabul dalillari ochiq.

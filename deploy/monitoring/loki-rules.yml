@@ -1,0 +1,25 @@
+groups:
+  - name: sarhad-application
+    rules:
+      - alert: SarhadHTTP5xxRate
+        expr: |
+          sum by (environment) (count_over_time({service="sarhad"} | json | event="http_request" | status >= 500 | __error__="" [5m]))
+          / sum by (environment) (count_over_time({service="sarhad"} | json | event="http_request" | __error__="" [5m])) > 0.02
+        for: 5m
+        labels: {severity: blocker}
+        annotations:
+          summary: Examine protected app error telemetry and recent releases.
+      - alert: SarhadHTTPP95
+        expr: |
+          quantile_over_time(0.95, {service="sarhad"} | json | event="http_request" | route !~ "health.*|readyz" | unwrap duration_ms | __error__="" [10m]) by (environment) > 2000
+        for: 10m
+        labels: {severity: major}
+        annotations:
+          summary: Review the slow route codes and database load.
+      - alert: SarhadLoginFailuresSpike
+        expr: |
+          sum by (environment) (count_over_time({service="sarhad"} | json | event="http_request" | route="login" | method="POST" | status=~"200|403|429" | __error__="" [5m])) > 20
+        for: 5m
+        labels: {severity: major}
+        annotations:
+          summary: Check authentication rate limiting and account recovery activity.

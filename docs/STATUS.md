@@ -21,7 +21,7 @@ Har bosqich uchun alohida branch va kichik PR. Bosqich yakunida dalil va PR hola
 | ID | Ish | Egasi | Holat | Bog‘liqlik va tugadi mezoni |
 | --- | --- | --- | --- | --- |
 | B1/B2 | Compose/TLS, muhit sozlamalari va DB rollari | Agent | Lokal sinov o‘tdi, review kerak | Docker va PostgreSQL; lokal TLS, readiness, runtime DDL rad etilishi, yashil CI |
-| B3/B4 | Shifrlangan offsite backup, restore, log va alert | Agent, Jasurbek | Rejada | Lokal S3 sinovi, monitoring dalili; tashqi resurs egasidan |
+| B3/B4 | Shifrlangan offsite backup, restore, log va alert | Agent, Jasurbek | B4 lokal scrub va log sinovi o‘tdi, review navbatida | Lokal S3 sinovi, monitoring dalili; tashqi resurs egasidan |
 | B5/B6/B7 | CI/CD, lokal prod-like va DR | Agent, Jasurbek | Rejada | R41 konfiguratsiya ko‘rigi, lokal restore va rollback dalili, tashqi muhit qabuli |
 
 ## R vazifalari va P8 qabul holati
