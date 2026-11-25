@@ -1,0 +1,20 @@
+name: R41 migration review
+on:
+  pull_request:
+    paths:
+      - "**/migrations/*.py"
+      - "scripts/check_migration_risk.py"
+      - ".github/workflows/r41-migration-review.yml"
+permissions:
+  contents: read
+jobs:
+  risk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python scripts/check_migration_risk.py --base "$BASE_SHA"

@@ -8,6 +8,11 @@
 - Test — alohida Docker PostgreSQL 18.7da Ruff, drift, deploy check va `manage.py test --noinput --keepdb` 173/173 (42,294 s). İlk urinishlarda shell CRLF va proxy IP ajratish muammolari tuzatildi. Windows TLS revocation farqi lokal CA bilan Python SSL clientda tekshirildi.
 - Ochiq — tashqi staging, backup/restore, monitoring, CI/CD, migration xavf gate’i va egasi qabuli. Keyingi qadam — lokal shifrlangan backup va restore.
 
+## 2026-11-25 — R41 reliz va rollback
+
+- Git — branch `chore/r41-release`.
+- Dalil — Lokal actionlint, Bash sintaksisi, migration risk tekshiruvi va soxta Docker buyruqlari bilan deploy–rollback PASS. Docker/PostgreSQL 173/173 (36,499 s). Tashqi runner, registr va GitHub Environment reviewi kutiladi.
+
 ## 2026-11-25 — 1-bosqich P8 tayyorgarlik auditi
 
 - Natija — P8 rejasi, joriy 14 vazifa va D19 holati, dalil chegaralari va qarorlar [STATUS](STATUS.md)da. [PROGRESS](PROGRESS.md) hamda [ROADMAP](ROADMAP.md) shu jadvalga bog‘landi. Ilova va CI konfiguratsiyasi diffdan tashqarida.

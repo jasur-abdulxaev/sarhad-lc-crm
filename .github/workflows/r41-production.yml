@@ -1,0 +1,76 @@
+name: R41 approved production delivery
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Reviewed annotated v0.x.y release tag
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: r41-production
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && vars.SARHAD_PRODUCTION_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      image: ${{ steps.resolve.outputs.image }}
+      commit: ${{ steps.resolve.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: resolve
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v0\.[0-9]+\.[0-9]+$ ]]
+          test "$(git cat-file -t "refs/tags/$RELEASE_TAG")" = tag
+          commit=$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")
+          git merge-base --is-ancestor "$commit" origin/main
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "ghcr.io/${GITHUB_REPOSITORY,,}:staged-$commit")
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}@$digest" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: verify
+    environment: production
+    runs-on: [self-hosted, linux, sarhad-production]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+      - env:
+          IMAGE: ${{ needs.verify.outputs.image }}
+          SARHAD_DEPLOY_ENV: production
+        run: |
+          set -euo pipefail
+          set -a
+          source /etc/sarhad/production.env
+          set +a
+          bash scripts/deploy_release.sh deploy "$IMAGE"
+  tag:
+    needs: [verify, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ${{ needs.verify.outputs.image }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v0\.[0-9]+\.[0-9]+$ ]]
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create --prefer-index=false -t "ghcr.io/${GITHUB_REPOSITORY,,}:$RELEASE_TAG" "$IMAGE"

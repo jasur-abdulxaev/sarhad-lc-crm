@@ -1,0 +1,82 @@
+name: R41 staging delivery
+on:
+  workflow_run:
+    workflows: ["Django checks"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: r41-staging
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository && vars.SARHAD_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.publish.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - env:
+          VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: docker build --label "org.opencontainers.image.revision=$VERIFIED_SHA" -t sarhad-release:local .
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: sarhad-release:local
+          trivyignores: .trivyignore.yaml
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - id: publish
+        env:
+          VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          ref="ghcr.io/${GITHUB_REPOSITORY,,}:sha-$VERIFIED_SHA"
+          docker tag sarhad-release:local "$ref"
+          docker push "$ref"
+          digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$ref")
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}@$digest" >> "$GITHUB_OUTPUT"
+  deploy:
+    if: vars.SARHAD_STAGING_ENABLED == 'true'
+    needs: publish
+    environment: staging
+    runs-on: [self-hosted, linux, sarhad-staging]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - env:
+          IMAGE: ${{ needs.publish.outputs.image }}
+          SARHAD_DEPLOY_ENV: staging
+        run: |
+          set -euo pipefail
+          set -a
+          source /etc/sarhad/staging.env
+          set +a
+          bash scripts/deploy_release.sh deploy "$IMAGE"
+  promote:
+    needs: [publish, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - env:
+          VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ${{ needs.publish.outputs.image }}
+        run: |
+          set -euo pipefail
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create --prefer-index=false -t "ghcr.io/${GITHUB_REPOSITORY,,}:staged-$VERIFIED_SHA" "$IMAGE"
