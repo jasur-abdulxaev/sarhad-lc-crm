@@ -42,7 +42,7 @@ P8ga o‘tish uchun mustaqil O02 natijasi, ishlaydigan tashqi staging va sinalga
 
 ## 2026-11-25 — 1-bosqich audit natijasi
 
-[25-noyabr hisobotining](PROJECT_REPORT_2026-11-25.md) bazasi `327eb80`. Audit uchun lokal va GitHub `main` `5ccc67b`da tengligi tekshirildi. Oradagi diff faqat hujjatlar. [Hisobot bazasi CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45344056259) va [audit bazasi CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45560570070) success. Ikkala test job logida 170 test, browser role smoke va image/advisory joblari muvaffaqiyatli.
+[25-noyabr hisobotining](PROJECT_REPORT_2026-11-25.md) bazasi `327eb80`. Audit uchun lokal va GitHub `main` `5ccc67b`da tengligi tekshirildi. Oradagi diff faqat hujjatlar. [Hisobot bazasi CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45344056259) va [audit bazasi CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45560570070) success. Ikkala CI tekshiruvida 170 test, browser role smoke va image/advisory skani o‘tdi. Hujjat o‘zgarishlari [PR #9](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/9)da.
 
 Lokal Docker build o‘tdi. Port ochilmagan yangi Docker tarmog‘ida PostgreSQL 18.7 bilan **170/170 test (35,292 s)**, Ruff, migration drift, `check --deploy --fail-level WARNING` va image’da D19 asserti o‘tdi. DB konteyneri to‘xtatildi, test bazasi saqlandi. Buyruqlar va tekshirilgan kod yo‘llari [sessiya jurnalida](SESSION_LOG.md#2026-11-25--1-bosqich-p8-tayyorgarlik-auditi).
 
