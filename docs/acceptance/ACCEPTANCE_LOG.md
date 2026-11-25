@@ -1,5 +1,7 @@
 # O02 mustaqil qabul qaydi
 
+D24ning guruh/dars/davomat/coin qabuli uchun [alohida shakl](CORE_HANDOVER.md#natija-shakli) bor. Quyidagi to‘liq O02 shakli kelajakdagi moliyaviy qabulni ham saqlaydi.
+
 Har urinish uchun ushbu shakldan nusxa oling. Faqat sun’iy training ma’lumotidan foydalaning.
 
 - Sana va vaqt (Asia/Tashkent)

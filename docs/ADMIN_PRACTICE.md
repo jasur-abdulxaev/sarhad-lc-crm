@@ -5,6 +5,8 @@ Mashq natijasini haqiqiy foydalanuvchi bajargandan keyingina O02 PASS deb yozami
 
 ## Joriy besh kunlik mashq
 
+D24 uchun [besh mashq va natija shakli](acceptance/CORE_HANDOVER.md)dan foydalaning. U admin va teacherning joriy ko‘lamdagi mustaqil qabuli uchun tayyorlangan.
+
 D24 bo‘yicha admin guruh va darsni tayyorlaydi, teacher davomat va coinni sinaydi, admin sovg‘a topshirishni va qaytarishni sinaydi. To‘liq O02dagi invoice, refund va maosh mashqlari keyingi qabul uchun saqlanadi. Bugungi mashq natijasini [CORE-1–CORE-5 bo‘yicha](ACCEPTANCE.md#besh-kunlik-asosiy-oqim-qabuli) qayd qiling.
 
 ## Kirish
