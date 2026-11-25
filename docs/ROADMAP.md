@@ -1,5 +1,19 @@
 # Ishlab chiqish bosqichlari
 
+## Besh kunlik asosiy oqim rejasi
+
+Ishchi taqvim 2026-11-25–29, Asia/Tashkent. 25-noyabr birinchi kun sifatida hisoblandi. D24 bo‘yicha faol topshirish mezoni quyidagi to‘rtta oqim. To‘liq P8 production gate’lari keyingi reja uchun saqlanadi.
+
+| Kun | Vazifa | Egasi | Tugadi mezoni |
+| --- | --- | --- | --- |
+| 25-noyabr | Qat’iy ko‘lam, test bazasi va guruh oqimi | Agent | Talablar yozilgan, kurs/xona/guruh, assignment va enrollment sinovi dalillangan |
+| 26-noyabr | Dars jadvali | Agent | Yakka va haftalik dars, collision, bekor qilish va o‘rnini qoplash sinovdan o‘tgan |
+| 27-noyabr | Davomat | Agent, teacher | Bugungi jurnal mobil ekranda ishlaydi, kecha/ertaga va begona guruh serverda rad etiladi |
+| 28-noyabr | Coin va gamifikatsiya | Agent, admin/teacher | Darsdan tashqari award, sababli ayirish, retry, hamyon, reyting va sovg‘a/reversal sinovdan o‘tgan |
+| 29-noyabr | Yig‘ma tekshiruv va topshirish | Agent, Jasurbek, admin/teacher | PostgreSQL va CI yashil, sun’iy admin/teacher walkthrough qayd qilingan va egasi qabul qilgan |
+
+Parallel texnik ish besh kunlik oqim uchun blocker bo‘lsagina ustuvor olinadi. Moliyaviy qabul va importga qaytish egasi qaroriga bog‘liq. [Qabul mezonlari](ACCEPTANCE.md#besh-kunlik-asosiy-oqim-qabuli)
+
 ## P8 rejasi va qabul
 
 [Joriy reja, egalar, vaqt va tugadi mezonlari](STATUS.md#2026-11-25--p7dan-p8ga-otish-rejasi) hamda [har vazifaning joriy holati](STATUS.md#r-vazifalari-va-p8-qabul-holati) STATUSda yuritiladi. [PROGRESS](PROGRESS.md) avvalgi o‘lchov va sinovlarni saqlaydi.
