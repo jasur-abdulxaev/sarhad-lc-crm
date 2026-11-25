@@ -1,5 +1,13 @@
 # Sessiyalar
 
+## 2026-11-25 — training merge va dars jadvali
+
+Foydalanuvchi tasdig‘i bilan [PR #10](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/10) squash merge qilindi. Merge commit `c1dd42d`. PRning `e5088d2` commitiga [CI 45657239996](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45657239996) success. Lokal main fast-forward qilindi va origin bilan tengligi tasdiqlandi.
+
+Dars jadvali uchun Docker/PostgreSQL 18.7da `python manage.py test academics.test_lessons --noinput --keepdb` 21/21 (1,699 s) o‘tdi. Yakka/haftalik darslar, collision, bekor qilish va makeup, roster tarixi, sana/obyekt ruxsatlari va parallel slot sinovlari mavjud. Docker build, Ruff, migration drift va deploy check ham o‘tdi. Training konteynerlari healthy.
+
+Keyingi qadam — davomat va coin bo‘yicha mustaqil foydalanuvchi walkthrough qaydi. D24 besh kunlik ko‘lam davom etadi.
+
 ## 2026-11-25 — CORE-1–CORE-5 brauzer yozuvlari
 
 - Ajratilgan Docker/PostgreSQL 18.7 QA tarmog‘i va yangi sun’iy training bazasi ishlatildi. O02 operator trainingi alohida ishlayapti.
