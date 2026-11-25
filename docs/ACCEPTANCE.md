@@ -1,5 +1,23 @@
 # Qabul sinovlari
 
+## CORE-4 — coin va gamifikatsiya, 2026-11-25
+
+Sun’iy PostgreSQL sinovi va mustaqil inson qabuli alohida yuritiladi. Quyidagi avtomatik tekshiruvlar `gamification/tests.py`da. Joriy bajarish natijasi va Git dalili [STATUS](STATUS.md) va [sessiya qaydi](SESSION_LOG.md)da.
+
+| Mezon | Kutilgan natija | Test dalili |
+| --- | --- | --- |
+| Darsdan tashqari award | Yakshanba kechasi ham faol scope ichida coin beriladi | `test_no_lesson_sunday_night_award_and_edit_history` |
+| HTTP retry va mismatch | Bir kalit ikki marta yuborilganda bitta yozuv, boshqa miqdorda 409 | `test_http_coin_cycle_retries_preserve_wallet_ranking_and_stock` |
+| Sababli ayirish | Bo‘sh sabab va balansdan katta miqdor 400, balans o‘zgarmaydi | `test_teacher_deduction_scope_balance_audit_and_admin_reversal` |
+| Hamyon va reyting | Award 100, ayirish 5, sovg‘a 80, qaytarishdan so‘ng balans 95. Reyting 100 | `test_http_coin_cycle_retries_preserve_wallet_ranking_and_stock` |
+| Sovg‘a va cancellation retry | Stock 1 → 0 → 1, to‘rtta coin yozuvi, to‘rtta idempotency qaydi va to‘rtta audit | `test_http_coin_cycle_retries_preserve_wallet_ranking_and_stock` |
+| Parallel sarflash | Bitta balansni ikki marta sarflash yoki ayirish rad etiladi | `test_same_wallet_two_redemptions_only_one`, `test_parallel_deductions_cannot_overdraw_wallet` |
+| Parallel stock va qaytarish | Oxirgi sovg‘a bir kishiga, cancellation faqat bir marta stock qaytaradi | `test_last_stock_two_students`, `test_parallel_cancel_returns_stock_once` |
+| Tarix va ruxsatlar | Audit xatosida transaction rollback, ledger o‘zgarmaydi, teacher management amallari yopiq | `test_atomic_audit_and_db_append_only`, `test_teacher_projection_history_scope_and_csrf` |
+| Oy chegarasi | Toshkentning yangi oyida oldingi oy awardi yangi reytingga kirmaydi | `test_tashkent_month_boundary` |
+
+Admin/teacherning mustaqil telefon mashqi va egasi qabuli ochiq. Avtomatik natija bu bandlarni yopmaydi.
+
 Bu umumiy qabul rejasi. P1ning bajarilgan dalili quyidagi qaydda; qolgan modullar NOT RUN. Har bajarilganda commit, muhit, buyruq/amal va actual natija qayd etilsin. Faqat UI skrinshot authorization dalili emas.
 
 | ID | Ssenariy | Kutilgan natija |
