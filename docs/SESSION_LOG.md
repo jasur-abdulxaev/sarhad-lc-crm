@@ -1,5 +1,13 @@
 # Sessiyalar
 
+## 2026-11-25 — CORE-3 HTTP yarim tun regressiyasi
+
+- Natija — ochiq jurnalning eski davomatini yarim tundan keyin soxta client sana bilan yozish/tozalash rad etildi. Belgi, versiya va audit soni saqlandi. Keyingi kunda coin berish o‘tdi.
+- Sabab — mavjud service testi yonida normal HTTP entry point regressiyasini qoplash.
+- Tekshiruv — Docker build, Ruff, drift, deploy check va PostgreSQL 18.7 `python manage.py test --noinput --keepdb` 172/172 (33,985 s). Alohida sun’iy QA bazasi, konteyner yakunda to‘xtatildi.
+- Git — baza `bd026f2`, branch `fix/core-attendance-boundaries`. Ilova mantiqiga tuzatish talab qilinmadi.
+- Keyingi qadam — mustaqil teacher walkthrough va coin/gamifikatsiya qabul jadvali.
+
 ## 2026-11-25 — training merge va dars jadvali
 
 Foydalanuvchi tasdig‘i bilan [PR #10](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/10) squash merge qilindi. Merge commit `c1dd42d`. PRning `e5088d2` commitiga [CI 45657239996](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45657239996) success. Lokal main fast-forward qilindi va origin bilan tengligi tasdiqlandi.
