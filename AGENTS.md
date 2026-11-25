@@ -13,6 +13,12 @@ Avval README.md, PROJECT_SPEC.md, docs/ROADMAP.md, docs/DECISIONS.md va docs/STA
 - To‘lov, chegirma, oylik moliya/maosh hisobotlari teacherga API/HTML/export orqali ham chiqmasin.
 - Pul va coin o‘zgarishi transaction, audit va idempotency bilan bajarilsin. Tarixiy yozuvni o‘chirish o‘rniga reversal qilinsin.
 
+## Qat’iy joriy ko‘lam — darslar, guruhlar, davomat, gamifikatsiya
+
+- 2026-11-25 ustuvorligi egasi tomonidan tasdiqlangan. Besh kunlik qabulda admin guruh va dars jadvalini yuritadi, teacher o‘z guruhining davomati va coin amallarini bajaradi.
+- To‘lovlar, tarif/chegirma, moliyaviy hisobot va maosh rivojlantirilishi egasi qayta ochguncha pauzada. Bu sohalarga yangi funksiya, refaktor, migratsiya yoki real import kiritilmaydi. Tarix himoyasi va teacherning moliyaviy ma’lumotga kira olmasligi regressiya mezoni sifatida tekshiriladi.
+- Besh kun ichida asosiy oqimni to‘sayotgan xatolar, rol chegaralari va testlar ustuvor. Vazifa [joriy reja](docs/ROADMAP.md#besh-kunlik-asosiy-oqim-rejasi) va [qabul mezonlari](docs/ACCEPTANCE.md#besh-kunlik-asosiy-oqim-qabuli) bo‘yicha yopiladi. Avtomatik sinov va inson qabuli alohida qayd qilinadi.
+
 ## Ish sifati
 
 Brend asset: assets/brand/sarhad-logo-4k-white.png. Foydalanuvchi bergan Sarhad logotipini loyiha davomida ishlat; almashtirib yangi brend yaratma. Assets/brand/README.md dagi oq fon/proportsiya va raster kelib chiqishini saqla.

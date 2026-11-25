@@ -23,7 +23,7 @@ Bu umumiy qabul rejasi. P1ning bajarilgan dalili quyidagi qaydda; qolgan modulla
 | C01 | Yakshanba yoki kechasi faol teacher o‘z studentiga coin beradi | Ruxsat; attendance/date gate ishlamaydi |
 | C02 | Assignment tugagan teacher eski studentiga coin beradi | Rad; tarix ko‘rish siyosati saqlanadi |
 | C03 | Bir key bilan duplicate coin request; key reused other amount | Bir ledger; boshqa payload409 |
-| C04 | Coin=0, negative, decimal yoki sababsiz | Rad; wallet o‘zgarmaydi |
+| C04 | Coin=0, manfiy, kasr yoki sababsiz ayirish | Rad; wallet o‘zgarmaydi. Oddiy award sabab kiritmasdan ham mumkin |
 | C05 | Balance100, reward80, ikki parallel redemption | Faqat bittasi; balance20; stock mos |
 | C06 | Stock1, ikki student parallel redeem | Faqat bitta redemption |
 | C07 | Earn10, spend10, admin awardni reverse qiladi | Balance−10 correction debt; redeem blok; keyingi earn mumkin |
@@ -45,6 +45,20 @@ Bu umumiy qabul rejasi. P1ning bajarilgan dalili quyidagi qaydda; qolgan modulla
 | O01 | Yangi muhitda backupdan restore | DB, ledger reconciliation va login smoke o‘tadi |
 | O02 | Admin kodsiz yangi teacher/guruh/student/payment yaratadi | Qo‘llanma bilan mustaqil yakunlaydi |
 | O03 | Mobil ekran, xato save va qayta urinish | Readable UI, aniq error, duplicate yo‘q |
+
+## Besh kunlik asosiy oqim qabuli
+
+2026-11-25 qarori bo‘yicha ushbu qabul sun’iy trainingda qilinadi. Admin va teacher natijalari alohida qayd etiladi.
+
+| ID | Kim va amal | O‘tish mezoni |
+| --- | --- | --- |
+| CORE-1 | Admin kurs, xona, guruh, teacher va o‘quvchini yaratadi, guruhga biriktiradi | Yozuvlar yangilashdan keyin saqlanadi. Teacher faqat faol tayinlangan guruhini ko‘radi |
+| CORE-2 | Admin yakka yoki haftalik dars yaratadi, vaqt to‘qnashuvini, bekor qilish va makeupni ko‘radi | To‘qnashuv rad etiladi. Eski dars va roster tarixi saqlanadi |
+| CORE-3 | Teacher telefonda bugungi darsga belgi qo‘yadi, bekor qiladi va qayta belgilaydi | O‘z guruhining bugungi davomatigina yoziladi. Server Asia/Tashkent sanasini qo‘llaydi va begona, kechagi yoki ertangi darsni rad etadi |
+| CORE-4 | Teacher darsdan tashqari coin beradi, sabab bilan ayiradi. Admin sovg‘a topshiradi va qaytaradi | Retry ikkinchi yozuv yaratmaydi. Ayirish balansdan oshmaydi. Hamyon, reyting, sovg‘a zaxirasi va ledger mos |
+| CORE-5 | Teacher billing, chegirma, moliya, maosh va CSV manzillarini tekshiradi | Server rad etadi. Javobda moliyaviy ma’lumot chiqmaydi |
+
+Yopish uchun avtomatik regressiya, mobil brauzer smoke, mustaqil admin/teacher walkthrough va egasi qabuli qaydi kerak. Ushbu qabulga invoice, payment, refund, payroll va moliyaviy import mashqlari kirmaydi.
 
 ## Sun’iy demo to‘plami
 

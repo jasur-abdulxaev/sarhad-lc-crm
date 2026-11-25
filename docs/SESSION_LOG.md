@@ -1,5 +1,12 @@
 # Sessiyalar
 
+## 2026-11-25 — D24 besh kunlik topshirish
+
+- Natija — dars, guruh, davomat va gamifikatsiya qat’iy ko‘lam sifatida AGENTS va spetsifikatsiyaga kiritildi. Moliya ishlari egasi qayta ochguncha pauzada. Ishchi taqvim 25–29-noyabr, Asia/Tashkent.
+- Git — baza `e0c15cb`, docs branch `docs/core-five-day-scope`. [Hujjat diffi](https://github.com/jasur-abdulxaev/sarhad-lc-crm/compare/main...docs/core-five-day-scope)
+- Tekshiruv — Docker build va PostgreSQL 18.7da `python manage.py test academics.tests academics.test_lessons academics.test_teacher_workspace gamification.tests --noinput --keepdb` 87/87 (20,620 s), to‘liq suite 170/170 (42,396 s). Ruff, drift va deploy check o‘tdi. Training Edge 390×844 admin guruh/dars/sovg‘a va teacher jurnal/coin, billing/report/CSV 403 o‘tdi.
+- Ochiq — mustaqil admin/teacher walkthrough va egasi qabuli. Keyingi qadam — [jadval va qabul rejasi](ROADMAP.md#besh-kunlik-asosiy-oqim-rejasi).
+
 ## 2026-11-25 — 1-bosqich P8 tayyorgarlik auditi
 
 - Natija — P8 rejasi, joriy 14 vazifa va D19 holati, dalil chegaralari va qarorlar [STATUS](STATUS.md)da. [PROGRESS](PROGRESS.md) hamda [ROADMAP](ROADMAP.md) shu jadvalga bog‘landi. Ilova va CI konfiguratsiyasi diffdan tashqarida.
