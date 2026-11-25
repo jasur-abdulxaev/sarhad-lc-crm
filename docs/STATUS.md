@@ -1,5 +1,74 @@
 # Joriy holat
 
+## 2026-11-25 — P7dan P8ga o‘tish rejasi
+
+Loyiha P7 qabulida. 25-noyabr hisobotining bazasi `327eb80`, audit bazasi `5ccc67b`. O02 natijasi, tashqi staging va offsite restore dalili, haqiqiy import reconciliation hamda pilot kelishuvi ochiq. D19 istisnosi 2027-01-24gacha. Quyidagi vaqtlar ish hajmi bahosi, kalendar majburiyati emas.
+
+| ID | Tavsif | Egasi | Vaqt | Bog‘liqlik | Tugadi mezoni |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Hisobot, kod va CI auditi, lokal PostgreSQL, holat hujjatlari | Agent | 0,5–1 kun | Toza Git bazasi, Docker, GitHub Actions | Nomuvofiqliklar, qayta test dalili va yashil CI bilan alohida PR |
+| 2 · R21/O02 | Besh mashq jadvali, qabul va issue shablonlari, training reset | Agent, admin | Agent 0,5–1 kun, admin 1–2 soat | 1, sun’iy training | Reset faqat trainingda sinalgan, admin barcha mashqlarni mustaqil bajarib natijani qayd etgan |
+| 3 · R41 | Compose/TLS, DB rollari, monitoring, backup/restore, CI/CD va rollback | Agent, Jasurbek | Agent 3–5 kun, tashqi tekshiruv 1–2 kun | 2, Jasurbek ajratgan hosting va offsite saqlov | Staging health va alert sinovlari, shifrlangan offsite restore, o‘lchangan va kelishilgan RPO/RTO, rollback dalili |
+| 4 · R42 | Mapping, ochilish qoldig‘i siyosati, dry-run, reconciliation, pilot rejasi | Agent, Jasurbek, admin | Agent 2–3 kun, pilot muddati kelishiladi | 3, manba sxemasi, egasi qarori | Sun’iy sinovlar o‘tgan, vakolatli operatorning real dry-run farqi nol, pilot guruhi va mezonlari kelishilgan |
+| 5 · D19 | CVE istisnosi, xavfsizlik nazoratlari, runbook va rol qo‘llanmalari | Agent, Jasurbek | 1–2 kun | 4, CI image skani | Istisnosiz skan yoki hujjatli qayta ko‘rish sanasi, nazorat dalillari va qo‘llanmalar |
+| P8 | Nazoratli pilot va topshirish | Jasurbek, admin | Pilot muddati kelishiladi | O02, R41, R42, xavfsizlik ko‘rigi | Kelishilgan pilot mezonlari bajarilgan va egasi qabulni yozma tasdiqlagan |
+
+Har bosqich uchun alohida branch va kichik PR. Bosqich yakunida dalil va PR holati ko‘rib chiqiladi.
+
+
+## R vazifalari va P8 qabul holati
+
+2026-11-25 holati. **P7 ochiq.** R00–R42 bo‘yicha 14 vazifadan 11 tasi bajarilgan. D19 skan istisnosi alohida kuzatiladi. Quyidagi jadval joriy holat uchun asosiy manba. [Progress](PROGRESS.md) dalillar tarixini, [Roadmap](ROADMAP.md) talab va bog‘liqliklarni saqlaydi.
+
+| ID | Egasi | Holat | Dalil | Keyingi qadam |
+| --- | --- | --- | --- | --- |
+| R00 | Agent | Bajarilgan | [Toza lokal start](PROGRESS.md#stage-0) | Keyingi relizda shu tartibni qo‘llash |
+| R01 | Agent | Bajarilgan | [Jurnal va brauzer sinovi](PROGRESS.md#stage-0) | O02 davomida admin oqimini kuzatish |
+| R10 | Agent | Bajarilgan | [Refund chronology](https://github.com/jasur-abdulxaev/sarhad-lc-crm/commit/19da345) | P8 reconciliationda tasdiqlangan tartibni qo‘llash |
+| R11 | Agent | Bajarilgan | [Deduction reversal](https://github.com/jasur-abdulxaev/sarhad-lc-crm/commit/d200e5e), [lokal restore](FINAL_REPORT.md) | R41 restore’da ledger tekshiruvini qo‘llash |
+| R12 | Agent | Bajarilgan | [Superadmin MFA](https://github.com/jasur-abdulxaev/sarhad-lc-crm/commit/f175b9a) | Stagingda MFA va recovery smoke |
+| R13 | Agent | Lokal mezon bajarilgan | [Proxy va DB rollari](https://github.com/jasur-abdulxaev/sarhad-lc-crm/commit/d1d82cf) | Tashqi muhitda R41 orqali tekshirish |
+| R14 | Agent | Bajarilgan | [Coin retry va regressiyalar](https://github.com/jasur-abdulxaev/sarhad-lc-crm/commit/41eacec) | Reliz smoke’da retry va snapshot chegaralarini saqlash |
+| R20 | Agent | Sun’iy ma’lumotda bajarilgan | [Import implementatsiyasi](https://github.com/jasur-abdulxaev/sarhad-lc-crm/commit/01303b0), [regressiyalar](../academics/test_student_import.py) | R42’da manba sxemasi va qoldiq siyosati |
+| R21 / O02 | Agent (tayyorgarlik), admin (qabul) | Ochiq, mustaqil natija kutiladi | [Mashq](ADMIN_PRACTICE.md), [24-noyabr training dalili](#2026-11-24--o02-mustaqil-mashq-muhiti-tayyor) | 2-bosqich shablon va reset, so‘ng admin 1–5 mashqni mustaqil bajaradi |
+| R30 | Agent | Bajarilgan | [View/service ajratilishi](https://github.com/jasur-abdulxaev/sarhad-lc-crm/commit/f9f5633) | O02 topilmalarini R21 bo‘yicha kuzatish |
+| R31 | Agent | Lokal mezon bajarilgan | [24-noyabr benchmark](PROGRESS.md#stage-3), [integrity o‘zgarishi](https://github.com/jasur-abdulxaev/sarhad-lc-crm/commit/da3426e) | Tashqi staging quvvatini R41 doirasida o‘lchash |
+| R40 | Agent | CI mezoni bajarilgan, D19 istisnosi faol | [Joriy main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45560570070), [D19](DECISIONS.md#d19--vendored-pkg_resources-skani-2026-11-24) | Har relizda skan, 5-bosqichda istisnosiz variantni sinash |
+| R41 | Agent (repo), Jasurbek (infratuzilma va qabul) | Ochiq, lokal dalil bor, tashqi dalil kutiladi | [Lokal restore va rollback](https://github.com/jasur-abdulxaev/sarhad-lc-crm/commit/82ea751), [operatsiyalar](OPERATIONS.md#monitoring-va-stage-sinovi) | Staging, TLS/rollar, monitoring, offsite restore, retention va RPO/RTO |
+| R42 | Agent (sun’iy sinov va reja), Jasurbek va admin (pilot) | Ochiq, manba, siyosat va P8 qarorlari kutiladi | [D17](DECISIONS.md#d17--exceldaftar-import-chegarasi-2026-11-23), [import testi](../academics/test_student_import.py) | Mapping, qoldiq qarori, operatorning real dry-run reconciliationi va pilot |
+| D19 / CVE-2025-47273 | Agent (sinov), Jasurbek (reliz qarori) | Istisno 2027-01-24gacha faol | [Trivy konfiguratsiyasi](../.trivyignore.yaml), [image skani](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45560570070/job/139023005479) | Dependency variantini sinash va qayta ko‘rish sanasini belgilash |
+
+P8ga o‘tish uchun mustaqil O02 natijasi, ishlaydigan tashqi staging va sinalgan alertlar, shifrlangan offsite nusxadan restore va yozilgan RPO/RTO, real import dry-run bo‘yicha nol reconciliation farqi hamda kelishilgan pilot guruhi va mezonlari kerak. Pilot yakunida egasi topshirishni yozma tasdiqlaydi.
+
+## 2026-11-25 — 1-bosqich audit natijasi
+
+[25-noyabr hisobotining](PROJECT_REPORT_2026-11-25.md) bazasi `327eb80`. Audit uchun lokal va GitHub `main` `5ccc67b`da tengligi tekshirildi. Oradagi diff faqat hujjatlar. [Hisobot bazasi CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45344056259) va [audit bazasi CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45560570070) success. Ikkala test job logida 170 test, browser role smoke va image/advisory joblari muvaffaqiyatli.
+
+Lokal Docker build o‘tdi. Port ochilmagan yangi Docker tarmog‘ida PostgreSQL 18.7 bilan **170/170 test (35,292 s)**, Ruff, migration drift, `check --deploy --fail-level WARNING` va image’da D19 asserti o‘tdi. DB konteyneri to‘xtatildi, test bazasi saqlandi. Buyruqlar va tekshirilgan kod yo‘llari [sessiya jurnalida](SESSION_LOG.md#2026-11-25--1-bosqich-p8-tayyorgarlik-auditi).
+
+### Nomuvofiqliklar va dalil chegaralari
+
+- So‘rovdagi `STATUS_REPORT.md` repo ichida shu nomda topilmadi. 25-noyabr hisoboti `docs/PROJECT_REPORT_2026-11-25.md` nomi bilan saqlangan. Undagi `327eb80` tarixiy baza, joriy main `5ccc67b`.
+- 23-noyabr bo‘limlari R31/R40ni ochiq ko‘rsatadi. 24-noyabr dalillari R31 lokal mezonini va R40 ning D19 istisnosi bilan CI mezonini yopadi. R31ning 1 422,31 ms hisobot p95 va 638,33 ms coin p95 qiymatlari tarixiy o‘lchov. Auditda yuklama qayta o‘lchanmadi. [Progress](PROGRESS.md#stage-3) · [Skan dalili](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45334594884)
+- Hisobot CSRF va coin retry brauzer dalillarini jamlaydi. GitHub browser smoke uch rolning loginini hamda to‘rtta GET manzilini tekshiradi. CSRF va coin retry uchun alohida P7 lokal dalillari bor. [CI smoke](../scripts/verify_ci_browser.py) · [P7 tekshiruvi](P7_VERIFICATION.md) · [R14 dalili](PROGRESS.md#stage-1)
+- Eski roadmap R30 uchun R21ni dependency ko‘rsatgan. R30 refaktori va uning regressiya tekshiruvlari R21 ochiq paytda bajarilgan. R21 mustaqil qabul sharti P8 gate’da saqlanadi. [Roadmap](ROADMAP.md) · [R30 commit](https://github.com/jasur-abdulxaev/sarhad-lc-crm/commit/f9f5633)
+- R41da live/readiness va lokal TLS, DB rollari, restore hamda rollback dalili bor. Repoda production compose yoki deploy workflow, tashqi alert va offsite restore dalili topilmadi. 7,6 s lokal restore va tekshiruv vaqti. [Health kod](../accounts/views.py) · [Lokal Compose](../compose.yaml) · [Lokal dalil](FINAL_REPORT.md)
+- R42 import preview va `--apply` mavjud o‘quvchi qarz/avansini ledger bilan solishtiradi. Yangi yozuv uchun noldan farqli qoldiq rad etiladi. Haqiqiy ustun mappingi va qoldiq kiritish siyosati ochiq. [Import kodi](../academics/management/commands/import_students.py) · [D17](DECISIONS.md#d17--exceldaftar-import-chegarasi-2026-11-23)
+- O02 uchun 24-noyabr training tekshiruvi va besh mashq yo‘riqnomasi mavjud. Mustaqil admin natijasi qayd qilinmagan. Auditda training DB qayta ishlatilmadi. [Admin mashqi](ADMIN_PRACTICE.md)
+
+### Qarorlar
+
+- R21 — mustaqil mashqni bajaradigan admin va mashq vaqti.
+- R41 — hosting, domen, offsite provayder va retention, alert oluvchisi, GitHub production tasdiqlovchisi hamda qabul qilinadigan RPO/RTO.
+- R42 — shaxsiy ma’lumotsiz ustun sxemasi va kesish sanasi, qarz/avans ochilish siyosati, pilot guruhi, muddat va qabul mezonlari.
+- D19 — agar yangilash bilan istisnoni olib tashlab bo‘lmasa, qayta ko‘rish sanasi va reliz qarori.
+
+### Qo‘lda bajariladigan ishlar
+
+- Admin sun’iy trainingda besh mashqni mustaqil bajaradi va natijasini qayd qiladi.
+- Jasurbek server, DNS/domen, offsite bucket, xizmat ruxsatlari va alert oluvchilarini tayyorlaydi. Vakolatli operator staging va offsite restore qabul dalilini beradi.
+- Jasurbek tayinlagan operator real dry-run va reconciliationni nazorat ostida bajaradi. Jasurbek pilot guruhini hamda yakuniy topshirishni tasdiqlaydi.
+
 ## 2026-11-25 — Umumiy holat hisoboti
 
 [Bajarilgan ishlar va joriy bosqich hisoboti](PROJECT_REPORT_2026-11-25.md) tayyorlandi. Hisobot bazasi `327eb80`, lokal va GitHub main teng, shu commitning CI 45344056259 natijasi success. 14 audit vazifasidan 11 tasi bajarilgan; R21/O02, R41 va R42 ochiq. Ushbu sessiyada ilova kodi o‘zgarmadi, oldingi test dalillari sanasi bilan keltirildi. Keyingi qadam — mustaqil admin mashqi.
