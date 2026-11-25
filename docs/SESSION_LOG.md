@@ -1,5 +1,10 @@
 # Sessiyalar
 
+## 2026-11-25 — P8 topshirish hujjatlari
+
+- Git — branch `docs/p8-handover`.
+- Dalil — Runbook, admin/teacher qo‘llanmasi, topshirish checklisti, STATUS va P9 roadmap. Docker/PostgreSQL 170/170 (37,197 s), Ruff, migration drift va deploy check PASS. Hujjat PR navbatida.
+
 ## 2026-11-25 — 1-bosqich P8 tayyorgarlik auditi
 
 - Natija — P8 rejasi, joriy 14 vazifa va D19 holati, dalil chegaralari va qarorlar [STATUS](STATUS.md)da. [PROGRESS](PROGRESS.md) hamda [ROADMAP](ROADMAP.md) shu jadvalga bog‘landi. Ilova va CI konfiguratsiyasi diffdan tashqarida.

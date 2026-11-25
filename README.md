@@ -8,6 +8,14 @@ Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish
 
 **Holat, 2026-11-20.** Modme kuzatuvidagi 1–10-bandlar [PR #8](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/8) orqali `main`ga qo‘shilgan. P7 doirasida [O02 mustaqil admin mashqi](docs/ADMIN_PRACTICE.md) ochiq. [Training muhiti](http://127.0.0.1:8001/) va [joriy tekshiruvlar](docs/STATUS.md) mavjud. Production va haqiqiy ma’lumotlar importi ochiq.
 
+## P8 va keyingi bosqich
+
+P8 uchun mustaqil admin qabuli, tashqi staging/alert, shifrlangan offsite restore, real import reconciliation va nazoratli pilot tasdig‘i kerak. [Joriy holat](docs/STATUS.md) · [Topshirish ro‘yxati](docs/handover/HANDOVER_CHECKLIST.md) · [Runbook](docs/ops/RUNBOOK.md)
+
+Qo‘llanmalar: [Admin](docs/users/ADMIN_GUIDE.md) · [Teacher](docs/users/TEACHER_GUIDE.md)
+
+P9’da pilotdan keyingi monitoring dalillari bo‘yicha ustuvorlashtirish rejalashtiriladi. O‘quvchi/ota-ona portali alohida keyingi doira.
+
 ## O‘qish tartibi
 
 2026-11-23 avtonom sessiya yakuni [PROGRESS.md](docs/PROGRESS.md)da. Lokal build, restore va smoke natijalari qayd etilgan. Yuklama, mustaqil admin mashqi, image skani va tashqi staging production pilotidan oldin yopiladi.

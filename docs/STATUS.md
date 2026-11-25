@@ -16,6 +16,24 @@ Loyiha P7 qabulida. 25-noyabr hisobotining bazasi `327eb80`, audit bazasi `5ccc6
 Har bosqich uchun alohida branch va kichik PR. Bosqich yakunida dalil va PR holati ko‘rib chiqiladi.
 
 
+## P8 texnik dalillar navbati — 2026-11-25
+
+| Blok | Holat va egasi | Dalil | Keyingi qadam |
+| --- | --- | --- | --- |
+| 0 | Audit main’da | [#9](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/9), [main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45563405716) | Qabul gate’larini yopish |
+| A / R21 | Texnik rehearsal tayyor, admin kutilmoqda | [#10](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/10), [CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45564583137) | PR ko‘rigi va mustaqil besh mashq |
+| B1/B2 / R41 | Lokal TLS va DB rollari o‘tdi, egasi ko‘rigi | [#11](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/11), [CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45565590429) | Tasdiqlangan prod-like konfiguratsiya va staging |
+| B3/B7 / R41 | Lokal shifrlangan restore o‘tdi, egasi ko‘rigi | [#12](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/12), [CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45568158232) | Tashqi bucket, retention, restore va RPO/RTO |
+| B4/B5 / R41 | Monitoring va release branchlarida lokal dalil | [Monitoring branch](https://github.com/jasur-abdulxaev/sarhad-lc-crm/tree/chore/r41-observability), [Release branch](https://github.com/jasur-abdulxaev/sarhad-lc-crm/tree/chore/r41-release) | PR navbati, required review, tashqi alert/smoke |
+| C / R42 | Sun’iy mapping/dry-run/batch reversal o‘tdi, qaror kutilmoqda | [Import branch](https://github.com/jasur-abdulxaev/sarhad-lc-crm/tree/feat/r42-import-rehearsal) | D22, real manba ustun sxemasi va pilotni tasdiqlash |
+| D19 | Candidate istisnosiz skan o‘tdi, main’da istisno faol | [Candidate CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45569360073) | Review navbati va main qayta skani |
+| D/E | Lokal xavfsizlik matritsasi, benchmark va SQL dalili | [QA branch](https://github.com/jasur-abdulxaev/sarhad-lc-crm/tree/chore/p8-security-regression) | PR navbati va tashqi p95 |
+| G | Main dalili Obsidian/Notionga yetkazildi, REST integratsiya tokeni kutiladi | [Sync branch](https://github.com/jasur-abdulxaev/sarhad-lc-crm/tree/chore/p8-notes-sync) | Avtomatik Notion yo‘lini maxfiy env bilan tekshirish |
+
+## P8 topshirish paketi
+
+F · Agent hujjatlari tayyor, PR navbatida. [Runbook](ops/RUNBOOK.md), [admin](users/ADMIN_GUIDE.md), [teacher](users/TEACHER_GUIDE.md) va [topshirish ro‘yxati](handover/HANDOVER_CHECKLIST.md) tayyor. Qabul dalillari admin, operator va egasidan kutilmoqda.
+
 ## R vazifalari va P8 qabul holati
 
 2026-11-25 holati. **P7 ochiq.** R00–R42 bo‘yicha 14 vazifadan 11 tasi bajarilgan. D19 skan istisnosi alohida kuzatiladi. Quyidagi jadval joriy holat uchun asosiy manba. [Progress](PROGRESS.md) dalillar tarixini, [Roadmap](ROADMAP.md) talab va bog‘liqliklarni saqlaydi.

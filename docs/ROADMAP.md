@@ -96,3 +96,7 @@ P0 hujjat natijasi P1–P8 bajarilgan degani emas. Hosting, domain, billing/maos
 ## 2026-11-14 — P2dan P3ga o‘tish
 
 P1 checkpoint remote CI success bilan qayta tekshirildi. P2ning lokal CRUD/scope/history/duplicate/concurrency va browser tekshiruvlari o‘tdi; remote CI dalili STATUSga yozilgach P3 boshlanadi. Teacher profilining kontakt/izohi management-only; teacher scoped projectionga pul maydoni kirmaydi. Biriktirish sanalari inclusive, guruhda bir davrga bitta teacher. Xona va vaqt collisionlari P3ga tegishli, P2da tayyor deb belgilanmaydi.
+
+## P9 — pilotdan keyingi takomillashtirish
+
+P8 qabulidan keyin operator 5xx, p95, backup/restore va admin ish vaqti bo‘yicha birinchi hisobotni beradi. Egasi topilmalarni daraja va ta’sir bo‘yicha tartiblaydi. O‘quvchi/ota-ona portali kabi mahsulot g‘oyalari uchun alohida scope va qabul mezoni tasdiqlanadi.
