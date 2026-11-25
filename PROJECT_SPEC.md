@@ -2,6 +2,10 @@
 
 Versiya: 1.0 draft. Sana: 2026-11-14, Asia/Tashkent. Egasi va superadmin: Jasurbek. Holat: ishlab chiqish uchun tayyor boshlang‘ich spetsifikatsiya; quyida taklif deb belgilangan biznes qoidalari markaz bilan pilotdan oldin tasdiqlanadi.
 
+## 2026-11-25 — tasdiqlangan topshirish ko‘lami
+
+Birinchi topshirish dars jadvali, guruh va biriktirishlar, davomat va coin/gamifikatsiyani qamrab oladi. To‘lov, tarif/chegirma, moliya va maosh ishlari egasi qayta ochguncha pauzada. Quyidagi to‘liq MVP tavsifi kelajakdagi talablar uchun saqlanadi. Besh kunlik qabul [alohida mezonlar](docs/ACCEPTANCE.md#besh-kunlik-asosiy-oqim-qabuli) bo‘yicha o‘lchanadi.
+
 ## 1. Maqsad va natija
 
 Kichik o‘quv markaz uchun sodda CRM/SRM: admin kundalik operatsiyalarni dasturchisiz olib boradi; teacher bugungi yo‘qlama va rag‘batni boshqaradi; rahbar moliyani va muhim o‘zgarishlarni ko‘radi. Tuzilish Modme kabi ta’lim markazining ish oqimiga asoslanadi, lekin uning dizayni/kodi yoki barcha funksiyalarini nusxalash talab qilinmaydi.

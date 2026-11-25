@@ -3,6 +3,10 @@
 Bu faqat alohida sun’iy mashq bazasi. Haqiqiy o‘quvchi, telefon, kelishuv yoki to‘lov kiritmang.
 Mashq natijasini haqiqiy foydalanuvchi bajargandan keyingina O02 PASS deb yozamiz.
 
+## Joriy besh kunlik mashq
+
+D24 bo‘yicha admin guruh va darsni tayyorlaydi, teacher davomat va coinni sinaydi, admin sovg‘a topshirishni va qaytarishni sinaydi. To‘liq O02dagi invoice, refund va maosh mashqlari keyingi qabul uchun saqlanadi. Bugungi mashq natijasini [CORE-1–CORE-5 bo‘yicha](ACCEPTANCE.md#besh-kunlik-asosiy-oqim-qabuli) qayd qiling.
+
 ## Kirish
 
 - Manzil: http://127.0.0.1:8002/ . Ajratilgan lokal O02 mashq muhiti.

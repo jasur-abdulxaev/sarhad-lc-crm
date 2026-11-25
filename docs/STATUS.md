@@ -1,5 +1,13 @@
 # Joriy holat
 
+## Joriy ustuvorlik — besh kunlik asosiy oqim
+
+**2026-11-25.** Darslar, guruhlar, davomat va coin/gamifikatsiya faol topshirish ko‘lami. To‘lov va moliyaviy rivojlantirish egasi qayta ochguncha pauzada. Ishchi qabul sanasi 29-noyabr, 25-noyabr birinchi kun deb olindi. [Qat’iy ko‘lam](../AGENTS.md#qatiy-joriy-kolam--darslar-guruhlar-davomat-gamifikatsiya) · [Reja](ROADMAP.md#besh-kunlik-asosiy-oqim-rejasi) · [Qabul](ACCEPTANCE.md#besh-kunlik-asosiy-oqim-qabuli)
+
+Yangi ajratilgan trainingda admin guruhdan darsgacha, teacher darsdan oldingi coindan mobil davomatgacha bajardi. Sovg‘a va reversal hamyoni 100 → 20 → 100 qildi. [Brauzer yozuvlari](SESSION_LOG.md#2026-11-25--core-1core-5-brauzer-yozuvlari)
+
+Birinchi kun avtomatik tekshiruvi o‘tdi. Docker/PostgreSQL 18.7da asosiy oqimlar 87/87, to‘liq suite 170/170. Ruff, migratsiya va deploy tekshiruvi o‘tdi. Lokal trainingda Edge 390×844 admin guruh/dars/sovg‘a va teacher jurnal/coin sahifalari ishladi, teacher moliya va CSV manzillarida 403 oldi. Mustaqil walkthrough va egasi qabuli ochiq. Pastdagi P8 to‘liq reja tarixiy reliz ko‘lamini va kelajakdagi tashqi qabul shartlarini saqlaydi.
+
 ## 2026-11-25 — P7dan P8ga o‘tish rejasi
 
 Loyiha P7 qabulida. 25-noyabr hisobotining bazasi `327eb80`, audit bazasi `5ccc67b`. O02 natijasi, tashqi staging va offsite restore dalili, haqiqiy import reconciliation hamda pilot kelishuvi ochiq. D19 istisnosi 2027-01-24gacha. Quyidagi vaqtlar ish hajmi bahosi, kalendar majburiyati emas.

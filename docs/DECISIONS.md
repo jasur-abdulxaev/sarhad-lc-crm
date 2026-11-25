@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D24 — besh kunlik asosiy oqim va moliya pauzasi
+
+2026-11-25, Asia/Tashkent. Egasi to‘lov qismini pauzaga qo‘ydi va besh kunda dars, guruh, davomat hamda gamifikatsiya topshirilishini belgiladi. Billing, tarif/chegirma, moliyaviy hisobot, maosh va R42 moliyaviy importi egasi qayta ochguncha faol rejaning tashqarisida. Amaldagi moliyaviy vakolatlar va tarix himoyasi qabul sinovida nazorat qilinadi. To‘lov moduli uchun runtime o‘chirish talabi kelishilmagan. [Besh kunlik reja](ROADMAP.md#besh-kunlik-asosiy-oqim-rejasi)
+
 ## D19 — Vendored pkg_resources skani, 2026-11-24
 
 CI 45334267144 pip 26.3 yangilangach faqat CVE-2025-47273ni qaytardi. Advisory setuptools.package_index.PackageIndex uchun. Image tekshiruvida setuptools import qilinmaydi, stdlib daraxtida package_index.py soni nol; faqat pip._vendor.pkg_resources bor. Shu bitta CVE 2027-01-24gacha .trivyignore.yaml orqali istisno qilindi. CI har buildda setuptools va package_index.py yo‘qligini tekshiradi; shart buzilsa skandan oldin job yiqiladi. [Setuptools advisory](https://github.com/pypa/setuptools/security/advisories/GHSA-5rjg-fvgr-3xxf)
