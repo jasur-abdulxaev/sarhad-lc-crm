@@ -1,0 +1,16 @@
+{
+  "encoding": "utf-8-sig",
+  "delimiter": ";",
+  "source_date_column": "Kesish sanasi",
+  "columns": {
+    "internal_code": "ID",
+    "full_name": "F.I.Sh.",
+    "phone": "Telefon",
+    "parent_contact_name": "Vasiy",
+    "parent_contact": "Vasiy telefoni",
+    "notes": "Izoh",
+    "status": "Holat",
+    "debt_uzs": "Qarz",
+    "credit_uzs": "Avans"
+  }
+}

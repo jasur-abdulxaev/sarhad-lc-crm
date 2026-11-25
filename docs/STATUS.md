@@ -16,6 +16,13 @@ Loyiha P7 qabulida. 25-noyabr hisobotining bazasi `327eb80`, audit bazasi `5ccc6
 Har bosqich uchun alohida branch va kichik PR. Bosqich yakunida dalil va PR holati ko‘rib chiqiladi.
 
 
+## R42 import tayyorgarligi
+
+| ID | Ish | Egasi | Holat | Tugadi mezoni |
+| --- | --- | --- | --- | --- |
+| R42 / C | Mapping, dry-run reconciliation, batch va reversal rehearsal | Agent | Sun’iy rehearsal o‘tdi, review navbatida | Sun’iy mapping, atomik apply, idempotent rollback dalili |
+| R42 / qabul | Qarz/avans siyosati va pilot | Jasurbek, admin | Qaror kutilmoqda | Egasi tanlovi, vakolatli operator real dry-run va nol farq |
+
 ## R vazifalari va P8 qabul holati
 
 2026-11-25 holati. **P7 ochiq.** R00–R42 bo‘yicha 14 vazifadan 11 tasi bajarilgan. D19 skan istisnosi alohida kuzatiladi. Quyidagi jadval joriy holat uchun asosiy manba. [Progress](PROGRESS.md) dalillar tarixini, [Roadmap](ROADMAP.md) talab va bog‘liqliklarni saqlaydi.

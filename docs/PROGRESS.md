@@ -1,5 +1,9 @@
 # Auditdan keyingi ishlar
 
+## 2026-11-25 — R42 sun’iy import rehearsal
+
+Mapping, oldindan reconciliation CSV, batch ID va ishlatilmagan profil batchini auditli arxivlash sinaldi. PostgreSQL 175/175. Yangi nol bo‘lmagan qoldiq rad etiladi. D22 kesish sanasi va ochilish yozuvi egasi qarorini kutmoqda. [Import runbook](migration/IMPORT_RUNBOOK.md) · [Pilot](pilot/PILOT_PLAN.md)
+
 ## Joriy holat — 2026-11-25
 
 Har bir R vazifasining egasi, holati, dalili va keyingi qadami [STATUS jadvalida](STATUS.md#r-vazifalari-va-p8-qabul-holati). [Roadmap](ROADMAP.md#p8-rejasi-va-qabul) qabul mezonlarini belgilaydi. 25-noyabr auditida Docker/PostgreSQL 18.7da 170/170 qayta o‘tdi. [Audit, buyruqlar va CI](SESSION_LOG.md#2026-11-25--1-bosqich-p8-tayyorgarlik-auditi)

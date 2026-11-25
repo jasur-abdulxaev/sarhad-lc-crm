@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-25 — C · R42 import va pilot
+
+- Natija — mapping, preview CSV, reconciliation jami, UUID batch, faqat ishlatilmagan profillar uchun auditli arxivlash, pilot rejasi. Branch `feat/r42-import-rehearsal`.
+- Tekshiruv — `python -m unittest academics.test_import_mapping` 2/2. Docker/PostgreSQL 18.7 `manage.py test --noinput --keepdb` 175/175 (33,223 s), Ruff, migratsiya drift va deploy check PASS.
+- Ochiq — D22 egasi qarori, haqiqiy qoldiq yozuvining alohida siyosati, vakolatli operator real dry-run, pilot guruhi va qabul sanasi. [Buyruqlar](migration/IMPORT_RUNBOOK.md)
+
 ## 2026-11-25 — 1-bosqich P8 tayyorgarlik auditi
 
 - Natija — P8 rejasi, joriy 14 vazifa va D19 holati, dalil chegaralari va qarorlar [STATUS](STATUS.md)da. [PROGRESS](PROGRESS.md) hamda [ROADMAP](ROADMAP.md) shu jadvalga bog‘landi. Ilova va CI konfiguratsiyasi diffdan tashqarida.

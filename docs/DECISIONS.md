@@ -1,5 +1,15 @@
 # Qarorlar va ochiq savollar
 
+## D22 — R42 ochilish qoldig‘i · QAROR KUTILMOQDA
+
+| Variant | Qanday ishlaydi | Afzallik | Oqibat |
+| --- | --- | --- | --- |
+| A | Profil nol bilan import, tasdiqlangan kesish sanasida alohida ochilish ledger yozuvi | Manba, tasdiq va reversal alohida auditlanadi | Operator reconciliation va ikkinchi tasdiqlangan batchni bajaradi |
+| B | Profil va ochilish ledgerini bir transactionda import qilish | Bir apply oynasi | Ledger siyosati, payroll/cash ta’siri va reversal murakkablashadi |
+| C | Profil importi, qoldiqni operator qo‘lda kiritadi | Juda kichik pilotda qulay | Katta faylda takroriy ish va xato ehtimoli ortadi |
+
+Tavsiya A. Qarz/avansning cash yoki payrollga qanday aks etishi, boshlanish sanasi, ikkala qoldiq birga kelsa qoidasi va kim tasdiqlashi Jasurbekdan kutiladi. Amaldagi yo‘l yangi o‘quvchi uchun faqat nol qoldiqni qabul qiladi. [Import runbook](migration/IMPORT_RUNBOOK.md)
+
 ## D19 — Vendored pkg_resources skani, 2026-11-24
 
 CI 45334267144 pip 26.3 yangilangach faqat CVE-2025-47273ni qaytardi. Advisory setuptools.package_index.PackageIndex uchun. Image tekshiruvida setuptools import qilinmaydi, stdlib daraxtida package_index.py soni nol; faqat pip._vendor.pkg_resources bor. Shu bitta CVE 2027-01-24gacha .trivyignore.yaml orqali istisno qilindi. CI har buildda setuptools va package_index.py yo‘qligini tekshiradi; shart buzilsa skandan oldin job yiqiladi. [Setuptools advisory](https://github.com/pypa/setuptools/security/advisories/GHSA-5rjg-fvgr-3xxf)
