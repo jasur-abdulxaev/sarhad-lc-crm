@@ -1,5 +1,9 @@
 # Joriy holat
 
+## CORE-3 — davomat va coin chegaralari
+
+Lokal regressiya o‘tdi. HTTP orqali Toshkent yarim tunida ochiq katakni qayta yuborish, soxta client sanasi va dars oynasidan tashqari coin regressiyasi tekshiriladi. Natija — davomat rad etilganda oldingi belgi, versiya va audit saqlandi, keyingi kundagi faol coin amali o‘tdi. Docker/PostgreSQL 172/172 (33,985 s), Ruff, drift va deploy check PASS. Mustaqil foydalanuvchi qabuli ochiq.
+
 ## 2026-11-25 — training merge va dars jadvali
 
 Foydalanuvchi tasdig‘i bilan [PR #10](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/10) squash merge qilindi. Merge commit `c1dd42d`. PRning `e5088d2` commitiga [CI 45657239996](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45657239996) success. Lokal main fast-forward qilindi va origin bilan tengligi tasdiqlandi.
