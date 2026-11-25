@@ -1,5 +1,15 @@
 # Sessiyalar
 
+## 2026-11-25 — CORE-4 coin HTTP qabul regressiyasi
+
+- Natija — award, sababli ayirish, sovg‘a va cancellation HTTP zanjiri qayta yuborilgan so‘rovlarda bir martalik. Balans 100 → 95 → 15 → 95, reyting 100, stock 1 → 0 → 1. Yakunda to‘rtta ledger, request va audit yozuvi. Teacher cancellation 403, sababsiz/ortiqcha ayirish 400, o‘zgartirilgan award retry 409.
+- Sabab — servis/parallel sinovlariga qo‘shimcha sifatida normal formalar orasidagi integratsiyani dalillash. Qabul jadvali test nomlariga bog‘landi.
+- Buyruqlar — `docker build`, `ruff check .`, `python manage.py makemigrations --check --dry-run`, `python manage.py check --deploy --fail-level WARNING`, `python manage.py test --noinput --keepdb`.
+- Natija — Docker/PostgreSQL 18.7, 173/173 (31,765 s), barcha tekshiruvlar PASS. Alohida sun’iy QA bazasi saqlandi, konteyner to‘xtatildi. Ilova mantiqi o‘zgarmadi.
+- Git — baza `d94df4c`, branch `fix/core-coin-acceptance`. PR #15 foydalanuvchi tasdig‘i bilan main’ga qo‘shildi, head CI 45659270000 success. CORE-4 uchun alohida PR va CI kuzatiladi.
+- Ochiq — mustaqil admin/teacher mashqi va egasi qabuli. Keyingi qadam — yig‘ma asosiy oqim topshirish va inson mashqining natijasini olish.
+
+
 ## 2026-11-25 — CORE-3 HTTP yarim tun regressiyasi
 
 - Natija — ochiq jurnalning eski davomatini yarim tundan keyin soxta client sana bilan yozish/tozalash rad etildi. Belgi, versiya va audit soni saqlandi. Keyingi kunda coin berish o‘tdi.

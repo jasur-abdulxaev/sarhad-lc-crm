@@ -1,5 +1,13 @@
 # Joriy holat
 
+## CORE-4 — coin va gamifikatsiya
+
+2026-11-25. Reja alohida `fix/core-coin-acceptance` branchda bajarildi. Darsdan tashqari award, HTTP retry/mismatch, sababli va balansdan ortiq ayirish, hamyon/reyting, sovg‘a va cancellation, parallel balans/stock hamda audit atomikligi tekshirildi. HTTP zanjirida balans 100 → 95 → 15 → 95, stock 1 → 0 → 1, reyting 100. Duplicate so‘rovlar natijani ko‘paytirmadi. [Qabul dalillari](ACCEPTANCE.md#core-4--coin-va-gamifikatsiya-2026-11-25).
+
+Docker/PostgreSQL 18.7 to‘liq 173/173 (31,765 s), build, Ruff, migration drift va `check --deploy --fail-level WARNING` PASS. Ilova mantiqiga tuzatish talab qilinmadi. Mustaqil admin/teacher walkthrough va egasi qabuli ochiq.
+
+[PR #15](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/15) foydalanuvchi tasdig‘i bilan squash merge qilindi. Main `d94df4cfa7f40b9c3c5bb5942f6a1d9b4555f51d`. Uning tekshirilgan head commitiga [CI 45659270000](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45659270000) success.
+
 ## CORE-3 — davomat va coin chegaralari
 
 Lokal regressiya o‘tdi. HTTP orqali Toshkent yarim tunida ochiq katakni qayta yuborish, soxta client sanasi va dars oynasidan tashqari coin regressiyasi tekshiriladi. Natija — davomat rad etilganda oldingi belgi, versiya va audit saqlandi, keyingi kundagi faol coin amali o‘tdi. Docker/PostgreSQL 172/172 (33,985 s), Ruff, drift va deploy check PASS. Mustaqil foydalanuvchi qabuli ochiq.
