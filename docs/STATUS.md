@@ -16,6 +16,12 @@ Loyiha P7 qabulida. 25-noyabr hisobotining bazasi `327eb80`, audit bazasi `5ccc6
 Har bosqich uchun alohida branch va kichik PR. Bosqich yakunida dalil va PR holati ko‘rib chiqiladi.
 
 
+## P8 xavfsizlik va QA
+
+D2/D3/D4 · Agent · Lokal tekshiruv o‘tdi, review navbatida. Rol × endpoint matritsasi, xavfsizlik jadvali, oyda bir dependency/image skani. CI workflow review talab qiladi.
+
+E · Agent · Lokal HTTPS benchmark va SQL dalili o‘tdi. Ajratilgan sun’iy HTTPS performance profili va parallel yozuv regressiyalari.
+
 ## R vazifalari va P8 qabul holati
 
 2026-11-25 holati. **P7 ochiq.** R00–R42 bo‘yicha 14 vazifadan 11 tasi bajarilgan. D19 skan istisnosi alohida kuzatiladi. Quyidagi jadval joriy holat uchun asosiy manba. [Progress](PROGRESS.md) dalillar tarixini, [Roadmap](ROADMAP.md) talab va bog‘liqliklarni saqlaydi.

@@ -1,5 +1,10 @@
 # Sessiyalar
 
+## 2026-11-25 — P8 xavfsizlik va QA
+
+- Git — branch `chore/p8-security-regression`.
+- Dalil — Docker/PostgreSQL 172/172 (36,912 s), Ruff, migration drift va deploy check PASS. Lokal HTTPSda 120 sample/route, p95: students166,63 ms, billing741,56 ms, reports1023,17 ms va coin713,92 ms. SQL GETlar 4/8/26, allocation va coin indeksdan. Tashqi mezonlar ochiq.
+
 ## 2026-11-25 — 1-bosqich P8 tayyorgarlik auditi
 
 - Natija — P8 rejasi, joriy 14 vazifa va D19 holati, dalil chegaralari va qarorlar [STATUS](STATUS.md)da. [PROGRESS](PROGRESS.md) hamda [ROADMAP](ROADMAP.md) shu jadvalga bog‘landi. Ilova va CI konfiguratsiyasi diffdan tashqarida.

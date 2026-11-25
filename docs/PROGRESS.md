@@ -1,5 +1,9 @@
 # Auditdan keyingi ishlar
 
+## 2026-11-25 — P8 xavfsizlik va QA
+
+Docker/PostgreSQL 172/172 (36,912 s), Ruff, migration drift va deploy check PASS. Lokal HTTPSda 120 sample/route, p95: students166,63 ms, billing741,56 ms, reports1023,17 ms va coin713,92 ms. SQL GETlar 4/8/26, allocation va coin indeksdan. Tashqi mezonlar ochiq.
+
 ## Joriy holat — 2026-11-25
 
 Har bir R vazifasining egasi, holati, dalili va keyingi qadami [STATUS jadvalida](STATUS.md#r-vazifalari-va-p8-qabul-holati). [Roadmap](ROADMAP.md#p8-rejasi-va-qabul) qabul mezonlarini belgilaydi. 25-noyabr auditida Docker/PostgreSQL 18.7da 170/170 qayta o‘tdi. [Audit, buyruqlar va CI](SESSION_LOG.md#2026-11-25--1-bosqich-p8-tayyorgarlik-auditi)
