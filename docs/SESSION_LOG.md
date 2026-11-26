@@ -1,5 +1,12 @@
 # Sessiyalar
 
+## 2026-11-26 — R41 asos PR #11 egasi tasdig‘i bilan merge qilindi
+
+[PR #11](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/11) egasi aniq tasdiqlagach squash merge qilindi: `91fc7ae18cf5f91ce38ec39c9be4b39fac90811d`. Tekshirilgan head `23044dd` uchun [PR CI45775255974](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45775255974) va [push CI45775249701](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45775249701) success. Merge daraxti head bilan teng, lokal main fast-forward qilindi.
+
+Main’da Caddy/TLS konfiguratsiyasi, runtime/migrator/backup rollari, migration readiness va nested env image guard faol. 181/181 va lokal HTTPS/role/recovery dalillari [lokal hisobot](ops/LOCAL_VALIDATION_2026-11-26.md)da. Tashqi staging, DNS/ACME, monitoring/offsite backup va mustaqil inson qabuli hali ochiq. Keyingi agent ishi — PR #12 encrypted backup/restore’ni yangi main bilan moslash.
+
+
 ## 2026-11-26 — R41/PR #11 current-main refresh
 
 - Natija — main75e758b normal merge orqali kiritildi, tarix qayta yozilmadi. Faqat hujjat konfliktlari, ikkala tarix saqlandi. Docker pip’siz runtime bilan181/181 (34,105 s), build/Ruff/drift/deploy PASS.

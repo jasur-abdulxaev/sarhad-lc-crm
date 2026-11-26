@@ -2,7 +2,7 @@
 
 ## D26 — env fayllar build contextdan chiqariladi, 2026-11-26
 
-R41 lokal tekshiruvida maxfiy bo‘lmagan deploy/.env marker image’ga tushishi aniqlandi. Faqat root ignore bilan cheklanish o‘rniga env fayllari va private kataloglar barcha darajada Dockerignore orqali chiqariladi. CI /app ichidagi env nomli fayllarni rad etadi. Operator env fayli build contextdan tashqarida yoki ignored .local katalogida saqlanadi. Env namunalari repoda qoladi, runtime image’ga ko‘chirilmaydi. Haqiqiy secret bilan probe bajarilmadi. Bu R41 PR #11dagi yangi himoya, egasi review’i ochiq.
+R41 lokal tekshiruvida maxfiy bo‘lmagan deploy/.env marker image’ga tushishi aniqlandi. Faqat root ignore bilan cheklanish o‘rniga env fayllari va private kataloglar barcha darajada Dockerignore orqali chiqariladi. CI /app ichidagi env nomli fayllarni rad etadi. Operator env fayli build contextdan tashqarida yoki ignored .local katalogida saqlanadi. Env namunalari repoda qoladi, runtime image’ga ko‘chirilmaydi. Haqiqiy secret bilan probe bajarilmadi. Egasi PR #11ni merge qilishga aniq tasdiq berdi, himoya main’da 91fc7ae orqali faol.
 
 
 ## D25 — build packaging faqat builderda, 2026-11-26

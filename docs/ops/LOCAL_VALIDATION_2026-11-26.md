@@ -37,4 +37,4 @@ Buyruqlar — Docker build, Ruff, migration drift, deploy check, PostgreSQL suit
 
 Yakunida `docker compose ... down` **-v ishlatmasdan** bajarildi. Faqat shu noyob QA projectining konteyner/tarmoqlari olib tashlandi, DB va Caddy volume’lari saqlandi. Mavjud 8002 training muhitiga tegilmadi.
 
-Bu lokal prod-like dalil. Tashqi staging, DNS/ACME, monitoring alertlari, offsite restore, RPO/RTO, egasi va adminning mustaqil qabuli hali ochiq. Deploy/auth/CI o‘zgarishi sabab egasi review’i kerak.
+Bu lokal prod-like dalil. Tashqi staging, DNS/ACME, monitoring alertlari, offsite restore, RPO/RTO, egasi va adminning mustaqil qabuli hali ochiq. Deploy/auth/CI o‘zgarishi egasi tomonidan PR #11 uchun aniq tasdiqlandi, merge91fc7ae.
