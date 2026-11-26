@@ -29,10 +29,27 @@ Operator faqat yangi lokal PostgreSQL konteyneri va ichki Docker tarmog‘ini is
 
 1. Joriy koddan Docker image yarating.
 2. Shu bo‘sh bazaga `python manage.py migrate --noinput` bajaring.
-3. Shu image va DB sozlamalarida `python manage.py shell -c "exec(open('scripts/benchmark_core.py').read())"` bajaring.
+3. Shu image va DB sozlamalarida `python manage.py shell -c "from scripts.benchmark_core import main; main()"` bajaring.
 4. JSON natijasini saqlang. Bazaga qayta yozish/o‘chirish o‘rniga keyingi urinish uchun yangi ajratilgan DB yarating.
 5. Sinov konteynerlarini to‘xtating. DB yoki volume o‘chirish talab qilinmaydi.
 
 Skript bo‘sh DBda faqat sun’iy akademik fixture yaratadi. Teacher hisoblarining paroli ishlatilmaydigan holatda, request clientlari test sessiyasi orqali autentifikatsiya qilinadi. Coin va attendance o‘zgarishlari haqiqiy view/service transactionlaridan o‘tadi. Pul yozuvi yaratilmaydi.
 
 Docker build, Ruff, drift, deploy check va PostgreSQL suite 173/173 (28,764 s) o‘tdi. Mustaqil admin/teacher qabuli [alohida shaklda](acceptance/CORE_HANDOVER.md) ochiq qoladi.
+
+## 2026-11-26 — ko‘rikdagi ikki P2 tuzatishi
+
+HTTP amallar `assert` ichidan chiqarildi. Natija tekshiruvlari explicit exception orqali bajariladi, shu sabab `python -O manage.py shell -c "from scripts.benchmark_core import main; main()"` ham retry, jurnal GET va yaxlitlikni tekshiradi. Modulni import qilish benchmarkni avtomatik boshlamaydi.
+
+Fresh DB himoyasi barcha model jadvallarini ko‘radi. Faqat migrate yaratadigan `auth.permission` va `contenttypes.contenttype` kataloglari istisno. Room, Reward yoki CoinCategoryning yakka yozuvi ham fixture yaratishdan oldin rad etiladi. Shu uch holat, fresh migrated DB va optimized processdagi so‘rov/error tekshiruvi regressiyalar bilan qoplanadi.
+
+Tekshiruv — PostgreSQL 18.7 to‘liq 178/178 (28,177 s), Docker build, Ruff, drift va deploy check PASS. Yarim tun regressiyasidagi login sessiyasi testning muzlatilgan vaqtida yaratiladi, login redirecti davomat muvaffaqiyati deb qabul qilinmaydi.
+
+26-noyabrda oddiy va optimized chaqiruvlar alohida yangi benchmark bazalarida bajarildi. Profil 384/16/8, 240 dars, har oqimda 48 sample. 25-noyabrdagi 224 darsli natija tarixiy, to‘g‘ridan-to‘g‘ri tezlashish taqqoslanishi emas.
+
+| Rejim | Jurnal GET p95 | Coin POST + jurnal GET p95 | Yaxlitlik |
+| --- | --- | --- | --- |
+| Oddiy Python | 1031,19 ms | 1021,83 ms | Attendance 302/409, bitta retry yozuvi, 49 ledger/request/audit, wallet teng |
+| Python `-O` | 931,16 ms | 944,59 ms | Attendance 302/409, bitta retry yozuvi, 49 ledger/request/audit, wallet teng |
+
+Besh yangi regressiya `academics/test_core_benchmark.py`da. Optimized subprocess testi 6 POST va 7 GET bajarilganini, jurnal reload xatosida benchmark rad etilishini tekshiradi. Mustaqil Room/Reward/CoinCategory guard sinovlari haqiqiy PostgreSQL test bazasida bajarildi, oldingi yozuvlar saqlanishi va seed chaqirilmasligi tekshirildi.

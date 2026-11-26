@@ -14,6 +14,7 @@ from datetime import datetime, time as clock_time, timedelta
 from threading import Barrier
 from zoneinfo import ZoneInfo
 
+from django.apps import apps
 from django.conf import settings
 from django.db import close_old_connections, connection, transaction
 from django.db.models import Sum
@@ -32,7 +33,10 @@ def require_fresh_benchmark():
     if (connection.vendor != 'postgresql' or os.environ.get('SARHAD_ISOLATED_DB_KIND') != 'bench'
             or '_bench_' not in settings.DATABASES['default']['NAME']):
         raise RuntimeError('Fresh isolated PostgreSQL benchmark database required.')
-    if any(model.objects.exists() for model in (User, Course, Group, Student, CoinEntry, AuditEvent)):
+    # migrate creates these two framework catalogs even in a fresh database.
+    framework_catalogs = {'auth.permission', 'contenttypes.contenttype'}
+    if any(model.objects.exists() for model in apps.get_models()
+           if model._meta.label_lower not in framework_catalogs):
         raise RuntimeError('Benchmark database must be empty. Existing data is never removed.')
 
 
@@ -101,6 +105,29 @@ def stats(values):
             'max_ms': round(max(values), 2)}
 
 
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def measure(item, write=False):
+    client, group, student, _ = item
+    path = f'/center/teaching/groups/{group.pk}/'
+    warmup = client.get(path)
+    require(warmup.status_code == 200, f'Journal warmup returned {warmup.status_code}')
+    timings = []
+    for _ in range(6):
+        started = time.perf_counter()
+        response = (client.post(path, dict(action='coin', student_id=str(student.pk), amount=1, key=str(uuid.uuid4())))
+                    if write else client.get(path))
+        require(response.status_code == (302 if write else 200), f'Request returned {response.status_code}')
+        if write:
+            journal = client.get(path)
+            require(journal.status_code == 200, f'Journal reload returned {journal.status_code}')
+        timings.append((time.perf_counter() - started) * 1000)
+    return timings
+
+
 def main():
     require_fresh_benchmark()
     with override_settings(ALLOWED_HOSTS=['testserver'], SECURE_SSL_REDIRECT=False, DEBUG=False):
@@ -111,35 +138,22 @@ def main():
         mark = dict(action='mark', lesson_id=str(lesson.pk), student_id=str(student.pk),
                     expected_version=1, mark='present')
         statuses = parallel([client, second], lambda c: c.post(url, mark).status_code)
-        assert sorted(statuses) == [302, 409], statuses
-        assert SessionRoster.objects.get(session=lesson, student=student).mark == 'present'
-        assert AuditEvent.objects.filter(action='attendance.saved', entity_id=lesson.pk).count() == 1
+        require(sorted(statuses) == [302, 409], f'Attendance race returned {statuses}')
+        require(SessionRoster.objects.get(session=lesson, student=student).mark == 'present', 'Attendance mark mismatch')
+        require(AuditEvent.objects.filter(action='attendance.saved', entity_id=lesson.pk).count() == 1,
+                'Attendance audit count mismatch')
         data = dict(action='coin', student_id=str(student.pk), amount=1, key=str(uuid.uuid4()))
-        assert parallel([client, second], lambda c: c.post(url, data).status_code) == [302, 302]
-        assert CoinEntry.objects.count() == CoinRequest.objects.count() == 1
-
-        def measure(item, write=False):
-            c, g, s, _ = item
-            path = f'/center/teaching/groups/{g.pk}/'
-            assert c.get(path).status_code == 200
-            timings = []
-            for _ in range(6):
-                started = time.perf_counter()
-                response = (c.post(path, dict(action='coin', student_id=str(s.pk), amount=1, key=str(uuid.uuid4())))
-                            if write else c.get(path))
-                assert response.status_code == (302 if write else 200), response.status_code
-                if write:
-                    assert c.get(path).status_code == 200
-                timings.append((time.perf_counter() - started) * 1000)
-            return timings
-
+        retry_statuses = parallel([client, second], lambda c: c.post(url, data).status_code)
+        require(retry_statuses == [302, 302], f'Coin retry returned {retry_statuses}')
+        require(CoinEntry.objects.count() == CoinRequest.objects.count() == 1, 'Coin retry was not idempotent')
         reads = [v for batch in parallel(fixtures[:8], measure) for v in batch]
         writes = [v for batch in parallel(fixtures[:8], lambda item: measure(item, write=True)) for v in batch]
         for wallet in CoinWallet.objects.all():
-            assert wallet.balance == wallet.entries.aggregate(total=Sum('amount'))['total']
+            require(wallet.balance == wallet.entries.aggregate(total=Sum('amount'))['total'], 'Wallet ledger mismatch')
         count = CoinEntry.objects.count()
-        assert count == CoinRequest.objects.count() == AuditEvent.objects.filter(action='coin.award').count() == 49
-        assert tashkent_today() == lesson.local_date, 'Run crossed midnight. Repeat in a fresh benchmark DB.'
+        require(count == CoinRequest.objects.count() == AuditEvent.objects.filter(action='coin.award').count() == 49,
+                'Coin ledger/request/audit counts mismatch')
+        require(tashkent_today() == lesson.local_date, 'Run crossed midnight. Repeat in a fresh benchmark DB.')
         print(json.dumps({'profile': {'students': 384, 'groups': 16, 'teachers': 8,
             'parallel_teachers': 8, 'lessons': LessonSession.objects.count()},
             'timestamp': datetime.now(ZoneInfo('Asia/Tashkent')).isoformat(),
@@ -149,4 +163,5 @@ def main():
             'reconciliation': f'{count} entries, requests and award audits match, wallet sums match'}, indent=2))
 
 
-main()
+if __name__ == '__main__':
+    main()

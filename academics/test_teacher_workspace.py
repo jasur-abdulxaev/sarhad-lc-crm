@@ -112,8 +112,11 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         data = dict(action='mark', lesson_id=str(lesson.pk), student_id=str(self.student.pk),
                     expected_version=1, mark='present')
         with patch('academics.lessons.timezone.now', return_value=before_midnight):
-            self.assertEqual(self.client.post(self.url, data).status_code, 302)
+            # The simulated end of day can exceed the real login's session TTL.
+            self.login_as(self.teacher)
+            self.assertRedirects(self.client.post(self.url, data), self.url, fetch_redirect_response=False)
         events_before = AuditEvent.objects.filter(action='attendance.saved', entity_id=lesson.pk).count()
+        self.assertEqual(events_before, 1)
         after_midnight = before_midnight + timedelta(seconds=1)
         for mark in ('absent', 'unmarked'):
             with self.subTest(mark=mark), patch('academics.lessons.timezone.now', return_value=after_midnight):
@@ -125,7 +128,8 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
             self.assertEqual(lesson.roster.get(student=self.student).mark, 'present')
         self.assertEqual(AuditEvent.objects.filter(action='attendance.saved', entity_id=lesson.pk).count(), events_before)
         with patch('academics.lessons.timezone.now', return_value=after_midnight):
-            self.assertEqual(self.client.post(self.url, self.coin_data()).status_code, 302)
+            self.assertRedirects(self.client.post(self.url, self.coin_data()),
+                                 f'{self.url}#student-{self.student.pk}', fetch_redirect_response=False)
         self.assertEqual(CoinEntry.objects.filter(kind='earn', wallet__student=self.student).count(), 1)
 
     def test_month_register_history_and_plain_contact(self):

@@ -1,5 +1,15 @@
 # Sessiyalar
 
+## 2026-11-26 — pauzadan davom, PR #18 ikki P2 tuzatishi
+
+- Natija — barcha HTTP amallar assertdan tashqarida, result validation `-O`da ham ishlaydi. Fresh DB guard barcha model jadvallarini tekshiradi, faqat migratsiya yaratgan Permission/ContentType kataloglari istisno. Import benchmarkni avtomatik boshlamaydi.
+- Regressiya — Room-only, Reward-only, CoinCategory-only DBlar seed oldidan rad etildi va yozuv saqlandi. Fresh migrated DB qabul qilindi. Optimized subprocess 6 POST/7 GET va reload xatosida rad etishni tasdiqladi.
+- Qo‘shimcha — eski yarim tun testi real login vaqtiga bog‘liq sessiya eskirishi sabab yiqildi. Login muzlatilgan vaqtda yaratiladi, redirect manzili va attendance auditi tekshiriladi. Coin redirectidagi student anchor ham aniq tekshiriladi. Ilova mantiqi o‘zgarmadi.
+- Buyruqlar — Docker build, `ruff check .`, `makemigrations --check --dry-run`, `check --deploy --fail-level WARNING`, `test --noinput --keepdb`, ikkita yangi benchmark DBda migrate va oddiy/`-O` manage.py shell orqali `from scripts.benchmark_core import main; main()`.
+- Tekshiruv — yakuniy PostgreSQL 18.7 suite 178/178 (28,177 s), build/Ruff/drift/deploy PASS. 384/16/8 profil va 240 dars. Oddiy jurnal/coin+jurnal p95 1031,19/1021,83 ms. Optimized 931,16/944,59 ms. Har oqimda 48 sample, ikkala rejimda attendance 302/409 va 49 ledger/request/audit mos, walletlar ledgerga teng. Django test-client o‘lchovi, production SLA emas.
+- Git — oldingi checkpoint `46071a5`, branch `chore/core-load-check`, mavjud PR #18 yangilanadi. QA konteynerlari to‘xtatildi, DBlar saqlandi. To‘lov rivojlantirilishi pauzada, inson qabuli ochiq. Keyingi qadam — yangi CI, PR ko‘rigi va Gunicorn bahosi.
+
+
 ## 2026-11-25 — egasi so‘rovi bilan vaqtincha pauza
 
 Ish foydalanuvchi so‘rovi bilan shu nuqtada to‘xtatildi. Kodga yangi tuzatish kiritilmadi. Faol branch `chore/core-load-check`, [PR #18](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/18) ochiq va merge qilinmagan. Ko‘rilgan kod `e9cc1de3368be83f97fef8b0cc84042dfe94175b`, uning [CI 45664881431](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45664881431) success. Main `90d36a3fc438aa332e0d1414685a18ca6c763977`.

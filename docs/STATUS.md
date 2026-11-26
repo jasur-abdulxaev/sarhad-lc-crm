@@ -1,5 +1,15 @@
 # Joriy holat
 
+## 2026-11-26 — PR #18dagi ikki P2 tuzatildi
+
+Egasi ko‘rsatmasi bilan ish davom ettirildi. `chore/core-load-check` branch va PR #18da HTTP so‘rovlari `assert`dan ajratildi, barcha tekshiruvlar optimized rejimda ham exception bilan bajariladi. Fresh DB guard migrate yaratgan ikki katalogdan tashqari barcha model jadvallarini tekshiradi. Room/Reward/CoinCategory yakka yozuvlari rad etilishi, fresh migrated DB va optimized subprocess regressiyalari qo‘shildi.
+
+To‘liq Docker/PostgreSQL 18.7 suite **178/178 (28,177 s)**, build, Ruff, migration drift va deploy check PASS. Eski yarim tun testidagi sessiya muddati muammosi tuzatildi: login muzlatilgan vaqtda ochiladi, haqiqiy redirect va audit tekshiriladi. Ilova authorization yoki davomat qoidalari o‘zgarmadi.
+
+Ikkita yangi sun’iy benchmark DBda 384/16/8 profil, 240 dars va har oqimda 48 sample. Oddiy Python: jurnal p95 1031,19 ms, coin+jurnal 1021,83 ms. `-O`: jurnal p95 931,16 ms, coin+jurnal 944,59 ms. Ikkalasida attendance 302/409, bitta coin retry yozuvi, 49 ledger/request/audit va wallet tengligi tasdiqlandi. QA konteynerlari to‘xtatildi, DBlar saqlandi. Bu Django test-client bazasi, production SLA emas. [Batafsil natija](CORE_PERFORMANCE.md#2026-11-26--korikdagi-ikki-p2-tuzatishi).
+
+PR #18 ochiq, yangi head uchun CI kuzatiladi. Merge hali tasdiqlanmagan. Keyingi texnik qadam — shu oqimni Gunicorn orqali o‘lchash. Mustaqil admin/teacher va egasi qabuli ochiq. To‘lov rivojlantirilishi pauzada.
+
 ## 2026-11-25 — egasi so‘rovi bilan vaqtincha pauza
 
 Ish foydalanuvchi so‘rovi bilan shu nuqtada to‘xtatildi. Kodga yangi tuzatish kiritilmadi. Faol branch `chore/core-load-check`, [PR #18](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/18) ochiq va merge qilinmagan. Ko‘rilgan kod `e9cc1de3368be83f97fef8b0cc84042dfe94175b`, uning [CI 45664881431](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45664881431) success. Main `90d36a3fc438aa332e0d1414685a18ca6c763977`.
