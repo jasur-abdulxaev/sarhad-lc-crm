@@ -1,5 +1,12 @@
 # Joriy holat
 
+## 2026-11-26 — D19 istisnosi main’da yopildi
+
+Egasi aniq tasdiqlagach [PR #21](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/21) squash merge qilindi: `c5b53687eeec1f8377711916548dbcda37e7d89d`. Tekshirilgan head `f1460e8` uchun [PR CI45771458080](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45771458080) va [push CI45771404456](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45771404456) success. Merge daraxti tekshirilgan headga teng, lokal main origin bilan fast-forward qilindi.
+
+CVE-2025-47273 istisnosi main’dan olib tashlandi. `.trivyignore.yaml` bo‘sh. D25 runtime packaging qarori faol, D19ning 2027-01-24 muddati tarixiy qayd sifatida saqlanadi. Runtime absence check, 178/178, GunicornHTTPS va fixable HIGH/CRITICAL0 dalillari [RUNTIME_PACKAGING](RUNTIME_PACKAGING.md)da. O02, tashqi staging/backup va pilot qabul shartlari ochiq. Keyingi agent ishi — mavjud R41 staging PR’ini joriy main bilan lokal moslik tekshiruvi.
+
+
 ## D19 — istisnosiz runtime image tayyor, review kerak
 
 2026-11-26. `fix/runtime-packaging-cve` branchda avvalgi 46a0ea9 yechimi joriy kodda qayta tekshirildi. Dependency installation builderga ajratildi, runtime pip/setuptools/ensurepip va package_index.py yo‘qligi tasdiqlandi. `.trivyignore.yaml` bo‘sh, pinlar o‘zgarmadi. [D25 qarori](DECISIONS.md#d25--build-packaging-faqat-builderda-2026-11-26) va [tekshiruv dalili](RUNTIME_PACKAGING.md).

@@ -2,7 +2,7 @@
 
 ## D25 — build packaging faqat builderda, 2026-11-26
 
-Agent tayyorlagan texnik yechim, CI workflow bo‘yicha egasi review’i ochiq. D19 istisnosini olib tashlash uchun pinned dependency installation alohida builder bosqichiga ajratildi. Runtime venv pip’siz yaratiladi; bazaviy runtime’dan pip va ensurepip chiqariladi. CI runtime’da pip/setuptools/ensurepip va package_index.py yo‘qligini tekshiradi. Trivy ignore ro‘yxati bo‘sh. Dependencies requirements-server.txt pinlari orqali faqat image buildda o‘rnatiladi, runtime’da pip install qo‘llab-quvvatlanmaydi. Yangi dependency uchun image qayta build qilinadi.
+Egasi tasdiqlagan texnik yechim, PR #21 main’ga c5b5368 orqali qo‘shildi. D19 istisnosi olib tashlandi. D19 istisnosini olib tashlash uchun pinned dependency installation alohida builder bosqichiga ajratildi. Runtime venv pip’siz yaratiladi; bazaviy runtime’dan pip va ensurepip chiqariladi. CI runtime’da pip/setuptools/ensurepip va package_index.py yo‘qligini tekshiradi. Trivy ignore ro‘yxati bo‘sh. Dependencies requirements-server.txt pinlari orqali faqat image buildda o‘rnatiladi, runtime’da pip install qo‘llab-quvvatlanmaydi. Yangi dependency uchun image qayta build qilinadi.
 
 Advisory setuptools PackageIndex uchun, fixed version >=78.1.1. Runtime packaging vositalariga ilova ehtiyoji yo‘q, shuning uchun dependency versiyalarini o‘zgartirish o‘rniga runtime packaging olib tashlandi. [Rasmiy advisory](https://github.com/pypa/setuptools/security/advisories/GHSA-5rjg-fvgr-3xxf). D19ning tarixiy qarori pastda saqlanadi; joriy yopilish dalili yangi image, test va istisnosiz skandir.
 

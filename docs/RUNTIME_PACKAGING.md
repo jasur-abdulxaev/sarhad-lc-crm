@@ -1,6 +1,6 @@
 # D19/D25 — runtime image packaging
 
-2026-11-26. Ushbu PR CVE-2025-47273 uchun 2027-01-24gacha berilgan istisnoni olib tashlashni tayyorlaydi. Main’ga merge bo‘lmaguncha main’dagi D19 istisnosi faol hisoblanadi.
+2026-11-26. Egasi tasdig‘i bilan PR #21 main’ga squash merge qilindi (`c5b5368`). CVE-2025-47273 uchun 2027-01-24gacha berilgan D19 istisnosi main’dan olib tashlandi. D25 yechimi faol.
 
 [Setuptools rasmiy advisory](https://github.com/pypa/setuptools/security/advisories/GHSA-5rjg-fvgr-3xxf) PackageIndex path traversal uchun, patched version >=78.1.1. Eski image’da pip ichidagi vendored pkg_resources metadata skan istisnosini talab qilgan. Ilova runtime’da paket o‘rnatishga ehtiyoj sezmaydi.
 
@@ -28,4 +28,4 @@ Trivy third-party SBOM va vendor severity bo‘yicha standart warning chiqardi. 
 3. [CORE-7](CORE_GUNICORN_PERFORMANCE.md) tartibida yangi benchmark DBda Gunicorn HTTPS smoke bajaring.
 4. Image’ni tar orqali Trivyga bering. Bo‘sh ignore fayli, yangilangan DB va `--ignore-unfixed` doirasidagi HIGH/CRITICAL natijasini tekshiring. CVE-2025-47273 alohida qidirilsin.
 
-QA konteynerlari to‘xtatildi, DB/volume o‘chirilmadi. TLS kalitlari va sessionlar repoga/logga yozilmadi. CI workflow o‘zgargani uchun egasining katta promptidagi review talabi qo‘llanadi. Production deploy, real ma’lumot va hosting sozlamalari bu PRga kirmaydi.
+QA konteynerlari to‘xtatildi, DB/volume o‘chirilmadi. TLS kalitlari va sessionlar repoga/logga yozilmadi. CI workflow o‘zgarishi egasi tomonidan PR #21 uchun aniq tasdiqlandi. Production deploy, real ma’lumot va hosting sozlamalari bu PRga kirmaydi.
