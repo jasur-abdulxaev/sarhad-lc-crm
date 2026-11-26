@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-27 — D24 training qabulga tayyor
+
+- Training `e64eac1` asosida Windows PowerShell’da `$env:ENV = 'training'` va `python scripts/training_reset.py` orqali yangilandi. Yangi sun’iy PostgreSQL bazasida migratsiya va seed o‘tdi. Training loopback port 8002 da sog‘lom, avvalgi bazalar saqlandi.
+- Lokal HTTP sinovi `/readyz/`, admin va teacher CSRF bilan login, admin guruh/dars/coin/audit, teacher ikkita biriktirilgan jurnal, begona jurnal 404 va moliya/CSV/audit 403 ni dalilladi. Parollar operatorning lokal ignored faylida.
+- Mustaqil foydalanuvchi natijasi ochiq. Navbatdagi qadam [D24 mashqlari va natija shakli](acceptance/CORE_HANDOVER.md).
+
 ## 2026-11-27 — Release main’da va operator topshirishi
 
 - [PR #25](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/25) egasi tasdig‘i bilan squash merge qilindi. Main `94ccf2e`, tekshirilgan PR head `f8ffb49` bilan fayl daraxti teng.

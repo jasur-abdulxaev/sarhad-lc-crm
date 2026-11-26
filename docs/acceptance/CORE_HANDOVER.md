@@ -5,7 +5,7 @@ Faol ko‘lam — guruhlar, darslar, davomat va coin/gamifikatsiya. Ushbu mashq 
 ## Tayyorlash
 
 - Operator lokal training `http://127.0.0.1:8002/` ishlayotganini tekshiradi va sun’iy hisoblarni shaxsan beradi. Login/parollarni bu qaydga yozmang.
-- Admin va teacher alohida brauzer yoki private oynada kiradi. Teacher telefonida ham tekshiradi.
+- Admin va teacher alohida brauzer yoki private oynada kiradi. Loopback training faqat shu kompyuterda ochiladi. Shu kompyuterda mobil viewport bilan tekshirib, natijada viewportni yozing. Haqiqiy telefon sinovini vakolatli staging manzilida qayd qiling.
 - Urinish uchun noyob belgi tanlang, masalan `CORE-A01`. Guruh, o‘quvchi kodi va sovg‘a nomiga shu belgini qo‘shing. Faqat sun’iy ism va kontakt ishlating.
 - Sana serverning Asia/Tashkent sanasi. Telefon soatini o‘zgartirib natijani tasdiqlamang.
 - Boshlanish va tugash vaqtini, ko‘rsatilgan yordamni, xato bo‘lsa sahifa/amalni qayd qiling. Qabulni aynan ishni bajargan inson belgilaydi.

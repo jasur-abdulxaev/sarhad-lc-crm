@@ -1,5 +1,11 @@
 # Joriy holat
 
+## 2026-11-27 — D24 mustaqil mashq uchun training tayyor
+
+Lokal [training](http://127.0.0.1:8002/) `e64eac1` asosida yangi sun’iy baza bilan ishga tushdi. [Main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45885733661) yashil. Docker healthcheck va migratsiya readiness o‘tdi. HTTP preflightda admin guruh/dars/coin/audit sahifalarini ochdi. Teacher o‘zining ikki jurnalini ochdi, begona jurnal 404, moliya/CSV/audit 403 qaytardi. Avvalgi training bazalari saqlandi.
+
+Keyingi qadam — admin va teacher [CORE-1–CORE-5](acceptance/CORE_HANDOVER.md#beshta-mashq)ni mustaqil bajarib, o‘tgan va to‘xtagan qadamlarni qayd etadi. Bu preflight faqat kirish va tayyorgarlik dalili. D24 inson qabuli, to‘liq O02 va tashqi P8 shartlari ochiq.
+
 ## 2026-11-27 — R41 release main’da, operator topshirishi tayyor
 
 [PR #25](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/25) egasi tasdig‘i bilan `94ccf2e` commitida main’ga qo‘shildi. [Release review](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45884277165), [PR CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45884277001) va [push CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45884254848) yashil. [Main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45885190873) ham yashil. [Staging delivery](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45885421119) o‘tkazib yuborildi, publish va deploy bo‘lmadi. Operator tartibi, admin/teacher qo‘llanmalari va P8 topshirish ro‘yxati tayyor. [Operatsion runbook](ops/RUNBOOK.md) · [Topshirish ro‘yxati](handover/HANDOVER_CHECKLIST.md).
