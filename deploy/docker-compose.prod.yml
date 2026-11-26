@@ -1,0 +1,102 @@
+x-app: &app
+  image: ${SARHAD_IMAGE:?Set SARHAD_IMAGE}
+  environment: &app-env
+    DJANGO_DEBUG: "0"
+    DJANGO_ALLOWED_HOSTS: ${SARHAD_DOMAIN:?Set SARHAD_DOMAIN}
+    DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:?Set DJANGO_CSRF_TRUSTED_ORIGINS}
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY}
+    SARHAD_OWNER_MFA_KEYS: ${SARHAD_OWNER_MFA_KEYS:-{}}
+    SARHAD_TRUSTED_PROXY_IPS: ${SARHAD_PROXY_IP:-172.31.95.2}
+    PGHOST: db
+    PGDATABASE: ${PGDATABASE:-sarhad}
+    PGUSER: sarhad_runtime
+    PGPASSWORD: ${SARHAD_RUNTIME_DB_PASSWORD:?Set SARHAD_RUNTIME_DB_PASSWORD}
+  networks: [database]
+  depends_on:
+    db:
+      condition: service_healthy
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  mem_limit: 512m
+  cpus: 1.5
+
+services:
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: ${PGDATABASE:-sarhad}
+      POSTGRES_USER: sarhad_db_admin
+      POSTGRES_PASSWORD: ${SARHAD_DB_ADMIN_PASSWORD:?Set SARHAD_DB_ADMIN_PASSWORD}
+      SARHAD_RUNTIME_DB_PASSWORD: ${SARHAD_RUNTIME_DB_PASSWORD:?Set SARHAD_RUNTIME_DB_PASSWORD}
+      SARHAD_MIGRATOR_DB_PASSWORD: ${SARHAD_MIGRATOR_DB_PASSWORD:?Set SARHAD_MIGRATOR_DB_PASSWORD}
+      SARHAD_BACKUP_DB_PASSWORD: ${SARHAD_BACKUP_DB_PASSWORD:?Set SARHAD_BACKUP_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./init-db-roles.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
+    networks: [database]
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 2
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    profiles: [release]
+    environment:
+      <<: *app-env
+      PGUSER: sarhad_migrator
+      PGPASSWORD: ${SARHAD_MIGRATOR_DB_PASSWORD:?Set SARHAD_MIGRATOR_DB_PASSWORD}
+    command: ["python", "scripts/deploy_migrate.py"]
+
+  app:
+    <<: *app
+    restart: unless-stopped
+    networks: [database, proxy]
+    healthcheck:
+      test: ["CMD", "python", "scripts/check_container_health.py"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  proxy:
+    image: caddy:2.11.9-alpine
+    environment:
+      SARHAD_SITE: ${SARHAD_SITE:?Set SARHAD_SITE}
+    ports:
+      - "${SARHAD_BIND:-0.0.0.0}:${SARHAD_HTTP_PORT:-80}:80"
+      - "${SARHAD_BIND:-0.0.0.0}:${SARHAD_HTTPS_PORT:-443}:443"
+    volumes:
+      - ${SARHAD_CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro
+      - ./proxy-common.caddy:/etc/caddy/proxy-common.caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      proxy:
+        ipv4_address: ${SARHAD_PROXY_IP:-172.31.95.2}
+      ingress:
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 1
+
+networks:
+  database:
+    internal: true
+  proxy:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${SARHAD_PROXY_SUBNET:-172.31.95.0/28}
+          ip_range: ${SARHAD_PROXY_DYNAMIC_RANGE:-172.31.95.8/29}
+  ingress:
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

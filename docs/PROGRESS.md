@@ -1,5 +1,15 @@
 # Auditdan keyingi ishlar
 
+## 2026-11-26 — R41/PR #11 current-main refresh
+
+- Natija — main75e758b normal merge orqali kiritildi, tarix qayta yozilmadi. Faqat hujjat konfliktlari, ikkala tarix saqlandi. Docker pip’siz runtime bilan181/181 (34,105 s), build/Ruff/drift/deploy PASS.
+- Lokal real HTTPS — yangi sun’iy384/16/8 Compose, Caddy internal CA va loopback portlar. Real admin/teacher login, Secure/HttpOnly sessiya, runtime coin retry va attendance409, CSRF403/foreign404/teacherfinance403. Sovg‘a/reversal100→20→100,3coin ledger/request/audit,stock1.
+- Rollar/readiness — runtime/migrator/backup flaglari cheklangan, ledger egasi migrator, runtime ALTER rad, backup SELECT384 va INSERT privilege yo‘q. Ishonilmagan forwarded proto e’tiborsiz. DB outage readyz503 umumiy JSON/log, restart200. Dastlabki private helper quoting xatosi alohida script bilan tuzatildi.
+- Yangi himoya — nonsecret deploy/.env marker image’ga tushishi topildi. D26 recursive env/private-directory Docker ignore va CI image absence guard. deploy/.env va r41-probe.env markerlari bilan qayta build PASS; haqiqiy secret ishlatilmadi. Markerlar tozalandi.
+- Buyruqlar — Docker build, Ruff, drift/deploy, test --noinput --keepdb, Compose config --quiet/up --wait db/run migrate/up app proxy; CA-trusted HTTPS client, DB privilege metadata, transactiondagi runtime DDL denial, DB stop/restart. Down -v’siz bajarildi, volumelar saqlandi. Mavjud training8002 o‘zgarmadi.
+- Git — branch chore/r41-prod-like, mavjud PR #11 yangilanadi. Deploy/auth/CIga tegishi sabab egasi review’i kerak. Tashqi server/DNS/ACME va real ma’lumotga tegilmadi. Keyingi qadam — CI/review va shifrlangan backup PR #12ni yangi asosga moslash.
+
+
 ## 2026-11-26 — D19 runtime packaging va PR #20 merge
 
 - Natija — builder/venv ajratildi, runtime pip/setuptools/ensurepip va package_index.py yo‘q. Bo‘sh Trivy ignore. CVE-2025-47273 istisnosini olib tashlash branchda tayyor, main’ga merge uchun review kerak. D25 qarori docs/DECISIONS.md’da, dalillar docs/RUNTIME_PACKAGING.md’da.
@@ -130,3 +140,7 @@ Har bir R vazifasining egasi, holati, dalili va keyingi qadami [STATUS jadvalida
 - [ ] R42 — bloklangan. Production pilot uchun R21, R31, R40 va R41 yopilishi, haqiqiy manba mappingi va production kirishi kerak.
 
 2026-11-24: GitHub CI 45334594884 success. R21, R41, R42 uchun tashqi qabul kutiladi.
+
+## 2026-11-25 — R41 prod-like asos
+
+Caddy lokal CA, readiness va PostgreSQLning runtime/migrator/backup rollari sun’iy bazada sinaldi. Uch HTTPS manzil 200, runtime ALTER rad etildi. Docker QA 173/173. [Server tayyorgarligi](ops/SERVER_SETUP.md). Offsite backup, alert va CI/CD qabul dalillari ochiq.

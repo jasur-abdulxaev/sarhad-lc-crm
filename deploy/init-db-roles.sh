@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'SQL'
+\getenv runtime_pass SARHAD_RUNTIME_DB_PASSWORD
+\getenv migrator_pass SARHAD_MIGRATOR_DB_PASSWORD
+\getenv backup_pass SARHAD_BACKUP_DB_PASSWORD
+
+SET log_statement = 'none';
+SET log_min_error_statement = 'panic';
+
+CREATE ROLE sarhad_runtime LOGIN PASSWORD :'runtime_pass' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+CREATE ROLE sarhad_migrator LOGIN PASSWORD :'migrator_pass' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+CREATE ROLE sarhad_backup LOGIN PASSWORD :'backup_pass' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+REVOKE ALL ON DATABASE :"DBNAME" FROM PUBLIC;
+GRANT CONNECT ON DATABASE :"DBNAME" TO sarhad_runtime, sarhad_migrator, sarhad_backup;
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+CREATE EXTENSION btree_gist WITH SCHEMA public;
+GRANT USAGE, CREATE ON SCHEMA public TO sarhad_migrator;
+GRANT USAGE ON SCHEMA public TO sarhad_runtime, sarhad_backup;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE sarhad_migrator IN SCHEMA public
+    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO sarhad_runtime;
+ALTER DEFAULT PRIVILEGES FOR ROLE sarhad_migrator IN SCHEMA public
+    GRANT USAGE, SELECT ON SEQUENCES TO sarhad_runtime;
+ALTER DEFAULT PRIVILEGES FOR ROLE sarhad_migrator IN SCHEMA public
+    GRANT SELECT ON TABLES TO sarhad_backup;
+ALTER DEFAULT PRIVILEGES FOR ROLE sarhad_migrator IN SCHEMA public
+    GRANT SELECT ON SEQUENCES TO sarhad_backup;
+SQL

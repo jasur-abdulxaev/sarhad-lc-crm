@@ -1,5 +1,15 @@
 # Sessiyalar
 
+## 2026-11-26 — R41/PR #11 current-main refresh
+
+- Natija — main75e758b normal merge orqali kiritildi, tarix qayta yozilmadi. Faqat hujjat konfliktlari, ikkala tarix saqlandi. Docker pip’siz runtime bilan181/181 (34,105 s), build/Ruff/drift/deploy PASS.
+- Lokal real HTTPS — yangi sun’iy384/16/8 Compose, Caddy internal CA va loopback portlar. Real admin/teacher login, Secure/HttpOnly sessiya, runtime coin retry va attendance409, CSRF403/foreign404/teacherfinance403. Sovg‘a/reversal100→20→100,3coin ledger/request/audit,stock1.
+- Rollar/readiness — runtime/migrator/backup flaglari cheklangan, ledger egasi migrator, runtime ALTER rad, backup SELECT384 va INSERT privilege yo‘q. Ishonilmagan forwarded proto e’tiborsiz. DB outage readyz503 umumiy JSON/log, restart200. Dastlabki private helper quoting xatosi alohida script bilan tuzatildi.
+- Yangi himoya — nonsecret deploy/.env marker image’ga tushishi topildi. D26 recursive env/private-directory Docker ignore va CI image absence guard. deploy/.env va r41-probe.env markerlari bilan qayta build PASS; haqiqiy secret ishlatilmadi. Markerlar tozalandi.
+- Buyruqlar — Docker build, Ruff, drift/deploy, test --noinput --keepdb, Compose config --quiet/up --wait db/run migrate/up app proxy; CA-trusted HTTPS client, DB privilege metadata, transactiondagi runtime DDL denial, DB stop/restart. Down -v’siz bajarildi, volumelar saqlandi. Mavjud training8002 o‘zgarmadi.
+- Git — branch chore/r41-prod-like, mavjud PR #11 yangilanadi. Deploy/auth/CIga tegishi sabab egasi review’i kerak. Tashqi server/DNS/ACME va real ma’lumotga tegilmadi. Keyingi qadam — CI/review va shifrlangan backup PR #12ni yangi asosga moslash.
+
+
 ## 2026-11-26 — D19 istisnosi main’da yopildi
 
 Egasi aniq tasdiqlagach [PR #21](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/21) squash merge qilindi: `c5b53687eeec1f8377711916548dbcda37e7d89d`. Tekshirilgan head `f1460e8` uchun [PR CI45771458080](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45771458080) va [push CI45771404456](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45771404456) success. Merge daraxti tekshirilgan headga teng, lokal main origin bilan fast-forward qilindi.
@@ -700,3 +710,11 @@ preview-teacher hisobida Jurnal sinovi guruhini ochib keyingi oy ustunlarini ko�
 - Tekshiruv — Shu commitning CI 45344056259 completed/success; progress va roadmap solishtirildi. Faqat hujjatlar o‘zgardi, ilova testlari qayta bajarilmadi.
 - Ochiq — R21/O02, R41, R42; tashqi qaydlar sinxronlangani da’vo qilinmaydi.
 - Keyingi qadam — Admin mustaqil mashqi va uning natijasini qayd etish.
+
+## 2026-11-25 — B1/B2 · R41 prod-like asos
+
+- Natija — [R41 Compose](../deploy/docker-compose.prod.yml), Caddy, ichki PostgreSQL tarmog‘i, DB rollari, readiness va [migratsiya tartibi](ops/MIGRATIONS.md). Qaror D20.
+- Git — audit merge `e0c15cb`. R41 branch `chore/r41-prod-like`. A bloki [PR #10](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/10) va [yashil CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45564583137)da, mustaqil admin natijasi ochiq.
+- Buyruqlar — Docker build, Compose `config --quiet`, `up -d --wait db`, `run --rm -T migrate` va `up -d --wait app proxy`. Lokal Caddy CA bilan `/healthz/`, `/readyz/`, `/login/` HTTP 200, HSTS mavjud. `psql` privilege tekshiruvida runtime DML, audit va migration tarixiga cheklov, backup SELECT, runtime ALTER rad etilishi tekshirildi. Test stack to‘xtatildi, volume saqlandi.
+- Test — alohida Docker PostgreSQL 18.7da Ruff, drift, deploy check va `manage.py test --noinput --keepdb` 173/173 (42,294 s). İlk urinishlarda shell CRLF va proxy IP ajratish muammolari tuzatildi. Windows TLS revocation farqi lokal CA bilan Python SSL clientda tekshirildi.
+- Ochiq — tashqi staging, backup/restore, monitoring, CI/CD, migration xavf gate’i va egasi qabuli. Keyingi qadam — lokal shifrlangan backup va restore.

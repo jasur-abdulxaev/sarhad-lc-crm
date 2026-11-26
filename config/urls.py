@@ -8,6 +8,8 @@ urlpatterns = [
     path('center/', include('academics.urls')),
     path('health/live/', views.health_live, name='health-live'),
     path('health/ready/', views.health_ready, name='health-ready'),
+    path('healthz/', views.health_live, name='healthz'),
+    path('readyz/', views.deployment_ready, name='readyz'),
     path('login/', views.sign_in, name='login'),
     path('logout/', views.sign_out, name='logout'),
     path('password/', views.change_password, name='password-change'),

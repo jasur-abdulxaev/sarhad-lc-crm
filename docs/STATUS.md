@@ -1,5 +1,15 @@
 # Joriy holat
 
+## 2026-11-26 — R41/PR #11 lokal tekshiruvdan o‘tdi
+
+Mavjud chore/r41-prod-like branch main75e758b bilan normal merge orqali moslandi. Hujjatlar ikkala tarixni saqlab yechildi. Yangi pip’siz runtime bilan PostgreSQL181/181 (34,105 s), build/Ruff/drift/deploy PASS. [Batafsil lokal dalil](ops/LOCAL_VALIDATION_2026-11-26.md).
+
+Yangi sun’iy384/16/8 Compose muhitida migrator/schema ownership, runtime DDL denial, backup SELECT-only, ishonilgan Caddy CA HTTPS, real admin/teacher login va Secure/HttpOnly sessiya o‘tdi. Coin retry/attendance409, CSRF403/foreign404, teacher finance/export403, sovg‘a/reversal wallet100→20→100 va ledger/request/audit tengligi tasdiqlandi. DB stop readyz503 va sanitized JSON/log, restart readyz200. QA konteyner/tarmoqlari down(-v’siz), volume saqlandi. Mavjud training8002 o‘zgarmadi.
+
+Maxfiy bo‘lmagan nested env marker image’ga tushishi topildi va tuzatildi. Recursive Docker ignore va CI image-absence guard qo‘shildi, deploy/.env hamda deploy/r41-probe.env qayta buildda yo‘q. D26 qarori yozildi, haqiqiy secret bilan probe bajarilmadi.
+
+PR #11 deploy/auth/CI o‘zgarishlari sabab egasi review’iga qoladi. Bu agentning lokal prod-like dalili, tashqi staging/ACME, backup/monitoring, RPO/RTO va mustaqil inson qabuli ochiq.
+
 ## 2026-11-26 — D19 istisnosi main’da yopildi
 
 Egasi aniq tasdiqlagach [PR #21](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/21) squash merge qilindi: `c5b53687eeec1f8377711916548dbcda37e7d89d`. Tekshirilgan head `f1460e8` uchun [PR CI45771458080](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45771458080) va [push CI45771404456](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45771404456) success. Merge daraxti tekshirilgan headga teng, lokal main origin bilan fast-forward qilindi.
@@ -600,3 +610,11 @@ Quyidagi qaydlar tarixiy boshlang‘ich holatni aks ettiradi.
 Foydalanuvchi barcha ishlarni GitHub, Obsidian va Notionga saqlab, tushlikdan keyin davom ettirish uchun pauza so‘radi. Yangi modul boshlanmaydi. Lokal dev server yopiladi; PostgreSQL Docker volume saqlanadi. Qaytishda `docker compose up -d --wait`, keyin `scripts/dev.ps1 runserver 127.0.0.1:8000`. Demo loginlar `.local/demo-credentials.json`da; real credentiallar remote hujjatlarga yuborilmaydi. `.env` va lokal DB Git backupi emas; hozir bazada faqat sun’iy sinov hisoblari bor. Production/real import amalga oshirilmagan.
 
 Teacher kod99d83a4e891c2dc8e37627e07fb8e37ba131c75a: GitHub CI44078939307 completed/success;116 test, lint/migration/static/deploy checks PASS.
+
+## R41 prod-like ish paketi
+
+| ID | Ish | Egasi | Holat | Bog‘liqlik va tugadi mezoni |
+| --- | --- | --- | --- | --- |
+| B1/B2 | Compose/TLS, muhit sozlamalari va DB rollari | Agent | Lokal sinov o‘tdi, review kerak | Docker va PostgreSQL; lokal TLS, readiness, runtime DDL rad etilishi, yashil CI |
+| B3/B4 | Shifrlangan offsite backup, restore, log va alert | Agent, Jasurbek | Rejada | Lokal S3 sinovi, monitoring dalili; tashqi resurs egasidan |
+| B5/B6/B7 | CI/CD, lokal prod-like va DR | Agent, Jasurbek | Rejada | R41 konfiguratsiya ko‘rigi, lokal restore va rollback dalili, tashqi muhit qabuli |
