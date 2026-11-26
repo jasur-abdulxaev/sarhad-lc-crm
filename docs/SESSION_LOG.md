@@ -1,5 +1,10 @@
 # Sessiyalar
 
+## 2026-11-27 — R42 mapping va sun’iy preview
+
+- Offline mapping 37ddfef, preview joriy main b568071. UTF-8 BOM, ustun tartibi va takroriy kod sinovi o‘tdi. PostgreSQL 18.7 preview 2 ta yangi profil ko‘rsatdi, jadval yozuvlari 0. [Buyruq va dalil](migration/R42_SYNTHETIC.md).
+- Keyingi R42 qadami egasi real import ko‘lamini qayta ochishi, manba va qoldiq siyosatini kelishishi. D24 trening va P8 tashqi dalillari alohida yuritiladi.
+
 ## 2026-11-27 — D24 operator hisoboti
 
 - `d24_pilot_report` ajratilgan PostgreSQL’da bir guruh va bir sanani o‘qiydi. Repeatable read, read only snapshot. Chiqishda sana, davomat va hamyon sanoqlari bor. [Ishlatish tartibi](pilot/PILOT_PLAN.md#suniy-muhitda-operator-hisoboti).

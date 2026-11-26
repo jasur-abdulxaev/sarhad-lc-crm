@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-27 — R42 sun’iy profil preview dalili
+
+R42 nomzodidagi offline mapping 2 sun’iy profilni normallashtirdi va takroriy kodni rad etdi. Joriy main’dagi preview yangi 2, mavjud 0 natijani berdi. Ajratilgan PostgreSQL’da o‘quvchi/audit/invoice/payment yozuvlari 0 qoldi. [Dalil](migration/R42_SYNTHETIC.md). R42 real import va qoldiq siyosati D24 bo‘yicha ochiq, moliyaviy ko‘lam pauzada.
+
 ## 2026-11-27 — D24 operator hisoboti lokal tekshirildi
 
 Ajratilgan training/benchmark bazasida `d24_pilot_report` bir guruh va sana uchun davomat hamda coin yaxlitligi sanoqlarini chiqaradi. Sun’iy PostgreSQL’da o‘z kuni va keyingi tuzatish, clearing, bo‘sh/bekor qilingan dars, boshqa guruhdagi coin va balans nomuvofiqligi sinaldi. Ajratilmagan muhit va kelgusi sana rad etildi. [Operator tartibi](pilot/PILOT_PLAN.md#suniy-muhitda-operator-hisoboti). Mustaqil D24 va tashqi P8 qabuli ochiq.
