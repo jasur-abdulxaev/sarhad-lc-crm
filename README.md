@@ -8,6 +8,10 @@ Brend: [3840×3840 logotip](assets/brand/sarhad-logo-4k-white.png), [foydalanish
 
 **Holat, 2026-11-20.** Modme kuzatuvidagi 1–10-bandlar [PR #8](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/8) orqali `main`ga qo‘shilgan. P7 doirasida [O02 mustaqil admin mashqi](docs/ADMIN_PRACTICE.md) ochiq. [Training muhiti](http://127.0.0.1:8001/) va [joriy tekshiruvlar](docs/STATUS.md) mavjud. Production va haqiqiy ma’lumotlar importi ochiq.
 
+## Joriy topshirish ko‘lami
+
+2026-11-25 qarori bo‘yicha darslar, guruhlar, davomat va coin/gamifikatsiya besh kunlik faol topshirish doirasida. To‘lov va moliyaviy rivojlantirish egasi qayta ochguncha pauzada. [Joriy holat](docs/STATUS.md) · [Besh kunlik reja](docs/ROADMAP.md#besh-kunlik-asosiy-oqim-rejasi) · [Qabul mezonlari](docs/ACCEPTANCE.md#besh-kunlik-asosiy-oqim-qabuli)
+
 ## O‘qish tartibi
 
 2026-11-23 avtonom sessiya yakuni [PROGRESS.md](docs/PROGRESS.md)da. Lokal build, restore va smoke natijalari qayd etilgan. Yuklama, mustaqil admin mashqi, image skani va tashqi staging production pilotidan oldin yopiladi.

@@ -1,11 +1,27 @@
-FROM postgres:18.7
-RUN apt-get update && apt-get install -y --no-install-recommends age ca-certificates python3-venv rclone \
+FROM postgres:18.7 AS pg_repository
+
+FROM debian:trixie-slim AS tools
+COPY --from=pg_repository /usr/local/share/keyrings/postgres.gpg.asc /usr/local/share/keyrings/postgres.gpg.asc
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && printf '%s\n' 'deb [signed-by=/usr/local/share/keyrings/postgres.gpg.asc] https://apt.postgresql.org/pub/repos/apt trixie-pgdg main' > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends age postgresql-client-18 python3 rclone \
     && rm -rf /var/lib/apt/lists/*
-WORKDIR /app
-ENV PATH=/opt/sarhad-venv/bin:$PATH PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1
+
+FROM tools AS dependencies
+WORKDIR /build
 COPY requirements.txt requirements-server.txt ./
-RUN python3 -m venv /opt/sarhad-venv \
-    && pip install -r requirements-server.txt
+RUN apt-get update && apt-get install -y --no-install-recommends python3-venv \
+    && python3 -m venv /opt/installer \
+    && /opt/installer/bin/python -m pip --no-cache-dir install --upgrade pip==26.3 \
+    && python3 -m venv --without-pip /opt/sarhad-venv \
+    && /opt/installer/bin/python -m pip --no-cache-dir --python /opt/sarhad-venv/bin/python install -r requirements-server.txt
+
+FROM tools
+WORKDIR /app
+ENV PATH=/opt/sarhad-venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+COPY --from=dependencies /opt/sarhad-venv /opt/sarhad-venv
 COPY . .
 USER 10001:10001
 ENTRYPOINT ["python", "scripts/backup_archive.py"]

@@ -19,3 +19,5 @@ Staging va production bir Compose fayldan foydalanadi. Har muhitning qiymatlari 
 | SARHAD_CADDYFILE | Ixtiyoriy | Standart Caddyfile ACME ishlatadi. Lokal sinovda `./Caddyfile.local` |
 
 DB rollari yangi volume birinchi marta ishga tushganda yaratiladi. Parol rotatsiyasini vakolatli operator DB roli va secret store’da birga bajaradi. Init skript birinchi startdan keyin avtomatik qayta qo‘llanmaydi. Env faylni repoga yoki Compose konfiguratsiyasining to‘liq chiqishini logga qo‘shmang. `docker compose config --quiet` bilan konfiguratsiyani tekshiring.
+
+Env fayl build contextdan tashqaridagi secret store’da yoki ignored `.local/`da bo‘lsin. `.dockerignore` barcha darajadagi `.env`, `.env.*`, `*.env`, `*.env.*` fayllari hamda `.local`, `.venv`, `.git`ni chiqaradi. CI image ichidagi `/app`da env fayli qolmaganini tekshiradi. Sinovda ishlatilgan marker maxfiy bo‘lmagan, haqiqiy secret bilan probe bajarilmadi. Compose shell muhitini env fayldan yuqori qo‘yadi, shuning uchun lokal sinovda barcha tanlangan qiymatlar process muhitiga ham aniq o‘rnatiladi. `config --quiet` ishlating, to‘liq interpolatsiyalangan konfiguratsiyani logga chiqarmang.

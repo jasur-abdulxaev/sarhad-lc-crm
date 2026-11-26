@@ -1,5 +1,23 @@
 # Qabul sinovlari
 
+## CORE-4 — coin va gamifikatsiya, 2026-11-25
+
+Sun’iy PostgreSQL sinovi va mustaqil inson qabuli alohida yuritiladi. Quyidagi avtomatik tekshiruvlar `gamification/tests.py`da. Joriy bajarish natijasi va Git dalili [STATUS](STATUS.md) va [sessiya qaydi](SESSION_LOG.md)da.
+
+| Mezon | Kutilgan natija | Test dalili |
+| --- | --- | --- |
+| Darsdan tashqari award | Yakshanba kechasi ham faol scope ichida coin beriladi | `test_no_lesson_sunday_night_award_and_edit_history` |
+| HTTP retry va mismatch | Bir kalit ikki marta yuborilganda bitta yozuv, boshqa miqdorda 409 | `test_http_coin_cycle_retries_preserve_wallet_ranking_and_stock` |
+| Sababli ayirish | Bo‘sh sabab va balansdan katta miqdor 400, balans o‘zgarmaydi | `test_teacher_deduction_scope_balance_audit_and_admin_reversal` |
+| Hamyon va reyting | Award 100, ayirish 5, sovg‘a 80, qaytarishdan so‘ng balans 95. Reyting 100 | `test_http_coin_cycle_retries_preserve_wallet_ranking_and_stock` |
+| Sovg‘a va cancellation retry | Stock 1 → 0 → 1, to‘rtta coin yozuvi, to‘rtta idempotency qaydi va to‘rtta audit | `test_http_coin_cycle_retries_preserve_wallet_ranking_and_stock` |
+| Parallel sarflash | Bitta balansni ikki marta sarflash yoki ayirish rad etiladi | `test_same_wallet_two_redemptions_only_one`, `test_parallel_deductions_cannot_overdraw_wallet` |
+| Parallel stock va qaytarish | Oxirgi sovg‘a bir kishiga, cancellation faqat bir marta stock qaytaradi | `test_last_stock_two_students`, `test_parallel_cancel_returns_stock_once` |
+| Tarix va ruxsatlar | Audit xatosida transaction rollback, ledger o‘zgarmaydi, teacher management amallari yopiq | `test_atomic_audit_and_db_append_only`, `test_teacher_projection_history_scope_and_csrf` |
+| Oy chegarasi | Toshkentning yangi oyida oldingi oy awardi yangi reytingga kirmaydi | `test_tashkent_month_boundary` |
+
+Admin/teacherning mustaqil telefon mashqi va egasi qabuli ochiq. Avtomatik natija bu bandlarni yopmaydi.
+
 Bu umumiy qabul rejasi. P1ning bajarilgan dalili quyidagi qaydda; qolgan modullar NOT RUN. Har bajarilganda commit, muhit, buyruq/amal va actual natija qayd etilsin. Faqat UI skrinshot authorization dalili emas.
 
 | ID | Ssenariy | Kutilgan natija |
@@ -23,7 +41,7 @@ Bu umumiy qabul rejasi. P1ning bajarilgan dalili quyidagi qaydda; qolgan modulla
 | C01 | Yakshanba yoki kechasi faol teacher o‘z studentiga coin beradi | Ruxsat; attendance/date gate ishlamaydi |
 | C02 | Assignment tugagan teacher eski studentiga coin beradi | Rad; tarix ko‘rish siyosati saqlanadi |
 | C03 | Bir key bilan duplicate coin request; key reused other amount | Bir ledger; boshqa payload409 |
-| C04 | Coin=0, negative, decimal yoki sababsiz | Rad; wallet o‘zgarmaydi |
+| C04 | Coin=0, manfiy, kasr yoki sababsiz ayirish | Rad; wallet o‘zgarmaydi. Oddiy award sabab kiritmasdan ham mumkin |
 | C05 | Balance100, reward80, ikki parallel redemption | Faqat bittasi; balance20; stock mos |
 | C06 | Stock1, ikki student parallel redeem | Faqat bitta redemption |
 | C07 | Earn10, spend10, admin awardni reverse qiladi | Balance−10 correction debt; redeem blok; keyingi earn mumkin |
@@ -45,6 +63,20 @@ Bu umumiy qabul rejasi. P1ning bajarilgan dalili quyidagi qaydda; qolgan modulla
 | O01 | Yangi muhitda backupdan restore | DB, ledger reconciliation va login smoke o‘tadi |
 | O02 | Admin kodsiz yangi teacher/guruh/student/payment yaratadi | Qo‘llanma bilan mustaqil yakunlaydi |
 | O03 | Mobil ekran, xato save va qayta urinish | Readable UI, aniq error, duplicate yo‘q |
+
+## Besh kunlik asosiy oqim qabuli
+
+2026-11-25 qarori bo‘yicha ushbu qabul sun’iy trainingda qilinadi. Admin va teacher natijalari alohida qayd etiladi.
+
+| ID | Kim va amal | O‘tish mezoni |
+| --- | --- | --- |
+| CORE-1 | Admin kurs, xona, guruh, teacher va o‘quvchini yaratadi, guruhga biriktiradi | Yozuvlar yangilashdan keyin saqlanadi. Teacher faqat faol tayinlangan guruhini ko‘radi |
+| CORE-2 | Admin yakka yoki haftalik dars yaratadi, vaqt to‘qnashuvini, bekor qilish va makeupni ko‘radi | To‘qnashuv rad etiladi. Eski dars va roster tarixi saqlanadi |
+| CORE-3 | Teacher telefonda bugungi darsga belgi qo‘yadi, bekor qiladi va qayta belgilaydi | O‘z guruhining bugungi davomatigina yoziladi. Server Asia/Tashkent sanasini qo‘llaydi va begona, kechagi yoki ertangi darsni rad etadi |
+| CORE-4 | Teacher darsdan tashqari coin beradi, sabab bilan ayiradi. Admin sovg‘a topshiradi va qaytaradi | Retry ikkinchi yozuv yaratmaydi. Ayirish balansdan oshmaydi. Hamyon, reyting, sovg‘a zaxirasi va ledger mos |
+| CORE-5 | Teacher billing, chegirma, moliya, maosh va CSV manzillarini tekshiradi | Server rad etadi. Javobda moliyaviy ma’lumot chiqmaydi |
+
+Yopish uchun avtomatik regressiya, mobil brauzer smoke, mustaqil admin/teacher walkthrough va egasi qabuli qaydi kerak. Ushbu qabulga invoice, payment, refund, payroll va moliyaviy import mashqlari kirmaydi.
 
 ## Sun’iy demo to‘plami
 

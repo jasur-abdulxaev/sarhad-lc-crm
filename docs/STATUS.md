@@ -1,5 +1,128 @@
 # Joriy holat
 
+## 2026-11-26 — R41 shifrlangan backup va restore lokal sinovi
+
+[PR #12](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/12) joriy main bilan moslandi. Backup image PostgreSQL 18 mijoz vositalariga o‘tdi. Lokal PostgreSQL va MinIO drill 384 sun’iy o‘quvchi, 16 guruh, 8 teacher, 240 dars hamda davomat va coin yozuvlaridan olindi. Restore 41 fingerprint, migratsiya, login va readiness bo‘yicha o‘tdi. Trivy eski image’da tuzatishi mavjud 85 High/Critical topilmani, yangisida 0 ta topilmani ko‘rsatdi. [Dalil](ops/DR_DRILL_2026-11-26.md).
+
+Keyingi qadam PR CI va egasi ko‘rigi. Tashqi offsite restore, retention hamda RPO/RTO qabuli va O02 ochiq.
+
+## 2026-11-26 — R41 backup va restore rejasi
+
+PR #12 joriy main bilan moslanadi. Agent backup image skanini solishtiradi, ajratilgan PostgreSQL va lokal S3 muhitida sun’iy dars/davomat/coin ma’lumotlarini shifrlab tiklaydi, so‘ng Ruff, migratsiya, deploy va CI natijalarini qayd qiladi. Tashqi offsite va RPO/RTO qabuli egasida.
+
+
+## 2026-11-26 — R41 asos PR #11 egasi tasdig‘i bilan merge qilindi
+
+[PR #11](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/11) egasi aniq tasdiqlagach squash merge qilindi: `91fc7ae18cf5f91ce38ec39c9be4b39fac90811d`. Tekshirilgan head `23044dd` uchun [PR CI45775255974](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45775255974) va [push CI45775249701](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45775249701) success. Merge daraxti head bilan teng, lokal main fast-forward qilindi.
+
+Main’da Caddy/TLS konfiguratsiyasi, runtime/migrator/backup rollari, migration readiness va nested env image guard faol. 181/181 va lokal HTTPS/role/recovery dalillari [lokal hisobot](ops/LOCAL_VALIDATION_2026-11-26.md)da. Tashqi staging, DNS/ACME, monitoring/offsite backup va mustaqil inson qabuli hali ochiq. Keyingi agent ishi — PR #12 encrypted backup/restore’ni yangi main bilan moslash.
+
+
+## 2026-11-26 — R41/PR #11 lokal tekshiruvdan o‘tdi
+
+Mavjud chore/r41-prod-like branch main75e758b bilan normal merge orqali moslandi. Hujjatlar ikkala tarixni saqlab yechildi. Yangi pip’siz runtime bilan PostgreSQL181/181 (34,105 s), build/Ruff/drift/deploy PASS. [Batafsil lokal dalil](ops/LOCAL_VALIDATION_2026-11-26.md).
+
+Yangi sun’iy384/16/8 Compose muhitida migrator/schema ownership, runtime DDL denial, backup SELECT-only, ishonilgan Caddy CA HTTPS, real admin/teacher login va Secure/HttpOnly sessiya o‘tdi. Coin retry/attendance409, CSRF403/foreign404, teacher finance/export403, sovg‘a/reversal wallet100→20→100 va ledger/request/audit tengligi tasdiqlandi. DB stop readyz503 va sanitized JSON/log, restart readyz200. QA konteyner/tarmoqlari down(-v’siz), volume saqlandi. Mavjud training8002 o‘zgarmadi.
+
+Maxfiy bo‘lmagan nested env marker image’ga tushishi topildi va tuzatildi. Recursive Docker ignore va CI image-absence guard qo‘shildi, deploy/.env hamda deploy/r41-probe.env qayta buildda yo‘q. D26 qarori yozildi, haqiqiy secret bilan probe bajarilmadi.
+
+PR #11 deploy/auth/CI o‘zgarishlari sabab egasi review’iga qoladi. Bu agentning lokal prod-like dalili, tashqi staging/ACME, backup/monitoring, RPO/RTO va mustaqil inson qabuli ochiq.
+
+## 2026-11-26 — D19 istisnosi main’da yopildi
+
+Egasi aniq tasdiqlagach [PR #21](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/21) squash merge qilindi: `c5b53687eeec1f8377711916548dbcda37e7d89d`. Tekshirilgan head `f1460e8` uchun [PR CI45771458080](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45771458080) va [push CI45771404456](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45771404456) success. Merge daraxti tekshirilgan headga teng, lokal main origin bilan fast-forward qilindi.
+
+CVE-2025-47273 istisnosi main’dan olib tashlandi. `.trivyignore.yaml` bo‘sh. D25 runtime packaging qarori faol, D19ning 2027-01-24 muddati tarixiy qayd sifatida saqlanadi. Runtime absence check, 178/178, GunicornHTTPS va fixable HIGH/CRITICAL0 dalillari [RUNTIME_PACKAGING](RUNTIME_PACKAGING.md)da. O02, tashqi staging/backup va pilot qabul shartlari ochiq. Keyingi agent ishi — mavjud R41 staging PR’ini joriy main bilan lokal moslik tekshiruvi.
+
+
+## D19 — istisnosiz runtime image tayyor, review kerak
+
+2026-11-26. `fix/runtime-packaging-cve` branchda avvalgi 46a0ea9 yechimi joriy kodda qayta tekshirildi. Dependency installation builderga ajratildi, runtime pip/setuptools/ensurepip va package_index.py yo‘qligi tasdiqlandi. `.trivyignore.yaml` bo‘sh, pinlar o‘zgarmadi. [D25 qarori](DECISIONS.md#d25--build-packaging-faqat-builderda-2026-11-26) va [tekshiruv dalili](RUNTIME_PACKAGING.md).
+
+Yangi image’da PostgreSQL178/178 (38,806 s), build/Ruff/drift/deploy va Gunicorn/HTTPS/CSRF smoke PASS. Trivy0.76.2 bugungi DB bilan: fixable HIGH/CRITICAL0, targeted CVE0, jami fixable0. Trivy warning va scan chegaralari hujjatda saqlandi. Runtime’da pip install o‘rniga yangi image build qilinadi. Host global paketlari o‘zgarmadi.
+
+CI workflow o‘zgargani sabab userning katta promptidagi qoida bo‘yicha review kerak. Bu branch main’ga merge bo‘lmaguncha D19 main’da faol. Inson qabuli, tashqi staging/backup va P8 shartlari ochiq.
+
+[PR #20](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/20) ko‘rik va ikkala yashil CI’dan keyin squash merge qilindi. Main `f36c98c6377008e1079515fd2475835ee6cf73f6`, [main CI45770561581](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45770561581) success. Tekshirilgan head `da33b98`.
+
+## CORE-7 — Gunicorn HTTPS o‘lchovi bajarildi
+
+2026-11-26. `chore/core-gunicorn-benchmark` branchda [haqiqiy HTTPS o‘lchovi](CORE_GUNICORN_PERFORMANCE.md) bajarildi. Yangi sun’iy PostgreSQL DBlar, 384/16/8 profil, 240 dars, DEBUG=0, Gunicorn 27.0.1, 8 parallel client, 48 sample/oqim. Faqat konteyner loopback HTTPS, login va brauzer render vaqti kirmaydi.
+
+2×10 dastlab jurnal/coin+jurnal p95 516,62/1833,05 ms bo‘ldi. Alohida POST/GET timing bilan takrorida 443,49/517,53 ms, 4×5 taqqoslashda 234,86/483,46 ms chiqdi. Barcha natijalar saqlandi. Lokal o‘zgaruvchanlik bor, production SLA va barqaror 1 s mezoni tasdiqlanmadi. Docker defaulti 2×10 saqlandi.
+
+Uchala urinishda attendance302/409, coin retry bir martalik, 49 ledger/request/audit va wallet yig‘indilari mos. Haqiqiy CSRF403, begona guruh404 va teacher moliya/CSV403 o‘tdi. Session/TLS kalitlari faqat xotira/vaqtinchalik konteyner faylida. QA konteynerlari to‘xtatildi, DB saqlandi. Build, Ruff, drift/deploy va PostgreSQL 178/178 (30,388 s) PASS. PR ko‘rigi, tashqi stagingning uzoqroq profili va mustaqil inson qabuli ochiq.
+
+## 2026-11-26 — PR #18 ko‘rikdan o‘tdi va merge qilindi
+
+Egasi ko‘rib chiqib, yaxshi bo‘lsa merge qilishga ruxsat berdi. Ikki P2 tuzatishi, fresh DB guard, optimized HTTP amallar va regressiyalar qayta ko‘rildi. Muhim ochiq kamchilik topilmadi. [PR #18](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/18) squash merge qilindi: `abfe363006bb59b64b79149983c5ae3e88038f16`.
+
+Tekshirilgan head `9b4a15ab6453d6655fb6f4b64d8bd537088e813a`. [PR CI 45766712762](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45766712762) va [push CI 45766707442](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45766707442) success. Merge daraxti tekshirilgan head bilan `git diff --exit-code` orqali tengligi tasdiqlandi. Lokal PostgreSQL 178/178 va oddiy/optimized benchmark dalillari [CORE_PERFORMANCE](CORE_PERFORMANCE.md)da. Lokal main origin/main’ga fast-forward qilindi. Ushbu qayd faqat hujjat o‘zgarishi.
+
+Keyingi texnik qadam — ayni oqimni Gunicorn orqali o‘lchash. Mustaqil admin/teacher, egasi qabuli va P8 tashqi gate’lari ochiq. To‘lov rivojlantirilishi pauzada.
+
+
+## 2026-11-26 — PR #18dagi ikki P2 tuzatildi
+
+Egasi ko‘rsatmasi bilan ish davom ettirildi. `chore/core-load-check` branch va PR #18da HTTP so‘rovlari `assert`dan ajratildi, barcha tekshiruvlar optimized rejimda ham exception bilan bajariladi. Fresh DB guard migrate yaratgan ikki katalogdan tashqari barcha model jadvallarini tekshiradi. Room/Reward/CoinCategory yakka yozuvlari rad etilishi, fresh migrated DB va optimized subprocess regressiyalari qo‘shildi.
+
+To‘liq Docker/PostgreSQL 18.7 suite **178/178 (28,177 s)**, build, Ruff, migration drift va deploy check PASS. Eski yarim tun testidagi sessiya muddati muammosi tuzatildi: login muzlatilgan vaqtda ochiladi, haqiqiy redirect va audit tekshiriladi. Ilova authorization yoki davomat qoidalari o‘zgarmadi.
+
+Ikkita yangi sun’iy benchmark DBda 384/16/8 profil, 240 dars va har oqimda 48 sample. Oddiy Python: jurnal p95 1031,19 ms, coin+jurnal 1021,83 ms. `-O`: jurnal p95 931,16 ms, coin+jurnal 944,59 ms. Ikkalasida attendance 302/409, bitta coin retry yozuvi, 49 ledger/request/audit va wallet tengligi tasdiqlandi. QA konteynerlari to‘xtatildi, DBlar saqlandi. Bu Django test-client bazasi, production SLA emas. [Batafsil natija](CORE_PERFORMANCE.md#2026-11-26--korikdagi-ikki-p2-tuzatishi).
+
+PR #18 ochiq, yangi head uchun CI kuzatiladi. Merge hali tasdiqlanmagan. Keyingi texnik qadam — shu oqimni Gunicorn orqali o‘lchash. Mustaqil admin/teacher va egasi qabuli ochiq. To‘lov rivojlantirilishi pauzada.
+
+## 2026-11-25 — egasi so‘rovi bilan vaqtincha pauza
+
+Ish foydalanuvchi so‘rovi bilan shu nuqtada to‘xtatildi. Kodga yangi tuzatish kiritilmadi. Faol branch `chore/core-load-check`, [PR #18](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/18) ochiq va merge qilinmagan. Ko‘rilgan kod `e9cc1de3368be83f97fef8b0cc84042dfe94175b`, uning [CI 45664881431](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45664881431) success. Main `90d36a3fc438aa332e0d1414685a18ca6c763977`.
+
+Davom etish nuqtasi — PR #18dagi ikki P2ni tuzatish. `scripts/benchmark_core.py`dagi HTTP amallarni `assert` ichidan ajratish, bo‘sh baza himoyasini Room/Reward/CoinCategory kabi mustaqil jadvallar uchun kengaytirish. Optimized Python chaqiruvi va shu jadvallardagina ma’lumot bo‘lgan bazalarda guard sinovlari kerak. Keyin joriy head uchun Ruff, PostgreSQL, drift, deploy va CI, so‘ng PR ko‘rigi. Merge hali tasdiqlanmagan.
+
+173/173 va benchmark natijalari tarixiy tekshiruv dalili sifatida saqlanadi. Coin+jurnal p95 1359,98 ms Django test client bazasi, production SLA emas. Keyingi texnik bosqich — haqiqiy Gunicorn o‘lchovi. Mustaqil admin/teacher va egasi qabuli ochiq. To‘lov ishlari pauzada. Tashqi resurs yoki real ma’lumotga tegilmadi. Ushbu pauza checkpointi faqat hujjat o‘zgarishi, yangi CI natijasi alohida kuzatiladi.
+
+
+## CORE-6 — jurnal yuklamasi va parallel yozish
+
+2026-11-25. `chore/core-load-check` branchda [izolyatsiyalangan benchmark](CORE_PERFORMANCE.md) bajarildi. 384 sun’iy o‘quvchi, 16 guruh, 8 teacher, 224 dars, 8 parallel request clienti. Har oqimda 48 sample. Jurnal GET p95 926,17 ms, coin POST + jurnal GET p95 1359,98 ms. O‘lchov bitta Python processda Django HTTP test clienti bilan, tarmoq/TLS/login/Gunicorn taqsimotisiz. Production SLA tasdiqlanmadi, bu keyingi server bahosi uchun baza.
+
+Bitta katak versiyasiga parallel yozish 302/409, bitta audit. Bitta coin kaliti retryida bitta yozuv. 49 entry/request/award auditi va hamyon yig‘indilari mos. Bo‘sh bo‘lmagan benchmark DB rad etildi. Docker build, Ruff, drift, deploy check va PostgreSQL 173/173 (28,764 s) PASS. Ilova mantiqi o‘zgarmadi. Mustaqil inson qabuli ochiq.
+
+## CORE-5 — yig‘ma tekshiruv va topshirish
+
+2026-11-25. Reja `chore/core-handover` branchda bajarildi. [PR #16](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/16) egasi tasdig‘i bilan main’ga qo‘shildi, merge `0c3560c1b490733c07137685c2279dceb5a91919`. Uning head commitiga [CI 45661076240](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45661076240) success.
+
+Shu ilova bazasida Docker/PostgreSQL 18.7 to‘liq **173/173 (34,386 s)**, build, Ruff, migration drift va deploy check PASS. Yangi ajratilgan sun’iy trainingda Edge 390×844 teacher va 1366×900 admin oqimi o‘tdi. Guruh/assignment/enrollment, darsdan oldingi award, bugun/ertaga dars, bugungi davomat readback va ertangi read-only, sovg‘a/reversal 100 → 20 → 100 hamda teacher moliya/CSV 403 tasdiqlandi. QA konteynerlari to‘xtatildi, training DB saqlandi.
+
+[D24 mustaqil mashq va natija shakli](acceptance/CORE_HANDOVER.md) tayyor. **Agentning yig‘ma texnik tekshiruvi o‘tdi, mustaqil inson qabuli ochiq.** Keyingi qadam — admin/teacher shu shaklni to‘ldiradi, egasi qabulni qayd qiladi. To‘liq O02, tashqi staging/monitoring, offsite restore va pilot P8 shartlari ochiq.
+
+## CORE-4 — coin va gamifikatsiya
+
+2026-11-25. Reja alohida `fix/core-coin-acceptance` branchda bajarildi. Darsdan tashqari award, HTTP retry/mismatch, sababli va balansdan ortiq ayirish, hamyon/reyting, sovg‘a va cancellation, parallel balans/stock hamda audit atomikligi tekshirildi. HTTP zanjirida balans 100 → 95 → 15 → 95, stock 1 → 0 → 1, reyting 100. Duplicate so‘rovlar natijani ko‘paytirmadi. [Qabul dalillari](ACCEPTANCE.md#core-4--coin-va-gamifikatsiya-2026-11-25).
+
+Docker/PostgreSQL 18.7 to‘liq 173/173 (31,765 s), build, Ruff, migration drift va `check --deploy --fail-level WARNING` PASS. Ilova mantiqiga tuzatish talab qilinmadi. Mustaqil admin/teacher walkthrough va egasi qabuli ochiq.
+
+[PR #15](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/15) foydalanuvchi tasdig‘i bilan squash merge qilindi. Main `d94df4cfa7f40b9c3c5bb5942f6a1d9b4555f51d`. Uning tekshirilgan head commitiga [CI 45659270000](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45659270000) success.
+
+## CORE-3 — davomat va coin chegaralari
+
+Lokal regressiya o‘tdi. HTTP orqali Toshkent yarim tunida ochiq katakni qayta yuborish, soxta client sanasi va dars oynasidan tashqari coin regressiyasi tekshiriladi. Natija — davomat rad etilganda oldingi belgi, versiya va audit saqlandi, keyingi kundagi faol coin amali o‘tdi. Docker/PostgreSQL 172/172 (33,985 s), Ruff, drift va deploy check PASS. Mustaqil foydalanuvchi qabuli ochiq.
+
+## 2026-11-25 — training merge va dars jadvali
+
+Foydalanuvchi tasdig‘i bilan [PR #10](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/10) squash merge qilindi. Merge commit `c1dd42d`. PRning `e5088d2` commitiga [CI 45657239996](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45657239996) success. Lokal main fast-forward qilindi va origin bilan tengligi tasdiqlandi.
+
+Dars jadvali uchun Docker/PostgreSQL 18.7da `python manage.py test academics.test_lessons --noinput --keepdb` 21/21 (1,699 s) o‘tdi. Yakka/haftalik darslar, collision, bekor qilish va makeup, roster tarixi, sana/obyekt ruxsatlari va parallel slot sinovlari mavjud. Docker build, Ruff, migration drift va deploy check ham o‘tdi. Training konteynerlari healthy.
+
+Keyingi qadam — davomat va coin bo‘yicha mustaqil foydalanuvchi walkthrough qaydi. D24 besh kunlik ko‘lam davom etadi.
+
+## Joriy ustuvorlik — besh kunlik asosiy oqim
+
+**2026-11-25.** Darslar, guruhlar, davomat va coin/gamifikatsiya faol topshirish ko‘lami. To‘lov va moliyaviy rivojlantirish egasi qayta ochguncha pauzada. Ishchi qabul sanasi 29-noyabr, 25-noyabr birinchi kun deb olindi. [Qat’iy ko‘lam](../AGENTS.md#qatiy-joriy-kolam--darslar-guruhlar-davomat-gamifikatsiya) · [Reja](ROADMAP.md#besh-kunlik-asosiy-oqim-rejasi) · [Qabul](ACCEPTANCE.md#besh-kunlik-asosiy-oqim-qabuli)
+
+Yangi ajratilgan trainingda admin guruhdan darsgacha, teacher darsdan oldingi coindan mobil davomatgacha bajardi. Sovg‘a va reversal hamyoni 100 → 20 → 100 qildi. [Brauzer yozuvlari](SESSION_LOG.md#2026-11-25--core-1core-5-brauzer-yozuvlari)
+
+Birinchi kun avtomatik tekshiruvi o‘tdi. Docker/PostgreSQL 18.7da asosiy oqimlar 87/87, to‘liq suite 170/170. Ruff, migratsiya va deploy tekshiruvi o‘tdi. Lokal trainingda Edge 390×844 admin guruh/dars/sovg‘a va teacher jurnal/coin sahifalari ishladi, teacher moliya va CSV manzillarida 403 oldi. Mustaqil walkthrough va egasi qabuli ochiq. Pastdagi P8 to‘liq reja tarixiy reliz ko‘lamini va kelajakdagi tashqi qabul shartlarini saqlaydi.
+
 ## 2026-11-25 — P7dan P8ga o‘tish rejasi
 
 Loyiha P7 qabulida. 25-noyabr hisobotining bazasi `327eb80`, audit bazasi `5ccc67b`. O02 natijasi, tashqi staging va offsite restore dalili, haqiqiy import reconciliation hamda pilot kelishuvi ochiq. D19 istisnosi 2027-01-24gacha. Quyidagi vaqtlar ish hajmi bahosi, kalendar majburiyati emas.
@@ -16,13 +139,22 @@ Loyiha P7 qabulida. 25-noyabr hisobotining bazasi `327eb80`, audit bazasi `5ccc6
 Har bosqich uchun alohida branch va kichik PR. Bosqich yakunida dalil va PR holati ko‘rib chiqiladi.
 
 
-## R41 prod-like ish paketi
+## Bloklar bo‘yicha ijro
+
+2026-11-25. [Audit PR #9](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/9) yashil CI bilan squash merge qilindi. Lokal va GitHub main `e0c15cb`da teng. Pilot sanasi aniqlanmagan.
 
 | ID | Ish | Egasi | Holat | Bog‘liqlik va tugadi mezoni |
 | --- | --- | --- | --- | --- |
-| B1/B2 | Compose/TLS, muhit sozlamalari va DB rollari | Agent | Lokal sinov o‘tdi, review kerak | Docker va PostgreSQL; lokal TLS, readiness, runtime DDL rad etilishi, yashil CI |
-| B3/B4 | Shifrlangan offsite backup, restore, log va alert | Agent, Jasurbek | B3 lokal DR o‘tdi, B4 ochiq | Lokal S3 sinovi, monitoring dalili; tashqi resurs egasidan |
-| B5/B6/B7 | CI/CD, lokal prod-like va DR | Agent, Jasurbek | Rejada | R41 konfiguratsiya ko‘rigi, lokal restore va rollback dalili, tashqi muhit qabuli |
+| A · R21/O02 | Alohida training, seed/reset, besh mashq dalili va qabul hujjatlari | Agent, admin | Lokal texnik rehearsal o‘tdi, admin kutilmoqda | Audit; sun’iy rehearsal va yashil CI, mustaqil admin natijasi alohida |
+| B · R41 | Staging/production konfiguratsiyasi, DB rollari, backup va deploy | Agent, Jasurbek | Rejada | A; prod-like lokal sinov, tashqi infra dalili egasidan |
+| C · R42 | Mapping, import hisoboti, reversal rehearsal, pilot | Agent, Jasurbek | Rejada | B; sun’iy rehearsal, real reconciliation va qo‘lda qabul |
+| D · D19 | Advisory, rol matritsasi va xavfsizlik auditi | Agent | Rejada | C; testlar va har topilma uchun dalil yoki issue |
+| E · R31 | Performance va parallel oqim regressiyalari | Agent | Rejada | D; p95 va parallel test natijalari |
+| F · P8 | Runbook, rol qo‘llanmalari va topshirish | Agent, Jasurbek, admin | Rejada | E; hujjatlar va egasi qabuli |
+| G | GitHub → Obsidian/Notion dalil sinxroni | Agent | G1 bajarildi, avtomatik skript rejada | Har merge; dalilga tayangan va takroriy yozuvsiz sinxron |
+
+G1. Obsidian sessiya xulosasi 25-noyabr auditiga mos. Notion hubning yuqoridagi holat matni 18-noyabr tarixini, oxirgi sessiya esa 25-noyabr auditini ko‘rsatadi. Eski holatni saqlab, agent boshqaradigan yangilanadigan xulosa qo‘shish rejalangan.
+
 
 ## R vazifalari va P8 qabul holati
 
@@ -496,3 +628,11 @@ Quyidagi qaydlar tarixiy boshlang‘ich holatni aks ettiradi.
 Foydalanuvchi barcha ishlarni GitHub, Obsidian va Notionga saqlab, tushlikdan keyin davom ettirish uchun pauza so‘radi. Yangi modul boshlanmaydi. Lokal dev server yopiladi; PostgreSQL Docker volume saqlanadi. Qaytishda `docker compose up -d --wait`, keyin `scripts/dev.ps1 runserver 127.0.0.1:8000`. Demo loginlar `.local/demo-credentials.json`da; real credentiallar remote hujjatlarga yuborilmaydi. `.env` va lokal DB Git backupi emas; hozir bazada faqat sun’iy sinov hisoblari bor. Production/real import amalga oshirilmagan.
 
 Teacher kod99d83a4e891c2dc8e37627e07fb8e37ba131c75a: GitHub CI44078939307 completed/success;116 test, lint/migration/static/deploy checks PASS.
+
+## R41 prod-like ish paketi
+
+| ID | Ish | Egasi | Holat | Bog‘liqlik va tugadi mezoni |
+| --- | --- | --- | --- | --- |
+| B1/B2 | Compose/TLS, muhit sozlamalari va DB rollari | Agent | Lokal sinov o‘tdi, review kerak | Docker va PostgreSQL; lokal TLS, readiness, runtime DDL rad etilishi, yashil CI |
+| B3/B4 | Shifrlangan offsite backup, restore, log va alert | Agent, Jasurbek | Rejada | Lokal S3 sinovi, monitoring dalili; tashqi resurs egasidan |
+| B5/B6/B7 | CI/CD, lokal prod-like va DR | Agent, Jasurbek | Rejada | R41 konfiguratsiya ko‘rigi, lokal restore va rollback dalili, tashqi muhit qabuli |
