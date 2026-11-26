@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-27 — D24 pilot rejasi va qabul dalillari
+
+[PR #28](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/28) asosiy oqim dalilini main’ga qo‘shdi. Keyingi ish — mustaqil D24 mashqi va operatorning staging dalillarini bir xil mezonlarda yig‘ish. [Pilot rejasi](pilot/PILOT_PLAN.md) egasi ko‘rigi uchun tayyor. Faol pilot boshlanmagan. D24 qabul natijasi, staging, offsite restore va egasi qarori ochiq.
+
 ## 2026-11-27 — D24 asosiy oqimi Edge’da qayta tekshirildi
 
 Lokal trainingdan ajratilgan yangi sun’iy PostgreSQL bazasida guruh, o‘quvchi, biriktirish, dars jadvali, davomat va coin oqimi o‘tdi. Dars kesishishi, sababsiz va balansdan ortiq coin ayirish rad etildi. Hamyon 100 → 95 → 15 → 95. PostgreSQL’da 2 dars, 1 tasdiqlangan davomat va 4 coin yozuvi mos. Teacher moliya, CSV va maosh yo‘llari 403. [Sessiya dalili](SESSION_LOG.md) · [Main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45886417055).

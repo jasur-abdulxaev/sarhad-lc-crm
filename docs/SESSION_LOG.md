@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-27 — D24 pilot rejasini tayyorlash
+
+- [PR #28](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/28) main `75f7fe0`. Lokal brauzer va PostgreSQL dalili saqlangan.
+- [Pilot rejasi](pilot/PILOT_PLAN.md) bir guruh va 7 kalendar kunlik taklifni, boshlash dalillari, kunlik o‘lchov, GO/NO-GO va incidentda qaytish tartibini yig‘adi.
+- Ish hujjat darajasida. Keyingi qadam — admin/teacher mustaqil mashqi, operator staging va restore dalili, egasi guruh va mezon qarori.
+
 ## 2026-11-27 — D24 yakuniy avtomatik brauzer mashqi
 
 - Sabab — Joriy main’da inson qabulidan oldin guruh, dars, davomat va coin yozuvlarini yaxlit sinash. Ilova image manbasi `e64eac1`. Sinov vaqtida `main` `96a9178`, oradagi diff faqat hujjat. [Main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45886417055) yashil.
