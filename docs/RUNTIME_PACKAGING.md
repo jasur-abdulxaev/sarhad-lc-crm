@@ -1,0 +1,31 @@
+# D19/D25 — runtime image packaging
+
+2026-11-26. Ushbu PR CVE-2025-47273 uchun 2027-01-24gacha berilgan istisnoni olib tashlashni tayyorlaydi. Main’ga merge bo‘lmaguncha main’dagi D19 istisnosi faol hisoblanadi.
+
+[Setuptools rasmiy advisory](https://github.com/pypa/setuptools/security/advisories/GHSA-5rjg-fvgr-3xxf) PackageIndex path traversal uchun, patched version >=78.1.1. Eski image’da pip ichidagi vendored pkg_resources metadata skan istisnosini talab qilgan. Ilova runtime’da paket o‘rnatishga ehtiyoj sezmaydi.
+
+## Yechim va oqibat
+
+Pinned requirements alohida builder bosqichida pip 26.3 orqali pip’siz `/opt/sarhad-venv`ga o‘rnatiladi. Runtime shu venvni oladi. Bazaviy runtime Python’dagi pip va ensurepip chiqariladi. Dependency versiyalari va Python base digest o‘zgarmadi.
+
+Runtime’da `pip install` ishlatilmaydi. Yangi dependency uchun requirements pinini yangilab, yangi image build qilish kerak. Host Python yoki global paketlari o‘zgartirilmadi. CI pip/setuptools/ensurepip va package_index.py yo‘qligini tekshiradi. `.trivyignore.yaml` ro‘yxati bo‘sh.
+
+## Haqiqiy lokal tekshiruv
+
+- `docker build -t sarhad-runtime-cve:local .` muvaffaqiyatli.
+- Runtime module check: pip, setuptools, ensurepip import spec yo‘q, stdlib daraxtida package_index.py soni 0.
+- Ruff, migration drift, `check --deploy --fail-level WARNING` PASS. Yangi ajratilgan PostgreSQL 18.7da `test --noinput --keepdb`: 178/178, 38,806 s.
+- Shu image orqali yangi sun’iy DBda Gunicorn 27.0.1/HTTPS/CSRF oqimi: 384/16/8 profil, 240 dars, parallel attendance302/409, coin retry bitta yozuv, 49 entry/request/award audit va wallet yig‘indilari mos. CSRF403, foreign group404, teacher finance/export403 PASS. Bu smoke, performance before/after taqqoslanishi emas.
+- Trivy 0.76.2, image tar orqali, bo‘sh ignore fayli, `--scanners vuln --ignore-unfixed`: fixable HIGH/CRITICAL 0, CVE-2025-47273 0, jami fixable topilma 0. DB UpdatedAt `2026-11-26T01:07:25.616332095Z`, downloaded `2026-11-26T06:50:50Z`.
+- Lokal tekshirilgan image ID `sha256:ab880e9fbdd9aef1a9fb0ae7cb892e0eebf7f71fb8f6c119dc8ae2b61d2cf62f`. GitHub CI joriy commitni alohida build va scan qiladi.
+
+Trivy third-party SBOM va vendor severity bo‘yicha standart warning chiqardi. Ular yashirilmadi. Natija fixable topilmalar doirasida; barcha kelajakdagi yoki unpatched zaifliklar yo‘qligi da’vo qilinmaydi. Runtime component absence tekshiruvi skanga qo‘shimcha dalil.
+
+## Qayta tekshirish
+
+1. Joriy koddan image build qiling, CI’dagi module/file absence checkni bajaring.
+2. Faqat yangi ajratilgan PostgreSQL test bazasida Ruff, drift/deploy va suite bajaring.
+3. [CORE-7](CORE_GUNICORN_PERFORMANCE.md) tartibida yangi benchmark DBda Gunicorn HTTPS smoke bajaring.
+4. Image’ni tar orqali Trivyga bering. Bo‘sh ignore fayli, yangilangan DB va `--ignore-unfixed` doirasidagi HIGH/CRITICAL natijasini tekshiring. CVE-2025-47273 alohida qidirilsin.
+
+QA konteynerlari to‘xtatildi, DB/volume o‘chirilmadi. TLS kalitlari va sessionlar repoga/logga yozilmadi. CI workflow o‘zgargani uchun egasining katta promptidagi review talabi qo‘llanadi. Production deploy, real ma’lumot va hosting sozlamalari bu PRga kirmaydi.
