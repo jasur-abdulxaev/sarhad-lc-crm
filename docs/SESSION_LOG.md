@@ -1,5 +1,10 @@
 # Sessiyalar
 
+## 2026-11-27 — R42 sun’iy rollback dalili
+
+- Nomzod commit `37ddfef`, alohida Docker PostgreSQL 18.7. `ENV=test sh scripts/import_rollback_rehearsal.sh` 6/6, offline mapping 2/2, Ruff o‘tdi. Takroriy batch, arxiv, audit reversal va tarixli profilning bloklanishi tekshirildi. [Qayd](migration/R42_SYNTHETIC.md).
+- Manba sarlavhalari va hisob kesish sanasi kutilmoqda. Moliyaviy ko‘lam va haqiqiy import bo‘yicha alohida egasi qarori kerak.
+
 ## 2026-11-27 — R42 mapping va sun’iy preview
 
 - Offline mapping 37ddfef, preview joriy main b568071. UTF-8 BOM, ustun tartibi va takroriy kod sinovi o‘tdi. PostgreSQL 18.7 preview 2 ta yangi profil ko‘rsatdi, jadval yozuvlari 0. [Buyruq va dalil](migration/R42_SYNTHETIC.md).

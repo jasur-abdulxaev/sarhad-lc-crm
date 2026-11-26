@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-27 — R42 nomzodida sun’iy rollback mashqi
+
+Nomzod `37ddfef`da PostgreSQL rollback 6/6 va offline mapping 2/2 o‘tdi. Takroriy apply/rollback yozuvni ko‘paytirmadi. Moliyaviy tarixli profil bloklandi. [Dalil](migration/R42_SYNTHETIC.md#nomzod-branchda-rollback-mashqi). Keyingi qadam manba sarlavhalari, kesish sanasi va qoldiq siyosatini aniqlash.
+
 ## 2026-11-27 — R42 sun’iy profil preview dalili
 
 R42 nomzodidagi offline mapping 2 sun’iy profilni normallashtirdi va takroriy kodni rad etdi. Joriy main’dagi preview yangi 2, mavjud 0 natijani berdi. Ajratilgan PostgreSQL’da o‘quvchi/audit/invoice/payment yozuvlari 0 qoldi. [Dalil](migration/R42_SYNTHETIC.md). R42 real import va qoldiq siyosati D24 bo‘yicha ochiq, moliyaviy ko‘lam pauzada.
