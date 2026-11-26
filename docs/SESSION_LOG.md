@@ -5,6 +5,7 @@
 - GitHub main [PR #23](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/23) orqali `ea0b444`ga yangilandi. PR va push CI muvaffaqiyatli.
 - [PR #12](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/12) uchun mijoz vositalari bor backup image, amaliy restore ko‘rsatmasi va sun’iy datasetli drill tekshirildi. [Buyruqlar va natijalar](ops/DR_DRILL_2026-11-26.md).
 - Tashqi bucket, offsite restore va RPO/RTO egasi qabuli ochiq. Keyingi qadam PR CI va backup o‘zgarishlarini egasi bilan ko‘rish.
+- Lokal Docker resurslari uchun tozalash natijasi repodagi ignored .local/docker-cleanup/result-20261126.json faylida. 66 ta volume saqlandi.
 
 ## 2026-11-26 — R41 asos PR #11 egasi tasdig‘i bilan merge qilindi
 
