@@ -1,5 +1,13 @@
 # Sessiyalar
 
+## 2026-11-27 — D24 yakuniy avtomatik brauzer mashqi
+
+- Sabab — Joriy main’da inson qabulidan oldin guruh, dars, davomat va coin yozuvlarini yaxlit sinash. Ilova image manbasi `e64eac1`. Sinov vaqtida `main` `96a9178`, oradagi diff faqat hujjat. [Main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45886417055) yashil.
+- Buyruqlar — Alohida Compose loyihasida `up -d --wait db`, yangi baza, `manage.py migrate --noinput`, `manage.py seed_o02`, `up -d --wait web` va `node .local/core-write-current.cjs`. Edge admin 1366×900, teacher mobil 390×844. QA faqat loopback 8003 da.
+- Natija — Guruh, teacher biriktiruvi, o‘quvchi va enrollment saqlandi. Darsdan oldin +100 coin, sababsiz/ortiqcha ayirish 400, sababli −5 qabul qilindi. Bugun va ertaga dars yaratildi, kesishish 400. Bugungi davomat reload’dan keyin saqlandi, ertangi katak o‘qish uchun. Sovg‘a topshirish va qaytarish o‘tdi. Teacher moliya, maosh va CSV 403.
+- PostgreSQL readback — 2 dars, 1 kelgan davomat, coin qiymatlari +100, −5, −80, +80 va yakuniy hamyon 95. QA `docker compose down` bilan to‘xtatildi, volume saqlandi. Mustaqil mashq 8002 bazasi tegilmagan.
+- Keyingi qadam — Admin va teacher [CORE-1–CORE-5](acceptance/CORE_HANDOVER.md) natijalarini mustaqil qayd qiladi. Tashqi staging, offsite restore va P8 gate’lari ochiq.
+
 ## 2026-11-27 — D24 training qabulga tayyor
 
 - Training `e64eac1` asosida Windows PowerShell’da `$env:ENV = 'training'` va `python scripts/training_reset.py` orqali yangilandi. Yangi sun’iy PostgreSQL bazasida migratsiya va seed o‘tdi. Training loopback port 8002 da sog‘lom, avvalgi bazalar saqlandi.

@@ -1,5 +1,11 @@
 # Joriy holat
 
+## 2026-11-27 — D24 asosiy oqimi Edge’da qayta tekshirildi
+
+Lokal trainingdan ajratilgan yangi sun’iy PostgreSQL bazasida guruh, o‘quvchi, biriktirish, dars jadvali, davomat va coin oqimi o‘tdi. Dars kesishishi, sababsiz va balansdan ortiq coin ayirish rad etildi. Hamyon 100 → 95 → 15 → 95. PostgreSQL’da 2 dars, 1 tasdiqlangan davomat va 4 coin yozuvi mos. Teacher moliya, CSV va maosh yo‘llari 403. [Sessiya dalili](SESSION_LOG.md) · [Main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45886417055).
+
+Mustaqil mashq muhiti 8002 da qoladi. Admin va teacher o‘z [natijalarini](acceptance/CORE_HANDOVER.md#natija-shakli) qayd etadi. P7/P8 inson va tashqi qabul mezonlari ochiq.
+
 ## 2026-11-27 — D24 mustaqil mashq uchun training tayyor
 
 Lokal [training](http://127.0.0.1:8002/) `e64eac1` asosida yangi sun’iy baza bilan ishga tushdi. [Main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45885733661) yashil. Docker healthcheck va migratsiya readiness o‘tdi. HTTP preflightda admin guruh/dars/coin/audit sahifalarini ochdi. Teacher o‘zining ikki jurnalini ochdi, begona jurnal 404, moliya/CSV/audit 403 qaytardi. Avvalgi training bazalari saqlandi.
