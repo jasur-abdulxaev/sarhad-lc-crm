@@ -1,5 +1,10 @@
 # Joriy holat
 
+## 2026-11-27 — D24 operator hisoboti lokal tekshirildi
+
+Ajratilgan training/benchmark bazasida `d24_pilot_report` bir guruh va sana uchun davomat hamda coin yaxlitligi sanoqlarini chiqaradi. Sun’iy PostgreSQL’da o‘z kuni va keyingi tuzatish, clearing, bo‘sh/bekor qilingan dars, boshqa guruhdagi coin va balans nomuvofiqligi sinaldi. Ajratilmagan muhit va kelgusi sana rad etildi. [Operator tartibi](pilot/PILOT_PLAN.md#suniy-muhitda-operator-hisoboti). Mustaqil D24 va tashqi P8 qabuli ochiq.
+
+
 ## 2026-11-27 — D24 pilot rejasi va qabul dalillari
 
 [PR #28](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/28) asosiy oqim dalilini main’ga qo‘shdi. Keyingi ish — mustaqil D24 mashqi va operatorning staging dalillarini bir xil mezonlarda yig‘ish. [Pilot rejasi](pilot/PILOT_PLAN.md) egasi ko‘rigi uchun tayyor. Faol pilot boshlanmagan. D24 qabul natijasi, staging, offsite restore va egasi qarori ochiq.
