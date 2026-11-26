@@ -1,8 +1,20 @@
 # Qarorlar va ochiq savollar
 
-## D20 — R41 ingress va PostgreSQL rollari, 2026-11-25
+## D26 — env fayllar build contextdan chiqariladi, 2026-11-26
 
-Nginx + alohida ACME jarayoni va Caddy solishtirildi. Caddy tanlandi. U TLS sertifikatini olish va yangilashni bir xizmatda yuritadi. WhiteNoise statik fayllarni ilova image’idan uzatadi. Django forwarded sarlavhalarini faqat ajratilgan tarmoqdagi Caddy peer IP’dan qabul qiladi. PostgreSQL porti hostda ochilmaydi. Runtime DML, migrator schema egasi, backup SELECT roli. Migratsiyadan so‘ng runtime’dan migration tarixini va audit yozuvlarini o‘zgartirish vakolati olib tashlanadi. Lokal CA bilan sinov tashqi DNS/ACME qabulidan alohida. [Caddy sozlamalari](https://caddyserver.com/docs/automatic-https) · [R41 muhit](ops/ENVIRONMENT.md)
+R41 lokal tekshiruvida maxfiy bo‘lmagan deploy/.env marker image’ga tushishi aniqlandi. Faqat root ignore bilan cheklanish o‘rniga env fayllari va private kataloglar barcha darajada Dockerignore orqali chiqariladi. CI /app ichidagi env nomli fayllarni rad etadi. Operator env fayli build contextdan tashqarida yoki ignored .local katalogida saqlanadi. Env namunalari repoda qoladi, runtime image’ga ko‘chirilmaydi. Haqiqiy secret bilan probe bajarilmadi. Bu R41 PR #11dagi yangi himoya, egasi review’i ochiq.
+
+
+## D25 — build packaging faqat builderda, 2026-11-26
+
+Egasi tasdiqlagan texnik yechim, PR #21 main’ga c5b5368 orqali qo‘shildi. D19 istisnosi olib tashlandi. D19 istisnosini olib tashlash uchun pinned dependency installation alohida builder bosqichiga ajratildi. Runtime venv pip’siz yaratiladi; bazaviy runtime’dan pip va ensurepip chiqariladi. CI runtime’da pip/setuptools/ensurepip va package_index.py yo‘qligini tekshiradi. Trivy ignore ro‘yxati bo‘sh. Dependencies requirements-server.txt pinlari orqali faqat image buildda o‘rnatiladi, runtime’da pip install qo‘llab-quvvatlanmaydi. Yangi dependency uchun image qayta build qilinadi.
+
+Advisory setuptools PackageIndex uchun, fixed version >=78.1.1. Runtime packaging vositalariga ilova ehtiyoji yo‘q, shuning uchun dependency versiyalarini o‘zgartirish o‘rniga runtime packaging olib tashlandi. [Rasmiy advisory](https://github.com/pypa/setuptools/security/advisories/GHSA-5rjg-fvgr-3xxf). D19ning tarixiy qarori pastda saqlanadi; joriy yopilish dalili yangi image, test va istisnosiz skandir.
+
+
+## D24 — besh kunlik asosiy oqim va moliya pauzasi
+
+2026-11-25, Asia/Tashkent. Egasi to‘lov qismini pauzaga qo‘ydi va besh kunda dars, guruh, davomat hamda gamifikatsiya topshirilishini belgiladi. Billing, tarif/chegirma, moliyaviy hisobot, maosh va R42 moliyaviy importi egasi qayta ochguncha faol rejaning tashqarisida. Amaldagi moliyaviy vakolatlar va tarix himoyasi qabul sinovida nazorat qilinadi. To‘lov moduli uchun runtime o‘chirish talabi kelishilmagan. [Besh kunlik reja](ROADMAP.md#besh-kunlik-asosiy-oqim-rejasi)
 
 ## D19 — Vendored pkg_resources skani, 2026-11-24
 
@@ -117,3 +129,7 @@ Yangi guruhni saqlash uchun kamida bitta hafta kuni tanlanadi. Saqlangan kunlar 
 ## D14 — O‘qituvchi coin ayirishi, 2026-11-20
 
 O‘qituvchi o‘zining faol guruhidagi faol o‘quvchi hamyonidan sabab bilan coin ayira oladi. Miqdor hamyondagi balans bilan cheklanadi. Coin tarixida miqdor, sabab, guruh, o‘quvchi, muallif va vaqt saqlanadi. Administrator xato ayirishni qaytarish yozuvi bilan tuzatadi. Jurnaldagi «Bugun sizdan» va oylik reyting berilgan coinlarni hisoblashda davom etadi.
+
+## D20 — R41 ingress va PostgreSQL rollari, 2026-11-25
+
+Nginx + alohida ACME jarayoni va Caddy solishtirildi. Caddy tanlandi. U TLS sertifikatini olish va yangilashni bir xizmatda yuritadi. WhiteNoise statik fayllarni ilova image’idan uzatadi. Django forwarded sarlavhalarini faqat ajratilgan tarmoqdagi Caddy peer IP’dan qabul qiladi. PostgreSQL porti hostda ochilmaydi. Runtime DML, migrator schema egasi, backup SELECT roli. Migratsiyadan so‘ng runtime’dan migration tarixini va audit yozuvlarini o‘zgartirish vakolati olib tashlanadi. Lokal CA bilan sinov tashqi DNS/ACME qabulidan alohida. [Caddy sozlamalari](https://caddyserver.com/docs/automatic-https) · [R41 muhit](ops/ENVIRONMENT.md)

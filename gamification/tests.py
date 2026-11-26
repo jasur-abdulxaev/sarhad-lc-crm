@@ -168,6 +168,52 @@ class CoinTests(CoinMixin, TestCase):
         self.assertEqual((self.reconcile(), self.reward.stock), (100, 1))
         self.assertEqual(redemption.unit_price, 80)
 
+    def test_http_coin_cycle_retries_preserve_wallet_ranking_and_stock(self):
+        self.login_as(self.teacher)
+        group_url = reverse('coins:group', args=[self.group.pk])
+        award = {'student_id': str(self.student.pk), 'amount': 100, 'key': str(uuid.uuid4())}
+        for _ in range(2):
+            self.assertEqual(self.client.post(group_url, award).status_code, 302)
+        self.assertEqual(self.client.post(group_url, {**award, 'amount': 99}).status_code, 409)
+        deduction_url = reverse('coins:deduct', args=[self.group.pk, self.student.pk])
+        deduction = {'amount': 5, 'reason': 'Qabul sinovi', 'key': str(uuid.uuid4())}
+        for invalid in ({**deduction, 'reason': ' '}, {**deduction, 'amount': 101}):
+            self.assertEqual(self.client.post(deduction_url, invalid).status_code, 400)
+        for _ in range(2):
+            self.assertEqual(self.client.post(deduction_url, deduction).status_code, 302)
+        self.assertEqual(self.reconcile(), 95)
+        self.assertEqual(CoinEntry.objects.count(), 2)
+        self.login_as(self.admin)
+        redeem_url = reverse('coins:redeem')
+        redemption_data = {'student_id': str(self.student.pk), 'reward_id': str(self.reward.pk),
+                           'quantity': 1, 'reason': 'Sovg‘a topshirildi', 'key': str(uuid.uuid4())}
+        for _ in range(2):
+            self.assertEqual(self.client.post(redeem_url, redemption_data).status_code, 302)
+        redemption = Redemption.objects.get()
+        self.reward.refresh_from_db()
+        self.assertEqual((self.reconcile(), self.reward.stock), (15, 0))
+        cancel_url = reverse('coins:cancel', args=[redemption.pk])
+        cancellation = {'reason': 'Sovg‘a qaytarildi', 'key': str(uuid.uuid4())}
+        self.login_as(self.teacher)
+        self.assertEqual(self.client.post(cancel_url, cancellation).status_code, 403)
+        response = self.client.get(group_url)
+        self.assertEqual(response.context['ranking'][0]['score'], 100)
+        self.assertEqual(response.context['students'][0]['coin_balance'], 15)
+        self.login_as(self.admin)
+        for _ in range(2):
+            self.assertEqual(self.client.post(cancel_url, cancellation).status_code, 302)
+        self.assertEqual(self.client.post(cancel_url, {**cancellation, 'key': str(uuid.uuid4())}).status_code, 400)
+        self.reward.refresh_from_db()
+        self.assertEqual((self.reconcile(), self.reward.stock), (95, 1))
+        self.assertEqual(CoinEntry.objects.count(), 4)
+        self.assertEqual(CoinRequest.objects.count(), 4)
+        self.assertEqual(AuditEvent.objects.filter(action__in=[
+            'coin.award', 'coin.deduct', 'coin.redeem', 'coin.cancel']).count(), 4)
+        self.login_as(self.teacher)
+        response = self.client.get(group_url)
+        self.assertEqual(response.context['ranking'][0]['score'], 100)
+        self.assertEqual(response.context['students'][0]['coin_balance'], 95)
+
     def test_spent_award_reversal_debt_is_private_next_award_allowed(self):
         entry = self.award(amount=80)
         self.redeem()

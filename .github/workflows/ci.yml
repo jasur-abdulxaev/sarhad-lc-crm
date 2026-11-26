@@ -67,9 +67,12 @@ jobs:
           inputs: requirements-server.txt requirements-browser.txt
       - name: Build deployable container
         run: docker build --tag sarhad-ci:local .
-      - name: Verify scoped setuptools advisory exception
+      - name: Verify build-only packaging tools are absent
         run: |
-          docker run --rm sarhad-ci:local python -c "import importlib.util; import sysconfig; from pathlib import Path; assert importlib.util.find_spec('setuptools') is None; assert not any(Path(sysconfig.get_path('stdlib')).rglob('package_index.py'))"
+          docker run --rm sarhad-ci:local python -c "import importlib.util; import sysconfig; from pathlib import Path; assert all(importlib.util.find_spec(name) is None for name in ('pip', 'setuptools', 'ensurepip')); assert not any(Path(sysconfig.get_path('stdlib')).rglob('package_index.py'))"
+      - name: Verify environment files are absent from app image
+        run: |
+          docker run --rm sarhad-ci:local python -c "from pathlib import Path; found=any(p.is_file() and (p.name.startswith('.env') or '.env' in p.suffixes) for p in Path('/app').rglob('*')); raise SystemExit('Environment files present in app image' if found else 0)"
       - name: Scan image for known fixable vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         env:
