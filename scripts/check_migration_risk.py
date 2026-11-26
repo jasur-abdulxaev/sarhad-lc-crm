@@ -30,12 +30,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--base', required=True)
     args = parser.parse_args()
-    changes = subprocess.check_output(['git', 'diff', '--name-only', '--diff-filter=AMR', '-z',
+    changes = subprocess.check_output(['git', 'diff', '--name-only', '--no-renames', '--diff-filter=AMD', '-z',
                                        args.base, '--', ':(glob)**/migrations/*.py']).decode().split('\0')
     risk_found = False
     for item in filter(None, changes):
         path = pathlib.Path(item)
-        for operation in sorted(set(risks(path))):
+        operations = risks(path) if path.is_file() else ['Migration file removed']
+        for operation in sorted(set(operations)):
             risk_found = True
             print(f'{path}: {operation}')
     if risk_found:

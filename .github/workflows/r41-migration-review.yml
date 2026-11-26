@@ -1,9 +1,15 @@
-name: R41 migration review
+name: R41 release review
 on:
   pull_request:
     paths:
       - "**/migrations/*.py"
       - "scripts/check_migration_risk.py"
+      - "scripts/deploy_release.sh"
+      - "scripts/rollback.sh"
+      - "scripts/test_release_flow.sh"
+      - "scripts/smoke_deploy.py"
+      - ".github/workflows/r41-staging.yml"
+      - ".github/workflows/r41-production.yml"
       - ".github/workflows/r41-migration-review.yml"
 permissions:
   contents: read
@@ -18,3 +24,10 @@ jobs:
       - env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: python scripts/check_migration_risk.py --base "$BASE_SHA"
+  rehearsal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash scripts/test_release_flow.sh

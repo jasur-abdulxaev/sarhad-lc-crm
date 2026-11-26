@@ -7,3 +7,10 @@
 5. Release runner Docker registry uchun faqat o‘qish huquqiga ega bo‘lsin. `SARHAD_RELEASE_STATE_DIR` ichida joriy/oldingi digest yoziladi. `SARHAD_SMOKE_URL` ishonchli HTTPS origin va `SARHAD_DOMAIN` bilan bir xil host bo‘lsin. Staging uchun sun’iy admin login/password env’dan olinadi. Production smoke login sahifasini ko‘rish bilan cheklanadi.
 
 Rollbackdan oldin yangi sxema bilan oldingi image’ni stagingda sinang. `SARHAD_ROLLBACK_SCHEMA_COMPATIBLE=yes bash scripts/rollback.sh` oldingi digestni ishga tushiradi. Migration orqaga yurmaydi. Agar oldingi kod yangi sxemada ishlamasa, vakolatli reviewda forward fix yoki alohida restore yo‘li tanlanadi. Deploy muvaffaqiyatsiz bo‘lsa oldingi tasdiqlangan digest state faylida saqlanadi. [Migratsiya tartibi](MIGRATIONS.md)
+
+
+Staging runner `curl`, Python va Docker Compose talab qiladi. Workflow HTTP orqali GitHub main SHAni deploydan oldin qayta tekshiradi. Health smoke TLS, status va readiness JSONni tekshiradi. Faqat sun’iy staging loginining o‘sha origin ichidagi dashboardga 302 javobiga ruxsat beriladi. Production workflow staged digestdagi OCI revision labelini release tag commitiga solishtiradi.
+
+Smoke muvaffaqiyatsiz bo‘lsa yangi konteyner ishga tushgan bo‘lishi mumkin. `current` oxirgi tasdiqlangan digest bo‘lib qoladi. Sxema mosligini stagingda tekshirgach `SARHAD_ROLLBACK_SCHEMA_COMPATIBLE=yes bash scripts/rollback.sh recover` bilan shu `current` digestni tiklang. Muvaffaqiyatli relizdan avvalgi versiyaga qaytish uchun `bash scripts/rollback.sh` ishlatiladi. Ikkala rejim ham digestni lock ichida tanlaydi.
+
+Lokal tekshiruvda `bash scripts/test_release_flow.sh` buyruq almashtirgichlari bilan deploy, smoke xatosi, lock, recover va rollback holatlarini tekshiradi. Docker Compose ichida PostgreSQL va Caddy lokal CA bilan `python scripts/smoke_deploy.py` staging hamda production rejimida 127.0.0.1’ga ulandi. Sun’iy login va dars sahifasi staging rejimida o‘tdi. Bular GHCR, haqiqiy runner yoki tashqi muhit deployini qamramaydi.

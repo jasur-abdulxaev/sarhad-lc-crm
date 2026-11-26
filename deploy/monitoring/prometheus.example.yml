@@ -1,0 +1,29 @@
+# Example for one staging or production environment.
+# Replace all targets before starting Prometheus.
+global:
+  scrape_interval: 30s
+rule_files:
+  - prometheus-rules.yml
+scrape_configs:
+  - job_name: sarhad-readyz
+    metrics_path: /probe
+    params:
+      module: [sarhad_https_ready]
+    static_configs:
+      - targets: [https://staging.example.invalid/readyz/]
+        labels: {environment: staging}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+  - job_name: sarhad-node
+    static_configs:
+      - targets: [node-exporter:9100]
+        labels: {environment: staging}
+  - job_name: sarhad-backup-heartbeat
+    static_configs:
+      - targets: [backup-heartbeat-exporter:9091]
+        labels: {environment: staging}

@@ -53,6 +53,19 @@ jobs:
     environment: staging
     runs-on: [self-hosted, linux, sarhad-staging]
     steps:
+      - name: Verify staging candidate is still main head
+        env:
+          VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          head_sha=$(curl --fail --silent --show-error --max-time 20 \
+            -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/git/ref/heads/main" \
+            | python -c 'import json, sys; print(json.load(sys.stdin)["object"]["sha"])')
+          if [[ "$head_sha" != "$VERIFIED_SHA" ]]; then
+            echo 'A newer main commit exists. Staging deploy skipped.'
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}

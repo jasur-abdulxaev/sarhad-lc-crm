@@ -55,7 +55,17 @@ services:
   app:
     <<: *app
     restart: unless-stopped
-    networks: [database, proxy]
+    networks: [database, proxy, app_egress]
+    environment:
+      <<: *app-env
+      SARHAD_REQUEST_LOG: "1"
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--forwarded-allow-ips=", "--workers", "2", "--threads", "10"]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
     healthcheck:
       test: ["CMD", "python", "scripts/check_container_health.py"]
       interval: 10s
@@ -85,7 +95,39 @@ services:
     mem_limit: 256m
     cpus: 1
 
+  backup:
+    profiles: [backup]
+    image: sarhad-backup:local
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.backup
+    command: [backup]
+    environment:
+      DJANGO_DEBUG: "0"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY}
+      PGHOST: db
+      PGDATABASE: ${PGDATABASE:-sarhad}
+      PGUSER: sarhad_backup
+      PGPASSWORD: ${SARHAD_BACKUP_DB_PASSWORD:?Set SARHAD_BACKUP_DB_PASSWORD}
+      BACKUP_REMOTE: ${BACKUP_REMOTE:-}
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:-}
+      BACKUP_HEARTBEAT_URL: ${BACKUP_HEARTBEAT_URL:-}
+      RCLONE_CONFIG_OFFSITE_TYPE: s3
+      RCLONE_CONFIG_OFFSITE_PROVIDER: ${RCLONE_CONFIG_OFFSITE_PROVIDER:-Other}
+      RCLONE_CONFIG_OFFSITE_ENDPOINT: ${RCLONE_CONFIG_OFFSITE_ENDPOINT:-}
+      RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID: ${RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID:-}
+      RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY: ${RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY:-}
+    networks: [database, egress]
+    tmpfs: [/scratch:rw,noexec,nosuid,nodev,mode=1777,size=1g]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 1536m
+    cpus: 1
+
 networks:
+  app_egress:
+  egress:
   database:
     internal: true
   proxy:

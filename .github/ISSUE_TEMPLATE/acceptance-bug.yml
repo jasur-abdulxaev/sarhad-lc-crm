@@ -1,0 +1,45 @@
+name: O02 qabul sinovi nuqsoni
+description: Sun’iy training mashqida aniqlangan nuqsonni qayd eting
+title: "[O02] "
+body:
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Ta’sir darajasi
+      options:
+        - blocker
+        - major
+        - minor
+    validations:
+      required: true
+  - type: dropdown
+    id: exercise
+    attributes:
+      label: Mashq
+      options:
+        - "1. Markazni tayyorlash"
+        - "2. Teacher va davomat"
+        - "3. Hisob va to‘lov"
+        - "4. Sovg‘a"
+        - "5. Maosh va hisobot"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Qayta ko‘rish qadamlari
+      description: Training relizi, rol va bosqichlarni yozing.
+    validations:
+      required: true
+  - type: textarea
+    id: outcomes
+    attributes:
+      label: Kutilgan va haqiqiy natija
+      description: Xato matni bo‘lsa, maxfiy qismlarni olib tashlab qo‘shing.
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Skrinshot
+      description: Faqat sun’iy ma’lumotli skrinshot biriktiring.

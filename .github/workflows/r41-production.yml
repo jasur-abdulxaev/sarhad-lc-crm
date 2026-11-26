@@ -39,7 +39,11 @@ jobs:
           echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "ghcr.io/${GITHUB_REPOSITORY,,}:staged-$commit")
           [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
-          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}@$digest" >> "$GITHUB_OUTPUT"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}@$digest"
+          docker pull "$image"
+          revision=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")
+          [[ "$revision" == "$commit" ]]
+          echo "image=$image" >> "$GITHUB_OUTPUT"
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
   deploy:
     needs: verify

@@ -3,10 +3,16 @@
 Bu faqat alohida sun’iy mashq bazasi. Haqiqiy o‘quvchi, telefon, kelishuv yoki to‘lov kiritmang.
 Mashq natijasini haqiqiy foydalanuvchi bajargandan keyingina O02 PASS deb yozamiz.
 
+## Joriy besh kunlik mashq
+
+D24 uchun [besh mashq va natija shakli](acceptance/CORE_HANDOVER.md)dan foydalaning. U admin va teacherning joriy ko‘lamdagi mustaqil qabuli uchun tayyorlangan.
+
+D24 bo‘yicha admin guruh va darsni tayyorlaydi, teacher davomat va coinni sinaydi, admin sovg‘a topshirishni va qaytarishni sinaydi. To‘liq O02dagi invoice, refund va maosh mashqlari keyingi qabul uchun saqlanadi. Bugungi mashq natijasini [CORE-1–CORE-5 bo‘yicha](ACCEPTANCE.md#besh-kunlik-asosiy-oqim-qabuli) qayd qiling.
+
 ## Kirish
 
-- Manzil: http://127.0.0.1:8001/ . Oddiy lokal mashq muhiti, production emas.
-- Login/parol: ignored `.local/training-credentials.json` ichidagi `training-admin`.
+- Manzil: http://127.0.0.1:8002/ . Ajratilgan lokal O02 mashq muhiti.
+- Login/parol: training operatori bergan `training-admin`. Operator uchun reset buyruqlari [texnik sinov jadvalida](acceptance/UAT_MATRIX.md).
 - `training-owner` superadmin; dastlabki mashq uchun admin yetarli.
 - Har urinish boshida qisqa belgi tanlang, masalan `N20A`. Uni yangi teacher logini, kurs, xona, guruh, o‘quvchi kodi va sovg‘a nomiga qo‘shing. Oldingi urinish yozuvlari saqlanadi.
 - “Hisobot va maosh”da joriy oy uchun sof tushum, xarajat, maosh to‘lovi va sof pul harakatini yozib oling. Oxirida shu raqamlarga nisbatan farqni tekshirasiz.
@@ -57,7 +63,7 @@ Bu sun’iy hisobda oy uchun faqat shu ikki dars rejalashtirilgan. Haqiqiy ishda
 
 ## Natijani qaytarish
 
-Shu shaklda yozing; maxfiy parol yoki haqiqiy ma’lumot qo‘shmang:
+[Qabul qaydi](acceptance/ACCEPTANCE_LOG.md) nusxasini to‘ldiring. Maxfiy parol yoki haqiqiy ma’lumot qo‘shmang.
 
 - Qaysi bosqichlarni o‘zingiz bajardingiz:1–5.
 - Yordamsiz yakunlandi / to‘xtagan ekran va xato matni.
