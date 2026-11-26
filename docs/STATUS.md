@@ -1,5 +1,13 @@
 # Joriy holat
 
+## CORE-7 — Gunicorn HTTPS o‘lchovi bajarildi
+
+2026-11-26. `chore/core-gunicorn-benchmark` branchda [haqiqiy HTTPS o‘lchovi](CORE_GUNICORN_PERFORMANCE.md) bajarildi. Yangi sun’iy PostgreSQL DBlar, 384/16/8 profil, 240 dars, DEBUG=0, Gunicorn 27.0.1, 8 parallel client, 48 sample/oqim. Faqat konteyner loopback HTTPS, login va brauzer render vaqti kirmaydi.
+
+2×10 dastlab jurnal/coin+jurnal p95 516,62/1833,05 ms bo‘ldi. Alohida POST/GET timing bilan takrorida 443,49/517,53 ms, 4×5 taqqoslashda 234,86/483,46 ms chiqdi. Barcha natijalar saqlandi. Lokal o‘zgaruvchanlik bor, production SLA va barqaror 1 s mezoni tasdiqlanmadi. Docker defaulti 2×10 saqlandi.
+
+Uchala urinishda attendance302/409, coin retry bir martalik, 49 ledger/request/audit va wallet yig‘indilari mos. Haqiqiy CSRF403, begona guruh404 va teacher moliya/CSV403 o‘tdi. Session/TLS kalitlari faqat xotira/vaqtinchalik konteyner faylida. QA konteynerlari to‘xtatildi, DB saqlandi. Build, Ruff, drift/deploy va PostgreSQL 178/178 (30,388 s) PASS. PR ko‘rigi, tashqi stagingning uzoqroq profili va mustaqil inson qabuli ochiq.
+
 ## 2026-11-26 — PR #18 ko‘rikdan o‘tdi va merge qilindi
 
 Egasi ko‘rib chiqib, yaxshi bo‘lsa merge qilishga ruxsat berdi. Ikki P2 tuzatishi, fresh DB guard, optimized HTTP amallar va regressiyalar qayta ko‘rildi. Muhim ochiq kamchilik topilmadi. [PR #18](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/18) squash merge qilindi: `abfe363006bb59b64b79149983c5ae3e88038f16`.
