@@ -1,5 +1,15 @@
 # Joriy holat
 
+## D19 — istisnosiz runtime image tayyor, review kerak
+
+2026-11-26. `fix/runtime-packaging-cve` branchda avvalgi 46a0ea9 yechimi joriy kodda qayta tekshirildi. Dependency installation builderga ajratildi, runtime pip/setuptools/ensurepip va package_index.py yo‘qligi tasdiqlandi. `.trivyignore.yaml` bo‘sh, pinlar o‘zgarmadi. [D25 qarori](DECISIONS.md#d25--build-packaging-faqat-builderda-2026-11-26) va [tekshiruv dalili](RUNTIME_PACKAGING.md).
+
+Yangi image’da PostgreSQL178/178 (38,806 s), build/Ruff/drift/deploy va Gunicorn/HTTPS/CSRF smoke PASS. Trivy0.76.2 bugungi DB bilan: fixable HIGH/CRITICAL0, targeted CVE0, jami fixable0. Trivy warning va scan chegaralari hujjatda saqlandi. Runtime’da pip install o‘rniga yangi image build qilinadi. Host global paketlari o‘zgarmadi.
+
+CI workflow o‘zgargani sabab userning katta promptidagi qoida bo‘yicha review kerak. Bu branch main’ga merge bo‘lmaguncha D19 main’da faol. Inson qabuli, tashqi staging/backup va P8 shartlari ochiq.
+
+[PR #20](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/20) ko‘rik va ikkala yashil CI’dan keyin squash merge qilindi. Main `f36c98c6377008e1079515fd2475835ee6cf73f6`, [main CI45770561581](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45770561581) success. Tekshirilgan head `da33b98`.
+
 ## CORE-7 — Gunicorn HTTPS o‘lchovi bajarildi
 
 2026-11-26. `chore/core-gunicorn-benchmark` branchda [haqiqiy HTTPS o‘lchovi](CORE_GUNICORN_PERFORMANCE.md) bajarildi. Yangi sun’iy PostgreSQL DBlar, 384/16/8 profil, 240 dars, DEBUG=0, Gunicorn 27.0.1, 8 parallel client, 48 sample/oqim. Faqat konteyner loopback HTTPS, login va brauzer render vaqti kirmaydi.

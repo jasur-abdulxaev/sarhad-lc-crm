@@ -1,5 +1,14 @@
 # Auditdan keyingi ishlar
 
+## 2026-11-26 — D19 runtime packaging va PR #20 merge
+
+- Natija — builder/venv ajratildi, runtime pip/setuptools/ensurepip va package_index.py yo‘q. Bo‘sh Trivy ignore. CVE-2025-47273 istisnosini olib tashlash branchda tayyor, main’ga merge uchun review kerak. D25 qarori docs/DECISIONS.md’da, dalillar docs/RUNTIME_PACKAGING.md’da.
+- Tekshiruv — Docker build, Ruff, drift/deploy va yangi PostgreSQL18.7da178/178 (38,806 s). Yangi runtime’da real GunicornHTTPS/CSRF smoke:384/16/8,240dars,attendance302/409,49ledger/request/audit va wallet teng,CSRF403/foreign404/teacherfinance403. Pinlar va ilova mantiqi o‘zgarmadi.
+- Skan — Trivy0.76.2, DB UpdatedAt2026-11-26T01:07:25Z, ignore bo‘sh, --ignore-unfixed doirasida HIGH/CRITICAL0, CVE-2025-47273 0, jami fixable0. Third-party SBOM/vendor severity warninglar va scan chegaralari hujjatda saqlandi.
+- Buyruqlar — docker build, runtime importlib/file check, ruff check, makemigrations --check --dry-run, check --deploy --fail-level WARNING, test --noinput --keepdb, yangi DBda benchmark_core_http.main(), docker image save va Trivy image --input. QA to‘xtatildi, DB saqlandi. Host global paketlari o‘zgartirilmadi.
+- Git — PR #20 ko‘rib chiqilib squash merge f36c98c, main CI45770561581 success. Joriy branch fix/runtime-packaging-cve. CI workflowga tegishi sabab katta promptdagi review qoidasi qo‘llanadi. Keyingi qadam — yangi PR/CI va egasi review’i. Mustaqil inson qabuli va tashqi infra shartlari ochiq.
+
+
 ## 2026-11-26 — CORE-7 Gunicorn HTTPS benchmark
 
 - Natija — yangi lokal benchmark DBlarda Gunicorn 27.0.1, DEBUG=0, haqiqiy loopback HTTPS, 384/16/8 profil, 240 dars. 2×10 dastlabki jurnal/coin+jurnal p95 516,62/1833,05 ms, takroriy 443,49/517,53 ms. 4×5 taqqoslash 234,86/483,46 ms. Har oqimda 48 sample. Barcha urinishlar docs/CORE_GUNICORN_PERFORMANCE.md’da saqlandi, production SLA tasdiqlanmadi.

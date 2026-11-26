@@ -1,5 +1,12 @@
 # Qarorlar va ochiq savollar
 
+## D25 — build packaging faqat builderda, 2026-11-26
+
+Agent tayyorlagan texnik yechim, CI workflow bo‘yicha egasi review’i ochiq. D19 istisnosini olib tashlash uchun pinned dependency installation alohida builder bosqichiga ajratildi. Runtime venv pip’siz yaratiladi; bazaviy runtime’dan pip va ensurepip chiqariladi. CI runtime’da pip/setuptools/ensurepip va package_index.py yo‘qligini tekshiradi. Trivy ignore ro‘yxati bo‘sh. Dependencies requirements-server.txt pinlari orqali faqat image buildda o‘rnatiladi, runtime’da pip install qo‘llab-quvvatlanmaydi. Yangi dependency uchun image qayta build qilinadi.
+
+Advisory setuptools PackageIndex uchun, fixed version >=78.1.1. Runtime packaging vositalariga ilova ehtiyoji yo‘q, shuning uchun dependency versiyalarini o‘zgartirish o‘rniga runtime packaging olib tashlandi. [Rasmiy advisory](https://github.com/pypa/setuptools/security/advisories/GHSA-5rjg-fvgr-3xxf). D19ning tarixiy qarori pastda saqlanadi; joriy yopilish dalili yangi image, test va istisnosiz skandir.
+
+
 ## D24 — besh kunlik asosiy oqim va moliya pauzasi
 
 2026-11-25, Asia/Tashkent. Egasi to‘lov qismini pauzaga qo‘ydi va besh kunda dars, guruh, davomat hamda gamifikatsiya topshirilishini belgiladi. Billing, tarif/chegirma, moliyaviy hisobot, maosh va R42 moliyaviy importi egasi qayta ochguncha faol rejaning tashqarisida. Amaldagi moliyaviy vakolatlar va tarix himoyasi qabul sinovida nazorat qilinadi. To‘lov moduli uchun runtime o‘chirish talabi kelishilmagan. [Besh kunlik reja](ROADMAP.md#besh-kunlik-asosiy-oqim-rejasi)
