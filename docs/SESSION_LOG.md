@@ -1,5 +1,34 @@
 # Sessiyalar
 
+## 2026-11-26 — pauzadan davom, PR #18 ikki P2 tuzatishi
+
+- Natija — barcha HTTP amallar assertdan tashqarida, result validation `-O`da ham ishlaydi. Fresh DB guard barcha model jadvallarini tekshiradi, faqat migratsiya yaratgan Permission/ContentType kataloglari istisno. Import benchmarkni avtomatik boshlamaydi.
+- Regressiya — Room-only, Reward-only, CoinCategory-only DBlar seed oldidan rad etildi va yozuv saqlandi. Fresh migrated DB qabul qilindi. Optimized subprocess 6 POST/7 GET va reload xatosida rad etishni tasdiqladi.
+- Qo‘shimcha — eski yarim tun testi real login vaqtiga bog‘liq sessiya eskirishi sabab yiqildi. Login muzlatilgan vaqtda yaratiladi, redirect manzili va attendance auditi tekshiriladi. Coin redirectidagi student anchor ham aniq tekshiriladi. Ilova mantiqi o‘zgarmadi.
+- Buyruqlar — Docker build, `ruff check .`, `makemigrations --check --dry-run`, `check --deploy --fail-level WARNING`, `test --noinput --keepdb`, ikkita yangi benchmark DBda migrate va oddiy/`-O` manage.py shell orqali `from scripts.benchmark_core import main; main()`.
+- Tekshiruv — yakuniy PostgreSQL 18.7 suite 178/178 (28,177 s), build/Ruff/drift/deploy PASS. 384/16/8 profil va 240 dars. Oddiy jurnal/coin+jurnal p95 1031,19/1021,83 ms. Optimized 931,16/944,59 ms. Har oqimda 48 sample, ikkala rejimda attendance 302/409 va 49 ledger/request/audit mos, walletlar ledgerga teng. Django test-client o‘lchovi, production SLA emas.
+- Git — oldingi checkpoint `46071a5`, branch `chore/core-load-check`, mavjud PR #18 yangilanadi. QA konteynerlari to‘xtatildi, DBlar saqlandi. To‘lov rivojlantirilishi pauzada, inson qabuli ochiq. Keyingi qadam — yangi CI, PR ko‘rigi va Gunicorn bahosi.
+
+
+## 2026-11-25 — egasi so‘rovi bilan vaqtincha pauza
+
+Ish foydalanuvchi so‘rovi bilan shu nuqtada to‘xtatildi. Kodga yangi tuzatish kiritilmadi. Faol branch `chore/core-load-check`, [PR #18](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/18) ochiq va merge qilinmagan. Ko‘rilgan kod `e9cc1de3368be83f97fef8b0cc84042dfe94175b`, uning [CI 45664881431](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45664881431) success. Main `90d36a3fc438aa332e0d1414685a18ca6c763977`.
+
+Davom etish nuqtasi — PR #18dagi ikki P2ni tuzatish. `scripts/benchmark_core.py`dagi HTTP amallarni `assert` ichidan ajratish, bo‘sh baza himoyasini Room/Reward/CoinCategory kabi mustaqil jadvallar uchun kengaytirish. Optimized Python chaqiruvi va shu jadvallardagina ma’lumot bo‘lgan bazalarda guard sinovlari kerak. Keyin joriy head uchun Ruff, PostgreSQL, drift, deploy va CI, so‘ng PR ko‘rigi. Merge hali tasdiqlanmagan.
+
+173/173 va benchmark natijalari tarixiy tekshiruv dalili sifatida saqlanadi. Coin+jurnal p95 1359,98 ms Django test client bazasi, production SLA emas. Keyingi texnik bosqich — haqiqiy Gunicorn o‘lchovi. Mustaqil admin/teacher va egasi qabuli ochiq. To‘lov ishlari pauzada. Tashqi resurs yoki real ma’lumotga tegilmadi. Ushbu pauza checkpointi faqat hujjat o‘zgarishi, yangi CI natijasi alohida kuzatiladi.
+
+
+## 2026-11-25 — CORE-6 jurnal yuklamasi va parallel yozish
+
+- Natija — 384/16/8 sun’iy profil, 224 dars, 8 parallel teacher, har oqimda 48 sample. Jurnal GET p95 926,17 ms. Coin POST va jurnal GET p95 1359,98 ms. Bitta Python processdagi Django HTTP test client o‘lchovi, production SLA emas.
+- Yaxlitlik — bitta katakka parallel yozish 302/409 va bitta attendance audit. Parallel bir xil coin key bitta yozuv yaratdi. 49 entry, 49 request, 49 award auditi, barcha hamyonlar ledgerga teng. Nonempty DB guard PASS.
+- Sabab — tarixiy moliyaviy yuklama profilidan alohida, joriy D24 jurnal oqimi va retry chegaralarini o‘lchash. `scripts/benchmark_core.py` va `docs/CORE_PERFORMANCE.md` qayta bajarish uchun saqlandi.
+- Buyruqlar — `docker build`, `ruff check .`, `makemigrations --check --dry-run`, `check --deploy --fail-level WARNING`, `test --noinput --keepdb`, yangi benchmark DBda migrate va manage.py shell orqali benchmark. Mos bo‘lmagan dastlabki DB nomi settings himoyasida rad etildi, qat’iy formatga moslangach bajarildi.
+- Tekshiruv — PostgreSQL 18.7 to‘liq 173/173 (28,764 s), barcha checks PASS. Yakuniy skript Ruff va real benchmarkdan o‘tdi. QA konteynerlari to‘xtatildi, DB saqlandi. Ilova mantiqiga tuzatish kiritilmadi.
+- Git — baza `90d36a3`, branch `chore/core-load-check`. Keyingi qadam — PR ko‘rigi va haqiqiy Gunicorn profilidagi performance bahosi. Mustaqil admin/teacher va egasi qabuli ochiq.
+
+
 ## 2026-11-25 — CORE-5 yig‘ma topshirish rehearsal
 
 - Natija — yangi sun’iy PostgreSQLda Edge admin 1366×900 va teacher 390×844 orqali guruh, assignment, enrollment, darsdan tashqari 100 coin, bugun/ertaga dars, bugungi davomat readback, ertangi read-only, sovg‘a/reversal 100 → 20 → 100 va finance/CSV 403 o‘tdi. Brauzer oltita PASS qaydi chiqardi.
