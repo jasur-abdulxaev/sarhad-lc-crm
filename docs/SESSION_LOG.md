@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-27 — Release main’da va operator topshirishi
+
+- [PR #25](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/25) egasi tasdig‘i bilan squash merge qilindi. Main `94ccf2e`, tekshirilgan PR head `f8ffb49` bilan fayl daraxti teng.
+- [Runbook](ops/RUNBOOK.md), [topshirish ro‘yxati](handover/HANDOVER_CHECKLIST.md), [admin](users/ADMIN_GUIDE.md) va [teacher](users/TEACHER_GUIDE.md) qo‘llanmalari D24 ko‘lamiga moslandi.
+- Keyingi qadam — mustaqil admin/teacher mashqi, tashqi staging va alert yetkazilishi, offsite restore va pilot kelishuvi. R42 real import pauzada.
+
 ## 2026-11-27 — Monitoring merge va release tayyorgarligi
 
 - [PR #24](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/24) egasi tasdig‘i bilan main’ga squash merge qilindi. Merge 2d852d7, [main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45883685080) yashil.

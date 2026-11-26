@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-27 — R41 release main’da, operator topshirishi tayyor
+
+[PR #25](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/25) egasi tasdig‘i bilan `94ccf2e` commitida main’ga qo‘shildi. [Release review](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45884277165), [PR CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45884277001) va [push CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45884254848) yashil. [Main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45885190873) ham yashil. [Staging delivery](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45885421119) o‘tkazib yuborildi, publish va deploy bo‘lmadi. Operator tartibi, admin/teacher qo‘llanmalari va P8 topshirish ro‘yxati tayyor. [Operatsion runbook](ops/RUNBOOK.md) · [Topshirish ro‘yxati](handover/HANDOVER_CHECKLIST.md).
+
 ## 2026-11-27 — R41 release va rollback lokal tekshirildi
 
 Monitoring PR #24 egasi tasdig‘i bilan main’ga qo‘shildi. Merge `2d852d7`. Release branchda actionlint, yangi va eskirgan main SHA sinovi, migration gate, confirm/lock/rollback/recover mashqi, Compose TLS smoke va PostgreSQL 184/184 o‘tdi. [Reliz tartibi](ops/RELEASE.md). Keyingi qadam CI va egasi tasdig‘i. Tashqi staging, production Environment va runnerlar egasida.
@@ -174,7 +178,7 @@ G1. Obsidian sessiya xulosasi 25-noyabr auditiga mos. Notion hubning yuqoridagi 
 
 ## R vazifalari va P8 qabul holati
 
-2026-11-25 holati. **P7 ochiq.** R00–R42 bo‘yicha 14 vazifadan 11 tasi bajarilgan. D19 skan istisnosi alohida kuzatiladi. Quyidagi jadval joriy holat uchun asosiy manba. [Progress](PROGRESS.md) dalillar tarixini, [Roadmap](ROADMAP.md) talab va bog‘liqliklarni saqlaydi.
+2026-11-27. **P7 ochiq.** Quyidagi jadval joriy holat uchun asosiy manba. [Progress](PROGRESS.md) dalillar tarixini, [Roadmap](ROADMAP.md) talab va bog‘liqliklarni saqlaydi.
 
 | ID | Egasi | Holat | Dalil | Keyingi qadam |
 | --- | --- | --- | --- | --- |
@@ -189,10 +193,10 @@ G1. Obsidian sessiya xulosasi 25-noyabr auditiga mos. Notion hubning yuqoridagi 
 | R21 / O02 | Agent (tayyorgarlik), admin (qabul) | Ochiq, mustaqil natija kutiladi | [Mashq](ADMIN_PRACTICE.md), [24-noyabr training dalili](#2026-11-24--o02-mustaqil-mashq-muhiti-tayyor) | 2-bosqich shablon va reset, so‘ng admin 1–5 mashqni mustaqil bajaradi |
 | R30 | Agent | Bajarilgan | [View/service ajratilishi](https://github.com/jasur-abdulxaev/sarhad-lc-crm/commit/f9f5633) | O02 topilmalarini R21 bo‘yicha kuzatish |
 | R31 | Agent | Lokal mezon bajarilgan | [24-noyabr benchmark](PROGRESS.md#stage-3), [integrity o‘zgarishi](https://github.com/jasur-abdulxaev/sarhad-lc-crm/commit/da3426e) | Tashqi staging quvvatini R41 doirasida o‘lchash |
-| R40 | Agent | CI mezoni bajarilgan, D19 istisnosi faol | [Joriy main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45560570070), [D19](DECISIONS.md#d19--vendored-pkg_resources-skani-2026-11-24) | Har relizda skan, 5-bosqichda istisnosiz variantni sinash |
-| R41 | Agent (repo), Jasurbek (infratuzilma va qabul) | Ochiq, lokal dalil bor, tashqi dalil kutiladi | [Lokal restore va rollback](https://github.com/jasur-abdulxaev/sarhad-lc-crm/commit/82ea751), [operatsiyalar](OPERATIONS.md#monitoring-va-stage-sinovi) | Staging, TLS/rollar, monitoring, offsite restore, retention va RPO/RTO |
-| R42 | Agent (sun’iy sinov va reja), Jasurbek va admin (pilot) | Ochiq, manba, siyosat va P8 qarorlari kutiladi | [D17](DECISIONS.md#d17--exceldaftar-import-chegarasi-2026-11-23), [import testi](../academics/test_student_import.py) | Mapping, qoldiq qarori, operatorning real dry-run reconciliationi va pilot |
-| D19 / CVE-2025-47273 | Agent (sinov), Jasurbek (reliz qarori) | Istisno 2027-01-24gacha faol | [Trivy konfiguratsiyasi](../.trivyignore.yaml), [image skani](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45560570070/job/139023005479) | Dependency variantini sinash va qayta ko‘rish sanasini belgilash |
+| R40 | Agent | CI mezoni bajarilgan, D19 yopilgan | [Runtime skani](RUNTIME_PACKAGING.md) | Har relizda image skani |
+| R41 | Agent (repo), Jasurbek (infratuzilma va qabul) | Repo asosi main’da, tashqi qabul ochiq | [Runbook](ops/RUNBOOK.md), [restore dalili](ops/DR_DRILL_2026-11-26.md), [PR #25](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/25) | Staging, alert yetkazilishi, offsite restore, retention va RPO/RTO |
+| R42 | Jasurbek, vakolatli operator, admin | D24 bo‘yicha real import pauzada | [D17](DECISIONS.md#d17--exceldaftar-import-chegarasi-2026-11-23), [sun’iy import testi](../academics/test_student_import.py) | Egasi ko‘lamni ochgach mapping, qoldiq qarori, real dry-run va pilot |
+| D19 / CVE-2025-47273 | Agent | Istisno yopilgan | [PR #21](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/21), [lokal dalil](RUNTIME_PACKAGING.md) | Har relizda skan |
 
 P8ga o‘tish uchun mustaqil O02 natijasi, ishlaydigan tashqi staging va sinalgan alertlar, shifrlangan offsite nusxadan restore va yozilgan RPO/RTO, real import dry-run bo‘yicha nol reconciliation farqi hamda kelishilgan pilot guruhi va mezonlari kerak. Pilot yakunida egasi topshirishni yozma tasdiqlaydi.
 
