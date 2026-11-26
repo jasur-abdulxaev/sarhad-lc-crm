@@ -1,5 +1,15 @@
 # Sessiyalar
 
+## 2026-11-26 — CORE-7 Gunicorn HTTPS benchmark
+
+- Natija — yangi lokal benchmark DBlarda Gunicorn 27.0.1, DEBUG=0, haqiqiy loopback HTTPS, 384/16/8 profil, 240 dars. 2×10 dastlabki jurnal/coin+jurnal p95 516,62/1833,05 ms, takroriy 443,49/517,53 ms. 4×5 taqqoslash 234,86/483,46 ms. Har oqimda 48 sample. Barcha urinishlar docs/CORE_GUNICORN_PERFORMANCE.md’da saqlandi, production SLA tasdiqlanmadi.
+- Yaxlitlik/xavfsizlik — uchala urinishda attendance302/409 va bitta audit, coin retry bitta yozuv, 49 entry/request/award audit va wallet tengligi. Haqiqiy CSRF403, foreign group404, teacher finance/export403. Login va brauzer render vaqti o‘lchanmadi, tayyor test sessiyalari xotirada.
+- Sabab — oldingi Django HTTP test-client o‘lchovidan haqiqiy Gunicorn/TLS request profiliga o‘tish. 4×5 faqat tajriba varianti, Docker defaultiga o‘zgarish kiritilmadi.
+- Buyruqlar — Docker build, Ruff, makemigrations --check --dry-run, check --deploy --fail-level WARNING, test --noinput --keepdb, yangi benchmark bazalarda migrate va manage.py shell orqali benchmark_core_http.main() hamda main(workers=4, threads=5).
+- Tekshiruv — PostgreSQL178/178 (30,388 s), build/Ruff/drift/deploy PASS. Yakuniy skript Ruff va haqiqiy HTTPS urinishlaridan o‘tdi. TLS fayllari vaqtinchalik konteyner katalogida, secret yoki session repoga/logga chiqarilmadi. Child Gunicorn va QA konteynerlari to‘xtatildi, DBlar saqlandi.
+- Git — baza 266a4fc, branch chore/core-gunicorn-benchmark. Keyingi qadam — PR/CI ko‘rigi, haqiqiy server quvvatiga mos uzoqroq tashqi staging profili va D24 inson qabuli. To‘lov rivojlantirilishi pauzada.
+
+
 ## 2026-11-26 — PR #18 ko‘rikdan o‘tdi va merge qilindi
 
 Egasi ko‘rib chiqib, yaxshi bo‘lsa merge qilishga ruxsat berdi. Ikki P2 tuzatishi, fresh DB guard, optimized HTTP amallar va regressiyalar qayta ko‘rildi. Muhim ochiq kamchilik topilmadi. [PR #18](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/18) squash merge qilindi: `abfe363006bb59b64b79149983c5ae3e88038f16`.
