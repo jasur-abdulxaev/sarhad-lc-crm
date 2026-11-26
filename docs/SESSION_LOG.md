@@ -1,5 +1,14 @@
 # Sessiyalar
 
+## 2026-11-26 — PR #18 ko‘rikdan o‘tdi va merge qilindi
+
+Egasi ko‘rib chiqib, yaxshi bo‘lsa merge qilishga ruxsat berdi. Ikki P2 tuzatishi, fresh DB guard, optimized HTTP amallar va regressiyalar qayta ko‘rildi. Muhim ochiq kamchilik topilmadi. [PR #18](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/18) squash merge qilindi: `abfe363006bb59b64b79149983c5ae3e88038f16`.
+
+Tekshirilgan head `9b4a15ab6453d6655fb6f4b64d8bd537088e813a`. [PR CI 45766712762](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45766712762) va [push CI 45766707442](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45766707442) success. Merge daraxti tekshirilgan head bilan `git diff --exit-code` orqali tengligi tasdiqlandi. Lokal PostgreSQL 178/178 va oddiy/optimized benchmark dalillari [CORE_PERFORMANCE](CORE_PERFORMANCE.md)da. Lokal main origin/main’ga fast-forward qilindi. Ushbu qayd faqat hujjat o‘zgarishi.
+
+Keyingi texnik qadam — ayni oqimni Gunicorn orqali o‘lchash. Mustaqil admin/teacher, egasi qabuli va P8 tashqi gate’lari ochiq. To‘lov rivojlantirilishi pauzada.
+
+
 ## 2026-11-26 — pauzadan davom, PR #18 ikki P2 tuzatishi
 
 - Natija — barcha HTTP amallar assertdan tashqarida, result validation `-O`da ham ishlaydi. Fresh DB guard barcha model jadvallarini tekshiradi, faqat migratsiya yaratgan Permission/ContentType kataloglari istisno. Import benchmarkni avtomatik boshlamaydi.
