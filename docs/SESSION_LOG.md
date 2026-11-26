@@ -1,5 +1,12 @@
 # Sessiyalar
 
+## 2026-11-26 — R41 backup main bilan moslandi
+
+- GitHub main [PR #23](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/23) orqali `ea0b444`ga yangilandi. PR va push CI muvaffaqiyatli.
+- [PR #12](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/12) uchun mijoz vositalari bor backup image, amaliy restore ko‘rsatmasi va sun’iy datasetli drill tekshirildi. [Buyruqlar va natijalar](ops/DR_DRILL_2026-11-26.md).
+- Tashqi bucket, offsite restore va RPO/RTO egasi qabuli ochiq. Keyingi qadam PR CI va backup o‘zgarishlarini egasi bilan ko‘rish.
+- Lokal Docker resurslari uchun tozalash natijasi repodagi ignored .local/docker-cleanup/result-20261126.json faylida. 66 ta volume saqlandi.
+
 ## 2026-11-26 — R41 asos PR #11 egasi tasdig‘i bilan merge qilindi
 
 [PR #11](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/11) egasi aniq tasdiqlagach squash merge qilindi: `91fc7ae18cf5f91ce38ec39c9be4b39fac90811d`. Tekshirilgan head `23044dd` uchun [PR CI45775255974](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45775255974) va [push CI45775249701](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45775249701) success. Merge daraxti head bilan teng, lokal main fast-forward qilindi.

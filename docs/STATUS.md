@@ -1,5 +1,16 @@
 # Joriy holat
 
+## 2026-11-26 — R41 shifrlangan backup va restore lokal sinovi
+
+[PR #12](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/12) joriy main bilan moslandi. Backup image PostgreSQL 18 mijoz vositalariga o‘tdi. Lokal PostgreSQL va MinIO drill 384 sun’iy o‘quvchi, 16 guruh, 8 teacher, 240 dars hamda davomat va coin yozuvlaridan olindi. Restore 41 fingerprint, migratsiya, login va readiness bo‘yicha o‘tdi. Trivy eski image’da tuzatishi mavjud 85 High/Critical topilmani, yangisida 0 ta topilmani ko‘rsatdi. [Dalil](ops/DR_DRILL_2026-11-26.md).
+
+Keyingi qadam PR CI va egasi ko‘rigi. Tashqi offsite restore, retention hamda RPO/RTO qabuli va O02 ochiq.
+
+## 2026-11-26 — R41 backup va restore rejasi
+
+PR #12 joriy main bilan moslanadi. Agent backup image skanini solishtiradi, ajratilgan PostgreSQL va lokal S3 muhitida sun’iy dars/davomat/coin ma’lumotlarini shifrlab tiklaydi, so‘ng Ruff, migratsiya, deploy va CI natijalarini qayd qiladi. Tashqi offsite va RPO/RTO qabuli egasida.
+
+
 ## 2026-11-26 — R41 asos PR #11 egasi tasdig‘i bilan merge qilindi
 
 [PR #11](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/11) egasi aniq tasdiqlagach squash merge qilindi: `91fc7ae18cf5f91ce38ec39c9be4b39fac90811d`. Tekshirilgan head `23044dd` uchun [PR CI45775255974](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45775255974) va [push CI45775249701](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45775249701) success. Merge daraxti head bilan teng, lokal main fast-forward qilindi.

@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D21 — R41 backup siyosati, 2026-11-25
+
+Boshlang‘ich tanlov kunlik custom pg_dump, age, rclone va 35 kunlik S3 lifecycle taklifidir. WAL yoki pgBackRest qisqaroq RPO yoki nuqtaviy restore kelishilganda ko‘riladi. RPO ≤24 soat va RTO ≤4 soat egasi tasdig‘ini kutadi. Backup image’da PostgreSQL 18 mijoz vositalari ishlatiladi. Python o‘rnatish vositalari faqat build bosqichida turadi. [Backup tartibi](ops/BACKUP_RESTORE.md)
+
 ## D26 — env fayllar build contextdan chiqariladi, 2026-11-26
 
 R41 lokal tekshiruvida maxfiy bo‘lmagan deploy/.env marker image’ga tushishi aniqlandi. Faqat root ignore bilan cheklanish o‘rniga env fayllari va private kataloglar barcha darajada Dockerignore orqali chiqariladi. CI /app ichidagi env nomli fayllarni rad etadi. Operator env fayli build contextdan tashqarida yoki ignored .local katalogida saqlanadi. Env namunalari repoda qoladi, runtime image’ga ko‘chirilmaydi. Haqiqiy secret bilan probe bajarilmadi. Egasi PR #11ni merge qilishga aniq tasdiq berdi, himoya main’da 91fc7ae orqali faol.
