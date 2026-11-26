@@ -1,5 +1,12 @@
 # Sessiyalar
 
+## 2026-11-27 — D24 operator hisoboti
+
+- `d24_pilot_report` ajratilgan PostgreSQL’da bir guruh va bir sanani o‘qiydi. Repeatable read, read only snapshot. Chiqishda sana, davomat va hamyon sanoqlari bor. [Ishlatish tartibi](pilot/PILOT_PLAN.md#suniy-muhitda-operator-hisoboti).
+- Lokal sun’iy fixture — 4 tugagan darsdan 3 ta joriy davomat, 1 ta o‘z kunida to‘liq, 1 ta bo‘sh roster. Bekor qilingan dars chiqarildi. Boshqa guruh yozuvi hamyon yig‘indisiga kirdi, 3 hamyondan 1 ta ataylab berilgan farq topildi. Kelgusi sana va ajratilmagan muhit rad etildi. Buyruqdan oldin va keyin yozuv sonlari teng.
+- Tekshiruv — Docker PostgreSQL 18.7, `manage.py migrate --noinput`, sintetik fixture orqali `d24_pilot_report`, Ruff, `makemigrations --check --dry-run`, `check --deploy` va `manage.py test --noinput --keepdb` 184/184 (30,872 s). Test bazasi saqlandi.
+- Ochiq — PR ko‘rigi va insonning mustaqil D24 qabuli. Tashqi pilot uchun operator dalili va egasi qarori kerak.
+
 ## 2026-11-27 — D24 pilot rejasini tayyorlash
 
 - [PR #28](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/28) main `75f7fe0`. Lokal brauzer va PostgreSQL dalili saqlangan.

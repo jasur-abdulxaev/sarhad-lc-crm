@@ -22,6 +22,18 @@ Taklif — bitta guruh, bitta admin, bitta teacher, 7 kalendar kun va kamida 2 r
 
 Kun yakunida yozing — sana (Asia/Tashkent), reliz SHA, bajarilgan darslar soni, shu kunning o‘zida yakunlangan davomat soni, tekshirilgan hamyonlar soni, ledger farqlari, ochiq blocker/major va keyingi mas’ul.
 
+## Sun’iy muhitda operator hisoboti
+
+Ajratilgan training yoki benchmark PostgreSQL servisida ishlating:
+
+```bash
+python manage.py d24_pilot_report --group <group-uuid> --date <YYYY-MM-DD>
+```
+
+Guruh UUID sini admin kartasining manzilidan oling. Kun Asia/Tashkent bo‘yicha. Hisobot bekor qilingan darsni va bugun hali tugamagan darsni hisoblamaydi. `complete_now` joriy roster, `complete_by_day_end` esa o‘sha kungi audit o‘zgarishlaridan olingan dalildir. Bugungi sana uchun audit shu paytgacha hisoblanadi. Bo‘sh roster to‘liq deb sanalmaydi. O‘tgan kundagi kech tuzatish joriy holatni o‘zgartirishi mumkin, o‘z kuni bajarilganlik dalilini o‘zgartirmaydi.
+
+Coin qismi tanlangan kunda guruh a’zosi bo‘lgan o‘quvchilarning mavjud hamyonlarini tekshiradi. Hamyon hisobiga boshqa guruhdagi coin yozuvlari ham kiradi va solishtirish bajarish paytidagi to‘liq ledger bo‘yicha. JSON faqat sana va sanoqlarni chiqaradi. Buyruq muvaffaqiyatli ishlashi pilot GO degani bo‘lmaydi. Operator `wallet_mismatches` va davomat qamrovini quyidagi mezonlarga solishtiradi. Buyruq ajratilmagan bazada ishlamaydi.
+
 ## GO / NO-GO mezonlari
 
 - Kamida 2 yakunlangan dars. Har bir yakunlangan darsda barcha roster holatlari shu kunning o‘zida qayd etilgan.
