@@ -10,8 +10,18 @@
 
 Ushbu dalil faqat o‘quvchi profillariga tegishli. Manba sxemasi, guruh yoki dars mappingi, mavjud ledger bilan real reconciliation, apply va rollback uchun alohida dalil talab qilinadi. Nomzod branchdagi moliyaviy variantlar [muhokama qaydi](https://github.com/jasur-abdulxaev/sarhad-lc-crm/blob/37ddfefbe95a120d045a646f22693f27dcf33443/docs/DECISIONS.md) sifatida saqlanadi.
 
+## Nomzod branchda rollback mashqi
+
+`feat/r42-import-rehearsal`, commit `37ddfef`. Ajratilgan Docker PostgreSQL 18.7 bazasida `ENV=test sh scripts/import_rollback_rehearsal.sh` 6/6, `python -m unittest academics.test_import_mapping` 2/2 o‘tdi. Ruff ham o‘tdi. Test bazasi va volume saqlandi.
+
+- Bir xil batch va fayl qayta berilganda profil ko‘paymadi. Shu batchga o‘zgartirilgan fayl rad etildi.
+- Rollback preview profilni faol qoldirdi. Rollbackda foydalanilmagan profil arxivlandi. Takroriy rollback bitta audit reversal yozuvini saqladi.
+- Moliyaviy tarixi bo‘lgan profilni rollback qilish rad etildi. Profil va to‘lov yozuvi saqlanib qoldi.
+
+Bu `--batch` va rollback buyruqlari uchun nomzod branch dalili. [Nomzod yo‘riqnomasi](https://github.com/jasur-abdulxaev/sarhad-lc-crm/blob/37ddfefbe95a120d045a646f22693f27dcf33443/docs/migration/IMPORT_RUNBOOK.md).
+
 ## Egasi keyin kelishadigan bandlar
 
-- Manba ustunlari, kesish sanasi, vakolatli operator va fayl saqlanadigan joy.
+- Manba ustunlari nomlari (faqat sarlavha qatori), kodlash va ajratgich, hisob kesish sanasi, vakolatli operator va fayl saqlanadigan joy. Masalan, profil kodi, ism, vasiy ismi/telefoni va holat qaysi sarlavhaga mos keladi.
 - Boshlang‘ich qoldiq siyosati. Ko‘rib chiqish uchun mavjud tavsiya — profil va ochilish ledger yozuvini alohida tasdiqlash. D24 doirasida bu faqat keyingi muhokama bandi.
 - D24 mustaqil qabuli, tashqi staging va [pilot boshlash dalillari](../pilot/PILOT_PLAN.md).
