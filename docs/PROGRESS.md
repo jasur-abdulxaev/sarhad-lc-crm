@@ -1,5 +1,9 @@
 # Auditdan keyingi ishlar
 
+## 2026-11-26 — R41 monitoring
+
+PR #12 main’da. JSON request logi, Sentry allowlist, HTTPS readiness probe va alert qoidalari joriy main bilan tekshirildi. [Dalil va ishga tushirish tartibi](ops/ALERTS.md). Tashqi operator sinovi ochiq.
+
 ## 2026-11-26 — R41/PR #11 current-main refresh
 
 - Natija — main75e758b normal merge orqali kiritildi, tarix qayta yozilmadi. Faqat hujjat konfliktlari, ikkala tarix saqlandi. Docker pip’siz runtime bilan181/181 (34,105 s), build/Ruff/drift/deploy PASS.

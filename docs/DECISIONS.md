@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D27 — R41 monitoring ma’lumot chegarasi, 2026-11-26
+
+Operatsion log timestamp, event turi, request ID, method, route nomi, status va davomiylikni chiqaradi. Sentry DSN orqali ixtiyoriy yoqiladi va exception turi hamda qisqartirilgan stack frame allowlistini yuboradi. Blackbox probe readiness uchun HTTPS, 200 va ready holatini tekshiradi. Tashqi collector va alert marshruti egasi tomonidan sozlanadi. [R41 monitoring](ops/ALERTS.md)
+
 ## D21 — R41 backup siyosati, 2026-11-25
 
 Boshlang‘ich tanlov kunlik custom pg_dump, age, rclone va 35 kunlik S3 lifecycle taklifidir. WAL yoki pgBackRest qisqaroq RPO yoki nuqtaviy restore kelishilganda ko‘riladi. RPO ≤24 soat va RTO ≤4 soat egasi tasdig‘ini kutadi. Backup image’da PostgreSQL 18 mijoz vositalari ishlatiladi. Python o‘rnatish vositalari faqat build bosqichida turadi. [Backup tartibi](ops/BACKUP_RESTORE.md)

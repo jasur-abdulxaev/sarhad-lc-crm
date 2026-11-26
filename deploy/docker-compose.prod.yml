@@ -55,7 +55,17 @@ services:
   app:
     <<: *app
     restart: unless-stopped
-    networks: [database, proxy]
+    networks: [database, proxy, app_egress]
+    environment:
+      <<: *app-env
+      SARHAD_REQUEST_LOG: "1"
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--forwarded-allow-ips=", "--workers", "2", "--threads", "10"]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
     healthcheck:
       test: ["CMD", "python", "scripts/check_container_health.py"]
       interval: 10s
@@ -116,6 +126,7 @@ services:
     cpus: 1
 
 networks:
+  app_egress:
   egress:
   database:
     internal: true

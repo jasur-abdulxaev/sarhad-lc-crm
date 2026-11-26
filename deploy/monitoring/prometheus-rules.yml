@@ -1,0 +1,27 @@
+groups:
+  - name: sarhad-infrastructure
+    rules:
+      - alert: SarhadReadinessDown
+        expr: probe_success{job="sarhad-readyz"} == 0 or absent(probe_success{job="sarhad-readyz"})
+        for: 2m
+        labels: {severity: blocker}
+        annotations:
+          summary: Check the database, migration state and reverse proxy.
+      - alert: SarhadDiskAbove80
+        expr: 100 - (100 * node_filesystem_avail_bytes{job="sarhad-node",mountpoint=~"/|/var/lib/docker"} / node_filesystem_size_bytes{job="sarhad-node",mountpoint=~"/|/var/lib/docker"}) > 80
+        for: 10m
+        labels: {severity: major}
+        annotations:
+          summary: Check the Docker and database filesystem capacity.
+      - alert: SarhadTLSCertificateExpires
+        expr: probe_ssl_earliest_cert_expiry{job="sarhad-readyz"} - time() < 14 * 86400
+        for: 15m
+        labels: {severity: major}
+        annotations:
+          summary: Verify the DNS, ACME challenge and Caddy certificate storage.
+      - alert: SarhadBackupHeartbeatMissing
+        expr: time() - sarhad_backup_last_success_timestamp_seconds > 26 * 3600 or absent(sarhad_backup_last_success_timestamp_seconds)
+        for: 10m
+        labels: {severity: blocker}
+        annotations:
+          summary: Check the backup systemd timer and the offsite completion marker.
