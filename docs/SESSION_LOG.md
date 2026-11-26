@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-27 — Monitoring merge va release tayyorgarligi
+
+- [PR #24](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/24) egasi tasdig‘i bilan main’ga squash merge qilindi. Merge 2d852d7, [main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45883685080) yashil.
+- [Release](ops/RELEASE.md) yangilandi. Staging eskirgan SHAni rad qiladi, production staging digest revisionini tekshiradi. Lock, smoke xatosi va recover/rollback alohida sinaldi.
+- PostgreSQL 184/184 (41,526 s), Ruff, drift, deploy, actionlint va Compose config muvaffaqiyatli. Lokal TLS smoke staging va ommaviy production rejimlarida o‘tdi. Tashqi runner, deploy va haqiqiy image almashishi ochiq.
+
 ## 2026-11-26 — R41 monitoringdan keyin pauza
 
 - Egasi GitHub, Obsidian va Notionda davom etish nuqtasini saqlab, ishni vaqtincha to‘xtatishni so‘radi.

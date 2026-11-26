@@ -1,5 +1,10 @@
 # Joriy holat
 
+## 2026-11-27 — R41 release va rollback lokal tekshirildi
+
+Monitoring PR #24 egasi tasdig‘i bilan main’ga qo‘shildi. Merge `2d852d7`. Release branchda actionlint, yangi va eskirgan main SHA sinovi, migration gate, confirm/lock/rollback/recover mashqi, Compose TLS smoke va PostgreSQL 184/184 o‘tdi. [Reliz tartibi](ops/RELEASE.md). Keyingi qadam CI va egasi tasdig‘i. Tashqi staging, production Environment va runnerlar egasida.
+
+
 ## 2026-11-26 — Ish egasi so‘rovi bilan pauzada
 
 R41 monitoring [PR #24](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/24)da saqlandi. Tekshirilgan kod `06052e7`, PostgreSQL 184/184, [PR CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45835686732) va [push CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45835659583) yashil. Pauza commiti faqat hujjatlarni yangilaydi. Main `db5a7f5`, PR ochiq.

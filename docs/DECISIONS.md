@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D28 — R41 release digest va tiklash, 2026-11-27
+
+Staging joriy main commitining CI bilan tekshirilgan image digestini oladi. Production tasdiqlangan tagga mos staging digestini va OCI revisionini tekshiradi. Deploy smoke xatosidan so‘ng `current` tasdiqlangan digestga recover qilinadi. Avvalgi muvaffaqiyatli relizga rollback uchun `previous` ishlatiladi. Ikkala rejimda operator avval sxema mosligini tasdiqlaydi. [Reliz tartibi](ops/RELEASE.md)
+
 ## D27 — R41 monitoring ma’lumot chegarasi, 2026-11-26
 
 Operatsion log timestamp, event turi, request ID, method, route nomi, status va davomiylikni chiqaradi. Sentry DSN orqali ixtiyoriy yoqiladi va exception turi hamda qisqartirilgan stack frame allowlistini yuboradi. Blackbox probe readiness uchun HTTPS, 200 va ready holatini tekshiradi. Tashqi collector va alert marshruti egasi tomonidan sozlanadi. [R41 monitoring](ops/ALERTS.md)
