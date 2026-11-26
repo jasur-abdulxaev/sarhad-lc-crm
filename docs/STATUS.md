@@ -1,5 +1,11 @@
 # Joriy holat
 
+## 2026-11-26 — Ish egasi so‘rovi bilan pauzada
+
+R41 monitoring [PR #24](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/24)da saqlandi. Tekshirilgan kod `06052e7`, PostgreSQL 184/184, [PR CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45835686732) va [push CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45835659583) yashil. Pauza commiti faqat hujjatlarni yangilaydi. Main `db5a7f5`, PR ochiq.
+
+Davom etish nuqtasi — egasi qaytgach PR #24 ko‘rigi va tasdig‘i, keyin R41 release va rollback mashqi. Tashqi staging, offsite restore, alert yetkazilishi va O02 qabuli ochiq.
+
 ## 2026-11-26 — R41 monitoring lokal sinovdan o‘tdi
 
 Backup PR #12 main’da. Monitoring PostgreSQL 184/184 (65,080 s), Ruff, drift va deploy checkdan o‘tdi. Django 500 eventida maxfiy markerlar chiqmasligi tasdiqlandi. Prometheus to‘rtta alert, Blackbox config va uchta Loki ifodasi lokal tekshirildi. [Dalil va buyruqlar](ops/ALERTS.md). Keyingi qadam CI va deploy o‘zgarishlari uchun egasi ko‘rigi. Tashqi collector, DSN va alert delivery ochiq.

@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-26 — R41 monitoringdan keyin pauza
+
+- Egasi GitHub, Obsidian va Notionda davom etish nuqtasini saqlab, ishni vaqtincha to‘xtatishni so‘radi.
+- [PR #24](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/24) monitoring commiti `06052e7`, main `db5a7f5`. PostgreSQL 184/184, Blackbox va Prometheus tekshiruvlari, Loki lint va GitHub CI natijalari saqlangan.
+- Keyingi qadam — egasi davom etishni so‘raganda PR #24 va undan keyin release/rollback tekshiruvi. Mustaqil O02 va tashqi P8 dalillari ochiq.
+
 ## 2026-11-26 — R41 monitoring lokal tekshiruvi
 
 - [PR #12](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/12) egasi tasdig‘i bilan main’ga squash merge qilindi, `db5a7f5`. [Main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/45787533087) yashil.
