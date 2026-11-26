@@ -17,3 +17,12 @@ App stdout/stderr loglaridan `event=http_request` JSON yozuvini qabul qiling. Un
 Sentry DSN ixtiyoriy. Eventlarda xato turi va qisqartirilgan stack frame kodi bor. Xabar, user, moliyaviy qiymat, URL, cookie, request body, stack local va breadcrumb eventga kiritilmaydi. Trace va SDK log yuborilishi o‘chirilgan. Stagingda sun’iy xato bilan ingest va alertning haqiqiy oluvchiga borishi tasdiqlanadi.
 
 Stagingda readiness uzilishi, 5xx test signali, muddati yaqin test TLS, disk uchun sun’iy threshold va o‘tkazib yuborilgan backup heartbeat orqali yuborish marshrutini tekshiring. Test signallarini productionda yaratish uchun bu yo‘riqnoma ruxsat bermaydi.
+
+
+## Sozlash va lokal tekshiruv
+
+- [Prometheus namunasi](../../deploy/monitoring/prometheus.example.yml) bitta muhit uchun. Staging va production uchun alohida konfiguratsiya va qoida baholashdan foydalaning. Targetlar va muhit labelini almashtiring. [Blackbox moduli](../../deploy/monitoring/blackbox.yml) HTTPS, HTTP 200 va `ready` javobini birga talab qiladi. Ichki CA ishlatilsa uning ishonch zanjirini exporterga bering.
+- Backup heartbeat adapteri oxirgi muvaffaqiyatni Unix timestamp sekundlarida `sarhad_backup_last_success_timestamp_seconds` sifatida taqdim etadi. 26 soat backup signalini aniqlash chegarasi. RPO alohida qabul qilinadi.
+- Prometheus katalogida `promtool check config prometheus.example.yml` va `promtool test rules prometheus-rules.test.yml` ishlating. Blackbox uchun `blackbox_exporter --config.file=blackbox.yml --config.check`. Loki qoidalarini vaqtinchalik nusxada `lokitool rules lint loki-rules.yml` bilan tekshiring. Lint fayl formatini qayta yozishi mumkin.
+- Compose ilovaga `app_egress` tarmog‘i orqali chiqish marshruti beradi. Hosting darajasida ruxsat etilgan Sentry endpointini cheklashni operator sozlaydi. DSN secret store orqali beriladi.
+- Lokal regressiya Django 500 javobidan chiqqan Sentry eventini in-memory transportda o‘qiydi. URL/so‘rov qiymati, cookie, forma qiymati va maxfiy local marker yo‘qligi tekshiriladi. Tashqi collector, heartbeat adapteri va alert oluvchilarini sozlash egasida.

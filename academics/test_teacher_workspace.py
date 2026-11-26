@@ -1,6 +1,6 @@
 import uuid
 from unittest.mock import patch
-from datetime import time, timedelta
+from datetime import datetime, time, timedelta, timezone as dt_timezone
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from gamification.models import CoinEntry
@@ -105,6 +105,32 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         self.assertEqual(latest.changes['before'][str(self.student.pk)], 'absent')
         self.assertEqual(latest.changes['after'][str(self.student.pk)], 'unmarked')
         self.assertContains(self.client.get(self.url), 'class="register-mark-options"')
+
+    def test_midnight_rejects_open_cell_but_coin_remains_available(self):
+        lesson = self.create_lesson()
+        before_midnight = datetime.combine(self.today, time(18, 59, 59), dt_timezone.utc)
+        data = dict(action='mark', lesson_id=str(lesson.pk), student_id=str(self.student.pk),
+                    expected_version=1, mark='present')
+        with patch('academics.lessons.timezone.now', return_value=before_midnight):
+            # The simulated end of day can exceed the real login's session TTL.
+            self.login_as(self.teacher)
+            self.assertRedirects(self.client.post(self.url, data), self.url, fetch_redirect_response=False)
+        events_before = AuditEvent.objects.filter(action='attendance.saved', entity_id=lesson.pk).count()
+        self.assertEqual(events_before, 1)
+        after_midnight = before_midnight + timedelta(seconds=1)
+        for mark in ('absent', 'unmarked'):
+            with self.subTest(mark=mark), patch('academics.lessons.timezone.now', return_value=after_midnight):
+                response = self.client.post(self.url, dict(data, expected_version=2, mark=mark,
+                    local_date=str(self.today), timezone='UTC', date=str(self.today)))
+            self.assertEqual(response.status_code, 400)
+            lesson.refresh_from_db()
+            self.assertEqual(lesson.version, 2)
+            self.assertEqual(lesson.roster.get(student=self.student).mark, 'present')
+        self.assertEqual(AuditEvent.objects.filter(action='attendance.saved', entity_id=lesson.pk).count(), events_before)
+        with patch('academics.lessons.timezone.now', return_value=after_midnight):
+            self.assertRedirects(self.client.post(self.url, self.coin_data()),
+                                 f'{self.url}#student-{self.student.pk}', fetch_redirect_response=False)
+        self.assertEqual(CoinEntry.objects.filter(kind='earn', wallet__student=self.student).count(), 1)
 
     def test_month_register_history_and_plain_contact(self):
         self.create_lesson()

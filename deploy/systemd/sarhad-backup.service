@@ -1,0 +1,11 @@
+[Unit]
+Description=Sarhad encrypted PostgreSQL backup
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/sarhad
+EnvironmentFile=/etc/sarhad/backup.env
+ExecStart=/usr/bin/docker compose --project-name sarhad --file deploy/docker-compose.prod.yml run --rm --no-deps backup
+TimeoutStartSec=30min

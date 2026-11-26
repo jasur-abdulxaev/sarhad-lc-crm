@@ -1,12 +1,17 @@
 import json
+from unittest.mock import patch
 
-from django.test import TestCase, override_settings
+import sentry_sdk
 
-from config.observability import scrub_sentry
+from django.test import Client, SimpleTestCase, override_settings
+from django.urls import path
+from sentry_sdk.transport import Transport
+
+from config.observability import configure_sentry, scrub_sentry
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
-class TelemetryTests(TestCase):
+class TelemetryTests(SimpleTestCase):
     def test_operational_event_excludes_request_and_path_values(self):
         with self.assertLogs('sarhad.telemetry', level='INFO') as logs:
             response = self.client.get('/healthz/?name=student-sensitive-value')
@@ -29,3 +34,49 @@ class TelemetryTests(TestCase):
         for value in ('student-sensitive-value', '1234567', '/path/private'):
             self.assertNotIn(value, serialized)
         self.assertIsNone(scrub_sentry({'message': 'student-sensitive-value'}, {}))
+
+
+class MemoryTransport(Transport):
+    def __init__(self):
+        super().__init__()
+        self.events = []
+
+    def capture_envelope(self, envelope):
+        if event := envelope.get_event():
+            self.events.append(event)
+
+
+def telemetry_fixture_error(_request, identifier):
+    private_local = 'synthetic-private-local:' + identifier
+    raise RuntimeError(private_local)
+
+
+urlpatterns = [path('synthetic/<str:identifier>/', telemetry_fixture_error, name='telemetry_fixture_error')]
+
+
+@override_settings(ROOT_URLCONF=__name__, SECURE_SSL_REDIRECT=False, DEBUG=False)
+class SentryIntegrationTests(SimpleTestCase):
+    def test_django_500_sends_only_allowlisted_event(self):
+        transport = MemoryTransport()
+        actual_init = sentry_sdk.init
+        with sentry_sdk.isolation_scope() as scope, patch.dict(
+            'os.environ', {'SENTRY_DSN': 'https://public@example.invalid/1'},
+        ), patch.object(sentry_sdk, 'init', side_effect=lambda **options: actual_init(transport=transport, **options)):
+            previous_client = sentry_sdk.get_global_scope().get_client()
+            self.addCleanup(sentry_sdk.get_global_scope().set_client, previous_client)
+            configure_sentry()
+            scope.set_tag('private', 'synthetic-private-tag')
+            client = Client(raise_request_exception=False)
+            client.cookies['demo'] = 'synthetic-private-cookie'
+            with self.assertLogs('sarhad.telemetry', level='INFO') as logs:
+                response = client.post('/synthetic/synthetic-private-path/?q=synthetic-private-query',
+                                       {'sample': 'synthetic-private-body'})
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(len(transport.events), 1)
+        event = transport.events[0]
+        self.assertEqual(event['exception']['values'][-1]['type'], 'RuntimeError')
+        self.assertLessEqual(set(event), {'platform', 'level', 'exception', 'event_id', 'timestamp'})
+        log = json.loads(logs.records[0].message)
+        self.assertEqual(log['route'], 'telemetry_fixture_error')
+        self.assertEqual(response['X-Request-ID'], log['request_id'])
+        self.assertNotIn('synthetic-private-', json.dumps([event, log]))

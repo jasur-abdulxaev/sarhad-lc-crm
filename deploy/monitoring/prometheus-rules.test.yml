@@ -1,0 +1,55 @@
+rule_files: [prometheus-rules.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'probe_success{job="sarhad-readyz",environment="staging"}'
+        values: '1 0+0x19'
+      - series: 'probe_ssl_earliest_cert_expiry{job="sarhad-readyz",environment="staging"}'
+        values: '3456000 604800+0x19'
+      - series: 'node_filesystem_avail_bytes{job="sarhad-node",mountpoint="/",environment="staging"}'
+        values: '60 19+0x19'
+      - series: 'node_filesystem_size_bytes{job="sarhad-node",mountpoint="/",environment="staging"}'
+        values: '100+0x20'
+      - series: 'sarhad_backup_last_success_timestamp_seconds{environment="staging"}'
+        values: '0 -93600+0x19'
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: SarhadReadinessDown
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: SarhadReadinessDown
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: SarhadReadinessDown
+        exp_alerts:
+          - exp_labels: {job: sarhad-readyz, environment: staging, severity: blocker}
+            exp_annotations: {summary: "Check the database, migration state and reverse proxy."}
+      - eval_time: 11m
+        alertname: SarhadDiskAbove80
+        exp_alerts:
+          - exp_labels: {job: sarhad-node, mountpoint: '/', environment: staging, severity: major}
+            exp_annotations: {summary: Check the Docker and database filesystem capacity.}
+      - eval_time: 11m
+        alertname: SarhadBackupHeartbeatMissing
+        exp_alerts:
+          - exp_labels: {environment: staging, severity: blocker}
+            exp_annotations: {summary: Check the backup systemd timer and the offsite completion marker.}
+      - eval_time: 16m
+        alertname: SarhadTLSCertificateExpires
+        exp_alerts:
+          - exp_labels: {job: sarhad-readyz, environment: staging, severity: major}
+            exp_annotations: {summary: "Verify the DNS, ACME challenge and Caddy certificate storage."}
+  - interval: 1m
+    input_series: []
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: SarhadReadinessDown
+        exp_alerts:
+          - exp_labels: {job: sarhad-readyz, severity: blocker}
+            exp_annotations: {summary: "Check the database, migration state and reverse proxy."}
+      - eval_time: 10m
+        alertname: SarhadBackupHeartbeatMissing
+        exp_alerts:
+          - exp_labels: {severity: blocker}
+            exp_annotations: {summary: Check the backup systemd timer and the offsite completion marker.}

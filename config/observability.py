@@ -61,12 +61,13 @@ class RequestTelemetryMiddleware:
         response = self.get_response(request)
         response.headers['X-Request-ID'] = request_id
         match = request.resolver_match
+        route = match.view_name if match else None
         logger.info(json.dumps({
             'timestamp': datetime.now(timezone.utc).isoformat(timespec='milliseconds'),
             'event': 'http_request',
             'request_id': request_id,
             'method': request.method if request.method in METHODS else 'OTHER',
-            'route': match.view_name if match else 'unmatched',
+            'route': name(route, 'unmatched'),
             'status': response.status_code,
             'duration_ms': round((monotonic() - start) * 1000, 2),
         }))

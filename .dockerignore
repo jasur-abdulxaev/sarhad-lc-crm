@@ -3,6 +3,13 @@
 .local
 .env
 .env.*
+**/.env
+**/.env.*
+**/*.env
+**/*.env.*
+**/.local
+**/.venv
+**/.git
 __pycache__
 *.pyc
 *.dump
