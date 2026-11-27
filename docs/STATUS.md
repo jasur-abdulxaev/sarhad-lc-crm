@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-27 — Production guard main’da, tashqi staging egasida
+
+[PR #36](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/36) egasi tasdig‘i bilan `2e417f9` commitida main’ga qo‘shildi. [Release review](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/46009528881) va [PR CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/46009528643) yashil. GitHub API’da staging/production Environment yo‘q, repo runnerlar 0, release flaglari o‘chiq. [Operator tartibi](handover/HANDOVER_CHECKLIST.md#tashqi-stagingni-boshlash-tartibi) tayyor. Staging, alert, offsite restore, O02 va egasi qabuli ochiq.
+
 ## 2026-11-27 — R41 production tasdiq himoyasi lokal tekshirildi
 
 Production workflow Environment, required reviewer va faqat main shartini tekshiradi. Deploydan oldin joriy workflow run tasdig‘i tekshiriladi. Lokal 5/5 gate testi va release rehearsal o‘tdi. Repo API himoyani tasdiqlamagani uchun read-only preflight bloklandi. [Reliz tartibi](ops/RELEASE.md). GitHub sozlamalari va tashqi approval sinovi egasida.

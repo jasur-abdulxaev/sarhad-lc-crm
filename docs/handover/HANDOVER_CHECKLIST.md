@@ -10,3 +10,16 @@
 | Pilot | Jasurbek, admin | [Reja taklifi](../pilot/PILOT_PLAN.md) tayyor, egasi qarori ochiq | Guruh, davomiylik va GO/NO-GO mezoni yozma kelishiladi. Yakunda egasi imzolaydi |
 
 [Runbook](../ops/RUNBOOK.md) · [Admin](../users/ADMIN_GUIDE.md) · [Teacher](../users/TEACHER_GUIDE.md)
+
+
+## Tashqi stagingni boshlash tartibi
+
+2026-11-27. GitHub repo API tekshiruvida `staging` va `production` Environment’lari topilmadi, ro‘yxatdagi self-hosted runnerlar 0 va uchta release flagdan birortasi yoqilmagan. [Production tasdiq tekshiruvi](../ops/RELEASE.md#production-tasdiq-tekshiruvi) main’da.
+
+1. **Egasi** tasdiqlangan staging Linux hostini, DNS/TLS manzilini va S3-mos offsite saqlovni ajratadi. Staging DB va sun’iy admin hisobi uchun operatorni belgilaydi.
+2. **Operator** GitHub’da staging Environment va `sarhad-staging` labeli bilan Linux runnerni ro‘yxatga oladi. Runner holatini GitHub’da `Idle` sifatida ko‘radi. Serverda Compose, Caddy, ajratilgan DB rollari va secret store ni [muhit tartibi](../ops/ENVIRONMENT.md) bo‘yicha sozlaydi. [GitHub runner yo‘riqnomasi](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners)
+3. **Egasi va operator** staging tayyor bo‘lgach repo publish va staging flaglarini [reliz tartibi](../ops/RELEASE.md) bo‘yicha yoqadi. Yashil main CI’dan keyin staging workflow havolasi, aniq SHA/digest, TLS/readyz va sun’iy login hamda darslar smoke natijasini yozadi.
+4. **Operator** [alert](../ops/ALERTS.md) va [offsite restore](../ops/BACKUP_RESTORE.md) sinovlarini bajaradi. Alert turi, qabul vaqti va oluvchi, restore fingerprinti, nusxa yoshi va tiklash vaqtini qayd qiladi. **Egasi** retention va RPO/RTOni yozma tasdiqlaydi.
+5. **Egasi** production Environment’ni required reviewer va faqat main qoidasiga moslab, staging hamda restore dalilini ko‘rgach production flag bo‘yicha qaror qiladi. [GitHub Environment yo‘riqnomasi](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+
+Topshirish qaydiga staging URL, runner holati, CI/digest, alert va offsite dalil havolalari kerak. Token, parol, age private key yoki haqiqiy o‘quvchi yozuvlarini qaydga qo‘shmang.
