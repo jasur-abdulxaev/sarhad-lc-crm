@@ -1,5 +1,11 @@
 # Joriy holat
 
+## 2026-11-27 — R41 lokal image rollback dalili
+
+Ajratilgan PostgreSQL va Caddy HTTPS’da avvalgi → joriy → avvalgi image ishladi. Migratsiya o‘zgarishi topilmadi, DB konteyneri va 19 asosiy jadval fingerprinti bir xil. Rollback va HTTPS smoke 36,414 s. [Dalil](ops/LOCAL_ROLLBACK_2026-11-27.md). Tashqi GHCR, staging va operator qabuli ochiq.
+
+[PR #35](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/35) runtime PAM yangilanishi main `fb06812`. Lokal Trivy tuzatishi mavjud High/Critical 0, PostgreSQL 184/184, Gunicorn health o‘tdi. [Dalil](RUNTIME_PACKAGING.md).
+
 ## 2026-11-27 — R42 nomzodida sun’iy rollback mashqi
 
 Nomzod `37ddfef`da PostgreSQL rollback 6/6 va offline mapping 2/2 o‘tdi. Takroriy apply/rollback yozuvni ko‘paytirmadi. Moliyaviy tarixli profil bloklandi. [Dalil](migration/R42_SYNTHETIC.md#nomzod-branchda-rollback-mashqi). Keyingi qadam manba sarlavhalari, kesish sanasi va qoldiq siyosatini aniqlash.
