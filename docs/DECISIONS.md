@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D29 — Bookworm PAM paketlarini buildda yangilash, 2026-11-27
+
+Pin qilingan Python baza digestida Debian Bookworm PAM paketi eski. Docker runtime build vaqtida Debian repositorydan ta’sirlangan paketlar yangilanadi. D25dagi build-only Python paketlash tartibi saqlanadi. [Dalil](RUNTIME_PACKAGING.md).
+
 ## D28 — R41 release digest va tiklash, 2026-11-27
 
 Staging joriy main commitining CI bilan tekshirilgan image digestini oladi. Production tasdiqlangan tagga mos staging digestini va OCI revisionini tekshiradi. Deploy smoke xatosidan so‘ng `current` tasdiqlangan digestga recover qilinadi. Avvalgi muvaffaqiyatli relizga rollback uchun `previous` ishlatiladi. Ikkala rejimda operator avval sxema mosligini tasdiqlaydi. [Reliz tartibi](ops/RELEASE.md)
