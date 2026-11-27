@@ -20,6 +20,8 @@ Ushbu dalil faqat o‘quvchi profillariga tegishli. Manba sxemasi, guruh yoki da
 
 Bu `--batch` va rollback buyruqlari uchun nomzod branch dalili. [Nomzod yo‘riqnomasi](https://github.com/jasur-abdulxaev/sarhad-lc-crm/blob/37ddfefbe95a120d045a646f22693f27dcf33443/docs/migration/IMPORT_RUNBOOK.md).
 
+[Profil ustunlari shabloni](R42_PROFILE_HEADERS.md) eski Excel sarlavhalari mavjud bo‘lmaganda profil jadvalini kelishish uchun ishlatiladi.
+
 ## Egasi keyin kelishadigan bandlar
 
 - Manba ustunlari nomlari (faqat sarlavha qatori), kodlash va ajratgich, hisob kesish sanasi, vakolatli operator va fayl saqlanadigan joy. Masalan, profil kodi, ism, vasiy ismi/telefoni va holat qaysi sarlavhaga mos keladi.
