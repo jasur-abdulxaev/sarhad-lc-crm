@@ -14,3 +14,5 @@ Staging runner `curl`, Python va Docker Compose talab qiladi. Workflow HTTP orqa
 Smoke muvaffaqiyatsiz bo‘lsa yangi konteyner ishga tushgan bo‘lishi mumkin. `current` oxirgi tasdiqlangan digest bo‘lib qoladi. Sxema mosligini stagingda tekshirgach `SARHAD_ROLLBACK_SCHEMA_COMPATIBLE=yes bash scripts/rollback.sh recover` bilan shu `current` digestni tiklang. Muvaffaqiyatli relizdan avvalgi versiyaga qaytish uchun `bash scripts/rollback.sh` ishlatiladi. Ikkala rejim ham digestni lock ichida tanlaydi.
 
 Lokal tekshiruvda `bash scripts/test_release_flow.sh` buyruq almashtirgichlari bilan deploy, smoke xatosi, lock, recover va rollback holatlarini tekshiradi. Docker Compose ichida PostgreSQL va Caddy lokal CA bilan `python scripts/smoke_deploy.py` staging hamda production rejimida 127.0.0.1’ga ulandi. Sun’iy login va dars sahifasi staging rejimida o‘tdi. Bular GHCR, haqiqiy runner yoki tashqi muhit deployini qamramaydi.
+
+[2026-11-27 lokal image almashtirish va rollback dalili](LOCAL_ROLLBACK_2026-11-27.md).

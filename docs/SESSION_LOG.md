@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-27 — R41 haqiqiy lokal konteyner almashtirish
+
+- Toza main `b6c6829` image’i va avvalgi R41 image’i alohida PostgreSQL 18.7 bilan ishlatildi. Docker build, Compose config/migrate, app switch va uchta HTTPS smoke o‘tdi.
+- DB konteyneri va 19 academics/gamification fingerprinti mos. Rollback va lokal HTTPS smoke 36,414 s. Test steki to‘xtatildi, volume’lar saqlandi. [Dalil va image IDlari](ops/LOCAL_ROLLBACK_2026-11-27.md).
+- Staging runner va GHCR orqali real reliz/rollback keyingi operator dalili.
+
 ## 2026-11-27 — R42 sun’iy rollback dalili
 
 - Nomzod commit `37ddfef`, alohida Docker PostgreSQL 18.7. `ENV=test sh scripts/import_rollback_rehearsal.sh` 6/6, offline mapping 2/2, Ruff o‘tdi. Takroriy batch, arxiv, audit reversal va tarixli profilning bloklanishi tekshirildi. [Qayd](migration/R42_SYNTHETIC.md).
