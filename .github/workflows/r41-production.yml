@@ -13,11 +13,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.ref == 'refs/heads/main' && vars.SARHAD_PRODUCTION_ENABLED == 'true'
+    if: github.ref == 'refs/heads/main' && github.run_attempt == '1' && vars.SARHAD_PRODUCTION_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: read
+      actions: read
     outputs:
       image: ${{ steps.resolve.outputs.image }}
       commit: ${{ steps.resolve.outputs.commit }}
@@ -26,6 +27,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Verify production environment protections
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/verify_production_gate.py
       - id: resolve
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
@@ -49,7 +54,18 @@ jobs:
     needs: verify
     environment: production
     runs-on: [self-hosted, linux, sarhad-production]
+    permissions:
+      contents: read
+      actions: read
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require recorded production approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/verify_production_gate.py --require-approval
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.verify.outputs.commit }}

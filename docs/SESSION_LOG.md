@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-27 — R41 production Environment guard
+
+- Environment konfiguratsiyasi preflight va joriy approval API dalili deploydan oldin tekshiriladi. Tool faqat repo metadata va approval holatini o‘qidi. Joriy reposida himoya tasdiqlanmadi, preflight bloklandi.
+- `python -m unittest scripts.test_production_gate` 5/5, actionlint, Ruff va release rehearsal o‘tdi. Docker PostgreSQL 184/184 (31,021 s), migration drift va deploy check o‘tdi. Test bazasi saqlandi. [Qayd](ops/RELEASE.md#production-tasdiq-tekshiruvi).
+- GitHub Environment sozlash, haqiqiy operator tasdig‘i sinovi va workflow PR egasi ko‘rigi ochiq.
+
 ## 2026-11-27 — R41 haqiqiy lokal konteyner almashtirish
 
 - Toza main `b6c6829` image’i va avvalgi R41 image’i alohida PostgreSQL 18.7 bilan ishlatildi. Docker build, Compose config/migrate, app switch va uchta HTTPS smoke o‘tdi.

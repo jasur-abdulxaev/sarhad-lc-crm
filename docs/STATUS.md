@@ -1,5 +1,10 @@
 # Joriy holat
 
+## 2026-11-27 — R41 production tasdiq himoyasi lokal tekshirildi
+
+Production workflow Environment, required reviewer va faqat main shartini tekshiradi. Deploydan oldin joriy workflow run tasdig‘i tekshiriladi. Lokal 5/5 gate testi va release rehearsal o‘tdi. Repo API himoyani tasdiqlamagani uchun read-only preflight bloklandi. [Reliz tartibi](ops/RELEASE.md). GitHub sozlamalari va tashqi approval sinovi egasida.
+
+
 ## 2026-11-27 — R41 lokal image rollback dalili
 
 Ajratilgan PostgreSQL va Caddy HTTPS’da avvalgi → joriy → avvalgi image ishladi. Migratsiya o‘zgarishi topilmadi, DB konteyneri va 19 asosiy jadval fingerprinti bir xil. Rollback va HTTPS smoke 36,414 s. [Dalil](ops/LOCAL_ROLLBACK_2026-11-27.md). Tashqi GHCR, staging va operator qabuli ochiq.
