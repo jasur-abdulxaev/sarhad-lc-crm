@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-27 — Production guard merge va egasi staging preflight
+
+- [PR #36](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/36) tasdiq bilan main’ga squash merge qilindi. Main `2e417f9`ning fayl daraxti tekshirilgan head `126af0e` bilan teng.
+- GitHub environments, actions runners va actions variables endpointlari o‘qildi. Ikkita kerakli Environment mavjud emas, repo runner 0 va release flaglar o‘chiq.
+- [Topshirish ro‘yxati](handover/HANDOVER_CHECKLIST.md)ga egasi va operator ishlari hamda qabul dalillari tartibi qo‘shildi. Keyingi qadam egasi tashqi staging hosti va operatorni ajratishi.
+
 ## 2026-11-27 — R41 production Environment guard
 
 - Environment konfiguratsiyasi preflight va joriy approval API dalili deploydan oldin tekshiriladi. Tool faqat repo metadata va approval holatini o‘qidi. Joriy reposida himoya tasdiqlanmadi, preflight bloklandi.
