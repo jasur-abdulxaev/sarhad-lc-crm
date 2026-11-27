@@ -7,6 +7,8 @@ on:
       - "scripts/deploy_release.sh"
       - "scripts/rollback.sh"
       - "scripts/test_release_flow.sh"
+      - "scripts/verify_production_gate.py"
+      - "scripts/test_production_gate.py"
       - "scripts/smoke_deploy.py"
       - ".github/workflows/r41-staging.yml"
       - ".github/workflows/r41-production.yml"
@@ -31,3 +33,4 @@ jobs:
         with:
           persist-credentials: false
       - run: bash scripts/test_release_flow.sh
+      - run: python -m unittest scripts.test_production_gate
