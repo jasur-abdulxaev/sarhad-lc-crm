@@ -1,5 +1,12 @@
 # Sessiyalar
 
+## 2026-11-27 — D24 lokal training 8003
+
+- Lokal operator 8003 portida ajratilgan Docker Compose loyihasini yaratdi. Baza PostgreSQL 18.7, runtime image `sarhad-runtime-pam:local` (`db08b7305065`). Baseline main `ee0c1e3` va [CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/46011044521).
+- `docker compose config --quiet`, `docker compose up -d --wait`, `createdb`, `manage.py migrate --noinput` va `manage.py seed_o02` o‘tdi. HTTP `/readyz/` va barcha oltita login sinaldi. Teacher ikki biriktirilgan jurnalga kirdi, begona jurnal 404, moliya, CSV, maosh va audit 403 qaytardi.
+- Ajratilgan test DB’da 184/184 test 43,235 s da o‘tdi. Ruff, migratsiya drift tekshiruvi va `check --deploy --fail-level WARNING` muvaffaqiyatli.
+- Admin va teacher [beshta mashqni](acceptance/CORE_HANDOVER.md#beshta-mashq) mustaqil bajarib yozadi. P8 tashqi dalillari va egasi qabuli ochiq.
+
 ## 2026-11-27 — Production guard merge va egasi staging preflight
 
 - [PR #36](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/36) tasdiq bilan main’ga squash merge qilindi. Main `2e417f9`ning fayl daraxti tekshirilgan head `126af0e` bilan teng.

@@ -1,5 +1,10 @@
 # Joriy holat
 
+## 2026-11-27 — D24 lokal training 8003 da tayyor
+
+D24 — operator sozlashi va HTTP tekshiruvi yakunlandi. [Lokal training](http://127.0.0.1:8003/) ajratilgan PostgreSQL 18.7 va sun’iy fixture bilan ishlaydi. Oltita hisobga kirish, adminning guruh, dars, coin va audit sahifalari, teacherning ikki biriktirilgan jurnali tekshirildi. Begona jurnal 404, moliya, CSV, maosh va audit 403. [Sessiya dalili](SESSION_LOG.md#2026-11-27--d24-lokal-training-8003).
+Keyingi qadamni admin va teacher bajaradi. [CORE-1–CORE-5](acceptance/CORE_HANDOVER.md#beshta-mashq) natijalari va egasi qabuli ochiq. Tashqi staging uchun server, domen va SSH hali tayyorlanmagan.
+
 ## 2026-11-27 — Production guard main’da, tashqi staging egasida
 
 [PR #36](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/36) egasi tasdig‘i bilan `2e417f9` commitida main’ga qo‘shildi. [Release review](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/46009528881) va [PR CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/46009528643) yashil. GitHub API’da staging/production Environment yo‘q, repo runnerlar 0, release flaglari o‘chiq. [Operator tartibi](handover/HANDOVER_CHECKLIST.md#tashqi-stagingni-boshlash-tartibi) tayyor. Staging, alert, offsite restore, O02 va egasi qabuli ochiq.
