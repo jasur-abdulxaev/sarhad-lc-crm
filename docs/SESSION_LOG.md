@@ -6,6 +6,8 @@
 - DB konteyneri va 19 academics/gamification fingerprinti mos. Rollback va lokal HTTPS smoke 36,414 s. Test steki to‘xtatildi, volume’lar saqlandi. [Dalil va image IDlari](ops/LOCAL_ROLLBACK_2026-11-27.md).
 - Staging runner va GHCR orqali real reliz/rollback keyingi operator dalili.
 
+[PR #35](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/35) runtime PAM yangilanishi main `fb06812`. Lokal Trivy tuzatishi mavjud High/Critical 0, PostgreSQL 184/184, Gunicorn health o‘tdi. [Dalil](RUNTIME_PACKAGING.md).
+
 ## 2026-11-27 — R42 sun’iy rollback dalili
 
 - Nomzod commit `37ddfef`, alohida Docker PostgreSQL 18.7. `ENV=test sh scripts/import_rollback_rehearsal.sh` 6/6, offline mapping 2/2, Ruff o‘tdi. Takroriy batch, arxiv, audit reversal va tarixli profilning bloklanishi tekshirildi. [Qayd](migration/R42_SYNTHETIC.md).
