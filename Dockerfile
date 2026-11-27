@@ -11,7 +11,11 @@ RUN python -m pip install --upgrade pip==26.3 \
 FROM ${PYTHON_IMAGE}
 ENV PATH=/opt/sarhad-venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
+# Bookworm security updates for the PAM packages inherited by the pinned base.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        openssl libpam-modules libpam-modules-bin libpam-runtime libpam0g \
+    && rm -rf /var/lib/apt/lists/*
 RUN /usr/local/bin/python -m pip uninstall -y pip \
     && /usr/local/bin/python -c "import shutil; from pathlib import Path; import sysconfig; shutil.rmtree(Path(sysconfig.get_path('stdlib')) / 'ensurepip')"
 COPY --from=dependencies /opt/sarhad-venv /opt/sarhad-venv

@@ -1,5 +1,9 @@
 # D19/D25 — runtime image packaging
 
+## 2026-11-27 — Bookworm PAM xavfsizlik yangilanishi
+
+[CI Trivy](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/46001225924/job/140513069577) pin qilingan bazada CVE-2025-6020 bo‘yicha 4 ta High paket topdi. [Debian DLA-4941-1](https://security-tracker.debian.org/tracker/DLA-4941-1) Bookworm uchun tuzatilgan `1.5.2-6+deb12u3` versiyasini ko‘rsatadi. Image build vaqtida `libpam-modules`, `libpam-modules-bin`, `libpam-runtime` va `libpam0g` yangilanadi. Barcha to‘rt paket `deb12u3` ekanini dpkg ko‘rsatdi. PostgreSQL 184/184 (37,431 s), Ruff, drift va deploy check o‘tdi. Trivy ignore fayli bo‘sh qoladi.
+
 2026-11-26. Egasi tasdig‘i bilan PR #21 main’ga squash merge qilindi (`c5b5368`). CVE-2025-47273 uchun 2027-01-24gacha berilgan D19 istisnosi main’dan olib tashlandi. D25 yechimi faol.
 
 [Setuptools rasmiy advisory](https://github.com/pypa/setuptools/security/advisories/GHSA-5rjg-fvgr-3xxf) PackageIndex path traversal uchun, patched version >=78.1.1. Eski image’da pip ichidagi vendored pkg_resources metadata skan istisnosini talab qilgan. Ilova runtime’da paket o‘rnatishga ehtiyoj sezmaydi.
