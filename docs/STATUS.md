@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-28 — D24 brauzer mashqi va R41 lokal restore
+
+Agent D24ning beshta mashqini sun’iy trainingda Edge orqali bajardi. PostgreSQL 2 dars, 1 davomat, 95 coin va sovg‘a qoldig‘i 1ni tasdiqladi. R41 lokal reliz/rollback, Prometheus va shifrlangan MinIO nusxasidan tiklash o‘tdi. Restore 5,28 s, 41 fingerprint mos. [Sessiya dalili](SESSION_LOG.md#2026-11-28--d24-brauzer-mashqi-va-r41-lokal-restore). Mustaqil qabul, tashqi staging, monitoring yetkazilishi va haqiqiy offsite restore ochiq.
+
 ## 2026-11-28 — D24 operator regressiyasi
 
 Ajratilgan PostgreSQL’da CORE-1–CORE-5ga tegishli 90/90 test va to‘liq 184/184 test o‘tdi. [Qayd](SESSION_LOG.md#2026-11-28--d24-operator-regressiyasi) guruh, jadval, davomat, coin va ruxsat dalillarini bog‘laydi. Lokal training tayyor. Mustaqil admin/teacher va egasi qabuli ochiq.
