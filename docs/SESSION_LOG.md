@@ -5,6 +5,7 @@
 - Baseline `0dd0c2c`, [PR #45](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/45). Eski service `sarhad` loyihasini ishlatardi, reliz `sarhad-staging` yoki `sarhad-production`ni yaratadi. `sarhad-backup@.service` va `sarhad-backup@.timer` instanslari reliz loyihasi nomiga moslandi.
 - WSL Linuxda `systemd-analyze verify` staging va production instanslari uchun o‘tdi. `systemd-analyze calendar` 21:00 UTC = 02:00 Asia/Tashkentni qaytardi. Sintetik Compose konfiguratsiyasida har muhitning backup va DB servislari o‘zining database tarmog‘ini ishlatishi va backup roli `sarhad_backup` ekanligi tasdiqlandi.
 - Ajratilgan PostgreSQL 184/184 (33,480 s), Ruff, migration drift va deploy check o‘tdi.
+- Docker Compose 5.7.0da jonli smoke eski inline tmpfs ro‘yxati parametrlarni alohida mountga ajratgani sabab konteynerni ishga tushira olmasligini ko‘rsatdi. Bitta quoted mount bilan backup konteyneri ajratilgan PostgreSQLga `sarhad_backup` sifatida ulandi. `/proc/mounts` 1 GiB, `noexec,nosuid,nodev`, `stat` 1777 va yozish ruxsatini tasdiqladi.
 - Tashqi hostda systemd timer, S3 marker va heartbeat dalili ochiq. Deploy konfiguratsiyasi bo‘yicha PR egasi tasdig‘ini talab qiladi.
 
 ## 2026-11-29 — Birinchi staging relizi va admin bootstrap mashqi
