@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-28 — D31 faol ko‘lamni tasdiqlash
+
+- Egasi jadval, yo‘qlama va coinni joriy ustuvorlik deb tasdiqladi. «Keldi-ketdi» mavjud Keldi/Kelmadi belgisi. [Qaror](DECISIONS.md#d31--jadval-yoqlama-va-coin-ustuvorligi-2026-11-28) va [talab](../PROJECT_SPEC.md#2026-11-25--tasdiqlangan-topshirish-kolami) moslandi.
+- Baseline `73fbd9d`, [PR #42](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/42). Ajratilgan PostgreSQL `manage.py test --noinput --keepdb` 184/184 (31,406 s). Ruff, `makemigrations --check --dry-run` va `check --deploy --fail-level WARNING` o‘tdi. Ilova kodi va sxemasi o‘zgarmadi.
+- Keyingi ish — mustaqil mashq dalilini ko‘rib chiqish va asosiy oqimda aniqlangan kamchilikni tuzatish.
+
 ## 2026-11-28 — D24 brauzer mashqi va R41 lokal restore
 
 - Baseline `514df1f`, [PR #41](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/41). `CORE-AGENT-E8BB5FD1` operator urinishi lokal trainingda Edge orqali bajarildi. Admin 1366×900, teacher 390×844. Guruh, teacher biriktiruvi, o‘quvchi va enrollment yaratildi. Bugun va ertaga dars saqlandi, kesishish rad etildi. Bugungi davomat saqlandi, tozalandi va qayta belgilandi. Ertangi katak o‘qish uchun.
