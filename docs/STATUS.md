@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-29 — Birinchi staging reliziga tayyorgarlik
+
+Bo‘sh PostgreSQL 18.7 bazasidan boshlab migratsiya, owner MFA, staging adminining vaqtinchalik parolini almashtirishi va HTTPS smoke lokalda o‘tdi. [Birinchi reliz tartibi](ops/RELEASE.md#bosh-staging-bazasida-birinchi-reliz) tayyor. GitHub private repoda Environment 0, runner 0 va reliz flaglari yoqilmagan. Tashqi staging uchun Linux host, DNS va runner ulanishi kutilmoqda.
+
 ## 2026-11-28 — Coin so‘rovida 5xx javobidan keyingi qayta urinish
 
 Teacher jurnalida coin so‘rovi 5xx qaytarsa, bir xil miqdor va idempotency kaliti bilan qayta yuborish ko‘rsatiladi. Sun’iy 503dan keyin hamyon faqat bir marta o‘zgardi. PostgreSQL’da bitta coin, so‘rov va audit yozuvi tasdiqlandi. Coin oqimiga tegishli tuzatish uchun [PR #44](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/44) egasi ko‘rigidan o‘tdi.

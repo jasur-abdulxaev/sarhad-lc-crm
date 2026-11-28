@@ -18,7 +18,7 @@
 
 1. **Egasi** tasdiqlangan staging Linux hostini, DNS/TLS manzilini va S3-mos offsite saqlovni ajratadi. Staging DB va sun’iy admin hisobi uchun operatorni belgilaydi.
 2. **Operator** GitHub’da staging Environment va `sarhad-staging` labeli bilan Linux runnerni ro‘yxatga oladi. Runner holatini GitHub’da `Idle` sifatida ko‘radi. Serverda Compose, Caddy, ajratilgan DB rollari va secret store ni [muhit tartibi](../ops/ENVIRONMENT.md) bo‘yicha sozlaydi. [GitHub runner yo‘riqnomasi](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners)
-3. **Egasi va operator** staging tayyor bo‘lgach repo publish va staging flaglarini [reliz tartibi](../ops/RELEASE.md) bo‘yicha yoqadi. Yashil main CI’dan keyin staging workflow havolasi, aniq SHA/digest, TLS/readyz va sun’iy login hamda darslar smoke natijasini yozadi.
+3. **Egasi va operator** repo publish flagini yoqib, [birinchi staging bootstrapini](../ops/RELEASE.md#bosh-staging-bazasida-birinchi-reliz) bajaradi. Admin login va HTTPS smoke o‘tgach staging flagini yoqadi. Yashil main CI’dan keyin staging workflow havolasi, aniq SHA/digest, TLS/readyz va sun’iy login hamda darslar smoke natijasini yozadi.
 4. **Operator** [alert](../ops/ALERTS.md) va [offsite restore](../ops/BACKUP_RESTORE.md) sinovlarini bajaradi. Alert turi, qabul vaqti va oluvchi, restore fingerprinti, nusxa yoshi va tiklash vaqtini qayd qiladi. **Egasi** retention va RPO/RTOni yozma tasdiqlaydi.
 5. **Egasi** production Environment’ni required reviewer va faqat main qoidasiga moslab, staging hamda restore dalilini ko‘rgach production flag bo‘yicha qaror qiladi. [GitHub Environment yo‘riqnomasi](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
 
