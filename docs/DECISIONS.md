@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D31 — Jadval, yo‘qlama va coin ustuvorligi, 2026-11-28
+
+Egasi joriy topshirishda dars jadvali, yo‘qlama va coinni ustuvor deb tasdiqladi. «Keldi-ketdi» o‘quvchining darsda bo‘lgan yoki bo‘lmaganini mavjud Keldi/Kelmadi belgilari orqali qayd qilishni anglatadi. Darsning rejalashtirilgan vaqti jadvalda yuritiladi. Guruh va biriktirish ushbu oqimlar uchun zarur. To‘lov, chegirma, moliya va maosh rivojlantirilishi egasi qayta ochguncha pauzada. [Qabul mezonlari](ACCEPTANCE.md#besh-kunlik-asosiy-oqim-qabuli).
+
 ## D30 — R41 production tasdig‘ini ishga bog‘lash, 2026-11-27
 
 Production relizi uchun GitHub Environment va main-only qoidasini registrydan oldin tekshirish tanlandi. Runner joriy birinchi run urinishida Environment tasdig‘i API qaydini tekshiradi. Muvaffaqiyatsiz urinishdan keyin yangi dispatch kerak. [Reliz tartibi](ops/RELEASE.md#production-tasdiq-tekshiruvi)

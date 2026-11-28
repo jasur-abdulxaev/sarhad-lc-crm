@@ -6,6 +6,8 @@ Versiya: 1.0 draft. Sana: 2026-11-14, Asia/Tashkent. Egasi va superadmin: Jasurb
 
 Birinchi topshirish dars jadvali, guruh va biriktirishlar, davomat va coin/gamifikatsiyani qamrab oladi. To‘lov, tarif/chegirma, moliya va maosh ishlari egasi qayta ochguncha pauzada. Quyidagi to‘liq MVP tavsifi kelajakdagi talablar uchun saqlanadi. Besh kunlik qabul [alohida mezonlar](docs/ACCEPTANCE.md#besh-kunlik-asosiy-oqim-qabuli) bo‘yicha o‘lchanadi.
 
+2026-11-28 aniqligi. Joriy ustuvorlik — dars jadvali, yo‘qlama va coin. «Keldi-ketdi» — darsdagi mavjud Keldi/Kelmadi belgisi. [D31 qarori](docs/DECISIONS.md#d31--jadval-yoqlama-va-coin-ustuvorligi-2026-11-28).
+
 ## 1. Maqsad va natija
 
 Kichik o‘quv markaz uchun sodda CRM/SRM: admin kundalik operatsiyalarni dasturchisiz olib boradi; teacher bugungi yo‘qlama va rag‘batni boshqaradi; rahbar moliyani va muhim o‘zgarishlarni ko‘radi. Tuzilish Modme kabi ta’lim markazining ish oqimiga asoslanadi, lekin uning dizayni/kodi yoki barcha funksiyalarini nusxalash talab qilinmaydi.
