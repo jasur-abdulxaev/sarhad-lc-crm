@@ -118,7 +118,8 @@ services:
       RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID: ${RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID:-}
       RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY: ${RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY:-}
     networks: [database, egress]
-    tmpfs: [/scratch:rw,noexec,nosuid,nodev,mode=1777,size=1g]
+    tmpfs:
+      - "/scratch:rw,noexec,nosuid,nodev,mode=1777,size=1g"
     read_only: true
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]

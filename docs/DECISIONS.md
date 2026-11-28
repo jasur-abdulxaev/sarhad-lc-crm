@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D32 — Backup jadvalini reliz muhitiga bog‘lash, 2026-11-29
+
+Backup systemd instansi relizdagi `sarhad-staging` yoki `sarhad-production` Compose nomidan foydalanadi. Har instans o‘z checkouti, env fayllari va offsite prefixiga ulanadi. [Backup tartibi](ops/BACKUP_RESTORE.md#backup).
+
 ## D31 — Jadval, yo‘qlama va coin ustuvorligi, 2026-11-28
 
 Egasi joriy topshirishda dars jadvali, yo‘qlama va coinni ustuvor deb tasdiqladi. «Keldi-ketdi» o‘quvchining darsda bo‘lgan yoki bo‘lmaganini mavjud Keldi/Kelmadi belgilari orqali qayd qilishni anglatadi. Darsning rejalashtirilgan vaqti jadvalda yuritiladi. Guruh va biriktirish ushbu oqimlar uchun zarur. To‘lov, chegirma, moliya va maosh rivojlantirilishi egasi qayta ochguncha pauzada. [Qabul mezonlari](ACCEPTANCE.md#besh-kunlik-asosiy-oqim-qabuli).
