@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-28 — D24 operator regressiyasi
+
+- Joriy main `f1ca2dc`, [PR #40](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/40). Runtime image’dagi ilova fayllari main bilan mos. Ajratilgan PostgreSQL test bazasida `manage.py test academics.tests academics.test_lessons academics.test_teacher_workspace gamification reporting.tests.ReportingTests.test_teacher_all_reports_payroll_cash_and_exports_denied --noinput --keepdb` 90/90 (12,237 s) o‘tdi. To‘liq suite 184/184 (32,177 s), Ruff, migration drift va deploy check ham o‘tdi.
+- CORE-1 guruh, teacher va o‘quvchi biriktirish. CORE-2 jadval va kesishish. CORE-3 biriktirilgan guruhda bugungi davomatni yozish va tozalash, boshqa kun va guruhni rad etish. CORE-4 darsdan oldin coin, sababli ayirish, balans, takroriy so‘rov, sovg‘a va qaytarish. CORE-5 teacher moliya, maosh va CSV ruxsatlari.
+- Avtomatik siyosat yangi brauzer stekini tayyorlash buyrug‘ini blokladi. Ushbu yurish PostgreSQL va Django HTTP testlariga tayandi. Operator avvalgi brauzer dalilini saqladi. 8003 training readiness qaytdi. Mustaqil mashqlar va egasi qabuli ochiq.
+
 ## 2026-11-28 — CORE-4 sovg‘a tayyorgarligi va operator tekshiruvi
 
 - Baseline `694f7f6`, [PR #39](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/39). `d24_pilot_report` ajratilgan trainingdagi 27-noyabr sun’iy fixture uchun 1 tugagan dars, 1 bo‘sh roster va 0 tekshirilgan hamyon chiqardi. Boshlang‘ich katalogda 0 faol sovg‘a borligi tasdiqlandi.
