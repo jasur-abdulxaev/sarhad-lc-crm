@@ -16,11 +16,11 @@ Faol ko‘lam — guruhlar, darslar, davomat va coin/gamifikatsiya. Ushbu mashq 
 | --- | --- | --- |
 | CORE-1 | Admin mavjud sun’iy kurs/xona asosida yangi faol guruh yaratadi. Kamida bir dars kunini tanlaydi, teacher biriktiradi, yangi sun’iy o‘quvchi va ota/ona kontaktini kiritib enrollment qiladi | Guruhni qidirib topadi. Teacher faqat o‘z guruhini, yangi o‘quvchini va ruxsat etilgan kontaktni ko‘radi |
 | CORE-2 | Admin guruhga bugun va ertaga dars yaratadi. Keyin shu xona/teacher vaqtiga kesishuvchi dars kiritib ko‘radi | Ikki dars saqlanadi. Kesishuvchi vaqt rad etiladi, avvalgi darslar saqlanadi |
-| CORE-3 | Teacher telefonida bugungi davomatni belgilaydi, yangilab tekshiradi. Belgini tozalab qayta belgilaydi. Ertangi katak va begona guruhni tekshiradi | Bugungi holat saqlanadi. Ertangi katak read-only. Begona guruh va admin jadval amallari rad etiladi |
+| CORE-3 | Teacher lokal mashqda shu kompyuterdagi mobil viewportda, staging mashqida telefonda bugungi davomatni belgilaydi va sahifani yangilab tekshiradi. Belgini tozalab qayta belgilaydi. Ertangi katak va begona guruhni tekshiradi | Bugungi holat saqlanadi. Ertangi katak read-only. Begona guruh va admin jadval amallari rad etiladi |
 | CORE-4 | Teacher dars yaratilishidan oldin yoki dars bo‘lmagan guruhda 100 coin beradi. Sababsiz va 101 coin ayirishni sinaydi, keyin sabab bilan 5 coin ayiradi. Admin narxi 80, qoldig‘i 1 sovg‘ani topshiradi va sabab bilan bekor qiladi | Award darsga bog‘lanmaydi. Sababsiz yoki balansdan ortiq ayirish rad etiladi. Balans 100 → 95 → 15 → 95, stock 1 → 0 → 1, reyting 100. Tarixda sabab, muallif va miqdor ko‘rinadi |
 | CORE-5 | Teacher moliya, maosh, CSV va admin sovg‘a amallarini ochib ko‘radi | Teacher sovg‘ani bekor qila olmaydi. `/billing/`, `/reports/`, `/reports/export.csv`, `/reports/payroll/` 403. Javobda moliyaviy ma’lumot yo‘q |
 
-CORE-4 award qismi CORE-2dan oldin bajarilishi mumkin. Coin reytingi sof hamyon balansiga teng bo‘lishi shart emas. Takroriy so‘rovlar va yarim tun chegarasi avtomatik regressiyalar bilan dalillanadi, inson mashqida texnik so‘rovni soxtalashtirish talab qilinmaydi.
+CORE-1 tugagach, 100 coin berish qadamini CORE-2dan oldin bajaring. Shunda dars hali yaratilmagan bo‘ladi. CORE-4ga qaytganda ayirishdan davom eting. Coin reytingi sof hamyon balansiga teng bo‘lishi shart emas. Takroriy so‘rovlar va yarim tun chegarasi avtomatik regressiyalar bilan dalillanadi, inson mashqida texnik so‘rovni soxtalashtirish talab qilinmaydi.
 
 ## Natija shakli
 

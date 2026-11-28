@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-28 — D24 training qayta ishga tushirildi
+
+Docker Desktop va kechagi ajratilgan training loyihasi tiklandi. [Readiness](http://127.0.0.1:8003/readyz/), oltita sun’iy login, admin va teacher ruxsatlari tekshirildi. [Mashq tartibi](acceptance/CORE_HANDOVER.md) mobil viewport va darsdan oldingi coin qadami uchun aniqlashtirildi. Mustaqil admin/teacher natijasi va egasi qabuli ochiq.
+
 ## 2026-11-27 — D24 lokal training 8003 da tayyor
 
 D24 — operator sozlashi va HTTP tekshiruvi yakunlandi. [Lokal training](http://127.0.0.1:8003/) ajratilgan PostgreSQL 18.7 va sun’iy fixture bilan ishlaydi. Oltita hisobga kirish, adminning guruh, dars, coin va audit sahifalari, teacherning ikki biriktirilgan jurnali tekshirildi. Begona jurnal 404, moliya, CSV, maosh va audit 403. [Sessiya dalili](SESSION_LOG.md#2026-11-27--d24-lokal-training-8003).

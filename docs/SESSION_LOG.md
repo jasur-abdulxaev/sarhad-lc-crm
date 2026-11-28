@@ -1,5 +1,12 @@
 # Sessiyalar
 
+## 2026-11-28 — D24 trainingni qayta ochish
+
+- Baseline `fbb8699` va [main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/46012886897). Docker Desktop ishga tushirildi, `docker start` faqat `sarhad-d24-training-cd527b0e` DB va web konteynerlariga qo‘llandi. Avvalgi training bazasi va sun’iy hisoblar ishlatildi.
+- Ikkala konteyner healthy. HTTP readiness va oltita login o‘tdi. Admin guruh, dars, coin va audit sahifalariga kirdi. Teacherning biriktirilgan jurnallari ochildi, begona jurnal 404, moliya, CSV, maosh va audit 403.
+- Ajratilgan PostgreSQL test bazasida gamifikatsiya 22/22 va to‘liq suite 184/184 (28,778 s) o‘tdi. Ruff, migratsiya drift va deploy check muvaffaqiyatli.
+- [D24 qabul yo‘riqnomasi](acceptance/CORE_HANDOVER.md) lokal viewport va coin qadamlari ketma-ketligini aniqlashtiradi. Mustaqil mashq natijasi topilmadi. Admin va teacher natijani qayd qiladi, egasi ko‘rib chiqadi.
+
 ## 2026-11-27 — D24 lokal training 8003
 
 - Lokal operator 8003 portida ajratilgan Docker Compose loyihasini yaratdi. Baza PostgreSQL 18.7, runtime image `sarhad-runtime-pam:local` (`db08b7305065`). Baseline main `ee0c1e3` va [CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/46011044521).
