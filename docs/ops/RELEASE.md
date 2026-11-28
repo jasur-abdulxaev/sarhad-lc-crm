@@ -6,6 +6,43 @@
 4. Tasdiqlangan main commitiga `v0.x.y` annotated tag bog‘lang. Manual production workflow’da shu tagni kiriting. Stagingda muvaffaqiyatli bo‘lgan digestni, backup markerini va migratsiya mosligini reviewda tekshiring. Production smoke o‘tgach image semver tagi qo‘yiladi.
 5. Release runner Docker registry uchun faqat o‘qish huquqiga ega bo‘lsin. `SARHAD_RELEASE_STATE_DIR` ichida joriy/oldingi digest yoziladi. `SARHAD_SMOKE_URL` ishonchli HTTPS origin va `SARHAD_DOMAIN` bilan bir xil host bo‘lsin. Staging uchun sun’iy admin login/password env’dan olinadi. Production smoke login sahifasini ko‘rish bilan cheklanadi.
 
+## Bo‘sh staging bazasida birinchi reliz
+
+1. Egasi staging hosti, DNS, runner va GHCR o‘qish ruxsatini ajratadi. Birinchi candidate uchun `SARHAD_PUBLISH_ENABLED`ni yoqadi va `SARHAD_STAGING_ENABLED`ni o‘chiq qoldiradi. Joriy `main`ning muvaffaqiyatli push CI’si orqali publish ishini ishga tushiring. Publish natijasidan `ghcr.io/…@sha256:…` digestini oling va uning OCI revisioni joriy `main` SHA bilan mosligini tekshiring. [workflow_run triggeri](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run).
+2. Operator staging checkoutida release SHAni ishlatadi va `/etc/sarhad/staging.env`ni shell uchun mos, cheklangan ruxsatli fayl sifatida tayyorlaydi. Quyidagi buyruqlarni ajratilgan staging loyihasida bajaradi. Birinchi komanda blokidagi digest o‘rniga publish natijasidagi to‘liq immutable image manzilini kiriting.
+
+   ```bash
+   set -a
+   source /etc/sarhad/staging.env
+   set +a
+   export SARHAD_IMAGE='<tekshirilgan immutable image digest>'
+   docker compose -p sarhad-staging -f deploy/docker-compose.prod.yml config --quiet
+   docker compose -p sarhad-staging -f deploy/docker-compose.prod.yml pull app
+   docker compose -p sarhad-staging -f deploy/docker-compose.prod.yml up -d --wait db
+   docker compose -p sarhad-staging -f deploy/docker-compose.prod.yml run --rm -T --no-deps migrate
+   docker compose -p sarhad-staging -f deploy/docker-compose.prod.yml run --rm --no-deps app python manage.py bootstrap_owner
+   ```
+
+   `bootstrap_owner` login va parolni interaktiv so‘raydi. Egasi allaqachon mavjud bo‘lsa, egasi bilan shu hisobdan foydalanish yoki tiklash tartibini kelishing.
+3. Owner UUIDni vakolatli staging sessiyasida oling.
+
+   ```bash
+   docker compose -p sarhad-staging -f deploy/docker-compose.prod.yml run --rm -T --no-deps app \
+     python manage.py shell -c 'from django.contrib.auth import get_user_model; print(get_user_model().objects.get(role="SUPERADMIN").pk)'
+   ```
+
+   `SARHAD_OWNER_MFA_KEYS` mappingini [MFA tartibi](../OPERATIONS.md#dastlabki-sozlash) bo‘yicha secret store va staging env’da sozlang. Shell’da JSON qiymatini bir tirnoq bilan himoyalang, masalan `SARHAD_OWNER_MFA_KEYS='{"<owner-uuid>":"<base32-seed>"}'`. Env’ni qayta yuklang, tekshirilgan `SARHAD_IMAGE` digestini qayta export qiling va app hamda proxyni ishga tushiring.
+
+   ```bash
+   docker compose -p sarhad-staging -f deploy/docker-compose.prod.yml up -d --wait --no-deps app
+   docker compose -p sarhad-staging -f deploy/docker-compose.prod.yml up -d --wait --no-deps proxy
+   ```
+
+4. Owner HTTPS orqali MFA bilan kirib, **Xodimlar → Xodim yaratish** sahifasida faqat staging uchun sun’iy ADMIN ochadi. Admin alohida sessiyada vaqtinchalik parol bilan kirib, **Parolni almashtirish**ni tugatadi. Smoke dashboardga to‘g‘ridan-to‘g‘ri kirishni kutadi. `SARHAD_SMOKE_USERNAME` va `SARHAD_SMOKE_PASSWORD`ga yakuniy staging hisobini, `SARHAD_SMOKE_URL`ga TLS originini yozing. Yangilangan env’ni yuklab, `SARHAD_DEPLOY_ENV=staging python scripts/smoke_deploy.py`ni tekshiring.
+5. Operator login va dars sahifasi tekshiruvini qayd qilgach, egasi staging flagini yoqadi. Joriy push CI qayta bajarilganda odatiy publish → deploy → promote yo‘lidan o‘ting. Production uchun `staged-<sha>` dalili shu yo‘ldan olinadi. Birinchi production startidan keyin owner bootstrap va MFAni vakolatli operator alohida production muhitida bajaradi.
+
+## Rollback
+
 Rollbackdan oldin yangi sxema bilan oldingi image’ni stagingda sinang. `SARHAD_ROLLBACK_SCHEMA_COMPATIBLE=yes bash scripts/rollback.sh` oldingi digestni ishga tushiradi. Migration orqaga yurmaydi. Agar oldingi kod yangi sxemada ishlamasa, vakolatli reviewda forward fix yoki alohida restore yo‘li tanlanadi. Deploy muvaffaqiyatsiz bo‘lsa oldingi tasdiqlangan digest state faylida saqlanadi. [Migratsiya tartibi](MIGRATIONS.md)
 
 

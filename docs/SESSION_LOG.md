@@ -1,5 +1,13 @@
 # Sessiyalar
 
+## 2026-11-29 — Birinchi staging relizi va admin bootstrap mashqi
+
+- Baseline `50a5f04` [PR #44](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/44). Joriy ilova Dockerfile’dan yig‘ildi. Ajratilgan Compose loyiha, bo‘sh PostgreSQL 18.7, Caddy ichki CA va localhost TLS. `docker compose config --quiet`, yangi DB va `run migrate` o‘tdi.
+- `bootstrap_owner` bo‘sh bazada birinchi ownerni yaratdi. HTTPS login MFA’siz rad etildi, TOTP bilan o‘tdi. Owner HTTPS orqali sun’iy ADMIN yaratdi. Birinchi login `/password/`ga yo‘naltirdi, yangi parol saqlandi. `SARHAD_DEPLOY_ENV=staging python scripts/smoke_deploy.py` health, readiness, login va dars sahifasini tekshirdi.
+- Ilk `check --deploy` 48 belgili sun’iy kalitni W009 bilan rad etdi. 64 belgili vaqtinchalik kalit bilan tekshiruv o‘tdi. [Env tartibi](ops/ENVIRONMENT.md) va [birinchi reliz ketma-ketligi](ops/RELEASE.md#bosh-staging-bazasida-birinchi-reliz) yangilandi.
+- PostgreSQL 184/184 (46,140 s), Ruff, migratsiya drift va deploy check o‘tdi. Faqat yangi bootstrap konteynerlari to‘xtatildi, volume saqlandi. Avtomatik siyosat avvalgi D24 training konteynerlarini qayta ishga tushirish buyrug‘ini blokladi.
+- GitHub API private repo, 0 Environment, 0 runner va 0 yoqilgan reliz flagini tasdiqladi. Hisob rejasi API javobida ko‘rsatilmagan. Production tasdiq qoidasini egasi Environment sozlamasida tekshiradi. Tashqi deploy, offsite restore va mustaqil qabul ochiq.
+
 ## 2026-11-29 — R41 runtime libzstd1 yangilanishi
 
 - [Trivy CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/46193027237) runtime image’da CVE-2026-124851 bo‘yicha bitta HIGH topdi. [Debian DLA-4946-1](https://security-tracker.debian.org/tracker/DLA-4946-1)dagi paket Dockerfile orqali yangilandi.

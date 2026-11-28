@@ -7,7 +7,7 @@ Staging va production bir Compose fayldan foydalanadi. Har muhitning qiymatlari 
 | SARHAD_IMAGE | Ha | CI tasdiqlagan immutable image digest yoki reliz tegi |
 | SARHAD_DOMAIN, SARHAD_SITE | Ha | Django Host va Caddy TLS manzili. DNS egasi tasdiqlaydi |
 | DJANGO_CSRF_TRUSTED_ORIGINS | Ha | Vergul bilan ajratilgan HTTPS originlar. Domen shifrlash konfiguratsiyasiga mos |
-| DJANGO_SECRET_KEY | Ha | Har muhit uchun alohida tasodifiy app kaliti, secret store |
+| DJANGO_SECRET_KEY | Ha | Har muhit uchun alohida tasodifiy app kaliti, secret store. Kamida 50 belgi, masalan 32 tasodifiy baytning 64 belgili hex ifodasi |
 | SARHAD_OWNER_MFA_KEYS | Owner login uchun | Owner UUID → Base32 seed JSON; egasi va vakolatli operator boshqaradi |
 | PGDATABASE | Ixtiyoriy | Default `sarhad`. Har Compose loyihasida alohida volume |
 | SARHAD_DB_ADMIN_PASSWORD | Ha | Boshlang‘ich postgres operator roli, secret store |

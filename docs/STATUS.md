@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-29 — Birinchi staging reliziga tayyorgarlik
+
+Bo‘sh PostgreSQL 18.7 bazasidan boshlab migratsiya, owner MFA, staging adminining vaqtinchalik parolini almashtirishi va HTTPS smoke lokalda o‘tdi. [Birinchi reliz tartibi](ops/RELEASE.md#bosh-staging-bazasida-birinchi-reliz) tayyor. GitHub private repoda Environment 0, runner 0 va reliz flaglari yoqilmagan. Tashqi staging uchun Linux host, DNS va runner ulanishi kutilmoqda.
+
 ## 2026-11-29 — R41 runtime libzstd1 xavfsizlik yangilanishi
 
 PR #45 CI’dan CVE-2026-124851 aniqlandi. Nomzod runtime image Debian `libzstd1` paketining `1.5.4+dfsg2-5+deb12u1` versiyasini oladi. PostgreSQL 184/184, Ruff, migration drift va deploy check o‘tdi. [Runtime dalili](RUNTIME_PACKAGING.md#2026-11-29--bookworm-libzstd1-xavfsizlik-yangilanishi).
