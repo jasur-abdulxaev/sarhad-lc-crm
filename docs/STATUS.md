@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-29 — R41 backup timerini reliz muhitiga bog‘lash
+
+Backup timeri staging yoki production relizining o‘z Compose loyihasi va DB tarmog‘iga bog‘landi. systemd va Compose tekshiruvlari ikkala instans uchun o‘tdi. [D32 qarori](DECISIONS.md#d32--backup-jadvalini-reliz-muhitiga-boglash-2026-11-29). Tashqi backup marker va heartbeat sinovi ochiq.
+
 ## 2026-11-29 — Birinchi staging reliziga tayyorgarlik
 
 Bo‘sh PostgreSQL 18.7 bazasidan boshlab migratsiya, owner MFA, staging adminining vaqtinchalik parolini almashtirishi va HTTPS smoke lokalda o‘tdi. [Birinchi reliz tartibi](ops/RELEASE.md#bosh-staging-bazasida-birinchi-reliz) tayyor. GitHub private repoda Environment 0, runner 0 va reliz flaglari yoqilmagan. Tashqi staging uchun Linux host, DNS va runner ulanishi kutilmoqda.

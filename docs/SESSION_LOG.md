@@ -1,5 +1,12 @@
 # Sessiyalar
 
+## 2026-11-29 — R41 systemd backup muhit ajratishi
+
+- Baseline `0dd0c2c`, [PR #45](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/45). Eski service `sarhad` loyihasini ishlatardi, reliz `sarhad-staging` yoki `sarhad-production`ni yaratadi. `sarhad-backup@.service` va `sarhad-backup@.timer` instanslari reliz loyihasi nomiga moslandi.
+- WSL Linuxda `systemd-analyze verify` staging va production instanslari uchun o‘tdi. `systemd-analyze calendar` 21:00 UTC = 02:00 Asia/Tashkentni qaytardi. Sintetik Compose konfiguratsiyasida har muhitning backup va DB servislari o‘zining database tarmog‘ini ishlatishi va backup roli `sarhad_backup` ekanligi tasdiqlandi.
+- Ajratilgan PostgreSQL 184/184 (33,480 s), Ruff, migration drift va deploy check o‘tdi.
+- Tashqi hostda systemd timer, S3 marker va heartbeat dalili ochiq. Deploy konfiguratsiyasi bo‘yicha PR egasi tasdig‘ini talab qiladi.
+
 ## 2026-11-29 — Birinchi staging relizi va admin bootstrap mashqi
 
 - Baseline `50a5f04` [PR #44](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/44). Joriy ilova Dockerfile’dan yig‘ildi. Ajratilgan Compose loyiha, bo‘sh PostgreSQL 18.7, Caddy ichki CA va localhost TLS. `docker compose config --quiet`, yangi DB va `run migrate` o‘tdi.

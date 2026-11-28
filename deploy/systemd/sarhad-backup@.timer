@@ -1,10 +1,10 @@
 [Unit]
-Description=Daily Sarhad backup at 02:00 Asia/Tashkent
+Description=Daily Sarhad backup (%i) at 02:00 Asia/Tashkent
 
 [Timer]
 OnCalendar=*-*-* 21:00:00 UTC
 Persistent=true
-Unit=sarhad-backup.service
+Unit=sarhad-backup@%i.service
 
 [Install]
 WantedBy=timers.target
