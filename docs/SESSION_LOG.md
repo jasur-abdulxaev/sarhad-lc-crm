@@ -1,5 +1,13 @@
 # Sessiyalar
 
+## 2026-11-29 — Compose backup va restore sinovi
+
+- Baseline `078dbdd`, [PR #47](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/47). `deploy/docker-compose.prod.yml` bilan ajratilgan lokal PostgreSQL 18.7 manba, boshqa PostgreSQL 18.7 restore konteyneri va MinIO ishlatildi. Lokal override faqat fixture, image nomi va test subnetini berdi. Avtomatik Docker subnetlari tugagani uchun bitta band bo‘lmagan subnet tanlandi. Hech bir volume yoki baza o‘chirilmadi.
+- `docker compose config --quiet`, `up -d --wait db restore-db minio`, `run --rm -T --no-deps migrate` va sun’iy admin yaratish o‘tdi. `backup_archive.py` nusxasining SHA-256 qiymati repo bilan mos.
+- `docker compose run --rm -T --no-deps backup` 174 312 baytlik age arxiv va checksum markerini lokal MinIO’ga yukladi. Shu Compose xizmati orqali `backup restore` markeri bor eng yangi arxivni oldi va ajratilgan targetga tikladi. 41 fingerprint, migratsiya, sun’iy admin login va readiness o‘tdi. Tiklash va tekshiruv 3,453 s. Sinov konteynerlari to‘xtatildi.
+- Ajratilgan PostgreSQL 184/184 (28,595 s), Ruff, migration drift va deploy check o‘tdi.
+- Tashqi storage ruxsatlari, systemd timeri, heartbeat/alert yetkazilishi, tashqi restore va haqiqiy RPO/RTO ochiq. Publish va staging flaglari o‘chiq, Environment 0 va runner 0. Staging CI deployi o‘tkazib yuborilgan. [Actions dalili](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/46194943984).
+
 ## 2026-11-29 — R41 systemd backup muhit ajratishi
 
 - Baseline `0dd0c2c`, [PR #45](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/45). Eski service `sarhad` loyihasini ishlatardi, reliz `sarhad-staging` yoki `sarhad-production`ni yaratadi. `sarhad-backup@.service` va `sarhad-backup@.timer` instanslari reliz loyihasi nomiga moslandi.

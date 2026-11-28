@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-29 — Compose backup va restore sinovi
+
+PR #47dagi Compose backup xizmati sun’iy PostgreSQL bazasidan age arxiv va SHA-256 markerini lokal MinIO’ga yukladi. Boshqa PostgreSQL konteyneriga 3,453 soniyada tiklandi. 41 fingerprint, migratsiya, login va readiness o‘tdi. [Sinov dalili](SESSION_LOG.md#2026-11-29--compose-backup-va-restore-sinovi). Tashqi serverda timer, alert yetkazilishi va haqiqiy offsite sinovi ochiq.
+
 ## 2026-11-29 — R41 backup timerini reliz muhitiga bog‘lash
 
 Backup timeri staging yoki production relizining o‘z Compose loyihasi va DB tarmog‘iga bog‘landi. systemd va Compose tekshiruvlari ikkala instans uchun o‘tdi. Bitta himoyalangan tmpfs bilan backup konteyneri sun’iy DBga muvaffaqiyatli ulandi. [D32 qarori](DECISIONS.md#d32--backup-jadvalini-reliz-muhitiga-boglash-2026-11-29). Tashqi backup marker va heartbeat sinovi ochiq.
