@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-28 — Coin 503dan keyin bir xil kalit bilan qayta yuborish
+
+- Baseline `a2e4099`. Eski teacher jurnalida 503 javobi sahifani yangilashni tavsiya qilardi. JavaScript 5xx coin javobida yuborilgan forma, miqdor va idempotency kalitini saqlab, qayta yuborish xabarini chiqaradi. [Teacher qo‘llanmasi](users/TEACHER_GUIDE.md) moslandi.
+- Edge 390×844 lokal sun’iy trainingda +7 POST backendda saqlandi, javob brauzerda 503ga almashtirildi. Ikkinchi so‘rov o‘sha kalit va miqdor bilan yuborildi. Hamyon +7, yangi forma yangi kalit oldi. PostgreSQL’da bitta coin yozuvi, bitta idempotency va bitta audit yozuvi tasdiqlandi.
+- `node --check static/forms.js`, Ruff, migration drift, deploy check va PostgreSQL 184/184 (37,917 s) o‘tdi. Nomzod PR egasining coin o‘zgarishi bo‘yicha merge tasdig‘ini kutadi.
+
 ## 2026-11-28 — D31 faol ko‘lamni tasdiqlash
 
 - Egasi jadval, yo‘qlama va coinni joriy ustuvorlik deb tasdiqladi. «Keldi-ketdi» mavjud Keldi/Kelmadi belgisi. [Qaror](DECISIONS.md#d31--jadval-yoqlama-va-coin-ustuvorligi-2026-11-28) va [talab](../PROJECT_SPEC.md#2026-11-25--tasdiqlangan-topshirish-kolami) moslandi.
