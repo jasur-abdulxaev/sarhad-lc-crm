@@ -2,7 +2,7 @@
 
 ## 2026-11-28 — Coin so‘rovida 5xx javobidan keyingi qayta urinish
 
-Teacher jurnalida coin so‘rovi 5xx qaytarsa, bir xil miqdor va idempotency kaliti bilan qayta yuborish ko‘rsatiladi. Sun’iy 503dan keyin hamyon faqat bir marta o‘zgardi. PostgreSQL’da bitta coin, so‘rov va audit yozuvi tasdiqlandi. Nomzod coin oqimiga tegishli bo‘lgani uchun merge egasi tasdig‘ini kutadi.
+Teacher jurnalida coin so‘rovi 5xx qaytarsa, bir xil miqdor va idempotency kaliti bilan qayta yuborish ko‘rsatiladi. Sun’iy 503dan keyin hamyon faqat bir marta o‘zgardi. PostgreSQL’da bitta coin, so‘rov va audit yozuvi tasdiqlandi. Coin oqimiga tegishli tuzatish uchun [PR #44](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/44) egasi ko‘rigidan o‘tdi.
 
 ## 2026-11-28 — Joriy ustuvorlik tasdiqlandi
 

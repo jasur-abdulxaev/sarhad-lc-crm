@@ -4,7 +4,7 @@
 
 - Baseline `a2e4099`. Eski teacher jurnalida 503 javobi sahifani yangilashni tavsiya qilardi. JavaScript 5xx coin javobida yuborilgan forma, miqdor va idempotency kalitini saqlab, qayta yuborish xabarini chiqaradi. [Teacher qo‘llanmasi](users/TEACHER_GUIDE.md) moslandi.
 - Edge 390×844 lokal sun’iy trainingda +7 POST backendda saqlandi, javob brauzerda 503ga almashtirildi. Ikkinchi so‘rov o‘sha kalit va miqdor bilan yuborildi. Hamyon +7, yangi forma yangi kalit oldi. PostgreSQL’da bitta coin yozuvi, bitta idempotency va bitta audit yozuvi tasdiqlandi.
-- `node --check static/forms.js`, Ruff, migration drift, deploy check va PostgreSQL 184/184 (37,917 s) o‘tdi. Nomzod PR egasining coin o‘zgarishi bo‘yicha merge tasdig‘ini kutadi.
+- `node --check static/forms.js`, Ruff, migration drift, deploy check va PostgreSQL 184/184 (37,917 s) o‘tdi. Egasi [PR #44](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/44) yashil CI’dan keyin main’ga qo‘shilishini tasdiqladi.
 
 ## 2026-11-28 — D31 faol ko‘lamni tasdiqlash
 
