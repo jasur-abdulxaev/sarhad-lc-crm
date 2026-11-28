@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-28 — CORE-4 sovg‘a tayyorgarligi
+
+Trainingdagi boshlang‘ich coin katalogida faol sovg‘a yo‘q. [CORE-4](acceptance/CORE_HANDOVER.md#beshta-mashq) admin uchun sovg‘a yaratish, topshirish va qaytarish tartibini ko‘rsatadi. Adminning uchala sahifasi ochildi, teacherga uchalasi ham 403 qaytardi. PostgreSQL 184/184 o‘tdi. Admin va teacherning mustaqil natijasi va egasi qabuli ochiq.
+
 ## 2026-11-28 — D24 training qayta ishga tushirildi
 
 Docker Desktop va kechagi ajratilgan training loyihasi tiklandi. [Readiness](http://127.0.0.1:8003/readyz/), oltita sun’iy login, admin va teacher ruxsatlari tekshirildi. [Mashq tartibi](acceptance/CORE_HANDOVER.md) mobil viewport va darsdan oldingi coin qadami uchun aniqlashtirildi. Mustaqil admin/teacher natijasi va egasi qabuli ochiq.

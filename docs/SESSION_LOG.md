@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-28 — CORE-4 sovg‘a tayyorgarligi va operator tekshiruvi
+
+- Baseline `694f7f6`, [PR #39](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/39). `d24_pilot_report` ajratilgan trainingdagi 27-noyabr sun’iy fixture uchun 1 tugagan dars, 1 bo‘sh roster va 0 tekshirilgan hamyon chiqardi. Boshlang‘ich katalogda 0 faol sovg‘a borligi tasdiqlandi.
+- [Qabul yo‘riqnomasi](acceptance/CORE_HANDOVER.md#beshta-mashq) sinov sovg‘asini yaratish, topshirish va qaytarish qadamlarini belgilaydi. Admin `/coins/rewards/new/`, `/coins/redeem/`, `/coins/redemptions/` manzillarini ochdi. Teacher uchun uchalasi 403.
+- `ruff check .`, `manage.py makemigrations --check --dry-run`, `manage.py check --deploy --fail-level WARNING` va alohida PostgreSQL test bazasida `manage.py test --noinput --keepdb` o‘tdi. Natija 184/184 (28,575 s). Mustaqil CORE-1–CORE-5 va egasi qabuli kutilmoqda.
+
 ## 2026-11-28 — D24 trainingni qayta ochish
 
 - Baseline `fbb8699` va [main CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/46012886897). Docker Desktop ishga tushirildi, `docker start` faqat `sarhad-d24-training-cd527b0e` DB va web konteynerlariga qo‘llandi. Avvalgi training bazasi va sun’iy hisoblar ishlatildi.
