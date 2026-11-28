@@ -1,5 +1,9 @@
 # D19/D25 — runtime image packaging
 
+## 2026-11-29 — Bookworm libzstd1 xavfsizlik yangilanishi
+
+[PR #45 CI skani](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/46193027237) pin qilingan runtime bazasida CVE-2026-124851ni topdi. Runtime build `libzstd1`ni Debian xavfsizlik repozitoriysidan yangilaydi. Yig‘ilgan image versiyasi `1.5.4+dfsg2-5+deb12u1`. [Debian DLA-4946-1](https://security-tracker.debian.org/tracker/DLA-4946-1).
+
 ## 2026-11-27 — Bookworm PAM xavfsizlik yangilanishi
 
 [CI Trivy](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/46001225924/job/140513069577) pin qilingan bazada CVE-2025-6020 bo‘yicha 4 ta High paket topdi. [Debian DLA-4941-1](https://security-tracker.debian.org/tracker/DLA-4941-1) Bookworm uchun tuzatilgan `1.5.2-6+deb12u3` versiyasini ko‘rsatadi. Image build vaqtida `libpam-modules`, `libpam-modules-bin`, `libpam-runtime` va `libpam0g` yangilanadi. Barcha to‘rt paket `deb12u3` ekanini dpkg ko‘rsatdi. PostgreSQL 184/184 (37,431 s), Ruff, drift va deploy check o‘tdi. Trivy ignore fayli bo‘sh qoladi.

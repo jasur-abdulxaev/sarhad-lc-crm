@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-29 — R41 runtime libzstd1 xavfsizlik yangilanishi
+
+PR #45 CI’dan CVE-2026-124851 aniqlandi. Nomzod runtime image Debian `libzstd1` paketining `1.5.4+dfsg2-5+deb12u1` versiyasini oladi. PostgreSQL 184/184, Ruff, migration drift va deploy check o‘tdi. [Runtime dalili](RUNTIME_PACKAGING.md#2026-11-29--bookworm-libzstd1-xavfsizlik-yangilanishi).
+
 ## 2026-11-28 — Coin so‘rovida 5xx javobidan keyingi qayta urinish
 
 Teacher jurnalida coin so‘rovi 5xx qaytarsa, bir xil miqdor va idempotency kaliti bilan qayta yuborish ko‘rsatiladi. Sun’iy 503dan keyin hamyon faqat bir marta o‘zgardi. PostgreSQL’da bitta coin, so‘rov va audit yozuvi tasdiqlandi. Coin oqimiga tegishli tuzatish uchun [PR #44](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/44) egasi ko‘rigidan o‘tdi.

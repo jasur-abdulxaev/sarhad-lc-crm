@@ -1,5 +1,10 @@
 # Sessiyalar
 
+## 2026-11-29 — R41 runtime libzstd1 yangilanishi
+
+- [Trivy CI](https://github.com/jasur-abdulxaev/sarhad-lc-crm/actions/runs/46193027237) runtime image’da CVE-2026-124851 bo‘yicha bitta HIGH topdi. [Debian DLA-4946-1](https://security-tracker.debian.org/tracker/DLA-4946-1)dagi paket Dockerfile orqali yangilandi.
+- `docker build` va `dpkg --compare-versions` orqali image ichida `1.5.4+dfsg2-5+deb12u1` tasdiqlandi. Ruff, migration drift, deploy check va shu image’da PostgreSQL 184/184 (58,306 s) o‘tdi. Bootstrapping sinovining DB konteyneri sinovdan keyin to‘xtatildi, volume saqlandi.
+
 ## 2026-11-28 — Coin 503dan keyin bir xil kalit bilan qayta yuborish
 
 - Baseline `a2e4099`. Eski teacher jurnalida 503 javobi sahifani yangilashni tavsiya qilardi. JavaScript 5xx coin javobida yuborilgan forma, miqdor va idempotency kalitini saqlab, qayta yuborish xabarini chiqaradi. [Teacher qo‘llanmasi](users/TEACHER_GUIDE.md) moslandi.
