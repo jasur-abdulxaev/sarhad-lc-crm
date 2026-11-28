@@ -1,5 +1,14 @@
 # Sessiyalar
 
+## 2026-11-28 — D24 brauzer mashqi va R41 lokal restore
+
+- Baseline `514df1f`, [PR #41](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/41). `CORE-AGENT-E8BB5FD1` operator urinishi lokal trainingda Edge orqali bajarildi. Admin 1366×900, teacher 390×844. Guruh, teacher biriktiruvi, o‘quvchi va enrollment yaratildi. Bugun va ertaga dars saqlandi, kesishish rad etildi. Bugungi davomat saqlandi, tozalandi va qayta belgilandi. Ertangi katak o‘qish uchun.
+- Darsdan oldin +100 coin, sababsiz yoki ortiqcha ayirish rad etildi, sababli −5 o‘tdi. 80 coinlik sovg‘a yaratildi, topshirildi va sabab bilan qaytarildi. PostgreSQL readback 2 dars, 1 kelgan davomat, +100/−5/−80/+80, balans 95 va stock 1. Teacher moliya, CSV, maosh, audit va sovg‘a boshqaruvi sahifalarida 403 oldi.
+- Linux konteynerda `bash scripts/test_release_flow.sh` reliz, nosoz smoke, recover va rollbackni buyruq o‘rinbosarlari bilan tekshirdi. Production gate 5/5. `docker compose config --quiet` vaqtinchalik sun’iy qiymatlar bilan o‘tdi. `promtool check config` va `promtool test rules` 4 qoida bo‘yicha muvaffaqiyatli.
+- `ENV=test bash scripts/verify_offsite_drill.sh` ikki lokal PostgreSQL 18.7 konteyneri va MinIO bilan bajarildi. 384 sun’iy o‘quvchi, 240 dars. 49 coin yozuvi, idempotency va audit mos. age arxiv 276 744 bayt. Yangi restore bazasida 41 fingerprint, migratsiya, login va readiness o‘tdi. Tiklash va tekshiruv 5,28 s. Drill konteynerlari to‘xtatildi, volume’lar saqlandi.
+- Ajratilgan test DB’da PostgreSQL 184/184 (36,929 s). Ruff, migratsiya drift va deploy check o‘tdi.
+- Mustaqil admin/teacher mashqlari va egasi qabuli ochiq. Tashqi stagingda deploy, haqiqiy offsite restore va alert oluvchisiga yetkazish dalillari kutilmoqda.
+
 ## 2026-11-28 — D24 operator regressiyasi
 
 - Joriy main `f1ca2dc`, [PR #40](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/40). Runtime image’dagi ilova fayllari main bilan mos. Ajratilgan PostgreSQL test bazasida `manage.py test academics.tests academics.test_lessons academics.test_teacher_workspace gamification reporting.tests.ReportingTests.test_teacher_all_reports_payroll_cash_and_exports_denied --noinput --keepdb` 90/90 (12,237 s) o‘tdi. To‘liq suite 184/184 (32,177 s), Ruff, migration drift va deploy check ham o‘tdi.
