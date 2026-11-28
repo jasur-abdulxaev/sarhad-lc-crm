@@ -145,6 +145,8 @@ document.addEventListener('submit', async event => {
   feedback.textContent = isMark ? 'Davomat saqlanmoqda…' : 'Coin saqlanmoqda…';
   try {
     const response = await fetch(location.href, {method: 'POST', body: payload, credentials: 'same-origin'});
+    // A server error can hide a committed award. Keep the form and its retry key.
+    if (!isMark && response.status >= 500) throw new Error('Unconfirmed coin result');
     if (!response.ok) {
       feedback.textContent = response.status === 409 ? 'Ma’lumot o‘zgargan. Sahifani yangilab, qayta urinib ko‘ring.' : 'Saqlanmadi. Maydonlarni tekshiring yoki sahifani yangilang.';
       if (!isMark && response.headers.get('content-type')?.includes('text/html')) {

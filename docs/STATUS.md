@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-28 — Coin so‘rovida 5xx javobidan keyingi qayta urinish
+
+Teacher jurnalida coin so‘rovi 5xx qaytarsa, bir xil miqdor va idempotency kaliti bilan qayta yuborish ko‘rsatiladi. Sun’iy 503dan keyin hamyon faqat bir marta o‘zgardi. PostgreSQL’da bitta coin, so‘rov va audit yozuvi tasdiqlandi. Coin oqimiga tegishli tuzatish uchun [PR #44](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/44) egasi ko‘rigidan o‘tdi.
+
 ## 2026-11-28 — Joriy ustuvorlik tasdiqlandi
 
 Egasi dars jadvali, yo‘qlama (Keldi/Kelmadi) va coin oqimlarini joriy ustuvorlik deb tasdiqladi. Ajratilgan PostgreSQL’da 184/184 test o‘tdi. Keyingi ish — mustaqil mashqda aniqlangan to‘siqlarni shu oqimlar bo‘yicha yopish. [D31 qarori](DECISIONS.md#d31--jadval-yoqlama-va-coin-ustuvorligi-2026-11-28).
