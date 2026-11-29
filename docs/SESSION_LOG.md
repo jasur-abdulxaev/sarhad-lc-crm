@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-29 — Backup heartbeat va Prometheus signali
+
+- Baseline `d776e56`, [PR #48](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/48). `sarhad-backup@.service` har muhit uchun mustaqil state directory ishlatadi. `ExecStartPost` muvaffaqiyatli backupdan keyin atomik `.prom` faylga oxirgi vaqtni yozadi.
+- WSL `systemd-analyze verify` ikkala instansda o‘tdi. Ajratilgan vaqtinchalik systemd xizmatida birinchi xatoda metrika chiqmagan, muvaffaqiyatda yozilgan, keyingi xatoda avvalgi qiymat saqlangan.
+- `promtool check config` va `promtool test rules` o‘tdi. Yangi, yo‘q va eskirgan heartbeat holatlari tekshirildi. Ajratilgan PostgreSQL 184/184 (38,262 s), Ruff, migratsiya drift va deploy check o‘tdi. Tashqi exporter, Alertmanager orqali haqiqiy oluvchiga test va staging ishga tushishi ochiq.
+
 ## 2026-11-29 — Compose backup va restore sinovi
 
 - Baseline `078dbdd`, [PR #47](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/47). `deploy/docker-compose.prod.yml` bilan ajratilgan lokal PostgreSQL 18.7 manba, boshqa PostgreSQL 18.7 restore konteyneri va MinIO ishlatildi. Lokal override faqat fixture, image nomi va test subnetini berdi. Avtomatik Docker subnetlari tugagani uchun bitta band bo‘lmagan subnet tanlandi. Hech bir volume yoki baza o‘chirilmadi.

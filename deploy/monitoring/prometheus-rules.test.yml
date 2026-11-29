@@ -53,3 +53,11 @@ tests:
         exp_alerts:
           - exp_labels: {severity: blocker}
             exp_annotations: {summary: Check the backup systemd timer and the offsite completion marker.}
+  - interval: 1m
+    input_series:
+      - series: 'sarhad_backup_last_success_timestamp_seconds{job="sarhad-node",environment="staging"}'
+        values: '0+0x20'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: SarhadBackupHeartbeatMissing
+        exp_alerts: []
