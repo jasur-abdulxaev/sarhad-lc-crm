@@ -27,6 +27,10 @@ Server authorization har bir amal va obyekt uchun. Faqat menyuni yashirish yetar
 
 Stack hozir tavsiya: Django monolit + PostgreSQL + server templates/HTMX; aniq supported versiyalarni boshlashda rasmiy hujjatlardan tekshir va lock qil. Hosting yoki pullik xizmatni taxmin bilan xarid qilma. Ilovaga ortiqcha AI/microservice/Redis talabini qo‘shma.
 
+## Deploy konfiguratsiyasi PR’lari
+
+2026-11-29 dan agent `deploy/` konfiguratsiyasi PR’larini mustaqil ko‘rib chiqadi. Tegishli lokal sinovlar va PR hamda branch CI yashil bo‘lgach squash merge qiladi. Bu vakolat `deploy/` fayllari uchun alohida egasi tasdig‘i talabini almashtiradi. Production workflow’ning GitHub Environment tasdig‘i va qo‘lda dispatch tartibi amal qiladi. [D34 qarori](docs/DECISIONS.md#d34--deploy-konfiguratsiyasi-prlarini-mustaqil-merge-qilish-2026-11-29).
+
 ## Davomiylik
 
 Vault: D:\Obsidian\Second-Brain. Relevant AGENTS.md, 01 Men/Men haqimda.md va 10 Integratsiyalar/registry.json ni o‘qi. Registry ID: sarhad-lc. Hujjatlar bu repoda asosiy texnik manba; Obsidian — loyiha xulosasi, Notion — loyiha markazi. Har bir substantive sessiya yakunida docs/STATUS.md va docs/SESSION_LOG.md ni natija, sabab, haqiqiy commit/PR, tekshiruv, to‘siq va keyingi qadam bilan yangila.

@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D34 — Deploy konfiguratsiyasi PRlarini mustaqil merge qilish, 2026-11-29
+
+Egasi `deploy/` konfiguratsiyasi PR’lari uchun takroriy merge tasdig‘ini bekor qildi. Agent diff, tegishli lokal sinovlar, PR va branch CI’ni tekshirib, yashil natijada squash merge qiladi. Production deploy GitHub Environment tasdig‘i bilan qo‘lda ishga tushiriladi. Qolgan himoyalangan PR turlari bo‘yicha amaldagi talablar qo‘llanadi.
+
 ## D33 — Backup muvaffaqiyat metrikasini Node Exporter orqali uzatish, 2026-11-29
 
 Backupning systemd xizmati muvaffaqiyatdan keyin muhitga ajratilgan Prometheus textfile yozadi. Node Exporter fayldan vaqtni o‘qiydi. [Heartbeat tartibi](ops/ALERTS.md#sozlash-va-lokal-tekshiruv).

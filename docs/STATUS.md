@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-29 — D34 deploy PR merge vakolati
+
+`deploy/` konfiguratsiyasi PR’lari ko‘rik va yashil CI’dan keyin agent tomonidan squash merge qilinadi. Production relizining Environment tasdig‘i amal qiladi. [D34 qarori](DECISIONS.md#d34--deploy-konfiguratsiyasi-prlarini-mustaqil-merge-qilish-2026-11-29).
+
 ## 2026-11-29 — Backup monitoring signalini ulash
 
 Muvaffaqiyatli systemd backupdan keyin Node Exporter uchun oxirgi vaqt metrikasi yoziladi. Lokal systemd va Prometheus tekshiruvlari o‘tdi. [D33 qarori](DECISIONS.md#d33--backup-muvaffaqiyat-metrikasini-node-exporter-orqali-uzatish-2026-11-29). Tashqi collector va alert yetkazilishi ochiq.
