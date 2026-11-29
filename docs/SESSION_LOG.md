@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-29 — D34 deploy PR merge vakolati
+
+- Egasi `deploy/` konfiguratsiyasi PR’lari uchun takroriy tasdiqni bekor qildi. [AGENTS](../AGENTS.md) va [D34](DECISIONS.md#d34--deploy-konfiguratsiyasi-prlarini-mustaqil-merge-qilish-2026-11-29) yangilandi.
+- Baseline `b2c90ed`, [PR #49](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/49). Shu sessiyada ajratilgan PostgreSQL 184/184, Ruff, migratsiya drift va deploy check o‘tgan. D34 faqat ish tartibi hujjatlari.
+- Keyingi qadam — tashqi staging resurslari tayyor bo‘lganda Node Exporter orqali backup vaqtini va alert yetkazilishini tekshirish.
+
 ## 2026-11-29 — Backup heartbeat va Prometheus signali
 
 - Baseline `d776e56`, [PR #48](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/48). `sarhad-backup@.service` har muhit uchun mustaqil state directory ishlatadi. `ExecStartPost` muvaffaqiyatli backupdan keyin atomik `.prom` faylga oxirgi vaqtni yozadi.
