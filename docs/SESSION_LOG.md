@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-11-29 — R41 Alertmanager orqali xabar yetkazish
+
+- Baseline `84a1236`, [PR #50](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/50). Prometheus namunasi Alertmanager targetiga bog‘landi. Alertmanager webhook URLni secret fayldan o‘qiydi va firing/resolved yuboradi.
+- WSL loopback’da rasmiy SHA-256 bilan tekshirilgan Alertmanager 0.28.1 va Prometheus 3.5.0 ishlatildi. `amtool check-config`, `promtool check config` va `promtool test rules` o‘tdi. Test nusxasida vaqt oralig‘i qisqartirildi, repodagi alert chegaralari saqlandi. Sun’iy eskirgan backup metrikasi webhook’da `firing`, yangi metrika `resolved` qaytardi.
+- Ajratilgan PostgreSQL `manage.py test --noinput --keepdb` 184/184 (37,960 s). Ruff, migration drift va deploy check o‘tdi. Tashqi stagingda haqiqiy oluvchi va offsite dalili ochiq.
+
 ## 2026-11-29 — D34 deploy PR merge vakolati
 
 - Egasi `deploy/` konfiguratsiyasi PR’lari uchun takroriy tasdiqni bekor qildi. [AGENTS](../AGENTS.md) va [D34](DECISIONS.md#d34--deploy-konfiguratsiyasi-prlarini-mustaqil-merge-qilish-2026-11-29) yangilandi.

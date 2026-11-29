@@ -1,0 +1,10 @@
+# Mount the environment-specific receiver URL from the secret store.
+route:
+  receiver: operator-webhook
+  group_by: [alertname, environment]
+
+receivers:
+  - name: operator-webhook
+    webhook_configs:
+      - url_file: /run/secrets/sarhad-alert-webhook-url
+        send_resolved: true

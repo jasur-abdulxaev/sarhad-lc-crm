@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D35 — Alertlarni operator webhook’iga yo‘naltirish, 2026-11-29
+
+Prometheus alertlarni shu muhitning Alertmanager servisiga yuboradi. Alertmanager `alertname` va `environment` bo‘yicha guruhlab, egasi tasdiqlagan HTTPS webhook’iga firing va resolved xabarlarini yuboradi. Endpoint secret fayldan olinadi. [Monitoring tartibi](ops/ALERTS.md#sozlash-va-lokal-tekshiruv).
+
 ## D34 — Deploy konfiguratsiyasi PRlarini mustaqil merge qilish, 2026-11-29
 
 Egasi `deploy/` konfiguratsiyasi PR’lari uchun takroriy merge tasdig‘ini bekor qildi. Agent diff, tegishli lokal sinovlar, PR va branch CI’ni tekshirib, yashil natijada squash merge qiladi. Production deploy GitHub Environment tasdig‘i bilan qo‘lda ishga tushiriladi. Qolgan himoyalangan PR turlari bo‘yicha amaldagi talablar qo‘llanadi.
