@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-29 — Prometheus alertini qabul qiluvchiga yo‘naltirish
+
+Alertmanager webhook konfiguratsiyasi qo‘shildi. Lokal sinov qabul qiluvchisi eskirgan backup signali uchun firing va tiklangan signal uchun resolved oldi. PostgreSQL 184/184. [D35 qarori](DECISIONS.md#d35--alertlarni-operator-webhookiga-yonaltirish-2026-11-29). Tashqi alert oluvchisi va staging ochiq.
+
 ## 2026-11-29 — D34 deploy PR merge vakolati
 
 `deploy/` konfiguratsiyasi PR’lari ko‘rik va yashil CI’dan keyin agent tomonidan squash merge qilinadi. Production relizining Environment tasdig‘i amal qiladi. [D34 qarori](DECISIONS.md#d34--deploy-konfiguratsiyasi-prlarini-mustaqil-merge-qilish-2026-11-29).
