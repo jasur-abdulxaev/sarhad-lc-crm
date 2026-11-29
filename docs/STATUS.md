@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-11-29 — Backup monitoring signalini ulash
+
+Muvaffaqiyatli systemd backupdan keyin Node Exporter uchun oxirgi vaqt metrikasi yoziladi. Lokal systemd va Prometheus tekshiruvlari o‘tdi. [D33 qarori](DECISIONS.md#d33--backup-muvaffaqiyat-metrikasini-node-exporter-orqali-uzatish-2026-11-29). Tashqi collector va alert yetkazilishi ochiq.
+
 ## 2026-11-29 — Compose backup va restore sinovi
 
 PR #47dagi Compose backup xizmati sun’iy PostgreSQL bazasidan age arxiv va SHA-256 markerini lokal MinIO’ga yukladi. Boshqa PostgreSQL konteyneriga 3,453 soniyada tiklandi. 41 fingerprint, migratsiya, login va readiness o‘tdi. [Sinov dalili](SESSION_LOG.md#2026-11-29--compose-backup-va-restore-sinovi). Tashqi serverda timer, alert yetkazilishi va haqiqiy offsite sinovi ochiq.

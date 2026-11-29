@@ -12,7 +12,7 @@ App stdout/stderr loglaridan `event=http_request` JSON yozuvini qabul qiling. Un
 | TLS | Bajarilish muddati 14 kundan kam | Server egasi | DNS, ACME va Caddy sertifikat saqlovi |
 | Login | 5 daqiqada 20 dan ortiq rad etilgan POST, 5 daqiqa davomida | Vakolatli operator | Throttle, takroriy recovery va real foydalanuvchi uzilishi |
 
-[Prometheus qoidalari](../../deploy/monitoring/prometheus-rules.yml) blackbox `sarhad-readyz`, node exporter `sarhad-node` va heartbeat timestamp metrikasini kutadi. Heartbeat pushning kelmasligini tanlangan servisda alohida signalga ulang. [Loki qoidalari](../../deploy/monitoring/loki-rules.yml) yuqoridagi log stream uchun. Router va oluvchilarni egasi tasdiqlaydi.
+[Prometheus qoidalari](../../deploy/monitoring/prometheus-rules.yml) blackbox `sarhad-readyz`, Node Exporter `sarhad-node` va backup vaqt metrikasini kutadi. [Loki qoidalari](../../deploy/monitoring/loki-rules.yml) yuqoridagi log stream uchun. Router va oluvchilarni egasi tasdiqlaydi.
 
 Sentry DSN ixtiyoriy. Eventlarda xato turi va qisqartirilgan stack frame kodi bor. Xabar, user, moliyaviy qiymat, URL, cookie, request body, stack local va breadcrumb eventga kiritilmaydi. Trace va SDK log yuborilishi o‘chirilgan. Stagingda sun’iy xato bilan ingest va alertning haqiqiy oluvchiga borishi tasdiqlanadi.
 
@@ -22,7 +22,8 @@ Stagingda readiness uzilishi, 5xx test signali, muddati yaqin test TLS, disk uch
 ## Sozlash va lokal tekshiruv
 
 - [Prometheus namunasi](../../deploy/monitoring/prometheus.example.yml) bitta muhit uchun. Staging va production uchun alohida konfiguratsiya va qoida baholashdan foydalaning. Targetlar va muhit labelini almashtiring. [Blackbox moduli](../../deploy/monitoring/blackbox.yml) HTTPS, HTTP 200 va `ready` javobini birga talab qiladi. Ichki CA ishlatilsa uning ishonch zanjirini exporterga bering.
-- Backup heartbeat adapteri oxirgi muvaffaqiyatni Unix timestamp sekundlarida `sarhad_backup_last_success_timestamp_seconds` sifatida taqdim etadi. 26 soat backup signalini aniqlash chegarasi. RPO alohida qabul qilinadi.
+- Backup systemd xizmati muvaffaqiyatli tugaganda `/var/lib/sarhad-backup/<muhit>/sarhad-backup.prom`ga Unix timestamp sekundlarida `sarhad_backup_last_success_timestamp_seconds` metrikasini yozadi. Shu hostdagi Node Exporter uchun `--collector.textfile.directory=/var/lib/sarhad-backup/staging` yoki production yo‘lini ko‘rsating. Bir hostda ikkala muhit bo‘lsa, muhitlarni alohida exporter targetlari orqali ajrating. Metrika yo‘q yoki 26 soatdan eskirgan bo‘lsa, 10 daqiqadan keyin alert ishlaydi. RPO alohida qabul qilinadi. [Node Exporter textfile qo‘llanmasi](https://github.com/prometheus/node_exporter#textfile-collector).
+- Maxsus HTTPS heartbeat adapteri uchun `BACKUP_HEARTBEAT_URL` ixtiyoriy. Prometheus konfiguratsiyasida bitta muhitdan metrikani bitta manbadan oling.
 - Prometheus katalogida `promtool check config prometheus.example.yml` va `promtool test rules prometheus-rules.test.yml` ishlating. Blackbox uchun `blackbox_exporter --config.file=blackbox.yml --config.check`. Loki qoidalarini vaqtinchalik nusxada `lokitool rules lint loki-rules.yml` bilan tekshiring. Lint fayl formatini qayta yozishi mumkin.
 - Compose ilovaga `app_egress` tarmog‘i orqali chiqish marshruti beradi. Hosting darajasida ruxsat etilgan Sentry endpointini cheklashni operator sozlaydi. DSN secret store orqali beriladi.
-- Lokal regressiya Django 500 javobidan chiqqan Sentry eventini in-memory transportda o‘qiydi. URL/so‘rov qiymati, cookie, forma qiymati va maxfiy local marker yo‘qligi tekshiriladi. Tashqi collector, heartbeat adapteri va alert oluvchilarini sozlash egasida.
+- Lokal regressiya Django 500 javobidan chiqqan Sentry eventini in-memory transportda o‘qiydi. URL/so‘rov qiymati, cookie, forma qiymati va maxfiy local marker yo‘qligi tekshiriladi. Tashqi collector va alert oluvchilarini egasi bilan sozlang.

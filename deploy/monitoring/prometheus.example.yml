@@ -23,7 +23,3 @@ scrape_configs:
     static_configs:
       - targets: [node-exporter:9100]
         labels: {environment: staging}
-  - job_name: sarhad-backup-heartbeat
-    static_configs:
-      - targets: [backup-heartbeat-exporter:9091]
-        labels: {environment: staging}

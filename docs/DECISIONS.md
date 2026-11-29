@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D33 — Backup muvaffaqiyat metrikasini Node Exporter orqali uzatish, 2026-11-29
+
+Backupning systemd xizmati muvaffaqiyatdan keyin muhitga ajratilgan Prometheus textfile yozadi. Node Exporter fayldan vaqtni o‘qiydi. [Heartbeat tartibi](ops/ALERTS.md#sozlash-va-lokal-tekshiruv).
+
 ## D32 — Backup jadvalini reliz muhitiga bog‘lash, 2026-11-29
 
 Backup systemd instansi relizdagi `sarhad-staging` yoki `sarhad-production` Compose nomidan foydalanadi. Har instans o‘z checkouti, env fayllari va offsite prefixiga ulanadi. [Backup tartibi](ops/BACKUP_RESTORE.md#backup).
