@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-12-03 — Teacher almashuvida kelgusi darslar yangi teacherga o‘tadi
+
+Teacher almashtirilganda oldindan yaratilgan, belgilanmagan darslar eski teacherda qolib, yangi teacher davomat qila olmasdi. `fix/teacher-replacement-sessions` branchida tuzatildi. Kesishuv bo‘lsa biriktirish rad etiladi va audit yoziladi. Ajratilgan PostgreSQL 186/186, Ruff, drift va deploy check o‘tdi. [Sessiya dalili](SESSION_LOG.md#2026-12-03--teacher-almashuvida-kelgusi-darslarni-kochirish). Commit, PR va egasi ko‘rigi ochiq.
+
 ## 2026-11-29 — Prometheus alertini qabul qiluvchiga yo‘naltirish
 
 Alertmanager webhook konfiguratsiyasi qo‘shildi. Lokal sinov qabul qiluvchisi eskirgan backup signali uchun firing va tiklangan signal uchun resolved oldi. PostgreSQL 184/184. [D35 qarori](DECISIONS.md#d35--alertlarni-operator-webhookiga-yonaltirish-2026-11-29). Tashqi alert oluvchisi va staging ochiq.
