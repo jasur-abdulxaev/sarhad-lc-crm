@@ -1,5 +1,13 @@
 # Sessiyalar
 
+## 2026-12-03 — Teacher almashuvida kelgusi darslarni ko‘chirish
+
+- Baseline `3a109b0`, branch `fix/teacher-replacement-sessions`. Guruh, jadval, davomat va coin kodi spetsifikatsiya bilan solishtirildi.
+- Topilma: haftalik jadvaldan oldindan yaratilgan darslar teacher snapshotini saqlaydi. Guruhga yangi teacher biriktirilganda bu darslar eski teacherda qolardi. Yangi teacher ularni ko‘rmas va davomat qila olmas edi. Avvalgi teacher esa biriktirish tugagach ularni ko‘rmaydi. Natijada darslar faqat admin tuzatishi orqali belgilanardi.
+- Tuzatish: `add_assignment` yangi biriktirish davridagi bugungi va kelgusi, rejalashtirilgan, belgilanmagan darslarni yangi teacherga o‘tkazadi. Har darsga `lesson.teacher_changed` audit yoziladi va versiya oshiriladi. Yangi teacherning boshqa darsi bilan kesishuv bo‘lsa biriktirish rad etiladi. Belgilangan va o‘tgan darslar muallifi o‘zgarmaydi. Kesishuv tekshiruvi dars yaratish bilan bir xil advisory lock ostida.
+- Tekshiruv: tuzatishsiz ikki yangi test yiqildi, tuzatish bilan o‘tdi. Ajratilgan sun’iy PostgreSQL 18.7da `manage.py test --noinput --keepdb` 186/186 (114,865 s). Ruff, `makemigrations --check --dry-run` va `check --deploy --fail-level WARNING` o‘tdi. Commit/PR qilinmagan.
+- Egasi qarori kerak bo‘lgan topilmalar: bugun qo‘shilgan o‘quvchi bugungi dars rosteriga tushmaydi (testda ataylab belgilangan); bir so‘rovda 1 000 000 000 gacha coin berish mumkin (Q06); teacher yagona hamyondan boshqa guruhda berilgan coinni ham ayira oladi; vorissiz yopilgan biriktirishdan keyingi darslarni faqat admin belgilaydi.
+
 ## 2026-11-29 — R41 Alertmanager orqali xabar yetkazish
 
 - Baseline `84a1236`, [PR #50](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/50). Prometheus namunasi Alertmanager targetiga bog‘landi. Alertmanager webhook URLni secret fayldan o‘qiydi va firing/resolved yuboradi.

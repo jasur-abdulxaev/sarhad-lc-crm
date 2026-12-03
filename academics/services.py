@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
@@ -149,9 +149,40 @@ def _bump_roster_versions(session_ids):
     LessonSession.objects.filter(pk__in=session_ids).update(version=F('version') + 1, updated_at=timezone.now())
 
 
+def _reassign_lessons(actor, group, teacher, start, end):
+    """Moves unmarked lessons materialized for a previous teacher to the new assignment.
+
+    Lessons keep a teacher snapshot. Without this, a replacement teacher cannot open
+    lessons already generated from the weekly schedule. Marked/past lessons keep their author.
+    """
+    sessions = LessonSession.objects.select_for_update().filter(
+        group=group, status='scheduled', local_date__gte=max(start, timezone.localdate()),
+    ).exclude(teacher=teacher).order_by('local_date', 'starts_at', 'pk')
+    if end is not None:
+        sessions = sessions.filter(local_date__lte=end)
+    sessions = [session for session in sessions if not session.roster.exclude(mark=SessionRoster.Mark.UNMARKED).exists()]
+    for session in sessions:
+        if LessonSession.objects.filter(teacher=teacher, local_date=session.local_date,
+                starts_at__lt=session.ends_at, ends_at__gt=session.starts_at).exclude(
+                status='cancelled').exclude(pk=session.pk).exists():
+            raise ValidationError(f'Yangi o‘qituvchining {session.local_date:%d.%m.%Y} '
+                                  f'{session.starts_at:%H:%M} darsi boshqa dars bilan kesishadi.')
+    for session in sessions:
+        previous_teacher = session.teacher_id
+        session.teacher = teacher
+        session.version += 1
+        session.save(update_fields=['teacher', 'version', 'updated_at'])
+        AuditEvent.objects.create(actor=actor, action='lesson.teacher_changed', entity='lessonsession',
+            entity_id=session.pk, changes={'before': str(previous_teacher), 'after': str(teacher.pk)})
+    return len(sessions)
+
+
 @transaction.atomic
 def add_assignment(*, actor, group_id, teacher, start_date, end_date=None):
     actor = _actor(actor)
+    # Same lock as lesson creation: teacher collision checks see a stable schedule.
+    with connection.cursor() as cursor:
+        cursor.execute('SELECT pg_advisory_xact_lock(73420301)')
     group = Group.objects.select_for_update().get(pk=group_id)
     teacher = User.objects.select_for_update().get(pk=teacher.pk)
     if not teacher.is_active or teacher.role != User.Role.TEACHER or group.status not in ('draft', 'active'):
@@ -162,6 +193,7 @@ def add_assignment(*, actor, group_id, teacher, start_date, end_date=None):
     assignment = TeachingAssignment(group=group, teacher=teacher, start_date=start_date, end_date=end_date)
     assignment.full_clean()
     assignment.save()
+    _reassign_lessons(actor, group, teacher, start_date, end_date)
     _audit(actor, assignment, 'assigned', ['teacher', 'start_date', 'end_date'])
     return assignment
 

@@ -9,8 +9,9 @@ from django.db import close_old_connections
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
-from . import lessons
-from .models import AuditEvent, Enrollment, LessonSchedule, LessonSession, Room, SessionRoster, Student
+from . import lessons, services
+from .models import (AuditEvent, Enrollment, LessonSchedule, LessonSession, Room, SessionRoster, Student,
+                     TeachingAssignment)
 from .services import Conflict
 from .tests import DataMixin
 
@@ -184,6 +185,48 @@ class LessonTests(DataMixin, TestCase):
         with self.assertRaises(ValidationError):
             self.create(group_id=self.foreign_group.pk)
         self.create(group_id=self.foreign_group.pk, room_id=second_room.pk)
+
+    def replace_teacher(self, start_date):
+        assignment = TeachingAssignment.objects.get(group=self.group, teacher=self.teacher)
+        services.close_period(actor=self.admin, model=TeachingAssignment, pk=assignment.pk,
+            end_date=start_date - timedelta(days=1), expected_version=assignment.version, reason='Almashuv')
+        return services.add_assignment(actor=self.admin, group_id=self.group.pk, teacher=self.other,
+                                       start_date=start_date)
+
+    def test_teacher_replacement_moves_future_unmarked_lessons(self):
+        tomorrow = self.today + timedelta(days=1)
+        future = self.create(local_date=tomorrow)
+        later = self.create(local_date=self.today + timedelta(days=2))
+        self.replace_teacher(tomorrow)
+
+        self.session.refresh_from_db()
+        future.refresh_from_db()
+        later.refresh_from_db()
+        self.assertEqual(self.session.teacher_id, self.teacher.pk)
+        self.assertEqual((future.teacher_id, later.teacher_id), (self.other.pk, self.other.pk))
+        self.assertEqual((future.version, later.version), (2, 2))
+        self.assertTrue(AuditEvent.objects.filter(action='lesson.teacher_changed', entity_id=future.pk).exists())
+        # On the lesson day the replacement teacher can open and mark it; the former one cannot.
+        tomorrow_noon = datetime.combine(tomorrow, time(12), tzinfo=lessons.ZoneInfo('Asia/Tashkent'))
+        with patch('academics.lessons.timezone.now', return_value=tomorrow_noon), \
+                patch('academics.selectors.timezone.localdate', return_value=tomorrow):
+            lessons.mark_attendance(actor=self.other, session_id=future.pk, expected_version=2,
+                                    marks={str(self.student.pk): 'present'})
+            with self.assertRaises(Http404):
+                lessons.mark_attendance(actor=self.teacher, session_id=later.pk, expected_version=2,
+                                        marks={str(self.student.pk): 'present'})
+
+    def test_teacher_replacement_rejects_new_teacher_collision(self):
+        tomorrow = self.today + timedelta(days=1)
+        future = self.create(local_date=tomorrow)
+        foreign_room = Room.objects.create(name='B', capacity=4)
+        lessons.create_session(actor=self.admin, group_id=self.foreign_group.pk, room_id=foreign_room.pk,
+                               local_date=tomorrow, starts_at=time(9, 30), ends_at=time(10, 30))
+        with self.assertRaises(ValidationError):
+            self.replace_teacher(tomorrow)
+        future.refresh_from_db()
+        self.assertEqual(future.teacher_id, self.teacher.pk)
+        self.assertFalse(TeachingAssignment.objects.filter(group=self.group, teacher=self.other).exists())
 
     def test_capacity_and_assignment_checks(self):
         self.room.capacity = 1
