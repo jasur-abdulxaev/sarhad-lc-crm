@@ -1,5 +1,13 @@
 # Sessiyalar
 
+## 2026-12-04 — D36 bugungi roster va coin chegarasi
+
+- Baseline `4a5978d`, branch `feat/d36-roster-and-coin-limit`. Egasi 2026-12-03 auditidagi to‘rt siyosat savoliga javob berdi. [D36](DECISIONS.md#d36--bugungi-roster-coin-berish-chegarasi-va-teacher-doirasi-2026-12-04).
+- `add_enrollment` bugun qo‘shilgan o‘quvchini bugungi, rejalashtirilgan va Toshkent vaqti bo‘yicha hali tugamagan darslar rosteriga qo‘shadi va dars versiyasini oshiradi. Tugagan bugungi dars, o‘tgan va belgilangan yozuvlar o‘zgarmaydi.
+- `award` bir martada ko‘pi bilan 100 coin qabul qiladi; forma ham 1–100 ni tekshiradi. Takroriy berish va kunlik jami cheklanmaydi. Ayirish, admin tuzatishi va sovg‘a chegaralari o‘zgarmadi.
+- Teacher faqat o‘z guruhida coin ayirishi va vorissiz biriktirishdan keyingi darslarni admin belgilashi joriy xulq sifatida tasdiqlandi, kod o‘zgarmadi.
+- Tekshiruv: ajratilgan sun’iy PostgreSQL 18.7da `manage.py test --noinput --keepdb` 187/187 (25,195 s). Ruff, `makemigrations --check --dry-run` va `check --deploy --fail-level WARNING` o‘tdi.
+
 ## 2026-12-03 — Teacher almashuvida kelgusi darslarni ko‘chirish
 
 - Baseline `3a109b0`, branch `fix/teacher-replacement-sessions`. Guruh, jadval, davomat va coin kodi spetsifikatsiya bilan solishtirildi.

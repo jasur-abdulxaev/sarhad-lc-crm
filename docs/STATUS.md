@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-12-04 — D36: bugungi roster va 100 coin chegarasi
+
+Egasi qarori bilan bugun qo‘shilgan o‘quvchi bugungi, hali tugamagan darslar rosteriga qo‘shiladi. Bir martalik coin berish 1–100 ga cheklandi. Teacher faqat o‘z guruhida coin ayirishi va vorissiz biriktirishdan keyingi darslarni admin belgilashi joriy xulq sifatida tasdiqlandi. [D36 qarori](DECISIONS.md#d36--bugungi-roster-coin-berish-chegarasi-va-teacher-doirasi-2026-12-04) · [Sessiya dalili](SESSION_LOG.md#2026-12-04--d36-bugungi-roster-va-coin-chegarasi).
+
 ## 2026-12-04 — Teacher almashuvida kelgusi darslar yangi teacherga o‘tadi
 
 Teacher almashtirilganda oldindan yaratilgan, belgilanmagan darslar eski teacherda qolib, yangi teacher davomat qila olmasdi. [PR #52](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/52) egasi tasdig‘i bilan main’ga squash merge qilindi: `4b8c9e6`. Kesishuv bo‘lsa biriktirish rad etiladi va audit yoziladi. CI topgan runtime `zlib1g` CVE-2026-85091 ham shu PRda yangilandi. Ajratilgan PostgreSQL 186/186, Ruff, drift, deploy check va PR CI (test, advisory-scan) yashil. [Sessiya dalili](SESSION_LOG.md#2026-12-03--teacher-almashuvida-kelgusi-darslarni-kochirish). Obsidian va Notion hubga event `sarhad-lc-d429da3300e45739` yozildi. Siyosat savollari va tashqi staging ochiq.

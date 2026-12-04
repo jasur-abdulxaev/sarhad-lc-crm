@@ -131,16 +131,31 @@ class LessonTests(DataMixin, TestCase):
             parent_contact_name='Guardian Demo', parent_contact='+999000000003')
         self.login_as(self.admin)
         url = reverse('academics:relation-add', args=[self.group.pk, 'enrollments'])
-        self.assertEqual(self.client.post(url, {
-            'student': student.pk, 'join_date': self.today.isoformat(), 'leave_date': until_day.isoformat(),
-        }).status_code, 302)
+        # D36: joining before today's 09:00–10:00 lesson ends adds the student to it as well.
+        with patch('academics.services._tashkent_now', return_value=self.at(9, 30)):
+            self.assertEqual(self.client.post(url, {
+                'student': student.pk, 'join_date': self.today.isoformat(), 'leave_date': until_day.isoformat(),
+            }).status_code, 302)
 
-        self.assertEqual(list(SessionRoster.objects.filter(student=student).values_list('session_id', flat=True)),
-                         [upcoming.pk])
+        self.assertEqual(set(SessionRoster.objects.filter(student=student).values_list('session_id', flat=True)),
+                         {self.session.pk, upcoming.pk})
         upcoming.refresh_from_db()
         self.session.refresh_from_db()
         later.refresh_from_db()
-        self.assertEqual((upcoming.version, self.session.version, later.version), (2, 1, 1))
+        self.assertEqual((upcoming.version, self.session.version, later.version), (2, 2, 1))
+
+    def at(self, hour, minute=0):
+        return datetime.combine(self.today, time(hour, minute), tzinfo=lessons.ZoneInfo('Asia/Tashkent'))
+
+    def test_new_enrollment_skips_today_lesson_that_already_ended(self):
+        student = Student.objects.create(internal_code='AFTER-END', full_name='After lesson student',
+            parent_contact_name='Guardian Demo', parent_contact='+999000000004')
+        Enrollment.objects.filter(group=self.group).update(leave_date=self.today)
+        with patch('academics.services._tashkent_now', return_value=self.at(10, 0)):
+            services.add_enrollment(actor=self.admin, group_id=self.group.pk, student=student, join_date=self.today)
+        self.assertFalse(SessionRoster.objects.filter(student=student).exists())
+        self.session.refresh_from_db()
+        self.assertEqual(self.session.version, 1)
 
     def test_closing_enrollment_preserves_past_today_and_future_results(self):
         upcoming = self.create(local_date=self.today + timedelta(days=1))

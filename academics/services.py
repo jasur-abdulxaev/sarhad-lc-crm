@@ -145,6 +145,20 @@ def _future_sessions(group_id, start, end):
     return [pk for pk, day in locked if day > today]
 
 
+def _tashkent_now():
+    return timezone.localtime()
+
+
+def _today_open_sessions(group_id, start, end):
+    """D36: a student enrolled today joins today's lessons that have not ended yet."""
+    now = _tashkent_now()
+    today = now.date()
+    if start > today or (end is not None and end < today):
+        return []
+    return list(LessonSession.objects.filter(group_id=group_id, status='scheduled', local_date=today,
+        ends_at__gt=now.time()).select_for_update().order_by('pk').values_list('pk', flat=True))
+
+
 def _bump_roster_versions(session_ids):
     LessonSession.objects.filter(pk__in=session_ids).update(version=F('version') + 1, updated_at=timezone.now())
 
@@ -217,7 +231,7 @@ def add_enrollment(*, actor, group_id, student, join_date, leave_date=None, pric
                             leave_date=leave_date, price_override=price_override)
     enrollment.full_clean()
     enrollment.save()
-    session_ids = _future_sessions(group.pk, join_date, leave_date)
+    session_ids = _today_open_sessions(group.pk, join_date, leave_date) + _future_sessions(group.pk, join_date, leave_date)
     existing = set(SessionRoster.objects.filter(
         session_id__in=session_ids, student=student).values_list('session_id', flat=True))
     missing = [pk for pk in session_ids if pk not in existing]

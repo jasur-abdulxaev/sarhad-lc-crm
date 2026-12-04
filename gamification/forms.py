@@ -3,7 +3,7 @@ import uuid
 from django import forms
 
 from .models import CoinCategory, Reward
-from .services import MAX_COIN
+from .services import MAX_AWARD, MAX_COIN
 
 
 class RequestForm(forms.Form):
@@ -14,7 +14,8 @@ class AwardForm(RequestForm):
     student_id = forms.ChoiceField(label='O‘quvchi')
     category_id = forms.ModelChoiceField(label='Sabab kategoriyasi (ixtiyoriy)',
         queryset=CoinCategory.objects.filter(is_active=True), required=False)
-    amount = forms.IntegerField(label='Coin miqdori', min_value=1, max_value=MAX_COIN)
+    amount = forms.IntegerField(label='Coin miqdori', min_value=1, max_value=MAX_AWARD,
+                                help_text=f'Bir martada 1–{MAX_AWARD} coin.')
 
 
 class ReasonForm(RequestForm):
