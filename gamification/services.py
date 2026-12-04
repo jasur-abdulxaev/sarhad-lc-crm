@@ -15,7 +15,8 @@ from academics.models import AuditEvent, Enrollment, Group, Student, TeachingAss
 from academics.services import Conflict, _actor, _version
 from .models import CoinCategory, CoinEntry, CoinRequest, CoinWallet, Redemption, Reward
 
-MAX_COIN = 10**9  # Technical per-request bound; no daily coin amount cap.
+MAX_COIN = 10**9  # Technical bound for corrections, deductions and redemptions.
+MAX_AWARD = 100  # D36: one award gives at most 100 coins; there is still no daily total cap.
 
 
 def amount_check(amount, signed=False):
@@ -104,6 +105,8 @@ def _change_group_coins(*, actor, group_id, student_id, amount, key, reason, ded
     if result:
         return result
     amount_check(amount)
+    if not deduction and amount > MAX_AWARD:
+        raise ValidationError(f'Bir martada ko‘pi bilan {MAX_AWARD} coin berish mumkin.')
     if deduction or reason != '':
         reason_check(reason)
     # Request-rate protection only: this does not limit daily coin totals.

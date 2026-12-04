@@ -63,11 +63,11 @@ class CoinTests(CoinMixin, TestCase):
         key = uuid.uuid4()
         first = self.award(key=key)
         for _ in range(59):
-            self.award(amount=10000)
+            self.award(amount=services.MAX_AWARD)
         self.assertEqual(self.award(key=key).pk, first.pk)
         with self.assertRaises(ValidationError):
             self.award()
-        self.assertEqual(self.reconcile(), 590100)
+        self.assertEqual(self.reconcile(), 6000)
 
     def test_expired_future_foreign_inactive_teacher_student(self):
         for teacher in [self.other]:
@@ -98,7 +98,8 @@ class CoinTests(CoinMixin, TestCase):
 
     def test_invalid_amount_reason_and_category(self):
         for data in [{'amount': 0}, {'amount': -1}, {'amount': 1.5}, {'amount': True},
-                     {'reason': 'x' * 301}, {'amount': services.MAX_COIN + 1}]:
+                     {'reason': 'x' * 301}, {'amount': services.MAX_AWARD + 1},
+                     {'amount': services.MAX_COIN + 1}]:
             with self.assertRaises(ValidationError):
                 self.award(**data)
         self.category.is_active = False
@@ -238,13 +239,16 @@ class CoinTests(CoinMixin, TestCase):
     def test_shop_no_balance_stock_and_technical_rate(self):
         with self.assertRaises(ValidationError):
             self.redeem()
-        self.award(amount=10000)
+        self.award()
         self.redeem()
         with self.assertRaises(ValidationError):
             self.redeem()
-        # Daily quantity is not capped; a very large single award is permitted.
-        self.award(amount=100000)
-        self.assertEqual(self.reconcile(), 109920)
+        # D36: a single award is capped at 100 coins; repeated awards remain allowed.
+        with self.assertRaises(ValidationError):
+            self.award(amount=services.MAX_AWARD + 1)
+        self.award(amount=services.MAX_AWARD)
+        self.award(amount=services.MAX_AWARD)
+        self.assertEqual(self.reconcile(), 220)
 
     def test_monthly_group_ranking_reversal_redeem_adjustment_ties(self):
         entry = self.award(amount=100)

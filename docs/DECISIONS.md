@@ -1,5 +1,14 @@
 # Qarorlar va ochiq savollar
 
+## D36 — Bugungi roster, coin berish chegarasi va teacher doirasi, 2026-12-04
+
+Egasi 2026-12-03 auditidagi to‘rt savolga javob berdi:
+
+1. Bugun guruhga qo‘shilgan o‘quvchi qo‘shilgan paytdan boshlab ko‘rinadi. U bugungi, hali tugamagan, rejalashtirilgan darslar rosteriga qo‘shiladi va teacher uni shu darsda belgilay oladi. Toshkent vaqti bo‘yicha tugagan bugungi darsga qo‘shilmaydi. O‘tgan va belgilangan yozuvlar o‘zgarmaydi.
+2. Bir martalik coin berish 1–100 coin. Takroriy berish va kunlik umumiy miqdor cheklanmaydi. Q06 shu qism bo‘yicha almashtirildi. Ayirish balans bilan, admin tuzatishi va sovg‘a avvalgi texnik chegaralar bilan qoladi.
+3. Teacher coinni faqat o‘ziga biriktirilgan faol guruhda ayiradi va faqat o‘z guruhlarini ko‘radi. Bu joriy server tekshiruviga mos.
+4. Vorissiz yopilgan biriktirishdan keyingi darslarni admin belgilaydi. Teacher dars vaqti yoki jadvalini o‘zboshimchalik bilan o‘zgartira olmaydi. Joriy xulq saqlanadi.
+
 ## D35 — Alertlarni operator webhook’iga yo‘naltirish, 2026-11-29
 
 Prometheus alertlarni shu muhitning Alertmanager servisiga yuboradi. Alertmanager `alertname` va `environment` bo‘yicha guruhlab, egasi tasdiqlagan HTTPS webhook’iga firing va resolved xabarlarini yuboradi. Endpoint secret fayldan olinadi. [Monitoring tartibi](ops/ALERTS.md#sozlash-va-lokal-tekshiruv).
@@ -85,7 +94,7 @@ Sana: 2026-11-14. User-stated talablar PROJECT_SPEC.md §2 da. Bu jadvaldagi tak
 | Q03 | Chegirma foiz yoki summa; qat’iy to‘lov sanasi yo‘q — TASDIQLANDI | Erta to‘lov coinini admin qo‘lda beradi; avtomatik award yo‘q | P4/P5 |
 | Q04 | O‘z vaqtida kelish uchun avtomatik coin kerakmi? | Yo‘q; teacher manual award | P5 |
 | Q05 | Coin miqdorlari va sovg‘a ta’minoti? | Admin sozlaydi, namunalar production policy emas | P5/pilot |
-| Q06 | Teacherga vaqt limiti bo‘lmagan coin, miqdor limiti ham yo‘qmi? | Vaqt limiti yo‘q; miqdor default cheklanmaydi, anomal signal | P5 |
+| Q06 | Teacherga vaqt limiti bo‘lmagan coin, miqdor limiti ham yo‘qmi? | Vaqt limiti yo‘q; bir martada 1–100 coin, kunlik jami cheklanmaydi (D36, 2026-12-04) | P5 |
 | Q07 | YOPILDI: teacher shu kuni istalgan soatda belgilaydi | 2026-11-14 foydalanuvchi tasdiqladi; server Asia/Tashkent sanasi | P3 |
 | Q08 | Individual kelishilgan foiz, amalda tushgan puldan — TASDIQLANDI | Faqat admin/superadmin ko‘radi; period/credit/refund/teacher almashishi ochiq | P6 payroll |
 | Q09 | Ko‘lam tasdiqlandi; hosting budjeti ochiq | 1 filial, <400 o‘quvchi, <10 teacher; daftar+Excel → CRM (2026-11-14, foydalanuvchi) | Import/staging |
