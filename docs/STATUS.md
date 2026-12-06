@@ -2,7 +2,7 @@
 
 ## 2026-12-05 — ARM (arm64) serverlar uchun release image
 
-Staging relizi endi bitta multi-arch tegni nashr qiladi: amd64 va arm64 image alohida quriladi, har biri Trivy bilan skanlanadi va aynan skanlangan image'lar bitta indexga birlashtiriladi. Bu Oracle Cloud Always Free kabi ARM hostlarda staging qilish imkonini beradi. PR CI ham arm64 build, aarch64 smoke va skanni bajaradi. Lokal QEMU’da arm64 build, lokal registry’da index birlashtirish, `staged-` tegi digestini saqlash va production tekshiruvidagi revision label o‘qilishi tasdiqlandi. [Sessiya dalili](SESSION_LOG.md#2026-12-05--arm64-release-image). Hosting tanlovi va tashqi staging egasida ochiq.
+Staging relizi endi bitta multi-arch tegni nashr qiladi: amd64 va arm64 image alohida quriladi, har biri Trivy bilan skanlanadi va aynan skanlangan image'lar bitta indexga birlashtiriladi. Bu Oracle Cloud Always Free kabi ARM hostlarda staging qilish imkonini beradi. PR CI ham arm64 build, aarch64 smoke va skanni bajaradi. Lokal QEMU’da arm64 build, lokal registry’da index birlashtirish, `staged-` tegi digestini saqlash va production tekshiruvidagi revision label o‘qilishi tasdiqlandi. [PR #55](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/55) PR CI 6/6 yashil bo‘lgach egasi tasdig‘i bilan 2026-12-06 main’ga squash merge qilindi: `1209efa`. [Sessiya dalili](SESSION_LOG.md#2026-12-05--arm64-release-image). Obsidian va Notion hubga event `sarhad-lc-8badd59fedc619d6` yozildi. Hosting tanlovi va tashqi staging egasida ochiq.
 
 ## 2026-12-04 — D36: bugungi roster va 100 coin chegarasi
 
