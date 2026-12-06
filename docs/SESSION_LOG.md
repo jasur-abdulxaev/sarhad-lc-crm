@@ -1,5 +1,13 @@
 # Sessiyalar
 
+## 2026-12-05 — arm64 release image
+
+- Baseline `db17735`, branch `ci/arm64-release-image`. Egasi production’gacha qolgan ishlarni so‘radi. Holat: P7, tashqi staging uchun server yo‘q (GitHub Environment 0, runner 0). Tekin hosting variantlari ko‘rib chiqildi. Oracle Always Free ARM staging uchun yetarli, lekin image faqat amd64 edi. Vercel serverless bo‘lgani va Compose/runner/backup oqimiga mos kelmagani uchun tavsiya etilmadi.
+- `r41-staging.yml`: QEMU bilan `linux/amd64` va `linux/arm64` alohida build, ikkala image Trivy HIGH/CRITICAL skani, `sha-<commit>-<arch>` teglariga push, so‘ng `imagetools create` bilan `sha-<commit>` indexi. Deploy va production tekshiruvi index digestidan foydalanadi, `deploy_release.sh` o‘zgarmadi.
+- `ci.yml` advisory-scan: arm64 build, `aarch64` Python/Django/psycopg smoke va arm64 Trivy skani.
+- Tekshiruv: Docker 29.9.3 (QEMU) da arm64 build 1 m 57 s, aarch64 smoke `5.2.19`/libpq 18. Lokal `registry:3` da ikki arch push va index birlashtirish o‘tdi; index amd64+arm64 manifestlarini saqladi; `staged-` tegi bir xil digestni berdi; index pull qilinganda amd64 tanlandi va revision label o‘qildi. actionlint 1.7.7 (shellcheck bilan) xatosiz. Ilova kodi o‘zgarmadi, Django testlari qayta ishlatilmadi.
+- Ochiq — hosting tanlovi (egasi), PR CI natijasi va workflow fayllari `deploy/` tashqarisida bo‘lgani uchun egasining merge tasdig‘i.
+
 ## 2026-12-04 — D36 bugungi roster va coin chegarasi
 
 - Baseline `4a5978d`, branch `feat/d36-roster-and-coin-limit`. Egasi 2026-12-03 auditidagi to‘rt siyosat savoliga javob berdi. [D36](DECISIONS.md#d36--bugungi-roster-coin-berish-chegarasi-va-teacher-doirasi-2026-12-04).

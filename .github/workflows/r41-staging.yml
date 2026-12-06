@@ -23,12 +23,29 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
-      - env:
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
+      - name: Build amd64 and arm64 release candidates
+        env:
           VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
-        run: docker build --label "org.opencontainers.image.revision=$VERIFIED_SHA" -t sarhad-release:local .
+        run: |
+          set -euo pipefail
+          for arch in amd64 arm64; do
+            docker build --platform "linux/$arch" --label "org.opencontainers.image.revision=$VERIFIED_SHA" -t "sarhad-release:$arch" .
+            test "$(docker image inspect --format '{{.Architecture}}' "sarhad-release:$arch")" = "$arch"
+          done
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
-          image-ref: sarhad-release:local
+          image-ref: sarhad-release:amd64
+          trivyignores: .trivyignore.yaml
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: sarhad-release:arm64
           trivyignores: .trivyignore.yaml
           scanners: vuln
           severity: HIGH,CRITICAL
@@ -42,8 +59,18 @@ jobs:
           set -euo pipefail
           echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           ref="ghcr.io/${GITHUB_REPOSITORY,,}:sha-$VERIFIED_SHA"
-          docker tag sarhad-release:local "$ref"
-          docker push "$ref"
+          # Push the exact scanned single-arch images, then join them in one index.
+          sources=()
+          for arch in amd64 arm64; do
+            docker tag "sarhad-release:$arch" "$ref-$arch"
+            docker push "$ref-$arch"
+            arch_digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$ref-$arch")
+            [[ "$arch_digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+            sources+=("ghcr.io/${GITHUB_REPOSITORY,,}@$arch_digest")
+          done
+          docker buildx imagetools create -t "$ref" "${sources[@]}"
+          docker buildx imagetools inspect "$ref" | grep -q 'linux/amd64'
+          docker buildx imagetools inspect "$ref" | grep -q 'linux/arm64'
           digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$ref")
           [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
           echo "image=ghcr.io/${GITHUB_REPOSITORY,,}@$digest" >> "$GITHUB_OUTPUT"

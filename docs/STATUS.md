@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-12-05 — ARM (arm64) serverlar uchun release image
+
+Staging relizi endi bitta multi-arch tegni nashr qiladi: amd64 va arm64 image alohida quriladi, har biri Trivy bilan skanlanadi va aynan skanlangan image'lar bitta indexga birlashtiriladi. Bu Oracle Cloud Always Free kabi ARM hostlarda staging qilish imkonini beradi. PR CI ham arm64 build, aarch64 smoke va skanni bajaradi. Lokal QEMU’da arm64 build, lokal registry’da index birlashtirish, `staged-` tegi digestini saqlash va production tekshiruvidagi revision label o‘qilishi tasdiqlandi. [Sessiya dalili](SESSION_LOG.md#2026-12-05--arm64-release-image). Hosting tanlovi va tashqi staging egasida ochiq.
+
 ## 2026-12-04 — D36: bugungi roster va 100 coin chegarasi
 
 Egasi qarori bilan bugun qo‘shilgan o‘quvchi bugungi, hali tugamagan darslar rosteriga qo‘shiladi. Bir martalik coin berish 1–100 ga cheklandi. Teacher faqat o‘z guruhida coin ayirishi va vorissiz biriktirishdan keyingi darslarni admin belgilashi joriy xulq sifatida tasdiqlandi. [D36 qarori](DECISIONS.md#d36--bugungi-roster-coin-berish-chegarasi-va-teacher-doirasi-2026-12-04) · [Sessiya dalili](SESSION_LOG.md#2026-12-04--d36-bugungi-roster-va-coin-chegarasi).
