@@ -1,12 +1,20 @@
 # Sessiyalar
 
+## 2026-12-08 — Loyiha hisoboti, lokal server va PR #56
+
+- Baseline `e4af857`, branch `docs/record-pr55-sync`. Egasi loyiha bo‘yicha to‘liq hisobot va lokal sinov havolasini so‘radi. Ilova kodi o‘zgarmadi.
+- Lokal Docker Desktop ishga tushirildi. `compose.yaml` bo‘yicha `db`, `runner` image build, `migrate` (lokal bazaga `accounts.0002_user_last_mfa_step` qo‘llandi) va `sarhad-local-web` 127.0.0.1:8000 da ishga tushdi. `/health/ready/` va `/login/` 200. Uchta sun’iy demo hisob (owner, admin, teacher) HTTP login sinovidan o‘tib bosh sahifaga yo‘naltirildi.
+- [PR #56](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/56) (faqat hujjat) PR CI yashil bo‘lgach egasining 2026-12-08 dagi push ruxsati bilan main’ga squash merge qilinadi.
+- Ochiq — hosting tanlovi, tashqi staging, offsite restore, alert yetkazilishi, O02 va P8 pilot.
+
 ## 2026-12-05 — arm64 release image
 
 - Baseline `db17735`, branch `ci/arm64-release-image`. Egasi production’gacha qolgan ishlarni so‘radi. Holat: P7, tashqi staging uchun server yo‘q (GitHub Environment 0, runner 0). Tekin hosting variantlari ko‘rib chiqildi. Oracle Always Free ARM staging uchun yetarli, lekin image faqat amd64 edi. Vercel serverless bo‘lgani va Compose/runner/backup oqimiga mos kelmagani uchun tavsiya etilmadi.
 - `r41-staging.yml`: QEMU bilan `linux/amd64` va `linux/arm64` alohida build, ikkala image Trivy HIGH/CRITICAL skani, `sha-<commit>-<arch>` teglariga push, so‘ng `imagetools create` bilan `sha-<commit>` indexi. Deploy va production tekshiruvi index digestidan foydalanadi, `deploy_release.sh` o‘zgarmadi.
 - `ci.yml` advisory-scan: arm64 build, `aarch64` Python/Django/psycopg smoke va arm64 Trivy skani.
 - Tekshiruv: Docker 29.9.3 (QEMU) da arm64 build 1 m 57 s, aarch64 smoke `5.2.19`/libpq 18. Lokal `registry:3` da ikki arch push va index birlashtirish o‘tdi; index amd64+arm64 manifestlarini saqladi; `staged-` tegi bir xil digestni berdi; index pull qilinganda amd64 tanlandi va revision label o‘qildi. actionlint 1.7.7 (shellcheck bilan) xatosiz. Ilova kodi o‘zgarmadi, Django testlari qayta ishlatilmadi.
-- Ochiq — hosting tanlovi (egasi), PR CI natijasi va workflow fayllari `deploy/` tashqarisida bo‘lgani uchun egasining merge tasdig‘i.
+- [PR #55](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/55) CI 6/6 yashil (test, advisory-scan, arm64 build va skan). Workflow fayllari `deploy/` tashqarisida bo‘lgani uchun egasi tasdig‘i bilan 2026-12-06 squash merge: main `1209efa`. Obsidian va Notion hubga event `sarhad-lc-8badd59fedc619d6` yozildi va qayta o‘qib tasdiqlandi.
+- Ochiq — hosting tanlovi (egasi), GitHub staging Environment va runner, offsite restore, alert yetkazilishi va O02.
 
 ## 2026-12-04 — D36 bugungi roster va coin chegarasi
 
