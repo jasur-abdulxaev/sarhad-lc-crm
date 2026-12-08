@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-12-08 — Hisobot va lokal server
+
+Egasi so‘rovi bilan loyiha holati yig‘ildi va lokal server 127.0.0.1:8000 da joriy kod bilan ishga tushirildi; ready/login 200, uch sun’iy rol kirishi o‘tdi. Kod o‘zgarmadi. Hujjat PR #56 main’ga qo‘shildi. [Sessiya dalili](SESSION_LOG.md#2026-12-08--loyiha-hisoboti-lokal-server-va-pr-56). Keyingi qadam — hosting tanlovi va tashqi staging (egasi), O02 mashqi.
+
 ## 2026-12-05 — ARM (arm64) serverlar uchun release image
 
 Staging relizi endi bitta multi-arch tegni nashr qiladi: amd64 va arm64 image alohida quriladi, har biri Trivy bilan skanlanadi va aynan skanlangan image'lar bitta indexga birlashtiriladi. Bu Oracle Cloud Always Free kabi ARM hostlarda staging qilish imkonini beradi. PR CI ham arm64 build, aarch64 smoke va skanni bajaradi. Lokal QEMU’da arm64 build, lokal registry’da index birlashtirish, `staged-` tegi digestini saqlash va production tekshiruvidagi revision label o‘qilishi tasdiqlandi. [PR #55](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/55) PR CI 6/6 yashil bo‘lgach egasi tasdig‘i bilan 2026-12-06 main’ga squash merge qilindi: `1209efa`. [Sessiya dalili](SESSION_LOG.md#2026-12-05--arm64-release-image). Obsidian va Notion hubga event `sarhad-lc-8badd59fedc619d6` yozildi. Hosting tanlovi va tashqi staging egasida ochiq.

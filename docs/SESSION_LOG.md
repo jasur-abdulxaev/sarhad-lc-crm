@@ -1,5 +1,12 @@
 # Sessiyalar
 
+## 2026-12-08 — Loyiha hisoboti, lokal server va PR #56
+
+- Baseline `e4af857`, branch `docs/record-pr55-sync`. Egasi loyiha bo‘yicha to‘liq hisobot va lokal sinov havolasini so‘radi. Ilova kodi o‘zgarmadi.
+- Lokal Docker Desktop ishga tushirildi. `compose.yaml` bo‘yicha `db`, `runner` image build, `migrate` (lokal bazaga `accounts.0002_user_last_mfa_step` qo‘llandi) va `sarhad-local-web` 127.0.0.1:8000 da ishga tushdi. `/health/ready/` va `/login/` 200. Uchta sun’iy demo hisob (owner, admin, teacher) HTTP login sinovidan o‘tib bosh sahifaga yo‘naltirildi.
+- [PR #56](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/56) (faqat hujjat) PR CI yashil bo‘lgach egasining 2026-12-08 dagi push ruxsati bilan main’ga squash merge qilinadi.
+- Ochiq — hosting tanlovi, tashqi staging, offsite restore, alert yetkazilishi, O02 va P8 pilot.
+
 ## 2026-12-05 — arm64 release image
 
 - Baseline `db17735`, branch `ci/arm64-release-image`. Egasi production’gacha qolgan ishlarni so‘radi. Holat: P7, tashqi staging uchun server yo‘q (GitHub Environment 0, runner 0). Tekin hosting variantlari ko‘rib chiqildi. Oracle Always Free ARM staging uchun yetarli, lekin image faqat amd64 edi. Vercel serverless bo‘lgani va Compose/runner/backup oqimiga mos kelmagani uchun tavsiya etilmadi.
