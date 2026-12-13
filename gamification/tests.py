@@ -309,6 +309,10 @@ class CoinTests(CoinMixin, TestCase):
             self.assertEqual(self.client.post(url, {}).status_code, 403)
         self.award(actor=self.other, group_id=self.foreign_group.pk, student_id=self.foreign.pk, reason='OTHER-PRIVATE')
         self.assertNotContains(self.client.get('/coins/history/'), 'OTHER-PRIVATE')
+        self.assertContains(self.client.get('/coins/history/'), entry.reason)
+        # D36: once the teacher leaves the group, its coin history is no longer visible to them.
+        self.group.assignments.update(end_date=self.today - timedelta(days=1))
+        self.assertNotIn(entry.pk, list(selectors.entries_for(self.teacher).values_list('pk', flat=True)))
         client = self.login_as(self.teacher, Client(enforce_csrf_checks=True))
         self.assertEqual(client.post(f'/coins/groups/{self.group.pk}/', {}).status_code, 403)
 

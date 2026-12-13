@@ -1,5 +1,15 @@
 # Sessiyalar
 
+## 2026-12-14 — To‘liq tekshiruv va login cheklovi
+
+- Baseline `a08c1d8`, branch `fix/login-throttle-hardening`. Egasi loyihani to‘liq tekshirish, GitHub/Obsidian/Notion holatini ko‘rish va agentga bog‘liq ishlarni yakunlashni so‘radi.
+- Tekshiruv (main): ajratilgan PostgreSQL 18.7 da 187/187 (38,7 s), Ruff, `makemigrations --check`, `check --deploy` o‘tdi. GitHub main lokal bilan teng, ochiq PR yo‘q, CI yashil. Obsidian outbox’da 105 Sarhad eventi `delivered`, Notion hubda barchasi bor; ikkalasidagi umumiy holat bloklari eskirgan.
+- Kod ko‘rigi: teacher doirasi, davomat sanasi, coin 1–100, moliya yopiqligi, append-only tarix, CSRF va sessiya bekor qilish to‘g‘ri. Topilgan o‘rta xato — IP bo‘yicha 5 xato butun IPni, to‘g‘ri parol bilan ham, 15 daqiqa bloklardi; muvaffaqiyatli kirish IP hisoblagichini tozalardi.
+- Tuzatish: [D37](DECISIONS.md#d37--login-cheklovi-chegaralari-2026-12-14) — juftlik 5, login 20, IP 30 xato, 15 daqiqalik oyna; `prune_login_throttles` buyrug‘i; teacher coin tarixi joriy guruhlarda (D36-3); `ALLOWED_HOSTS` strip; Django 5.2.20. Yangi 5 test. PostgreSQL 192/192, Ruff, drift, deploy check o‘tdi.
+- PR #57 CI advisory-scan bazaviy Debian image’da yangi HIGH CVE’larni topdi: CVE-2026-136270 (glibc, `libc6`/`libc-bin` → `2.36-9+deb12u15`) va CVE-2026-53613 (util-linux oilasi → `2.38.1-5+deb12u4`). Avvalgi PAM/zlib/zstd usulida runtime image’da yangilandi; lokal `dpkg-query` versiyalarni tasdiqladi, PostgreSQL 192/192 va deploy check o‘tdi.
+- Lokal: `.env` dagi `PGPORT=55432` Windows zaxira diapazoniga tushgan, sinov `PGPORT=15432` bilan o‘tdi. 13 worktree `git worktree move` bilan `D:\Development\Projects\Sarhad\worktrees` ga ko‘chirildi, hech narsa o‘chirilmadi.
+- Egasi qaror qiladi: PR ko‘rigi va merge; o‘tgan darslarda baho muddati; o‘tgan sana bilan guruhga qo‘shish; production’da `django.security` loglari; PR’siz 3 branch (`chore/p8-security-regression`, `chore/p8-notes-sync`, `feat/r42-import-rehearsal`); eski Docker volume’larini tozalash; hosting va staging.
+
 ## 2026-12-08 — Loyiha hisoboti, lokal server va PR #56
 
 - Baseline `e4af857`, branch `docs/record-pr55-sync`. Egasi loyiha bo‘yicha to‘liq hisobot va lokal sinov havolasini so‘radi. Ilova kodi o‘zgarmadi.

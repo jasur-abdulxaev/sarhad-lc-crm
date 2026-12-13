@@ -154,6 +154,45 @@ class AccountsTests(TestCase):
         with patch('accounts.services.timezone.now', return_value=later):
             self.assertEqual(self.client.post('/login/', {'username': 'teacher', 'password': PASSWORD}).status_code, 302)
 
+    def _login(self, username, password, ip):
+        return self.client.post('/login/', {'username': username, 'password': password}, REMOTE_ADDR=ip)
+
+    def test_one_users_mistakes_do_not_lock_out_shared_ip(self):
+        for _ in range(5):
+            self._login('teacher', 'wrong', '10.0.0.7')
+        self.assertEqual(self._login('teacher', PASSWORD, '10.0.0.7').status_code, 429)
+        self.assertEqual(self._login('owner', PASSWORD, '10.0.0.7').status_code, 302)
+
+    def test_account_attacked_from_elsewhere_still_opens_for_owner(self):
+        for i in range(5):
+            self._login('owner', 'wrong', f'203.0.113.{i}')
+        self.assertEqual(self._login('owner', PASSWORD, '10.0.0.9').status_code, 302)
+
+    def test_distributed_guessing_blocks_account(self):
+        for i in range(services.THROTTLE_LIMITS['account']):
+            self._login('teacher', 'wrong', f'203.0.113.{i}')
+        self.assertEqual(self._login('teacher', PASSWORD, '10.0.0.9').status_code, 429)
+
+    def test_spraying_from_one_ip_is_blocked_and_success_does_not_reset_it(self):
+        for i in range(services.THROTTLE_LIMITS['ip'] - 1):
+            self._login(f'guess{i}', 'wrong', '198.51.100.4')
+            if i % 4 == 3:
+                self.assertEqual(self._login('admin', PASSWORD, '198.51.100.4').status_code, 302)
+                self.client.logout()
+        self._login('guess-last', 'wrong', '198.51.100.4')
+        self.assertEqual(self._login('admin', PASSWORD, '198.51.100.4').status_code, 429)
+
+    def test_old_failures_expire_and_stale_counters_are_pruned(self):
+        from .models import LoginThrottle
+        for _ in range(4):
+            self._login('teacher', 'wrong', '10.0.0.7')
+        later = timezone.now() + timedelta(minutes=16)
+        with patch('accounts.services.timezone.now', return_value=later):
+            self._login('teacher', 'wrong', '10.0.0.7')
+            self.assertEqual(self._login('teacher', PASSWORD, '10.0.0.7').status_code, 302)
+        self.assertGreater(LoginThrottle.objects.count(), 0)
+        self.assertGreater(services.prune_login_throttles(now=timezone.now() + timedelta(hours=1)), 0)
+
     def test_csrf_required_for_login_and_mutations(self):
         client = Client(enforce_csrf_checks=True)
         failed = client.post('/login/', {'username': 'owner', 'password': PASSWORD})

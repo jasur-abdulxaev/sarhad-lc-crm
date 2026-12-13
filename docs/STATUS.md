@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-12-14 — To‘liq tekshiruv, login cheklovi va papka tartibi
+
+Egasi so‘rovi bilan loyiha to‘liq tekshirildi. Main GitHub bilan teng (`a08c1d8`), PostgreSQL 187/187, Ruff, drift va deploy check o‘tdi. Kod ko‘rigida asosiy qoidalar buzilmagani tasdiqlandi, bitta o‘rta xato topildi: IP bo‘yicha login bloki umumiy Wi-Fi’dagi barcha xodimlarni to‘xtatishi mumkin edi. `fix/login-throttle-hardening` branchida tuzatildi, teacher coin tarixi joriy guruhlar bilan cheklandi, `ALLOWED_HOSTS` bo‘sh joylari tozalandi va Django 5.2.20 ga ko‘tarildi. PostgreSQL 192/192. [D37 qarori](DECISIONS.md#d37--login-cheklovi-chegaralari-2026-12-14) · [Sessiya dalili](SESSION_LOG.md#2026-12-14--toliq-tekshiruv-va-login-cheklovi). Worktree’lar `D:\Development\Projects\Sarhad\worktrees` ga ko‘chirildi. Egasida: PR ko‘rigi va merge, hosting, staging, O02, siyosat savollari.
+
 ## 2026-12-08 — Hisobot va lokal server
 
 Egasi so‘rovi bilan loyiha holati yig‘ildi va lokal server 127.0.0.1:8000 da joriy kod bilan ishga tushirildi; ready/login 200, uch sun’iy rol kirishi o‘tdi. Kod o‘zgarmadi. Hujjat PR #56 main’ga qo‘shildi. [Sessiya dalili](SESSION_LOG.md#2026-12-08--loyiha-hisoboti-lokal-server-va-pr-56). Keyingi qadam — hosting tanlovi va tashqi staging (egasi), O02 mashqi.

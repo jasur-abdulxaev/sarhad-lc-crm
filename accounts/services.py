@@ -16,10 +16,20 @@ from .models import LoginThrottle, SecurityEvent, User
 from .policies import is_management
 
 
+# Failure limits per 15-minute window. The pair (username + IP) bucket stops
+# guessing one account from one place. The wider account and IP buckets stop
+# distributed guessing and password spraying, but their higher limits keep a
+# few mistyped passwords on a shared office IP from locking out every staff member.
+THROTTLE_WINDOW = timedelta(minutes=15)
+THROTTLE_LIMITS = {'pair': 5, 'account': 20, 'ip': 30}
+# Buckets reset by a successful login. The IP bucket is not: one valid account
+# must not let its holder clear the counter while spraying other usernames.
+RESET_ON_SUCCESS = {'pair', 'account'}
+
+
 def _keys(username, ip):
-    return [salted_hmac('login-throttle', value).hexdigest() for value in (
-        'account:' + username, 'ip:' + ip,
-    )]
+    values = {'pair': f'pair:{username}\x00{ip}', 'account': 'account:' + username, 'ip': 'ip:' + ip}
+    return {salted_hmac('login-throttle', value).hexdigest(): kind for kind, value in values.items()}
 
 
 def _confirm_owner_factor(user, mfa_code, now):
@@ -43,29 +53,42 @@ def _confirm_owner_factor(user, mfa_code, now):
 @transaction.atomic
 def attempt_login(request, username, password, mfa_code=''):
     # Lock in a stable order; limits shared by every worker via PostgreSQL.
+    keys = _keys(username, request.META.get('REMOTE_ADDR', 'unknown'))
     buckets = []
-    for key in sorted(_keys(username, request.META.get('REMOTE_ADDR', 'unknown'))):
+    for key in sorted(keys):
         LoginThrottle.objects.get_or_create(key=key)
-        buckets.append(LoginThrottle.objects.select_for_update().get(key=key))
+        buckets.append((keys[key], LoginThrottle.objects.select_for_update().get(key=key)))
     now = timezone.now()
-    if any(b.blocked_until and b.blocked_until > now for b in buckets):
+    if any(b.blocked_until and b.blocked_until > now for _, b in buckets):
         return None, True
     user = authenticate(request, username=username, password=password)
     if user is not None and user.role == User.Role.SUPERADMIN and settings.OWNER_MFA_REQUIRED:
         user = _confirm_owner_factor(user, mfa_code, now)
-    for bucket in buckets:
-        if bucket.blocked_until and bucket.blocked_until <= now:
+    for kind, bucket in buckets:
+        # A counter older than the window starts again, so slow mistakes never add up to a block.
+        if (bucket.blocked_until and bucket.blocked_until <= now) or (
+                not bucket.blocked_until and bucket.updated_at and bucket.updated_at <= now - THROTTLE_WINDOW):
             bucket.failures = 0
             bucket.blocked_until = None
         if user is None:
-            bucket.failures += 1
-            if bucket.failures >= 5:
-                bucket.blocked_until = now + timedelta(minutes=15)
-        else:
+            bucket.failures = min(bucket.failures + 1, 32767)
+            if bucket.failures >= THROTTLE_LIMITS[kind]:
+                bucket.blocked_until = now + THROTTLE_WINDOW
+        elif kind in RESET_ON_SUCCESS:
             bucket.failures = 0
             bucket.blocked_until = None
+        else:
+            continue
         bucket.save()
     return user, False
+
+
+def prune_login_throttles(now=None):
+    """Delete counters that are neither blocking nor inside the current window."""
+    now = now or timezone.now()
+    return LoginThrottle.objects.filter(
+        updated_at__lt=now - THROTTLE_WINDOW,
+    ).exclude(blocked_until__gt=now).delete()[0]
 
 
 @transaction.atomic

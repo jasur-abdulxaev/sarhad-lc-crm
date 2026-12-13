@@ -15,6 +15,7 @@ WORKDIR /app
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         openssl libpam-modules libpam-modules-bin libpam-runtime libpam0g libzstd1 zlib1g \
+        libc6 libc-bin bsdutils libblkid1 libmount1 libsmartcols1 libuuid1 mount util-linux util-linux-extra \
     && rm -rf /var/lib/apt/lists/*
 RUN /usr/local/bin/python -m pip uninstall -y pip \
     && /usr/local/bin/python -c "import shutil; from pathlib import Path; import sysconfig; shutil.rmtree(Path(sysconfig.get_path('stdlib')) / 'ensurepip')"
