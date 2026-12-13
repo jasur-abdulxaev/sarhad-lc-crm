@@ -4,7 +4,7 @@ Django==5.2.20
 psycopg==3.3.9
 psycopg-binary==3.3.9
 PyOTP==2.12.1
-ruff==0.17.5
+ruff==0.17.7
 sentry-sdk==3.0.0
 sqlparse==0.6.1
 tzdata==2026.6
