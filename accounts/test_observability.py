@@ -7,7 +7,7 @@ from django.test import Client, SimpleTestCase, override_settings
 from django.urls import path
 from sentry_sdk.transport import Transport
 
-from config.observability import configure_sentry, scrub_sentry
+from config.observability import SecurityFormatter, configure_sentry, scrub_sentry
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
@@ -20,6 +20,17 @@ class TelemetryTests(SimpleTestCase):
         self.assertEqual(entry['status'], 200)
         self.assertEqual(response['X-Request-ID'], entry['request_id'])
         self.assertNotIn('student-sensitive-value', logs.records[0].message)
+
+    @override_settings(ALLOWED_HOSTS=['testserver'])
+    def test_security_event_keeps_only_allowlisted_fields(self):
+        with self.assertLogs('django.security', level='WARNING') as logs:
+            self.client.get('/healthz/?name=student-sensitive-value', HTTP_HOST='student-sensitive-value.example',
+                            REMOTE_ADDR='203.0.113.7')
+        line = SecurityFormatter().format(logs.records[0])
+        entry = json.loads(line)
+        self.assertEqual((entry['event'], entry['type'], entry['client_ip'], entry['status']),
+                         ('security', 'django.security.DisallowedHost', '203.0.113.7', 400))
+        self.assertNotIn('student-sensitive-value', line)
 
     def test_sentry_drops_finance_request_and_locals(self):
         event = {'event_id': 'synthetic', 'user': {'id': 'student-sensitive-value'},

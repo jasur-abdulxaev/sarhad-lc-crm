@@ -5,6 +5,7 @@ import logging
 import os
 import re
 from datetime import datetime, timezone
+from ipaddress import ip_address
 from pathlib import PurePosixPath
 from time import monotonic
 from uuid import uuid4
@@ -49,6 +50,27 @@ def configure_sentry():
                     before_send=scrub_sentry, max_request_body_size='never',
                     max_breadcrumbs=0, traces_sample_rate=0.0, trace_propagation_targets=[],
                     auto_session_tracking=False, before_send_log=lambda event, hint: None)
+
+
+class SecurityFormatter(logging.Formatter):
+    """D38: django.security events as allowlisted JSON; no message, path, headers or body."""
+
+    def format(self, record):
+        request = getattr(record, 'request', None)
+        match = getattr(request, 'resolver_match', None)
+        try:
+            client = str(ip_address(request.META.get('REMOTE_ADDR', '')))
+        except (AttributeError, ValueError):
+            client = 'unknown'
+        return json.dumps({
+            'timestamp': datetime.fromtimestamp(record.created, timezone.utc).isoformat(timespec='milliseconds'),
+            'event': 'security',
+            'type': name(record.name, 'django.security'),
+            'level': name(record.levelname, 'WARNING'),
+            'client_ip': client,
+            'route': name(match.view_name if match else None, 'unmatched'),
+            'status': record.status_code if type(getattr(record, 'status_code', None)) is int else None,
+        })
 
 
 class RequestTelemetryMiddleware:

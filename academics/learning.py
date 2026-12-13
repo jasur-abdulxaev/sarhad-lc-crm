@@ -1,3 +1,4 @@
+from datetime import timedelta
 from uuid import UUID
 
 from django import forms
@@ -19,6 +20,9 @@ from .selectors import current_groups
 from .services import Conflict, _audit, _version
 from .form_errors import add_form_errors
 
+
+# D38: a teacher may enter or change grades up to 7 days after the lesson day.
+GRADE_EDIT_DAYS = 7
 
 SECTIONS = {
     'grades': 'Baholar',
@@ -113,10 +117,21 @@ def _session_form(data, section, session, today):
             'student__full_name', 'grade', 'exam_score').order_by('student__full_name', 'pk'))
     field = 'grade' if section == 'grades' else 'exam_score'
     title = None if section == 'grades' else (exam.title if exam else '')
-    return ScoreForm(data, session=session, rows=rows, field=field, exam_title=title), rows
+    form = ScoreForm(data, session=session, rows=rows, field=field, exam_title=title)
+    if grade_locked(section, session, today):
+        for name, item in form.fields.items():
+            if name != 'expected_version':
+                item.disabled = True
+    return form, rows
+
+
+def grade_locked(section, session, today):
+    return section == 'grades' and session.local_date < today - timedelta(days=GRADE_EDIT_DAYS)
 
 
 def _save_session(actor, section, form, session, rows):
+    if grade_locked(section, session, lessons.tashkent_today()):
+        raise ValidationError(f'Bahoni dars kunidan keyin {GRADE_EDIT_DAYS} kun ichida kiritish yoki o‘zgartirish mumkin.')
     _version(session, form.cleaned_data['expected_version'])
     changes = []
     if section == 'exams':
@@ -178,7 +193,8 @@ def _sessions(request, actor, group, section, url):
             messages.success(request, 'Ma’lumot saqlandi.')
             return redirect(f'{url}?lesson={session.pk}')
     return {'page': page, 'session': session, 'form': form, 'status': status,
-            'future_exam': section == 'exams' and session.local_date > today, 'has_roster': bool(rows)}
+            'future_exam': section == 'exams' and session.local_date > today, 'has_roster': bool(rows),
+            'grade_locked': grade_locked(section, session, today), 'grade_edit_days': GRADE_EDIT_DAYS}
 
 
 @login_required

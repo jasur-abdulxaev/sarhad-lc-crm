@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-12-14 — D38 siyosat qarorlari
+
+- Baseline `836cfe7`, branch `feat/d38-policy`. Egasi: baho muddati 7 kun, o‘tgan sana bilan qo‘shish taqiqlanadi, production xavfsizlik loglari yoqiladi. Egasi shu kuni CI yashil bo‘lsa agent o‘zi merge qilishiga doimiy ruxsat berdi.
+- `academics/learning.py`: `GRADE_EDIT_DAYS = 7`; muddati o‘tgan dars baholari forma’da o‘chirilgan, saqlash tugmasi yo‘q, POST 400. `academics/services.py` `add_enrollment`: `join_date` bugundan oldin bo‘lsa rad etiladi. `config/observability.py` `SecurityFormatter` va `config/settings.py` da `DEBUG` o‘chiq bo‘lganda `django.security` → shu formatter.
+- Tekshiruv: Docker runner’da PostgreSQL 195/195, Ruff, `makemigrations --check`. `DJANGO_DEBUG=0` da noto‘g‘ri Host so‘rovi bitta JSON qator berdi, unda host qiymati yo‘q.
+
 ## 2026-12-14 — UI kontrast va mobil tuzatishlari
 
 - PR #57 CI 4/4 yashil, egasi buyrug‘i bilan squash merge: main `c58d13a`.

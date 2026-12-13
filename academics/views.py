@@ -197,7 +197,7 @@ def add_relation(request, group_id, relation):
         'extra_action_label': 'Yangi o‘quvchi yaratish',
         'guidance_title': 'Biriktirish sanasi',
         'guidance_text': ('Boshlanish sanasi guruhga qo‘shiladigan kunni bildiradi. Oxirgi sanani bilmasangiz bo‘sh qoldiring.'
-            if assignment else 'Tanlangan davrdagi kelgusi darslar ro‘yxatiga o‘quvchi qo‘shiladi. Bugungi va o‘tgan darslar ro‘yxati saqlanadi.'),
+            if assignment else 'Qo‘shilgan sana bugun yoki kelajakda bo‘ladi. Shu sanadan boshlab hali tugamagan darslar ro‘yxatiga o‘quvchi qo‘shiladi, o‘tgan darslar o‘zgarmaydi.'),
         'back': reverse('academics:detail', kwargs={'kind': 'groups', 'pk': group.pk})}, status=status)
 
 

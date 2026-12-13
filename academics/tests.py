@@ -320,6 +320,12 @@ class AcademicsTests(DataMixin, TestCase):
             Enrollment.objects.create(group=self.group, student=self.student, join_date=self.today)
         self.assertEqual(Enrollment.objects.filter(group=self.group, student=self.student).count(), 1)
 
+    def test_backdated_enrollment_is_rejected(self):
+        with self.assertRaisesMessage(ValidationError, 'bugun yoki kelajakda'):
+            services.add_enrollment(actor=self.admin, group_id=self.foreign_group.pk, student=self.student,
+                                    join_date=self.today - timedelta(days=1))
+        self.assertFalse(Enrollment.objects.filter(group=self.foreign_group, student=self.student).exists())
+
     def test_adjacent_periods_preserve_history(self):
         previous = Enrollment.objects.get(group=self.group, student=self.student)
         services.close_period(actor=self.admin, model=Enrollment, pk=previous.pk, end_date=self.today,

@@ -1,5 +1,13 @@
 # Qarorlar va ochiq savollar
 
+## D38 — Baho muddati, o‘tgan sana bilan qo‘shish va xavfsizlik loglari, 2026-12-14
+
+Egasi uchta siyosat savoliga javob berdi:
+
+1. Teacher bahoni dars kunidan keyin 7 kun ichida kiritadi yoki o‘zgartiradi. 8-kundan boshlab dars baholari faqat ko‘rish uchun, server saqlashni rad etadi. Davomat qoidasi (faqat bugun) va imtihon natijalari o‘zgarmadi.
+2. O‘quvchini guruhga o‘tgan sana bilan qo‘shish taqiqlandi: qo‘shilgan sana bugun yoki kelajakda bo‘ladi. O‘tgan darslar rosteri va davomati o‘zgarmaydi.
+3. Production’da `django.security` hodisalari (noto‘g‘ri domen, CSRF xatosi va boshqa shubhali so‘rovlar) stderr’ga bitta JSON qator bo‘lib yoziladi: vaqt, hodisa turi, daraja, mijoz IP, route nomi va HTTP status. Xabar matni, yo‘l, query, header va forma ma’lumotlari yozilmaydi, chunki ularda tashqaridan kelgan yoki shaxsiy ma’lumot bo‘lishi mumkin.
+
 ## D37 — Login cheklovi chegaralari, 2026-12-14
 
 Eski cheklov 5 ta xato urinishda IP manzilni 15 daqiqaga bloklardi va to‘g‘ri parolni ham rad etardi. Bitta Wi-Fi’dagi bir kishining xatosi butun markaz xodimlarini to‘xtatib qo‘yishi mumkin edi. Har qanday muvaffaqiyatli kirish IP hisoblagichini nolga qaytargani uchun bitta haqiqiy hisob bilan boshqa loginlarni taxmin qilish oson edi.

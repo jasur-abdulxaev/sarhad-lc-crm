@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-12-14 — D38: baho muddati, o‘tgan sana va xavfsizlik loglari
+
+Egasi qarori bilan teacher bahoni dars kunidan keyin 7 kun ichida o‘zgartira oladi, o‘quvchini guruhga o‘tgan sana bilan qo‘shish taqiqlandi, production’da `django.security` hodisalari shaxsiy ma’lumotsiz JSON qator bo‘lib yoziladi. Yangi 3 test, PostgreSQL 195/195, Ruff va drift toza. [D38 qarori](DECISIONS.md#d38--baho-muddati-otgan-sana-bilan-qoshish-va-xavfsizlik-loglari-2026-12-14) · [Sessiya dalili](SESSION_LOG.md#2026-12-14--d38-siyosat-qarorlari).
+
 ## 2026-12-14 — PR #58 main’da
 
 [PR #58](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/58) (kontrast, 11px minimal shrift, mobil jurnal, bosish maydonlari, coin sahifa sarlavhalari) CI 4/4 yashil bo‘lgach egasi buyrug‘i bilan squash merge qilindi: `00a9a8a`. Ilova xulqi o‘zgarmadi, yangi kutubxona yo‘q. Egasida: hosting va tashqi staging, O02/CORE-1–5 qabul, offsite restore, alert qabul qiluvchisi, siyosat savollari va PR’siz 3 branch bo‘yicha qaror.
