@@ -1,5 +1,13 @@
 # Sessiyalar
 
+## 2026-12-14 — UI kontrast va mobil tuzatishlari
+
+- PR #57 CI 4/4 yashil, egasi buyrug‘i bilan squash merge: main `c58d13a`.
+- Egasi dizayn skill’larini (impeccable, frontend-design) faqat dizayn uchun qo‘llashni, GSAP/three.js qo‘shmaslikni tanladi. Branch `feat/ui-polish`, baseline `a08c1d8`, keyin `c58d13a` ga rebase.
+- Audit: sun’iy training bazasida (`seed_o02`) teacher jurnali, admin guruh, dars, o‘quvchi va coin sahifalari 390 va 1366 px da tekshirildi. Topildi: `--muted` 4,36:1 (AA 4,5 dan past), 10px yozuvlar, mobil qidiruv placeholder’i qirqilgan, guruh sarlavhasi siqilgan, sarlavha havolasi 13px va sahifalash 20px balandlikda, coin sahifalarida `<title>` yo‘q. Gorizontal toshib ketish yo‘q; impeccable detektori faqat Inter shriftini belgiladi (Operate rejimida maqbul, o‘zgartirilmadi).
+- Tuzatish: `--muted` `#5c6577`, qattiq yozilgan kulranglar tokenga, 10px → 11px, mobil qidiruv to‘liq qator, `page-heading` mobil’da ustun, havolalarga bosish maydoni, coin sahifalariga sarlavha. Qayta o‘lchov: past kontrastli matn 0 (eng past 5,01:1), eng kichik shrift 11px, sahifalash 44px.
+- Tekshiruv: PostgreSQL 187/187 (rebase’dan oldin) va 192/192 (`c58d13a` ustida), Ruff toza.
+
 ## 2026-12-14 — To‘liq tekshiruv va login cheklovi
 
 - Baseline `a08c1d8`, branch `fix/login-throttle-hardening`. Egasi loyihani to‘liq tekshirish, GitHub/Obsidian/Notion holatini ko‘rish va agentga bog‘liq ishlarni yakunlashni so‘radi.
