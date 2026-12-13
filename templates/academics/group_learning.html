@@ -48,6 +48,7 @@
     {% else %}
       <h2>{{ session.local_date|date:'d.m.Y' }} · {{ session.starts_at|time:'H:i' }}</h2>
       {% if future_exam %}<p class="muted">Natijalarni imtihon kuni yoki undan keyin kiritish mumkin.</p>
+      {% elif grade_locked %}<p class="muted">Baholarni dars kunidan keyin {{ grade_edit_days }} kun ichida o‘zgartirish mumkin. Bu dars baholari faqat ko‘rish uchun.</p>
       {% elif section == 'grades' or section == 'exams' %}
         {% if has_roster %}<p class="muted">Ball 0–100. Belgilanmagan natijani bo‘sh qoldiring.</p>
         {% else %}<p class="muted">Bu dars ro‘yxatida o‘quvchi yo‘q.</p>{% endif %}
@@ -56,7 +57,7 @@
     <form method="post">
       {% csrf_token %}
       {% include 'components/form_fields.html' %}
-      <div class="form-footer"><button type="submit">Saqlash</button></div>
+      {% if not grade_locked %}<div class="form-footer"><button type="submit">Saqlash</button></div>{% endif %}
     </form>
   </section>
   {% endif %}

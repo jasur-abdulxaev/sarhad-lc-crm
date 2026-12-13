@@ -49,6 +49,22 @@ class LearningTests(DataMixin, TestCase):
         self.assertEqual((self.roster.grade, self.roster.exam_score, self.roster.mark), (70, 91, 'unmarked'))
         self.assertEqual(AuditEvent.objects.filter(action__startswith='learning.').count(), 2)
 
+    def test_grades_lock_seven_days_after_lesson(self):
+        from .models import LessonSession
+        key = f'score_{self.roster.pk}'
+        grade_url = self.url('grades', lesson=self.lesson)
+        LessonSession.objects.filter(pk=self.lesson.pk).update(local_date=self.today - timedelta(days=7))
+        self.assertEqual(self.client.post(grade_url, {key: 60, 'expected_version': 1}).status_code, 302)
+        LessonSession.objects.filter(pk=self.lesson.pk).update(local_date=self.today - timedelta(days=8))
+        page = self.client.get(grade_url)
+        self.assertContains(page, 'faqat ko‘rish uchun')
+        self.assertNotContains(page, '>Saqlash</button>')
+        self.assertEqual(self.client.post(grade_url, {key: 90, 'expected_version': 2}).status_code, 400)
+        self.roster.refresh_from_db()
+        self.assertEqual(self.roster.grade, 60)
+        exam_url = self.url('exams', lesson=self.lesson)
+        self.assertEqual(self.client.post(exam_url, {key: 80, 'title': 'Yakuniy', 'expected_version': 2}).status_code, 302)
+
     def test_permissions_and_future_scores(self):
         self.assertEqual(self.client.post(self.url('grades', lesson=self.future), {'expected_version': 1}).status_code, 404)
         future_row = self.future.roster.get()

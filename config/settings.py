@@ -118,10 +118,13 @@ X_FRAME_OPTIONS = 'DENY'
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
+    'formatters': {'security': {'()': 'config.observability.SecurityFormatter'}},
     'handlers': {'telemetry': {'class': 'logging.StreamHandler'},
+                 'security': {'class': 'logging.StreamHandler', 'formatter': 'security'},
                  'discard_request': {'class': 'logging.NullHandler'}},
     'loggers': {'sarhad.telemetry': {'handlers': ['telemetry' if os.environ.get('SARHAD_REQUEST_LOG') == '1' else 'discard_request'], 'level': 'INFO', 'propagate': False}},
 }
 if not DEBUG:
     LOGGING['loggers']['django.request'] = {'handlers': ['discard_request'], 'propagate': False}
-    LOGGING['loggers']['django.security'] = {'handlers': ['discard_request'], 'propagate': False}
+    # D38: security events are kept, but only as allowlisted fields (see SecurityFormatter).
+    LOGGING['loggers']['django.security'] = {'handlers': ['security'], 'level': 'WARNING', 'propagate': False}

@@ -221,6 +221,9 @@ def add_enrollment(*, actor, group_id, student, join_date, leave_date=None, pric
         raise ValidationError('Guruhga qo‘shishdan oldin ota yoki onaning telefon raqami va ism-familiyasini to‘ldiring.')
     if group.status not in ('draft', 'active') or student.status != Student.Status.ACTIVE:
         raise ValidationError('Faol o‘quvchi va ochiq guruh kerak.')
+    if join_date < timezone.localdate():
+        # D38: no backdated enrollments; past rosters and attendance stay as they were.
+        raise ValidationError('Qo‘shilgan sana bugun yoki kelajakda bo‘lishi kerak.')
     _within_group(group, join_date, leave_date)
     if _overlap(group.enrollments.filter(student=student), 'join_date', 'leave_date', join_date, leave_date).exists():
         raise ValidationError('O‘quvchi bu davrda ushbu guruhga allaqachon yozilgan.')
