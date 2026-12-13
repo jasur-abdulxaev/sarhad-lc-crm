@@ -1,5 +1,10 @@
 name: Django checks
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  schedule:
+    # Monthly run on main so new CVEs in pinned images and packages surface without a PR.
+    - cron: "21 4 1 * *"
 permissions:
   contents: read
 jobs:

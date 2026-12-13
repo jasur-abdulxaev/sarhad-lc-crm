@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-12-14 — PR’siz branchlar ko‘rigi
+
+- Baseline `b791c6c`, branch `chore/finance-access-tests`. Uch branch main’dan 51 commit orqada edi.
+- Olindi: `accounts/test_finance_access_matrix.py`, `.github/dependabot.yml`, `ci.yml` ga oylik `schedule`, yangilangan `docs/ops/SECURITY_REVIEW.md`. Tekshiruv: matritsa testlari PostgreSQL’da o‘tdi, Ruff va actionlint 1.7.7 toza.
+- Olinmadi: `scripts/profile_synthetic_queries.py` va `PERFORMANCE_2026-11-25.md` (bir martalik dalil), `chore/p8-notes-sync` (token talab qiladi, mavjud outbox oqimini takrorlaydi). `feat/r42-import-rehearsal` (batch UUID, dry-run CSV hisobot, auditli qaytarish) R42 ochilguncha saqlanadi.
+
 ## 2026-12-14 — D38 siyosat qarorlari
 
 - Baseline `836cfe7`, branch `feat/d38-policy`. Egasi: baho muddati 7 kun, o‘tgan sana bilan qo‘shish taqiqlanadi, production xavfsizlik loglari yoqiladi. Egasi shu kuni CI yashil bo‘lsa agent o‘zi merge qilishiga doimiy ruxsat berdi.
