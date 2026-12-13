@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-12-14 — PR’siz 3 branch ko‘rildi
+
+Egasi so‘rovi bilan uchta eski branch main bilan solishtirildi. `chore/p8-security-regression` dan moliya route’lari matritsasi testi (teacher barcha billing va hisobot sahifalarida 403), oylik rejalashtirilgan CI skani, oylik Dependabot (bittadan PR) va D37/D38 bilan yangilangan [xavfsizlik ko‘rigi](ops/SECURITY_REVIEW.md) olindi; eskirgan profil skripti va 25-noyabr hujjatlari olinmadi. `chore/p8-notes-sync` olinmadi: Obsidian/Notion yetkazish outbox va Notion ulanishi orqali ishlaydi, skript alohida Notion tokenini talab qiladi. `feat/r42-import-rehearsal` D24 bo‘yicha R42 moliyaviy importi pauzada bo‘lgani uchun egasi R42 ni ochguncha saqlanadi. [Sessiya dalili](SESSION_LOG.md#2026-12-14--prsiz-branchlar-korigi).
+
 ## 2026-12-14 — D38: baho muddati, o‘tgan sana va xavfsizlik loglari
 
 Egasi qarori bilan teacher bahoni dars kunidan keyin 7 kun ichida o‘zgartira oladi, o‘quvchini guruhga o‘tgan sana bilan qo‘shish taqiqlandi, production’da `django.security` hodisalari shaxsiy ma’lumotsiz JSON qator bo‘lib yoziladi. Yangi 3 test, PostgreSQL 195/195, Ruff va drift toza. [D38 qarori](DECISIONS.md#d38--baho-muddati-otgan-sana-bilan-qoshish-va-xavfsizlik-loglari-2026-12-14) · [Sessiya dalili](SESSION_LOG.md#2026-12-14--d38-siyosat-qarorlari).
