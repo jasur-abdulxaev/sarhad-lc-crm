@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-12-14 — PR #58 main’da
+
+[PR #58](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/58) (kontrast, 11px minimal shrift, mobil jurnal, bosish maydonlari, coin sahifa sarlavhalari) CI 4/4 yashil bo‘lgach egasi buyrug‘i bilan squash merge qilindi: `00a9a8a`. Ilova xulqi o‘zgarmadi, yangi kutubxona yo‘q. Egasida: hosting va tashqi staging, O02/CORE-1–5 qabul, offsite restore, alert qabul qiluvchisi, siyosat savollari va PR’siz 3 branch bo‘yicha qaror.
+
 ## 2026-12-14 — PR #57 main’da, UI kontrast va mobil tuzatishlari
 
 [PR #57](https://github.com/jasur-abdulxaev/sarhad-lc-crm/pull/57) (login cheklovi, D37) CI 4/4 yashil bo‘lgach egasi buyrug‘i bilan squash merge qilindi: `c58d13a`. CI topgan glibc va util-linux CVE’lari runtime image’da shu PRda yangilandi. `feat/ui-polish` branchida kulrang matn kontrasti WCAG AA darajasiga (5,2:1+) ko‘tarildi, 10px yozuvlar 11px bo‘ldi, mobil jurnalda qidiruv va sarlavha tuzatildi, kichik havolalarga bosish maydoni berildi. Yangi kutubxona yo‘q. [Sessiya dalili](SESSION_LOG.md#2026-12-14--ui-kontrast-va-mobil-tuzatishlari).
