@@ -1,5 +1,11 @@
 # Qarorlar va ochiq savollar
 
+## D37 — Login cheklovi chegaralari, 2026-12-14
+
+Eski cheklov 5 ta xato urinishda IP manzilni 15 daqiqaga bloklardi va to‘g‘ri parolni ham rad etardi. Bitta Wi-Fi’dagi bir kishining xatosi butun markaz xodimlarini to‘xtatib qo‘yishi mumkin edi. Har qanday muvaffaqiyatli kirish IP hisoblagichini nolga qaytargani uchun bitta haqiqiy hisob bilan boshqa loginlarni taxmin qilish oson edi.
+
+Endi 15 daqiqalik oynada uch hisoblagich bor: login+IP juftligi 5, login bo‘yicha 20, IP bo‘yicha 30 xato. Muvaffaqiyatli kirish faqat juftlik va login hisoblagichini tozalaydi. Oynadan eski xatolar yig‘ilmaydi. `prune_login_throttles` eskirgan yozuvlarni o‘chiradi. Teacher coin tarixi D36 3-banddagi kabi faqat joriy guruhlar bilan cheklandi. Agent tavsiyasi, egasi PR ko‘rigida tasdiqlaydi.
+
 ## D36 — Bugungi roster, coin berish chegarasi va teacher doirasi, 2026-12-04
 
 Egasi 2026-12-03 auditidagi to‘rt savolga javob berdi:

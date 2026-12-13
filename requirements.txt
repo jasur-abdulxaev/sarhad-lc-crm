@@ -1,6 +1,6 @@
 asgiref==3.13.0
 certifi==2026.11.20
-Django==5.2.19
+Django==5.2.20
 psycopg==3.3.9
 psycopg-binary==3.3.9
 PyOTP==2.12.1

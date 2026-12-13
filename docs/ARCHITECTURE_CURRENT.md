@@ -24,7 +24,7 @@ flowchart LR
 
 | Qatlam | Amaldagi tarkib |
 | --- | --- |
-| Runtime | Python 3.13.18 konteynerda, Django 5.2.19, PostgreSQL 18.7 va psycopg 3.3.9 |
+| Runtime | Python 3.13.18 konteynerda, Django 5.2.20, PostgreSQL 18.7 va psycopg 3.3.9 |
 | Web | Gunicorn 27.0.1 va WSGI, Django HTML templates, oddiy JavaScript, CSS, WhiteNoise |
 | Brauzer amallari | Ko‘p amallar oddiy GET va CSRF himoyali POST. Oylik jurnal bir katakni yoki coin yozuvini `fetch` bilan yuborib, qaytgan server HTMLidan tegishli bo‘lakni yangilaydi |
 | Arxitektura chegarasi | Bir Django ilovasi. Lokal Docker’da bitta PostgreSQL serverida asosiy, training va benchmark bazalari alohida. Jadval va moliyaviy hisob amallari xodim so‘rovi bilan bajariladi |

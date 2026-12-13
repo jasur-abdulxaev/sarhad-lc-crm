@@ -41,9 +41,12 @@ def entries_for(actor):
         return qs
     if not actor.is_active or actor.role != 'TEACHER':
         raise PermissionDenied
+    # D36: a teacher sees only their own changes, and only in groups they currently teach.
     group_changes = [CoinEntry.Kind.EARN, CoinEntry.Kind.DEDUCTION]
-    return qs.filter(Q(kind__in=group_changes, actor=actor)
-                     | Q(kind='reversal', reversal_of__actor=actor, reversal_of__kind__in=group_changes))
+    groups = current_groups(actor).values('pk')
+    return qs.filter(Q(kind__in=group_changes, actor=actor, group__in=groups)
+                     | Q(kind='reversal', reversal_of__actor=actor, reversal_of__kind__in=group_changes,
+                         reversal_of__group__in=groups))
 
 
 def catalog_rows():
