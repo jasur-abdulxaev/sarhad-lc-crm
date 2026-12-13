@@ -1,6 +1,6 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% block title %}Coin tarixi · Sarhad LC{% endblock %}
 {% block content %}
-<a href="{% url 'coins:index' %}">← Coin</a>
+<a class="back-link" href="{% url 'coins:index' %}">← Coin</a>
 <h1>Coin tarixi</h1>
 <div class="grid">
   {% for row in page %}
