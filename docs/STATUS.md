@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-12-18 — O‘qituvchi guruh sahifasi: ikki ustunli tuzilish
+
+Egasi so‘rovi bo‘yicha guruh jurnalidagi guruhlar qatori olib tashlandi, chunki guruhlar yon menyuda allaqachon bor. Chapda guruh kartasi: kurs, dars vaqti va xonasi (haftalik jadval yo‘q bo‘lsa keyingi dars), o‘quvchilar soni va sig‘im, sanalar, o‘quvchilar ro‘yxati ota-ona telefoni bilan. O‘ngda bo‘lim tablari va jurnal. Jurnal qatorlari ixchamlashtirildi: telefonlar chap kartaga ko‘chdi, coin katagi bitta qatorda. Narx yoki to‘lov ma’lumoti teacherga ko‘rsatilmaydi. 1280 px dan tor ekranda karta jurnal ostiga tushadi. PostgreSQL 198/198, Ruff toza.
+
 ## 2026-12-18 — Brauzerdagi ko‘rik: darslar ro‘yxati, admin bosh sahifasi, coin tugmasi
 
 Egasi so‘rovi bilan ilova lokal sun’iy bazada teacher, admin va mobil (375 px) ko‘rinishda qo‘lda ko‘rildi. Tuzatildi: darslar ro‘yxati endi bugundan boshlanadi, o‘tgan darslar alohida bo‘limda eng yangisidan ko‘rinadi va davomati belgilanmagan dars ogohlantirish bilan ajratiladi (avval ro‘yxat eng eski darsdan boshlanardi, o‘tgan darslar “Rejalashtirilgan” bo‘lib turardi); admin bosh sahifasidagi “sozlash” kartasi faqat birinchi darsgacha chiqadi, undan keyin bugungi darslar soni va oxirgi 30 kundagi belgilanmagan davomat ko‘rsatiladi; tor ekranda teacher jurnalida “Coin ustuniga” tugmasi; 8 sahifaga brauzer sarlavhasi. PostgreSQL 198/198, Ruff toza. [Sessiya dalili](SESSION_LOG.md#2026-12-18--brauzerdagi-korik).

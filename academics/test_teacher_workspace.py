@@ -62,6 +62,12 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
             self.assertNotIn(value, body)
         self.assertIn('Guardian Test', body)
         self.assertIn('+999000000001', body)
+        # Side panel: group facts and student contacts, no tariff; the old group switcher row is gone.
+        self.assertIn('group-aside', body)
+        self.assertNotIn('aria-label="Mening guruhlarim"', body)
+        grades = self.client.get(reverse('academics:group-learning', args=[self.group.pk, 'grades'])).content.decode()
+        self.assertIn('group-aside', grades)
+        self.assertIn('Guardian Test', grades)
         self.assertEqual(CoinEntry.objects.count(), 0)
         self.login_as(self.admin)
         self.assertEqual(self.client.post(self.url, self.coin_data()).status_code, 403)

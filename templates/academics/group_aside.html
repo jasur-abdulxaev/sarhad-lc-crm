@@ -1,0 +1,22 @@
+<aside class="card group-aside" aria-label="Guruh ma’lumotlari">
+  <dl class="group-facts">
+    <div><dt>Kurs</dt><dd>{{ info.course__name }}</dd></div>
+    {% for slot in info.schedule %}
+    <div><dt>{% if forloop.first %}Vaqt{% endif %}</dt><dd>{{ slot.days }} · {{ slot.starts_at|time:'H:i' }}–{{ slot.ends_at|time:'H:i' }}<small>{{ slot.room }}</small></dd></div>
+    {% empty %}
+    <div><dt>Keyingi dars</dt>{% if info.next_lesson %}<dd>{{ info.next_lesson.local_date|date:'d.m.Y' }} · {{ info.next_lesson.starts_at|time:'H:i' }}–{{ info.next_lesson.ends_at|time:'H:i' }}<small>{{ info.next_lesson.room__name }}</small></dd>{% else %}<dd class="muted">Rejalashtirilmagan</dd>{% endif %}</div>
+    {% endfor %}
+    <div><dt>O‘quvchilar</dt><dd>{{ group.students|length }} / {{ info.capacity }}</dd></div>
+    <div><dt>Sanalar</dt><dd>{{ info.start_date|date:'d.m.Y' }} — {% if info.end_date %}{{ info.end_date|date:'d.m.Y' }}{% else %}davom etadi{% endif %}</dd></div>
+  </dl>
+  <h2 class="group-aside-title">O‘quvchilar</h2>
+  <ol class="group-students">
+    {% for student in group.students %}
+    <li>
+      <a href="{% url 'academics:teaching-student' student.student_id %}">{{ student.student__full_name }}</a>
+      {% if student.student__status == 'paused' %}<span class="badge badge-inactive">Tanaffusda</span>{% endif %}
+      <small>{{ student.student__parent_contact_name|default:'Ota-ona' }} · {{ student.student__parent_contact|default:'Telefon kiritilmagan' }}</small>
+    </li>
+    {% empty %}<li class="muted">Hozircha o‘quvchi yo‘q.</li>{% endfor %}
+  </ol>
+</aside>

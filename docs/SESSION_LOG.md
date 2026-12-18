@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-12-18 — O‘qituvchi guruh sahifasi tuzilishi
+
+- Egasi taklifi: yon panel qolsin, asosiy qismdagi guruhlar qatori kerak emas; chapda guruh ma’lumoti va o‘quvchilar, o‘ngda tablar va jurnal.
+- `selectors.teacher_group_info` faqat kurs, sig‘im, sanalar, jadval va keyingi darsni qaytaradi (tarif yo‘q). `group_aside.html` jurnal va Baholar/Materiallar/Imtihonlar sahifalarida umumiy.
+- Brauzerda 1600 px va 375 px ko‘rildi, coin berish AJAX bilan ishladi (54 → 56). PostgreSQL 198/198, Ruff.
+
 ## 2026-12-18 — Brauzerdagi ko‘rik
 
 - Baseline `a7e3264`, branch `fix/review-usability`. Lokal sun’iy baza (3 guruh, 24 o‘quvchi) bilan `demo-teacher` va `demo-admin` oqimlari, 375 px mobil ko‘rinish ko‘rildi.
