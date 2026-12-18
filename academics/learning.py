@@ -219,6 +219,9 @@ def group_learning(request, pk, section):
     if not isinstance(result, dict):
         return result
     status = result.pop('status')
+    from .selectors import teacher_group_detail, teacher_group_info
+    group = teacher_group_detail(actor, pk)
     return render(request, 'academics/group_learning.html', {
-        **result, 'group': group, 'section': section, 'sections': SECTIONS, 'title': SECTIONS[section],
+        **result, 'group': group, 'info': teacher_group_info(actor, pk),
+        'section': section, 'sections': SECTIONS, 'title': SECTIONS[section],
     }, status=status)

@@ -1,8 +1,8 @@
-<nav class="teacher-group-switch" aria-label="Guruh bo‘limlari">
-  <a class="button button-secondary" href="{% url 'academics:teaching-group' group.id %}{% if session %}?month={{ session.local_date|date:'Y-m' }}{% endif %}#today"
+<nav class="journal-tabs" aria-label="Guruh bo‘limlari">
+  <a href="{% url 'academics:teaching-group' group.id %}{% if session %}?month={{ session.local_date|date:'Y-m' }}{% endif %}#today"
      {% if not section %}aria-current="page"{% endif %}>Davomat va coin</a>
   {% for key, label in sections.items %}
-  <a class="button button-secondary" href="{% url 'academics:group-learning' group.id key %}"
+  <a href="{% url 'academics:group-learning' group.id key %}"
      {% if section == key %}aria-current="page"{% endif %}>{{ label }}</a>
   {% endfor %}
 </nav>

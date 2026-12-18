@@ -5,7 +5,7 @@ from django.utils import timezone
 from accounts.models import User
 from accounts.policies import is_management
 
-from .models import Enrollment, Group, LessonSession, Student, TeachingAssignment
+from .models import WEEKDAYS, Enrollment, Group, LessonSchedule, LessonSession, Student, TeachingAssignment
 from .contacts import valid_contact_phone
 
 
@@ -61,6 +61,26 @@ def teacher_group_detail(user, group_id):
         if not valid_contact_phone(row['student__parent_contact']):
             row['student__parent_contact'] = ''
     return group
+
+
+def teacher_group_info(user, group_id):
+    """Group facts for the teacher journal side panel; never includes tariff or payment data."""
+    info = current_groups(user).filter(pk=group_id).values(
+        'course__name', 'capacity', 'start_date', 'end_date').first()
+    if info is None:
+        raise Http404
+    today = timezone.localdate()
+    slots = {}
+    for row in LessonSchedule.objects.filter(group_id=group_id, is_active=True, start_date__lte=today,
+            end_date__gte=today).order_by('weekday').values('weekday', 'starts_at', 'ends_at', 'room__name'):
+        slots.setdefault((row['starts_at'], row['ends_at'], row['room__name']), []).append(WEEKDAYS[row['weekday']])
+    info['schedule'] = [dict(days=', '.join(days), starts_at=start, ends_at=end, room=room)
+                        for (start, end, room), days in sorted(slots.items(), key=lambda item: item[0][0])]
+    # Groups run from single lessons (no weekly schedule) still show when they meet next.
+    info['next_lesson'] = None if info['schedule'] else LessonSession.objects.filter(
+        group_id=group_id, local_date__gte=today).exclude(status='cancelled').order_by(
+        'local_date', 'starts_at').values('local_date', 'starts_at', 'ends_at', 'room__name').first()
+    return info
 
 
 def teacher_student_detail(user, student_id):

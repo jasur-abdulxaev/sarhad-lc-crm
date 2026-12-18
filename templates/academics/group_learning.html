@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
 {% block title %}{{ title }} · {{ group.name }} · Sarhad LC{% endblock %}
 {% block content %}
-<div class="page-heading"><div><p class="eyebrow">{{ group.name }}</p><h1>{{ title }}</h1></div></div>
+<div class="page-heading"><div><p class="eyebrow">{{ group.course__name }}</p><h1>{{ group.name }}</h1></div></div>
+<div class="group-workspace">
+  {% include 'academics/group_aside.html' %}
+  <div class="group-main">
 {% include 'academics/learning_nav.html' %}
 
 <div class="learning-layout">
@@ -61,5 +64,7 @@
     </form>
   </section>
   {% endif %}
+</div>
+  </div>
 </div>
 {% endblock %}

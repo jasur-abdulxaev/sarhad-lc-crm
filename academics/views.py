@@ -277,7 +277,8 @@ def teaching_group(request, pk):
     if not isinstance(context, dict):
         return context
     return render(request, 'academics/teaching_group.html',
-                  {**context, 'sections': SECTIONS}, status=context['status'])
+                  {**context, 'sections': SECTIONS, 'info': selectors.teacher_group_info(request.user, pk)},
+                  status=context['status'])
 
 
 @login_required

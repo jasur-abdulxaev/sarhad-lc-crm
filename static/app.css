@@ -348,3 +348,37 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 
 /* Mobile: the search box takes the full row so its label and placeholder are not clipped. */
 @media(max-width:767px){.register-tools input{flex:1 1 100%;width:auto}.page-heading{flex-direction:column;align-items:flex-start;gap:12px}}
+/* Teacher group workspace: facts and students on the left, section tabs and journal on the right. */
+.group-workspace{display:grid;gap:20px;align-items:start}
+.group-main{min-width:0}
+.group-aside{padding:20px}
+.group-facts{margin:0;display:grid;grid-template-columns:none;gap:10px;font-size:13px}
+.group-facts>div{display:grid;grid-template-columns:96px 1fr;gap:8px}
+.group-facts dt{color:var(--muted)}
+.group-facts dd{margin:0;font-weight:500;color:#273043}
+.group-facts dd small{display:block;color:var(--muted);font-weight:400}
+.group-aside-title{font-size:14px;margin:18px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+.group-students{margin:0;padding-left:22px;display:grid;gap:8px;font-size:13px}
+.group-students li::marker{color:var(--muted);font-size:12px}
+.group-students a{color:#273043;text-decoration:none;font-weight:500}
+.group-students a:hover{color:#a91f31}
+.group-students small,.group-students small a{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.group-students .badge{margin-left:6px;padding:1px 6px;font-size:11px}
+.journal-tabs{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;border-bottom:1px solid var(--line);margin:0 0 16px}
+.journal-tabs a{flex:none;white-space:nowrap;padding:10px 14px;color:#4a5466;text-decoration:none;font-weight:500;border-bottom:3px solid transparent;margin-bottom:-1px}
+.journal-tabs a:hover{color:#a91f31}
+.journal-tabs a[aria-current]{color:#a91f31;border-bottom-color:#b62639}
+.group-main .register-card{margin-top:0}
+.group-main .learning-layout{margin-top:0}
+.teacher-register .register-person{min-width:180px}
+.teacher-register th,.teacher-register td{padding-block:6px}
+.register-status{min-width:52px;min-height:26px;padding:4px 8px}
+@media(min-width:1280px){.group-workspace{grid-template-columns:minmax(240px,280px) minmax(0,1fr)}}
+@media(max-width:1279px){.group-aside{order:2}}
+/* One-line coin cell on mouse/trackpad screens keeps journal rows short. */
+@media (pointer:fine){
+  .register-award{grid-template-columns:minmax(0,1fr) 32px;align-items:center}
+  .register-award-input input,.register-award-input button{height:34px;font-size:14px}
+  .register-deduct{min-width:32px;min-height:34px;border:1px solid #e0e5ec;border-radius:7px;text-decoration:none;font-size:16px}
+  .register-coin-content,.register-coin-head{grid-template-columns:76px 68px 176px}
+}
