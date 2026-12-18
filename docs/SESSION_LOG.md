@@ -6,6 +6,7 @@
 - Ishladi: davomat belgilash va bekor qilish (versiya avtomatik yangilanadi), baho saqlash, 7 kunlik baho qulfi, coin berish, barcha admin sahifalari 200.
 - Topildi va tuzatildi: darslar ro‘yxati eng eski darsdan boshlanardi; dars holati hech qachon “O‘tilgan” bo‘lmaydi, shuning uchun o‘tgan darslar “Rejalashtirilgan” ko‘rinardi va belgilanmagan davomat ko‘rinmasdi; admin “sozlash” kartasi doim chiqardi; 750 px dan tor jurnalda coin ustuni barcha sanalardan keyin qolardi; 8 sahifada `<title>` yo‘q edi.
 - Tekshiruv: PostgreSQL 198/198 (yangi 1 test), Ruff, 8002-portda brauzerda qayta ko‘rildi.
+- PR #65 CI advisory-scan bazaviy Debian image’da yangi HIGH CVE-2026-150246 (shadow-utils: `login`, `passwd`) topdi. Runtime image’da `1:4.13.1+dfsg1-0+deb12u1` ga yangilandi; lokal `dpkg-query` versiyani tasdiqladi.
 
 ## 2026-12-14 — PR’siz branchlar ko‘rigi
 
