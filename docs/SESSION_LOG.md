@@ -1,5 +1,12 @@
 # Sessiyalar
 
+## 2026-12-18 — Brauzerdagi ko‘rik
+
+- Baseline `a7e3264`, branch `fix/review-usability`. Lokal sun’iy baza (3 guruh, 24 o‘quvchi) bilan `demo-teacher` va `demo-admin` oqimlari, 375 px mobil ko‘rinish ko‘rildi.
+- Ishladi: davomat belgilash va bekor qilish (versiya avtomatik yangilanadi), baho saqlash, 7 kunlik baho qulfi, coin berish, barcha admin sahifalari 200.
+- Topildi va tuzatildi: darslar ro‘yxati eng eski darsdan boshlanardi; dars holati hech qachon “O‘tilgan” bo‘lmaydi, shuning uchun o‘tgan darslar “Rejalashtirilgan” ko‘rinardi va belgilanmagan davomat ko‘rinmasdi; admin “sozlash” kartasi doim chiqardi; 750 px dan tor jurnalda coin ustuni barcha sanalardan keyin qolardi; 8 sahifada `<title>` yo‘q edi.
+- Tekshiruv: PostgreSQL 198/198 (yangi 1 test), Ruff, 8002-portda brauzerda qayta ko‘rildi.
+
 ## 2026-12-14 — PR’siz branchlar ko‘rigi
 
 - Baseline `b791c6c`, branch `chore/finance-access-tests`. Uch branch main’dan 51 commit orqada edi.

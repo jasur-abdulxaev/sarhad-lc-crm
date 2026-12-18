@@ -36,14 +36,20 @@
 {% if filter_errors %}<div class="form-alert" role="alert">{{ filter_errors }}</div>{% endif %}
 <nav class="section-nav" aria-label="Dars sanasi">
   <a class="button{% if selected_date != today %} button-secondary{% endif %}"
-     href="{{ lesson_list_url }}{% querystring day='today' date=None page=None %}">Bugun · {{ today|date:'d.m.Y' }}</a>
-  <a class="button{% if selected_date %} button-secondary{% endif %}"
-     href="{{ lesson_list_url }}{% querystring day=None date=None page=None %}">Barcha darslar</a>
+     href="{{ lesson_list_url }}{% querystring day='today' date=None when=None page=None %}">Bugun · {{ today|date:'d.m.Y' }}</a>
+  <a class="button{% if selected_date or when == 'past' %} button-secondary{% endif %}"
+     href="{{ lesson_list_url }}{% querystring day=None date=None when=None page=None %}">Kelgusi darslar</a>
+  <a class="button{% if selected_date or when != 'past' %} button-secondary{% endif %}"
+     href="{{ lesson_list_url }}{% querystring day=None date=None when='past' page=None %}">O‘tgan darslar</a>
 </nav>
 <div class="grid">
   {% for row in page %}
   <section class="card">
-    <span class="badge{% if row.status == 'cancelled' %} badge-inactive{% endif %}">{% if row.status == 'cancelled' %}Bekor qilingan{% elif row.status == 'completed' %}O‘tilgan{% else %}Rejalashtirilgan{% endif %}</span>
+    {% if row.status == 'cancelled' %}<span class="badge badge-inactive">Bekor qilingan</span>
+    {% elif row.local_date < today and row.unmarked %}<span class="badge badge-warning">Davomat belgilanmagan · {{ row.unmarked }}</span>
+    {% elif row.local_date < today or row.status == 'completed' %}<span class="badge badge-inactive">O‘tgan</span>
+    {% elif row.local_date == today %}<span class="badge">Bugun</span>
+    {% else %}<span class="badge">Rejalashtirilgan</span>{% endif %}
     <h2 class="block">{{ row.group__name }}</h2>
     <p>{{ row.local_date|date:'d.m.Y' }} · {{ row.starts_at|time:'H:i' }}–{{ row.ends_at|time:'H:i' }}</p>
     <p class="muted">{{ row.room__name }}</p>
@@ -57,7 +63,7 @@
   </section>
   {% empty %}
   <section class="card empty-state">
-    <h2>{% if selected_date == today and not room_filter and not filter_errors %}Bugun dars yo‘q{% elif selected_date or room_filter or filter_errors %}Filtr bo‘yicha dars topilmadi{% else %}Hozircha dars yo‘q{% endif %}</h2>
+    <h2>{% if selected_date == today and not room_filter and not filter_errors %}Bugun dars yo‘q{% elif selected_date or room_filter or filter_errors %}Filtr bo‘yicha dars topilmadi{% elif when == 'past' %}O‘tgan dars yo‘q{% else %}Kelgusi dars yo‘q{% endif %}</h2>
     {% if selected_date or room_filter or filter_errors %}
     <p>Sanani yoki xonani o‘zgartirib ko‘ring.</p>
     {% elif user.role == 'TEACHER' %}

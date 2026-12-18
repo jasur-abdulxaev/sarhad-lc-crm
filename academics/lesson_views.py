@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
@@ -131,15 +132,22 @@ def lesson_list(request):
     room_id = filters.cleaned_data.get('room')
     if not valid:
         sessions = sessions.none()
+    # Without a date the list starts at today; past lessons are a separate, newest-first view.
+    when = 'past' if request.GET.get('when') == 'past' and not selected_date else 'upcoming'
+    sessions = sessions.order_by('local_date', 'starts_at', 'pk')  # explicit: Meta ordering is dropped by Count()
     if selected_date:
         sessions = sessions.filter(local_date=selected_date)
+    elif when == 'past':
+        sessions = sessions.filter(local_date__lt=today).order_by('-local_date', '-starts_at', '-pk')
+    else:
+        sessions = sessions.filter(local_date__gte=today)
     if room_id:
         sessions = sessions.filter(room_id=room_id)
-    rows = sessions.values(
-        'id', 'group__name', 'room__name', 'local_date', 'starts_at', 'ends_at', 'status', 'schedule_id',
+    rows = sessions.annotate(unmarked=Count('roster', filter=Q(roster__mark=SessionRoster.Mark.UNMARKED))).values(
+        'id', 'group__name', 'room__name', 'local_date', 'starts_at', 'ends_at', 'status', 'schedule_id', 'unmarked',
     )
     return render(request, 'academics/lessons.html', {'page': Paginator(rows, 25).get_page(request.GET.get('page')),
-        'today': today, 'selected_date': selected_date, 'group_filter': group_id or '',
+        'today': today, 'selected_date': selected_date, 'when': when, 'group_filter': group_id or '',
         'rooms': rooms, 'room_filter': room_id, 'filter_errors': filters.errors})
 
 

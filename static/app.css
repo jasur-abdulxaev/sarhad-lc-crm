@@ -55,7 +55,7 @@ h3{font-size:16px}
 .action span{color:var(--red);font-size:13px;font-weight:600}
 .action p{font-size:14px;color:var(--muted)}
 .badge{display:inline-flex;align-items:center;background:#eaf5ef;color:#28784e;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:500}
-.badge-inactive{background:#f0f1f4;color:#737b89}
+.badge-inactive{background:#f0f1f4;color:#737b89}.badge-warning{background:#fdf1dc;color:#8a5300}
 .filters{display:flex;align-items:end;gap:14px;flex-wrap:wrap;background:white;border:1px solid var(--line);padding:18px 20px;border-radius:12px;margin:24px 0 18px}
 .filters>div{flex:1;min-width:160px}
 .filters>div:nth-child(2){max-width:240px}
