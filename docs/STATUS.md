@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-12-18 — Brauzerdagi ko‘rik: darslar ro‘yxati, admin bosh sahifasi, coin tugmasi
+
+Egasi so‘rovi bilan ilova lokal sun’iy bazada teacher, admin va mobil (375 px) ko‘rinishda qo‘lda ko‘rildi. Tuzatildi: darslar ro‘yxati endi bugundan boshlanadi, o‘tgan darslar alohida bo‘limda eng yangisidan ko‘rinadi va davomati belgilanmagan dars ogohlantirish bilan ajratiladi (avval ro‘yxat eng eski darsdan boshlanardi, o‘tgan darslar “Rejalashtirilgan” bo‘lib turardi); admin bosh sahifasidagi “sozlash” kartasi faqat birinchi darsgacha chiqadi, undan keyin bugungi darslar soni va oxirgi 30 kundagi belgilanmagan davomat ko‘rsatiladi; tor ekranda teacher jurnalida “Coin ustuniga” tugmasi; 8 sahifaga brauzer sarlavhasi. PostgreSQL 198/198, Ruff toza. [Sessiya dalili](SESSION_LOG.md#2026-12-18--brauzerdagi-korik).
+
 ## 2026-12-14 — PR’siz 3 branch ko‘rildi
 
 Egasi so‘rovi bilan uchta eski branch main bilan solishtirildi. `chore/p8-security-regression` dan moliya route’lari matritsasi testi (teacher barcha billing va hisobot sahifalarida 403), oylik rejalashtirilgan CI skani, oylik Dependabot (bittadan PR) va D37/D38 bilan yangilangan [xavfsizlik ko‘rigi](ops/SECURITY_REVIEW.md) olindi; eskirgan profil skripti va 25-noyabr hujjatlari olinmadi. `chore/p8-notes-sync` olinmadi: Obsidian/Notion yetkazish outbox va Notion ulanishi orqali ishlaydi, skript alohida Notion tokenini talab qiladi. `feat/r42-import-rehearsal` D24 bo‘yicha R42 moliyaviy importi pauzada bo‘lgani uchun egasi R42 ni ochguncha saqlanadi. [Sessiya dalili](SESSION_LOG.md#2026-12-14--prsiz-branchlar-korigi).

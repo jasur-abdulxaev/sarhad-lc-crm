@@ -206,6 +206,18 @@ if (registerScroll && registerArrows) {
   new ResizeObserver(updateArrows).observe(registerScroll);
   updateArrows();
 }
+const coinJump = document.querySelector('[data-register-coin-jump]');
+const coinHeading = registerScroll?.querySelector('.register-coin-heading');
+if (coinJump && coinHeading) {
+  // On narrow screens the coin column is not pinned; give teachers a one-tap way to reach it.
+  const updateCoinJump = () => {
+    coinJump.hidden = getComputedStyle(coinHeading).position === 'sticky'
+      || registerScroll.scrollWidth - registerScroll.clientWidth < 2;
+  };
+  coinJump.addEventListener('click', () => registerScroll.scrollTo({left: registerScroll.scrollWidth}));
+  new ResizeObserver(updateCoinJump).observe(registerScroll);
+  updateCoinJump();
+}
 const registerJump = document.querySelector('[data-register-jump]');
 const initialColumn = registerScroll?.querySelector('[data-register-initial]');
 if (registerJump && initialColumn) {

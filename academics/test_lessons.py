@@ -75,6 +75,21 @@ class LessonTests(DataMixin, TestCase):
         response = self.client.get(url, {'date': self.today.isoformat(), 'room': foreign_room.pk})
         self.assertEqual([row['id'] for row in response.context['page']], [foreign.pk])
 
+    def test_lesson_list_starts_today_and_flags_unmarked_past_lessons(self):
+        past = self.create(local_date=self.today + timedelta(days=1), starts_at=time(15), ends_at=time(16))
+        LessonSession.objects.filter(pk=past.pk).update(local_date=self.today - timedelta(days=3))
+        url = reverse('academics:lessons')
+        self.login_as(self.admin)
+        response = self.client.get(url)
+        self.assertEqual([row['id'] for row in response.context['page']], [self.session.pk])
+        response = self.client.get(url, {'when': 'past'})
+        self.assertEqual([row['id'] for row in response.context['page']], [past.pk])
+        self.assertContains(response, 'Davomat belgilanmagan · 1')
+        dashboard = self.client.get('/')
+        self.assertNotContains(dashboard, 'Kursdan birinchi darsgacha')
+        self.assertEqual((dashboard.context['overview']['today'], dashboard.context['overview']['unmarked']), (1, 1))
+        self.assertContains(dashboard, '?when=past')
+
     def test_yesterday_tomorrow_and_midnight(self):
         for offset in [-1, 1]:
             LessonSession.objects.filter(pk=self.session.pk).update(local_date=self.today + timedelta(days=offset))

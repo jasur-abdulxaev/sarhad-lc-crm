@@ -1,4 +1,5 @@
 import logging
+from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
@@ -108,13 +109,28 @@ def change_password(request):
 def dashboard(request):
     # Explicit role projection: never serialize a User or a finance model for teachers.
     teacher_lessons = []
+    management = is_management(request.user)
+    overview = None
     if request.user.role == User.Role.TEACHER:
         from academics.lessons import tashkent_today, visible_sessions
         teacher_lessons = list(visible_sessions(request.user).filter(local_date=tashkent_today()).values(
             'id', 'group_id', 'group__name', 'room__name', 'starts_at', 'ends_at', 'status'))
+    elif management:
+        from academics.lessons import tashkent_today
+        from academics.models import LessonSession, SessionRoster
+        today = tashkent_today()
+        lessons = LessonSession.objects.exclude(status='cancelled')
+        overview = {
+            'has_lessons': lessons.exists(),
+            'today': lessons.filter(local_date=today).count(),
+            # Past 30 days only: older gaps are history, not today's work.
+            'unmarked': lessons.filter(local_date__lt=today, local_date__gte=today - timedelta(days=30),
+                                       roster__mark=SessionRoster.Mark.UNMARKED).distinct().count(),
+        }
     return render(request, 'accounts/dashboard.html', {
         'teacher_lessons': teacher_lessons,
-        'management': is_management(request.user),
+        'overview': overview,
+        'management': management,
         'display_name': request.user.first_name or request.user.username,
         'role_label': request.user.get_role_display(),
     })
