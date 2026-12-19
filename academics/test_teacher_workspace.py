@@ -27,7 +27,8 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
     def test_coin_inline_without_lesson_and_idempotent(self):
         response = self.client.get(self.url)
         self.assertContains(response, 'Bugun faol dars yo‘q')
-        self.assertContains(response, '<span>Coin berish</span>', html=True)
+        self.assertContains(response, '<span>Coin (+ / −)</span>', html=True)
+        self.assertNotContains(response, 'register-deduct')
         data = self.coin_data()
         for _ in range(2):
             self.assertEqual(self.client.post(self.url, data).status_code, 302)
@@ -37,6 +38,13 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.context['rows'][0]['coin']['coin_balance'], 5)
         self.assertEqual(response.context['rows'][0]['today_coin'], 5)
+        # One box adds and takes away: -3 is a deduction with a fixed reason, 0 and overdrafts are refused.
+        self.assertEqual(self.client.post(self.url, {**self.coin_data(), 'amount': 0}).status_code, 400)
+        self.assertEqual(self.client.post(self.url, {**self.coin_data(), 'amount': -6}).status_code, 400)
+        self.assertEqual(self.client.post(self.url, {**self.coin_data(), 'amount': -3}).status_code, 302)
+        deduction = CoinEntry.objects.get(kind='deduction')
+        self.assertEqual((deduction.amount, deduction.reason), (-3, 'Jurnal orqali ayirildi'))
+        self.assertEqual(self.client.get(self.url).context['rows'][0]['coin']['coin_balance'], 2)
 
     def test_inline_attendance_and_stale_version(self):
         lesson = self.create_lesson()
@@ -151,7 +159,7 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         self.assertEqual(len(response.context['month_lessons']), 0)
         self.assertNotContains(response, 'data-register-date=')
         self.assertEqual(len(response.context['rows']), 1)
-        self.assertContains(response, '<button type="submit" aria-label="Coin berish">Coin</button>', html=True)
+        self.assertContains(response, '<button type="submit" aria-label="Coinni saqlash">Coin</button>', html=True)
         self.assertEqual(self.client.get(self.url, {'month': 'bad'}).status_code, 200)
 
     def test_dashboard_journal_and_group_ranking_links(self):

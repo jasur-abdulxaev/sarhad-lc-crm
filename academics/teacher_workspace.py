@@ -10,7 +10,7 @@ from django.db.models import Q, Sum
 from accounts.policies import is_management
 from django.shortcuts import redirect
 from django.urls import reverse
-from gamification.forms import AwardForm
+from gamification.forms import JOURNAL_DEDUCTION_REASON, JournalCoinForm as AwardForm
 from gamification import selectors as coin_selectors, services as coin_services
 from . import lessons, selectors
 from .forms import attendance_field
@@ -100,18 +100,25 @@ def workspace(request, group_id, management_group=None):
             attendance.add_error(None, 'Amalni tanlang.')
         elif active_form.is_valid():
             data = active_form.cleaned_data.copy()
+            taken = -data['amount'] if action == 'coin' and data['amount'] < 0 else 0
             try:
                 if action == 'attendance':
                     lesson_id, version = data.pop('lesson_id'), data.pop('expected_version')
                     lessons.mark_attendance(actor=request.user, session_id=lesson_id,
                         expected_version=version, reason=data.pop('reason', ''), marks=data)
+                elif data['amount'] < 0:
+                    category = data.pop('category_id')
+                    data['amount'] = -data['amount']
+                    coin_services.deduct(actor=request.user, group_id=group_id,
+                        reason=category.name if category else JOURNAL_DEDUCTION_REASON, **data)
                 else:
                     data['category_id'] = data['category_id'].pk if data['category_id'] else None
                     coin_services.award(actor=request.user, group_id=group_id, **data)
             except (ValidationError, IntegrityError, Conflict) as exc:
                 status = add_form_errors(active_form, exc)
             else:
-                messages.success(request, 'Davomat saqlandi.' if action == 'attendance' else 'Coin berildi.')
+                messages.success(request, 'Davomat saqlandi.' if action == 'attendance'
+                    else f'{taken} coin ayirildi.' if taken else 'Coin berildi.')
                 url = reverse('academics:detail', args=['groups', group_id]) if management else reverse('academics:teaching-group', args=[group_id])
                 query = ('?lesson=' + str(session['id']) if session else '') if management else month_query
                 return redirect(url + query +
@@ -141,7 +148,7 @@ def workspace(request, group_id, management_group=None):
             form.fields['category_id'].label = 'Sabab kategoriyasi'
             if not has_categories:
                 form.fields['category_id'].widget = forms.HiddenInput()
-            form.fields['amount'].widget.attrs.update(placeholder='0', inputmode='numeric')
+            form.fields['amount'].widget.attrs.update(placeholder='+/−', title='5 yozsangiz qo‘shiladi, -3 yozsangiz ayiriladi')
             form.auto_id = 'coin_' + row['id'] + '_%s'
             row['award'] = form
     end = month.replace(day=calendar.monthrange(month.year, month.month)[1])
