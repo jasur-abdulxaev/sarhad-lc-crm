@@ -93,7 +93,7 @@ class BillingTests(BillingMixin, TestCase):
         self.login_as(self.teacher)
         self.assertEqual(self.client.get(reverse('billing:debtors')).status_code, 403)
         roster = self.client.get(reverse('academics:teaching-group', args=[self.group.pk]))
-        self.assertContains(roster, 'pay-dot pay-partial')
+        self.assertContains(roster, 'pay-dot pay-partial', count=2)  # side list and journal row
         self.assertNotContains(roster, str(expected))
         self.pay(amount=expected, invoice_id=invoice.pk)
         self.assertEqual(debtors(), [])

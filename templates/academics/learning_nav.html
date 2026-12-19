@@ -1,6 +1,6 @@
 <nav class="journal-tabs" aria-label="Guruh bo‘limlari">
   <a href="{% url 'academics:teaching-group' group.id %}{% if session %}?month={{ session.local_date|date:'Y-m' }}{% endif %}#today"
-     {% if not section %}aria-current="page"{% endif %}>Davomat va coin</a>
+     {% if not section %}aria-current="page"{% endif %}>Davomat</a>
   {% for key, label in sections.items %}
   <a href="{% url 'academics:group-learning' group.id key %}"
      {% if section == key %}aria-current="page"{% endif %}>{{ label }}</a>

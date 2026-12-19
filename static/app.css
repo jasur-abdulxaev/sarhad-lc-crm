@@ -423,3 +423,22 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 .pay-paid{background:#22a05b}.pay-partial{background:#f08c1a}.pay-debt{background:#d23a4a}
 .debt-summary{display:flex;gap:16px;margin-bottom:18px}.debt-summary .card{padding:16px 20px;min-width:180px}.debt-summary strong{display:block;font-size:20px;margin-top:4px}
 .debt-overdue{display:block;color:#b32c45;font-weight:600}
+/* Register header: title left, month and date controls right (owner request 2026-12-19). */
+.register-card>.register-head{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:0 24px 6px}
+.register-head h2{margin:0}
+.register-controls{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.register-controls .register-month{gap:6px}
+.register-controls .register-month .button,.register-controls .register-month button{min-height:36px;min-width:40px;padding:6px 12px;font-size:14px;line-height:1}
+.register-controls .register-month button:disabled{opacity:.4;cursor:default}
+.register-controls .register-month strong{min-width:84px;font-size:14px;text-align:center}
+.register-card>.register-note{margin-top:0}
+.coin-switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;user-select:none}
+.coin-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.coin-switch span{position:relative;width:38px;height:22px;border-radius:999px;background:#cfd5de;transition:background .15s}
+.coin-switch span::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.coin-switch input:checked+span{background:var(--red)}
+.coin-switch input:checked+span::after{transform:translateX(16px)}
+.coin-switch input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+.coins-hidden .register-coin-heading,.coins-hidden .register-coins,.coins-hidden [data-register-coin-jump]{display:none!important}
+@media(max-width:767px){.register-card>.register-head{margin:0 16px 6px}.register-controls{width:100%;justify-content:space-between}.register-controls .register-month{gap:4px;flex-wrap:nowrap}.register-controls .register-month .button,.register-controls .register-month button{min-width:32px;padding:6px 8px}.register-controls .register-month strong{min-width:64px;white-space:nowrap}}
+.register-person .pay-dot{float:left;margin:6px 7px 0 0}

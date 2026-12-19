@@ -191,7 +191,6 @@ if (registerScroll && registerArrows) {
   const [left, right] = registerArrows.querySelectorAll('button');
   const updateArrows = () => {
     const end = registerScroll.scrollWidth - registerScroll.clientWidth;
-    registerArrows.hidden = end < 2;
     left.disabled = registerScroll.scrollLeft < 2;
     right.disabled = registerScroll.scrollLeft >= end - 2;
   };
@@ -205,6 +204,18 @@ if (registerScroll && registerArrows) {
   registerScroll.addEventListener('scroll', updateArrows, {passive: true});
   new ResizeObserver(updateArrows).observe(registerScroll);
   updateArrows();
+}
+// Teachers can hide the coin columns to see more dates; the choice is remembered on this device.
+const coinToggle = document.querySelector('[data-register-coin-toggle]');
+if (coinToggle) {
+  const card = coinToggle.closest('.register-card');
+  const apply = () => { card.classList.toggle('coins-hidden', !coinToggle.checked); registerScroll?.dispatchEvent(new Event('scroll')); };
+  try { coinToggle.checked = localStorage.getItem('sarhad.register.coins') !== 'hidden'; } catch (error) { /* storage blocked */ }
+  coinToggle.addEventListener('change', () => {
+    try { localStorage.setItem('sarhad.register.coins', coinToggle.checked ? 'shown' : 'hidden'); } catch (error) { /* storage blocked */ }
+    apply();
+  });
+  apply();
 }
 const coinJump = document.querySelector('[data-register-coin-jump]');
 const coinHeading = registerScroll?.querySelector('.register-coin-heading');

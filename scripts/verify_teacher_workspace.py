@@ -69,7 +69,7 @@ with sync_playwright() as p:
         expect(status).to_have_class(f'register-status mark-{value}')
         expect(editable.locator('.register-mark-options button')).to_have_count(0)
         if value == 'absent':
-            page.get_by_role('heading', name='Davomat va coin', exact=True).hover()
+            page.get_by_role('heading', name='Davomat', exact=True).hover()
             expect(clear).to_have_css('opacity', '0')
             status.hover()
             expect(clear).to_have_css('opacity', '1')
@@ -199,7 +199,7 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Sanalarni chapga surish').click()
     assert scroll.evaluate('(el) => el.scrollLeft') < 2
     expect(scroll.locator('tbody .register-award button').first).to_be_in_viewport()
-    page.get_by_role('link', name='Joriy oy', exact=True).click()
+    page.get_by_role('link', name='Joriy', exact=True).click()
     assert 'month=' not in page.url
     expect_initial_lesson_position(page)
     touch_context = browser.new_context(storage_state=page.context.storage_state(),
