@@ -560,3 +560,5 @@ html[data-theme=dark] .logout-glass:hover{color:#ff9ca3;border-color:rgba(255,14
 .teacher-register{--register-control:44px}
 .teacher-register .register-award-input input,.teacher-register .register-award-input button{height:var(--register-control);min-height:0;box-sizing:border-box}
 .teacher-register tbody td{height:calc(var(--register-control) + 13px)}
+/* Group page: the info card starts on the same line as the journal card, below the tabs (owner 2026-12-20). */
+@media(min-width:1280px){.journal-tabs{min-height:47px;box-sizing:border-box}.group-aside{margin-top:63px}}
