@@ -550,3 +550,9 @@ img.account-avatar{object-fit:cover;background:none;padding:0}
 .avatar-zoom{display:flex;align-items:center;gap:10px;font-size:13px;width:min(280px,100%)}.avatar-zoom input{flex:1;accent-color:var(--red)}
 .profile-form .form-fields{margin-top:4px}
 html[data-theme=dark] .avatar-fallback{background:#3a1f25;color:#ff9aa1}
+/* Logout as a barely-there glass pill (owner 2026-12-20), same shape as the theme toggle. */
+.logout-glass{position:relative;min-height:36px;padding:7px 16px;border-radius:999px;border:1px solid rgba(32,38,53,.10);background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(32,38,53,.06);color:#4a5466;font-size:12px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s,color .2s,box-shadow .2s}
+.logout-glass:hover{color:var(--red);border-color:var(--accent-line,#ecc3c8);background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(251,238,240,.6))}
+.logout-glass:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+html[data-theme=dark] .logout-glass{border-color:rgba(255,255,255,.10);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 3px rgba(0,0,0,.25);color:#c3cad5}
+html[data-theme=dark] .logout-glass:hover{color:#ff9ca3;border-color:rgba(255,141,148,.35);background:linear-gradient(180deg,rgba(255,141,148,.12),rgba(255,141,148,.04))}
