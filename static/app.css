@@ -628,3 +628,12 @@ html[data-theme=dark] .teacher-register thead .register-date+.register-date,html
 .register-status{font-size:11.5px}
 .register-earned,.register-balance{font-size:14px}
 .register-head h2{font-size:20px}
+/* 11. Group page heading on one line (owner 2026-12-20): name · level badge · teacher, shortcuts on the right, little vertical space. */
+.page-heading.group-heading{align-items:center;gap:12px;margin:0 0 14px}
+.group-title{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;min-width:0}
+.group-title h1{margin:0;font-size:22px;line-height:1.2}
+.group-level{font-size:12px}
+.group-teacher{color:var(--muted);font-size:13px;font-weight:500}
+.group-teacher::before{content:'·';margin-right:12px;color:var(--line)}
+html[data-theme=dark] .group-teacher::before{color:#4a5466}
+@media(min-width:1280px){.group-aside{margin-top:63px}}

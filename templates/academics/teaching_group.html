@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 {% block title %}{{ group.name }} · Sarhad LC{% endblock %}
 {% block content %}
-<div class="page-heading">
-  <div><p class="eyebrow">{{ group.course__name }}</p><h1>{{ group.name }}</h1></div>
+<div class="page-heading group-heading">
+  <div class="group-title"><h1>{{ group.name }}</h1>{% if group.course__name %}<span class="badge group-level">{{ group.course__name }}</span>{% endif %}<span class="group-teacher">{{ user.get_full_name|default:user.username }}</span></div>
   <div class="journal-links">
     <a href="{% url 'coins:group' group.id %}#monthly-ranking">Guruh reytingi →</a>
     <a href="{% url 'coins:history' %}">Coin tarixi →</a>
