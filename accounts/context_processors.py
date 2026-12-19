@@ -47,7 +47,7 @@ def workspace(request):
             ('Xonalar', 'academics:list', ['rooms'], 'room', ['/center/rooms/']),
         ]), ('Boshqaruv', [
             ('To‘lovlar', 'billing:index', None, 'wallet', ['/billing/']),
-            ('Qarzdorlar', 'billing:debtors', None, 'chart', ['/billing/debtors/']),
+            ('Qarzdorlar', 'billing:debtors', None, 'alert', ['/billing/debtors/']),
             ('Hisobot va maosh', 'reports:index', None, 'chart', ['/reports/']),
             ('Xodimlar', 'staff-list', None, 'shield', ['/staff/']),
             ('Amallar tarixi', 'academics:audit', None, 'history', ['/center/audit/']),
