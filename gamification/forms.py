@@ -18,6 +18,20 @@ class AwardForm(RequestForm):
                                 help_text=f'Bir martada 1–{MAX_AWARD} coin.')
 
 
+class JournalCoinForm(AwardForm):
+    """Owner request 2026-12-19: one box in the journal; 5 gives coins, -3 takes them away."""
+    amount = forms.IntegerField(label='Coin (+ yoki −)', min_value=-MAX_AWARD, max_value=MAX_AWARD)
+
+    def clean_amount(self):
+        amount = self.cleaned_data['amount']
+        if amount == 0:
+            raise forms.ValidationError('0 dan farqli son kiriting: 5 qo‘shadi, -3 ayiradi.')
+        return amount
+
+
+JOURNAL_DEDUCTION_REASON = 'Jurnal orqali ayirildi'
+
+
 class ReasonForm(RequestForm):
     reason = forms.CharField(label='Sabab', max_length=300)
 

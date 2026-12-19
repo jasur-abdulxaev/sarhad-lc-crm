@@ -122,7 +122,8 @@ class CoinTests(CoinMixin, TestCase):
         url = reverse('coins:deduct', args=[self.group.pk, self.student.pk])
         form = self.client.get(url)
         self.assertContains(form, 'Hamyonda 100 coin bor.')
-        self.assertContains(self.client.get(reverse('academics:teaching-group', args=[self.group.pk])), url)
+        # The journal adds and deducts in one box now (owner 2026-12-19); this page stays for direct links.
+        self.assertNotContains(self.client.get(reverse('academics:teaching-group', args=[self.group.pk])), url)
         data = {'amount': 5, 'key': str(uuid.uuid4()), 'reason': 'Sinov ayirish'}
         for invalid in [{**data, 'amount': 101}, {**data, 'reason': ' '}]:
             self.assertEqual(self.client.post(url, invalid).status_code, 400)

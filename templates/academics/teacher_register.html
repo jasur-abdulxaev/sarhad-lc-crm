@@ -18,7 +18,7 @@
     <small class="register-lesson-time">{{ lesson.starts_at|time:'H:i' }}</small>
   {% endfor %}
 </th>
-{% endfor %}<th scope="col" class="register-coin-heading" colspan="3"><div class="register-coin-head"><span>Bugun sizdan</span><span>Jami coin</span><span>Coin berish</span></div></th></tr></thead>
+{% endfor %}<th scope="col" class="register-coin-heading" colspan="3"><div class="register-coin-head"><span>Bugun sizdan</span><span>Jami coin</span><span>Coin (+ / −)</span></div></th></tr></thead>
 <tbody>{% for row in rows %}<tr id="student-{{ row.id }}" class="register-row"><th scope="row" class="register-person">{% include 'components/pay_dot.html' with pay=row.pay %}{% if row.contact %}<a class="register-name" href="{% url 'academics:teaching-student' row.id %}">{{ row.name }}</a>{% else %}<span class="register-name">{{ row.name }}</span>{% endif %}</th>
 {% for day in row.cells %}
 <td{% if day.date == today %} class="register-today"{% endif %}>
@@ -68,10 +68,9 @@
       {{ row.award.key }}{{ row.award.student_id }}{{ row.award.category_id.as_hidden }}
       <div class="register-award-input">
         <label class="sr-only" for="{{ row.award.amount.id_for_label }}">{{ row.name }} uchun coin miqdori</label>
-        {{ row.award.amount }}<button type="submit" aria-label="Coin berish">Coin</button>
+        {{ row.award.amount }}<button type="submit" aria-label="Coinni saqlash">Coin</button>
       </div>
       {{ row.award.errors }}
-      <a class="register-deduct" href="{% url 'coins:deduct' group.id row.id %}" aria-label="{{ row.name }} uchun coin ayirish" title="Coin ayirish">−</a>
     </form>
     {% else %}
     <strong class="register-earned">—</strong><strong class="register-balance">—</strong><small class="muted">—</small>
