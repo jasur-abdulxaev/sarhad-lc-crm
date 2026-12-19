@@ -642,3 +642,6 @@ html,.register-scroll,.table-wrap,.mobile-drawer,.app-rail,.app-sidebar{scrollba
 .register-scroll:hover,.table-wrap:hover{scrollbar-color:rgba(32,38,53,.3) transparent}
 html[data-theme=dark],html[data-theme=dark] .register-scroll,html[data-theme=dark] .table-wrap,html[data-theme=dark] .mobile-drawer,html[data-theme=dark] .app-rail,html[data-theme=dark] .app-sidebar{scrollbar-color:rgba(255,255,255,.16) transparent}
 html[data-theme=dark] .register-scroll:hover,html[data-theme=dark] .table-wrap:hover{scrollbar-color:rgba(255,255,255,.22) transparent}
+/* 13. Journal head without hint lines (owner 2026-12-20); the live status line only takes space when it speaks. */
+#register-feedback:empty{display:none}
+.register-head{margin-bottom:14px}
