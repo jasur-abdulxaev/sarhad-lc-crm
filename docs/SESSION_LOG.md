@@ -1,5 +1,15 @@
 # Sessiyalar
 
+## 2026-12-19 — Jurnal, fasl animatsiyasi va tungi rejim
+
+- **PR #69:** `.app-rail{display:flex}` mobil `display:none` ni bekor qilardi; tor ekranda yon panel endi yashirinadi.
+- **PR #70:** `payment_marks` endi `paid`/`partial`/`debt` qaytaradi. O‘quvchiga eng yomon hisobining rangi beriladi, shuning uchun eski, umuman to‘lanmagan oy qizil qoladi. Davomat sarlavhasidagi oy nomi (`MONTHS`) va ustunlar — guruhning shu oydagi haqiqiy darslari.
+- **PR #71, #72:** `workspace.season` Toshkent oyiga qarab tanlanadi. Animatsiya faqat CSS bilan: `pointer-events:none`, `prefers-reduced-motion` da o‘chadi. `?season=` faqat DEBUG da ishlaydi.
+- **PR #73:** `static/theme.js` `<head>` da yuklanadi, `html[data-theme=dark]` override’lari bor. Dizayn tekshiruvida kontrast 4,5:1 dan past matnlar tuzatildi (jadval sarlavhalari, menyu havolalari, tugmalar). Bir tomonlama qizil chiziqlar to‘liq ramka bilan almashtirildi.
+- **PR #74:** `JournalCoinForm` −100…100 ni qabul qiladi va 0 ni rad etadi. Manfiy son `services.deduct` ga ketadi (sabab: tanlangan kategoriya yoki "Jurnal orqali ayirildi"). Deduct sahifasi to‘g‘ridan-to‘g‘ri havolalar uchun qoldi.
+- Lokal sun’iy bazaga Showcase guruhlari uchun namuna hisob va to‘lovlar qo‘shildi (vaqtinchalik).
+- Tekshiruv: PostgreSQL 200/200, Ruff, har bir PR uchun CI 4/4 yashil. Brauzerda 1280/1100/375 px, kunduzgi va tungi rejim tekshirildi.
+
 ## 2026-12-19 — Qarzdorlar va to‘lov belgisi
 
 - `billing/selectors.py`: `invoices_with_debt` qarzni bitta SQL so‘rovda hisoblaydi (net + tuzatishlar − ajratmalar + qaytarilgan ajratmalar, kamida 0); `payment_marks` faqat `debt`/`paid` qaytaradi; `debtors` o‘quvchi bo‘yicha yig‘adi.
