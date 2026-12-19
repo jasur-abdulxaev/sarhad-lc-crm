@@ -37,6 +37,15 @@ def index(request):
 
 @management_required
 @require_GET
+def debtors(request):
+    from .selectors import debtors as debtor_rows
+    rows = debtor_rows()
+    return render(request, 'billing/debtors.html', {'page': Paginator(rows, 50).get_page(request.GET.get('page')),
+        'total_debt': sum(row['debt'] for row in rows), 'count': len(rows)})
+
+
+@management_required
+@require_GET
 def enrollment_detail(request, pk):
     obj = get_object_or_404(Enrollment.objects.select_related('student', 'group'), pk=pk)
     return render(request, 'billing/enrollment.html', {'obj': obj, 'terms': obj.billing_terms.order_by('-created_at'),

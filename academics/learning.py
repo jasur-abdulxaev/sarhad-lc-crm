@@ -221,6 +221,10 @@ def group_learning(request, pk, section):
     status = result.pop('status')
     from .selectors import teacher_group_detail, teacher_group_info
     group = teacher_group_detail(actor, pk)
+    from billing.selectors import payment_marks
+    marks = payment_marks(row['student_id'] for row in group['students'])
+    for row in group['students']:
+        row['pay'] = marks.get(str(row['student_id']))
     return render(request, 'academics/group_learning.html', {
         **result, 'group': group, 'info': teacher_group_info(actor, pk),
         'section': section, 'sections': SECTIONS, 'title': SECTIONS[section],

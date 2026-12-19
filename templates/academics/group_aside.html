@@ -13,7 +13,7 @@
   <ol class="group-students">
     {% for student in group.students %}
     <li>
-      <a href="{% url 'academics:teaching-student' student.student_id %}">{{ student.student__full_name }}</a>
+      {% include 'components/pay_dot.html' with pay=student.pay %}<a href="{% url 'academics:teaching-student' student.student_id %}">{{ student.student__full_name }}</a>
       {% if student.student__status == 'paused' %}<span class="badge badge-inactive">Tanaffusda</span>{% endif %}
       <small>{{ student.student__parent_contact_name|default:'Ota-ona' }} · {{ student.student__parent_contact|default:'Telefon kiritilmagan' }}</small>
     </li>

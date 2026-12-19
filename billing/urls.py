@@ -4,6 +4,7 @@ from . import views
 app_name = 'billing'
 urlpatterns = [
     path('', views.index, name='index'),
+    path('debtors/', views.debtors, name='debtors'),
     path('enrollments/<uuid:pk>/', views.enrollment_detail, name='enrollment'),
     path('enrollments/<uuid:enrollment_id>/terms/', views.terms_edit, name='terms'),
     path('enrollments/<uuid:enrollment_id>/terms/<uuid:pk>/', views.terms_edit, name='terms-replace'),

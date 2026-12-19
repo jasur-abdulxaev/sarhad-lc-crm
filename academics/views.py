@@ -276,6 +276,10 @@ def teaching_group(request, pk):
     context = workspace(request, pk)
     if not isinstance(context, dict):
         return context
+    from billing.selectors import payment_marks
+    marks = payment_marks(row['student_id'] for row in context['group']['students'])
+    for row in context['group']['students']:
+        row['pay'] = marks.get(str(row['student_id']))
     return render(request, 'academics/teaching_group.html',
                   {**context, 'sections': SECTIONS, 'info': selectors.teacher_group_info(request.user, pk)},
                   status=context['status'])

@@ -23,6 +23,10 @@ def workspace(group, query):
         for row in enrollments
         if row.join_date <= as_of and (row.leave_date is None or row.leave_date >= as_of)
     ]
+    from billing.selectors import payment_marks
+    marks = payment_marks(row.student_id for row in members)
+    for row in members:
+        row.pay = marks.get(str(row.student_id))
     teacher_ready = bool(teacher and teacher.teacher.is_active)
     upcoming = group.lessons.filter(local_date__gte=as_of).exclude(status="cancelled")
     has_lessons = upcoming.exists()

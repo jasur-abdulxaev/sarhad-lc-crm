@@ -419,3 +419,7 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 .teacher-today-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-left:3px solid var(--red)}
 .teacher-today-row small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
 .teacher-groups h2+.card,.teacher-today-row+h2{margin-top:6px}
+.pay-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle;flex:none}
+.pay-paid{background:#22a05b}.pay-debt{background:#d23a4a}
+.debt-summary{display:flex;gap:16px;margin-bottom:18px}.debt-summary .card{padding:16px 20px;min-width:180px}.debt-summary strong{display:block;font-size:20px;margin-top:4px}
+.debt-overdue{display:block;color:#b32c45;font-weight:600}

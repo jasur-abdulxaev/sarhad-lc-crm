@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-12-19 — Qarzdorlar ro‘yxati va to‘lov belgisi
+
+D39 bo‘yicha `Qarzdorlar` sahifasi (`/billing/debtors/`, faqat boshqaruv): o‘quvchi, guruh, umumiy qarz, oylar, muddati o‘tganmi, ota-ona kontakti. Guruh ro‘yxatlarida (teacher jurnali, Baholar va boshqa bo‘limlar, teacher profili, admin guruh sahifasi) ism yonida yashil yoki qizil nuqta. Teacherga summa ko‘rsatilmaydi. PostgreSQL 199/199, Ruff toza.
+
 ## 2026-12-19 — O‘qituvchi uchun ixcham yon panel va profil bosh sahifasi
 
 Egasi qarori: o‘qituvchi interfeysi maksimal sodda bo‘lishi kerak. Yon panel 104 px: tepada logotip, u profilga olib boradi; ostida faqat o‘qituvchining guruhlari. O‘qituvchining bosh sahifasi (`/`) endi profil: chapda hisob kartasi, o‘rtada bugungi darslar va guruhlar (sanalar, jadval, o‘quvchi soni), o‘ngda tanlangan guruhning o‘quvchilari telefonlari bilan va “Guruhga o‘tish”. Admin va egasi menyusi o‘zgarmagan. Telefonda (900 px dan tor) avvalgi ochiladigan menyu ishlaydi. PostgreSQL 198/198, Ruff toza.

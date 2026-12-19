@@ -1,5 +1,13 @@
 # Qarorlar va ochiq savollar
 
+## D39 — Teacher interfeysi, qarzdorlar ro‘yxati va to‘lov belgisi, 2026-12-19
+
+Egasi Modme’ga o‘xshash tuzilishni so‘radi va uch qaror berdi:
+
+1. Teacher interfeysi maksimal sodda: yon panelda logotip (profilga olib boradi) va faqat o‘z guruhlari. Profil teacherning bosh sahifasi.
+2. D24 moliya pauzasidan qarzdorlar ro‘yxati ochildi. Bu yangi pul amali emas, mavjud invoice va ajratmalardan o‘qiladigan ko‘rinish. Qarz qoidasi `invoice_state` bilan bir xil. Ro‘yxatni faqat egasi va administrator ko‘radi.
+3. Guruh o‘quvchilari ro‘yxatida ism yonida kichik rangli nuqta turadi: yashil — to‘langan, qizil — qarzi bor, invoice bo‘lmasa nuqta yo‘q. Teacher faqat rangni ko‘radi, summa, oy va to‘lov tafsilotlari teacherga chiqmaydi.
+
 ## D38 — Baho muddati, o‘tgan sana bilan qo‘shish va xavfsizlik loglari, 2026-12-14
 
 Egasi uchta siyosat savoliga javob berdi:
