@@ -1,5 +1,22 @@
 # Sessiyalar
 
+## 2026-12-20 — O‘qituvchi kabineti va jurnal dizayni
+
+- **PR #76, #77:** tungi rejim jurnal palitrasi; "← Orqaga" havolasi tugmaga aylandi.
+- **PR #78:** `User.phone`, `User.photo_version` va `ProfilePhoto` (BinaryField) — migratsiya `accounts/0003`. Expand-only qoidasi bo‘yicha maydonlar `null=True`. Pillow `ImageOps.fit` rasmni 256 px JPEG ga keltiradi. `static/avatar.js` brauzerda kesadi. Rasm `profile/photo/<uuid>/` dan login bilan, immutable kesh bilan beriladi.
+- **PR #79–#82:** `logout-glass`; `--register-control:44px` qator balandligini coin holatidan mustaqil qiladi; ≥1280 px da chap karta `margin-top:63px` bilan Davomatga tekislanadi; rail logotipi 64 px.
+- **PR #83:**
+  - Yopishqoq shishasimon navbar.
+  - `.register-scroll` balandligi sarlavha + 10 qator; `thead th` sticky.
+  - Sana va coin ajratuvchilari. Coin katagidagi `overflow:clip` 0,5 px chiqib ketishni yo‘qotadi: avval bu coinlar yoqilganda ortiqcha vertikal skroll chiqarardi.
+  - Shrift shkalasi 11/12/13/14/20.
+  - Bir qatorli guruh sarlavhasi; navbar sanasi va jurnal izohlari olib tashlandi.
+  - `scrollbar-width:thin`.
+- **Tekshiruv:**
+  - Har bir PR uchun CI yashil.
+  - Brauzerda 1300 va 1775 px, kunduzgi va tungi rejim, coin yoqilgan va o‘chirilgan, 8 va 15 o‘quvchi bilan tekshirildi.
+  - Kontrast auditi toza.
+
 ## 2026-12-19 — Jurnal, fasl animatsiyasi va tungi rejim
 
 - **PR #69:** `.app-rail{display:flex}` mobil `display:none` ni bekor qilardi; tor ekranda yon panel endi yashirinadi.
