@@ -466,3 +466,48 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 @keyframes season-fall{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(8px,28px) rotate(90deg)}50%{transform:translate(-8px,56px) rotate(180deg)}75%{transform:translate(7px,84px) rotate(270deg)}100%{transform:translate(0,112px) rotate(360deg)}}
 @keyframes season-drift{0%{transform:translate(0,40px) scale(.9);opacity:0}20%{opacity:.8}50%{transform:translate(24px,20px) scale(1)}80%{opacity:.8}100%{transform:translate(48px,48px) scale(.9);opacity:0}}
 @media(prefers-reduced-motion:reduce){.season-fx{display:none}}
+/* Night mode (owner request 2026-12-19): overrides only; the light theme stays the default. */
+html[data-theme=dark]{color-scheme:dark;color:#e3e7ee;background:#11151c;--line:#2b3340;--muted:#9aa4b4;--red:#e0525c}
+html[data-theme=dark] body{background:#11151c;color:#e3e7ee}
+html[data-theme=dark] h1,html[data-theme=dark] h2,html[data-theme=dark] h3,html[data-theme=dark] h4{color:inherit}
+html[data-theme=dark] .app-sidebar,html[data-theme=dark] .topbar,html[data-theme=dark] .card,html[data-theme=dark] .filters,html[data-theme=dark] .settings-panel,html[data-theme=dark] .mobile-drawer,html[data-theme=dark] .auth-header,html[data-theme=dark] .attendance-footer,html[data-theme=dark] .skip-link{background:#1a2029;border-color:var(--line)}
+html[data-theme=dark] .secondary,html[data-theme=dark] .button-secondary,html[data-theme=dark] .register-mark-options button,html[data-theme=dark] .register-mark .register-mark-clear{background:#232a35;color:#dfe4ec;border-color:#364051}
+html[data-theme=dark] .secondary:hover,html[data-theme=dark] .button-secondary:hover,html[data-theme=dark] .button-quiet:hover,html[data-theme=dark] .nav-link:hover,html[data-theme=dark] .rail-link:hover,html[data-theme=dark] .settings-panel a:hover,html[data-theme=dark] tbody tr:hover{background:#262e3a;color:#fff}
+html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea{background:#141920;color:#e3e7ee;border-color:#364051}
+html[data-theme=dark] input:disabled,html[data-theme=dark] select:disabled,html[data-theme=dark] textarea:disabled{background:#1d232c;color:#7f8898}
+html[data-theme=dark] input::placeholder,html[data-theme=dark] textarea::placeholder{color:#7f8898}
+html[data-theme=dark] th,html[data-theme=dark] td,html[data-theme=dark] .teacher-register th,html[data-theme=dark] .teacher-register td,html[data-theme=dark] .teacher-register .register-person,html[data-theme=dark] .teacher-student-row,html[data-theme=dark] .weekday-options label{border-color:var(--line)}
+html[data-theme=dark] .nav-link.is-active,html[data-theme=dark] .rail-link.is-active,html[data-theme=dark] .teacher-group-switch a[aria-current],html[data-theme=dark] .weekday-options label:has(input:checked){background:#3a1f25;color:#ff8d94}
+html[data-theme=dark] .account-avatar,html[data-theme=dark] .guidance-icon,html[data-theme=dark] .form-alert{background:#3a1f25;color:#ff9aa1}
+html[data-theme=dark] .badge,html[data-theme=dark] .notice,html[data-theme=dark] .is-complete .step-number{background:#173426;color:#7fd6a5}
+html[data-theme=dark] .badge-inactive,html[data-theme=dark] .step-number,html[data-theme=dark] .group-tabs a span,html[data-theme=dark] .register-status{background:#262d38;color:#b8c0cc}
+html[data-theme=dark] .badge-warning,html[data-theme=dark] .environment-notice{background:#3a2e17;color:#f3cf86;border-color:#5a4520}
+html[data-theme=dark] .info-panel,html[data-theme=dark] .schedule-preview{background:#1b2533;color:#cfd8e4}
+html[data-theme=dark] .secondary,html[data-theme=dark] .button-secondary,html[data-theme=dark] .form-guidance h2,html[data-theme=dark] .next-step strong,html[data-theme=dark] td a,html[data-theme=dark] .empty-state h2,html[data-theme=dark] .settings-panel a,html[data-theme=dark] .date-preview,html[data-theme=dark] .guardian-contact strong,html[data-theme=dark] .contact-number,html[data-theme=dark] .register-name,html[data-theme=dark] .teacher-register th .register-lesson-time,html[data-theme=dark] .register-earned,html[data-theme=dark] .register-balance,html[data-theme=dark] .group-facts dd,html[data-theme=dark] .group-students a,html[data-theme=dark] .rail-link:hover,html[data-theme=dark] .teacher-group-card,html[data-theme=dark] .nav-link:hover{color:#e3e7ee}
+html[data-theme=dark] .journal-tabs a,html[data-theme=dark] .teacher-group-when,html[data-theme=dark] .teacher-group-panel-head p{color:#a9b2c0}
+html[data-theme=dark] .group-ready{color:#7fd6a5}
+html[data-theme=dark] .teacher-register thead th,html[data-theme=dark] .teacher-register thead .register-person{background:#202733}
+html[data-theme=dark] .teacher-register .register-person{background:#1a2029}
+html[data-theme=dark] .register-row:hover>.register-person{background:#222a35}
+html[data-theme=dark] .teacher-register .register-today{background:#2b1d22}
+html[data-theme=dark] .mark-present{background:#173426;color:#7fd6a5;border-color:#245a3d}
+html[data-theme=dark] .register-mark-present{color:#7fd6a5}
+html[data-theme=dark] .mark-absent{background:#3a1f25;color:#ff9aa1}
+html[data-theme=dark] .teacher-register .register-coin-heading{background:#2a2619}
+html[data-theme=dark] .teacher-register .register-coins{background:#1f1d17}
+html[data-theme=dark] .teacher-register .register-coins,html[data-theme=dark] .teacher-register .register-coin-heading{border-color:#3d3825}
+html[data-theme=dark] .register-award-input button,html[data-theme=dark] .attendance-choices button{background:#262d38;color:#dfe4ec;border-color:#364051}
+html[data-theme=dark] .coin-presets button{background:#3a2e17;color:#f3cf86;border-color:#5a4520}
+html[data-theme=dark] .register-deduct{border-color:#364051;color:#dfe4ec}
+html[data-theme=dark] .season-winter i{color:#8fc3ef}
+:where(html[data-theme=dark]) a{color:#f0737b}
+html[data-theme=dark] .button-quiet{color:#b8c0cc}
+html[data-theme=dark] .rail-link,html[data-theme=dark] .rail-link span{color:#a9b2c0}
+html[data-theme=dark] .rail-link.is-active,html[data-theme=dark] .rail-link.is-active span{color:#ff8d94}
+html[data-theme=dark] .teacher-register .register-coin-heading{color:#e6cf9a}
+html[data-theme=dark] .teacher-register th.register-today{color:#ff8d94}
+.theme-toggle{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;margin-right:6px}
+.theme-toggle button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;min-height:0}
+.theme-toggle button[aria-pressed=true]{background:var(--red);color:#fff}
+.theme-toggle .icon{width:16px;height:16px}
+@media(max-width:640px){.theme-toggle button{width:26px;height:26px}.theme-toggle{margin-right:2px}}
