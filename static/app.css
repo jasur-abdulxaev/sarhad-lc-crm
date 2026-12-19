@@ -394,7 +394,7 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 .rail-link.is-active{background:#fceef0;color:#a91f31}
 .rail-link.is-active::before{content:"";position:absolute;left:-8px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--red)}
 .workspace-body.has-rail{margin-left:104px}
-@media(max-width:900px){.workspace-body.has-rail{margin-left:0}}
+@media(max-width:900px){.app-rail{display:none}.workspace-body.has-rail{margin-left:0}}
 /* Teacher profile home: account card, group list, selected group roster. */
 .teacher-home{display:grid;gap:20px;align-items:start}
 .teacher-card{padding:22px}
