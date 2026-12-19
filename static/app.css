@@ -611,3 +611,6 @@ html[data-theme=dark] .register-controls .register-month .button:hover,html[data
 html[data-theme=dark] .register-coin-head>:nth-child(n+2)::before,html[data-theme=dark] .register-coin-content>:nth-child(n+2)::before{background:linear-gradient(180deg,transparent,rgba(255,255,255,.13) 22%,rgba(255,255,255,.13) 78%,transparent);box-shadow:1px 0 0 rgba(0,0,0,.35)}
 /* 8. The journal never scrolls vertically inside itself (owner 2026-12-20): it grows with the page; only sideways scroll for dates. */
 .register-scroll{overflow-x:auto;overflow-y:hidden;max-height:none}
+/* 9. Barely-there dividers between date columns, matching the coin band (owner 2026-12-20). */
+.teacher-register thead .register-date+.register-date,.teacher-register .register-row>td:not(.register-coins)+td:not(.register-coins){box-shadow:inset 1px 0 0 rgba(32,38,53,.07)}
+html[data-theme=dark] .teacher-register thead .register-date+.register-date,html[data-theme=dark] .teacher-register .register-row>td:not(.register-coins)+td:not(.register-coins){box-shadow:inset 1px 0 0 rgba(255,255,255,.07)}
