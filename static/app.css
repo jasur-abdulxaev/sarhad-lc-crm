@@ -562,3 +562,14 @@ html[data-theme=dark] .logout-glass:hover{color:#ff9ca3;border-color:rgba(255,14
 .teacher-register tbody td{height:calc(var(--register-control) + 13px)}
 /* Group page: the info card starts on the same line as the journal card, below the tabs (owner 2026-12-20). */
 @media(min-width:1280px){.journal-tabs{min-height:47px;box-sizing:border-box}.group-aside{margin-top:63px}.group-workspace{grid-template-columns:minmax(260px,320px) minmax(0,1fr)}}
+/* Top bar scale (owner 2026-12-20): the logo fills its cell and lines up with the bar; text one step larger. */
+.rail-brand{box-sizing:border-box;height:78px;margin:-16px -8px 8px;padding:0;align-items:center}
+.rail-brand img{width:64px;height:64px;border-radius:14px}
+@media(min-width:1101px){
+  .topbar-location,.account-controls{font-size:15px}
+  .location-current{font-size:16px;letter-spacing:-.01em}
+  .topbar-date{font-size:14px}
+  .account-name strong{font-size:14px}
+  .account-name a{font-size:12.5px}
+  .logout-glass{font-size:13.5px;padding:8px 18px}
+}
