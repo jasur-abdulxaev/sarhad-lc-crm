@@ -573,3 +573,77 @@ html[data-theme=dark] .logout-glass:hover{color:#ff9ca3;border-color:rgba(255,14
   .account-name a{font-size:12.5px}
   .logout-glass{font-size:13.5px;padding:8px 18px}
 }
+/* Design pass 2 (owner 2026-12-20): critique fixes for type, colour and hierarchy, all roles. */
+/* 1. Glass top bar: stays on top while content scrolls under it; seasonal flakes sit behind the text. */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+html[data-theme=dark] .topbar{background:rgba(26,32,41,.78)}
+.topbar-location,.account-controls{position:relative;z-index:1}
+.season-fx i{opacity:.55}
+/* 2. Page-heading shortcuts were loud red underlined links: now quiet pills. */
+.page-heading .journal-links>a:not(.button){display:inline-flex;align-items:center;min-height:34px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:#4a5466;font-size:13px;font-weight:600;text-decoration:none;transition:border-color .15s,color .15s,background .15s}
+.page-heading .journal-links>a:not(.button):hover,.page-heading .journal-links>a:not(.button):focus-visible{border-color:var(--accent-line,#ecc3c8);color:var(--red);background:var(--accent-soft,#fff4f3)}
+html[data-theme=dark] .page-heading .journal-links>a:not(.button){color:#c3cad5;background:#181e27}
+html[data-theme=dark] .page-heading .journal-links>a:not(.button):hover,html[data-theme=dark] .page-heading .journal-links>a:not(.button):focus-visible{color:#ff9ca3}
+/* 3. Group info card: label above value, so dates no longer break mid-phrase. */
+.group-aside .group-facts{gap:14px}
+.group-aside .group-facts>div{display:block}
+.group-aside .group-facts dt{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.group-aside .group-facts dd{font-size:14px;line-height:1.45}
+.group-aside .group-facts dd small{font-size:12.5px;margin-top:2px}
+/* 4. Type floor: nothing a teacher reads all day stays at 11px. */
+.teacher-register thead th{font-size:12px}
+.register-status{font-size:12px}
+.register-note,.register-controls+.register-note{font-size:13px}
+.register-name{font-size:14px}
+/* 5. Month navigation reads as one control instead of five loose boxes. */
+.register-controls .register-month{gap:0;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2,#f7f8fb)}
+.register-controls .register-month .button,.register-controls .register-month button{border-color:transparent;background:transparent;box-shadow:none;border-radius:9px}
+.register-controls .register-month .button:hover,.register-controls .register-month button:not(:disabled):hover{background:#fff;border-color:var(--line)}
+.register-controls .register-month>.button:first-child{margin-right:4px;border-color:var(--line);background:#fff}
+html[data-theme=dark] .register-controls .register-month{background:#141920;border-color:#2b3340}
+html[data-theme=dark] .register-controls .register-month .button:hover,html[data-theme=dark] .register-controls .register-month button:not(:disabled):hover,html[data-theme=dark] .register-controls .register-month>.button:first-child{background:#222a36;border-color:#364051}
+/* 6. Coin band: one block, but its three columns split by hairline glass dividers (owner 2026-12-20). */
+.register-coin-head,.register-coin-content{column-gap:24px}
+.register-coin-head>*,.register-coin-content>*{position:relative}
+.register-coin-head>:nth-child(n+2)::before,.register-coin-content>:nth-child(n+2)::before{content:'';position:absolute;left:-12px;width:1px;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(32,38,53,.14) 22%,rgba(32,38,53,.14) 78%,transparent);box-shadow:1px 0 0 rgba(255,255,255,.7)}
+.register-coin-content>:nth-child(n+2)::before{top:calc((100% - var(--register-control,44px)) / 2 - 6px);height:calc(var(--register-control,44px) + 13px)}
+.register-coin-head>:nth-child(n+2)::before{top:-29px;bottom:-29px}
+html[data-theme=dark] .register-coin-head>:nth-child(n+2)::before,html[data-theme=dark] .register-coin-content>:nth-child(n+2)::before{background:linear-gradient(180deg,transparent,rgba(255,255,255,.13) 22%,rgba(255,255,255,.13) 78%,transparent);box-shadow:1px 0 0 rgba(0,0,0,.35)}
+/* 8. Journal shows 10 students, then scrolls inside itself (owner 2026-12-20); the date header stays pinned. */
+.register-scroll{--register-head:76px;overflow:auto;max-height:calc(var(--register-head) + 10 * (var(--register-control,44px) + 13px) + 2px);overscroll-behavior:contain}
+.teacher-register thead th{position:sticky;top:0;z-index:3}
+.teacher-register thead .register-person{left:0;z-index:4}
+.teacher-register thead .register-coin-heading{z-index:4}
+/* 9. Barely-there dividers between date columns, matching the coin band (owner 2026-12-20). */
+.teacher-register thead .register-date+.register-date,.teacher-register .register-row>td:not(.register-coins)+td:not(.register-coins){box-shadow:inset 1px 0 0 rgba(32,38,53,.07)}
+html[data-theme=dark] .teacher-register thead .register-date+.register-date,html[data-theme=dark] .teacher-register .register-row>td:not(.register-coins)+td:not(.register-coins){box-shadow:inset 1px 0 0 rgba(255,255,255,.07)}
+/* 10. One type scale for the group page (owner 2026-12-20): info card and journal share it, a notch smaller.
+   caption 11px/600 · secondary 12px · body 13px/600 · numbers 14px/700 · card title 20px. */
+.group-aside .group-facts dt,.register-coin-head span,.teacher-register thead th{font-size:11px}
+.group-aside .group-facts dd,.group-aside .group-students a,.register-name{font-size:13px;font-weight:600}
+.group-aside .group-facts dd small,.group-aside .group-students small,.register-note,.register-legend{font-size:12px}
+.group-aside-title{font-size:13px}
+.teacher-register th small{font-size:11px}
+.register-tools input,.register-tools button,.teacher-register .register-award-input input,.teacher-register .register-award-input button{font-size:13px}
+.register-status{font-size:11.5px}
+.register-earned,.register-balance{font-size:14px}
+.register-head h2{font-size:20px}
+/* 11. Group page heading on one line (owner 2026-12-20): name · level badge · teacher, shortcuts on the right, little vertical space. */
+.page-heading.group-heading{align-items:center;gap:12px;margin:0 0 14px}
+.group-title{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;min-width:0}
+.group-title h1{margin:0;font-size:22px;line-height:1.2}
+.group-level{font-size:12px}
+.group-teacher{color:var(--muted);font-size:13px;font-weight:500}
+.group-teacher::before{content:'·';margin-right:12px;color:var(--line)}
+html[data-theme=dark] .group-teacher::before{color:#4a5466}
+@media(min-width:1280px){.group-aside{margin-top:63px}}
+/* 12. Quiet scrollbars everywhere (owner 2026-12-20): thin, theme-tinted, transparent track, a bit clearer on hover. */
+html,.register-scroll,.table-wrap,.mobile-drawer,.app-rail,.app-sidebar{scrollbar-width:thin;scrollbar-color:rgba(32,38,53,.22) transparent}
+.register-scroll:hover,.table-wrap:hover{scrollbar-color:rgba(32,38,53,.3) transparent}
+html[data-theme=dark],html[data-theme=dark] .register-scroll,html[data-theme=dark] .table-wrap,html[data-theme=dark] .mobile-drawer,html[data-theme=dark] .app-rail,html[data-theme=dark] .app-sidebar{scrollbar-color:rgba(255,255,255,.16) transparent}
+html[data-theme=dark] .register-scroll:hover,html[data-theme=dark] .table-wrap:hover{scrollbar-color:rgba(255,255,255,.22) transparent}
+/* 13. Journal head without hint lines (owner 2026-12-20); the live status line only takes space when it speaks. */
+#register-feedback:empty{display:none}
+.register-head{margin-bottom:14px}
+/* 14. Coin dividers stay inside their cell: they poked 0.5px below the last row and forced a stray vertical scrollbar while coins were shown (owner 2026-12-20). */
+.teacher-register tbody td.register-coins{overflow:clip}
