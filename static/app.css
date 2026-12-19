@@ -607,21 +607,7 @@ html[data-theme=dark] .register-controls .register-month .button:hover,html[data
 .register-coin-head>*,.register-coin-content>*{position:relative}
 .register-coin-head>:nth-child(n+2)::before,.register-coin-content>:nth-child(n+2)::before{content:'';position:absolute;left:-12px;width:1px;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(32,38,53,.14) 22%,rgba(32,38,53,.14) 78%,transparent);box-shadow:1px 0 0 rgba(255,255,255,.7)}
 .register-coin-content>:nth-child(n+2)::before{top:calc((100% - var(--register-control,44px)) / 2 - 6px);height:calc(var(--register-control,44px) + 13px)}
-.register-coin-head>:nth-child(n+2)::before{top:-17px;bottom:-17px}
+.register-coin-head>:nth-child(n+2)::before{top:-29px;bottom:-29px}
 html[data-theme=dark] .register-coin-head>:nth-child(n+2)::before,html[data-theme=dark] .register-coin-content>:nth-child(n+2)::before{background:linear-gradient(180deg,transparent,rgba(255,255,255,.13) 22%,rgba(255,255,255,.13) 78%,transparent);box-shadow:1px 0 0 rgba(0,0,0,.35)}
-/* 7. Liquid-glass header (owner 2026-12-20): every date, the student column and the coin band sit on their own
-   glass tile that fills its cell, separated by small gaps; today glows red, coins glow gold. */
-.teacher-register thead th{background:#eceff4;border-bottom-color:transparent}
-html[data-theme=dark] .teacher-register thead th,html[data-theme=dark] .teacher-register thead .register-person,html[data-theme=dark] .teacher-register .register-coin-heading,html[data-theme=dark] .teacher-register thead th.register-today{background:#151a22}
-.teacher-register .register-coin-heading,.teacher-register thead th.register-today,.teacher-register thead .register-person{background:#eceff4}
-.teacher-register thead th:not(.register-person){position:relative;z-index:0}
-.teacher-register thead th::before{content:'';position:absolute;inset:6px 4px;z-index:-1;border-radius:14px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.58));border:1px solid rgba(255,255,255,.95);box-shadow:0 1px 2px rgba(32,38,53,.06),0 6px 16px rgba(32,38,53,.07),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(32,38,53,.05)}
-.teacher-register thead .register-person::before{inset:6px 6px 6px 8px}
-.teacher-register thead th.register-today::before{background:linear-gradient(180deg,rgba(255,242,244,.98),rgba(250,222,227,.62));border-color:rgba(179,44,53,.2)}
-.teacher-register .register-coin-heading::before{inset:6px 8px;background:linear-gradient(180deg,rgba(255,250,236,.98),rgba(246,236,208,.62));border-color:rgba(176,132,40,.2)}
-html[data-theme=dark] .teacher-register thead th::before{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.025));border-color:rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.25),0 8px 18px rgba(0,0,0,.28)}
-html[data-theme=dark] .teacher-register thead th.register-today::before{background:linear-gradient(180deg,rgba(255,120,130,.2),rgba(255,120,130,.06));border-color:rgba(255,141,148,.3)}
-html[data-theme=dark] .teacher-register .register-coin-heading::before{background:linear-gradient(180deg,rgba(232,200,120,.13),rgba(232,200,120,.03));border-color:rgba(232,200,120,.2)}
-@media(prefers-reduced-transparency:reduce){.teacher-register thead th::before{background:#fff}html[data-theme=dark] .teacher-register thead th::before{background:#222a36}}
 /* 8. The journal never scrolls vertically inside itself (owner 2026-12-20): it grows with the page; only sideways scroll for dates. */
 .register-scroll{overflow-x:auto;overflow-y:hidden;max-height:none}
