@@ -33,7 +33,7 @@
     </div>
     <ol class="group-students">
       {% for student in selected_detail.students %}
-      <li><a href="{% url 'academics:teaching-student' student.student_id %}">{{ student.student__full_name }}</a><small>{{ student.student__parent_contact|default:'Telefon kiritilmagan' }}</small></li>
+      <li>{% include 'components/pay_dot.html' with pay=student.pay %}<a href="{% url 'academics:teaching-student' student.student_id %}">{{ student.student__full_name }}</a><small>{{ student.student__parent_contact|default:'Telefon kiritilmagan' }}</small></li>
       {% empty %}<li class="muted">Hozircha o‘quvchi yo‘q.</li>{% endfor %}
     </ol>
     <a class="teacher-group-open" href="{% url 'academics:teaching-group' selected.id %}">Guruhga o‘tish →</a>

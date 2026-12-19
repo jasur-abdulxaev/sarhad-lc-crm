@@ -156,8 +156,13 @@ def profile(request):
         from academics.lessons import tashkent_today, visible_sessions
         context['teacher_lessons'] = list(visible_sessions(request.user).filter(local_date=tashkent_today()).order_by(
             'starts_at').values('id', 'group_id', 'group__name', 'room__name', 'starts_at', 'ends_at', 'status'))
-        context.update(groups=groups, selected=selected,
-                       selected_detail=selectors.teacher_group_detail(request.user, selected['id']) if selected else None)
+        detail = selectors.teacher_group_detail(request.user, selected['id']) if selected else None
+        if detail:
+            from billing.selectors import payment_marks
+            marks = payment_marks(row['student_id'] for row in detail['students'])
+            for row in detail['students']:
+                row['pay'] = marks.get(str(row['student_id']))
+        context.update(groups=groups, selected=selected, selected_detail=detail)
     return render(request, 'accounts/profile.html', context)
 
 

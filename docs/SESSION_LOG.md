@@ -1,5 +1,10 @@
 # Sessiyalar
 
+## 2026-12-19 — Qarzdorlar va to‘lov belgisi
+
+- `billing/selectors.py`: `invoices_with_debt` qarzni bitta SQL so‘rovda hisoblaydi (net + tuzatishlar − ajratmalar + qaytarilgan ajratmalar, kamida 0); `payment_marks` faqat `debt`/`paid` qaytaradi; `debtors` o‘quvchi bo‘yicha yig‘adi.
+- Test: qisman to‘lov va refunddan keyin ro‘yxatdagi qarz `invoice_state` bilan teng, teacher 403 oladi va jurnalda faqat qizil nuqta ko‘radi, to‘liq to‘lovdan keyin ro‘yxat bo‘sh va nuqta yashil.
+
 ## 2026-12-19 — O‘qituvchi yon paneli va profili
 
 - Egasi namunaviy skrinshotlar bo‘yicha: yon panel kichik va o‘zgarmas, logotip profilga, ostida guruhlar; profilda guruhlar ro‘yxati va tanlangan guruh o‘quvchilari.

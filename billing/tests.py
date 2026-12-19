@@ -73,6 +73,31 @@ class BillingTests(BillingMixin, TestCase):
         self.assertEqual(services.invoice_state(invoice)['debt'], 50000)
         self.assertEqual(services.total(Payment.objects.all()) - services.total(Refund.objects.all()), 400000)
 
+    def test_debtors_list_and_roster_marks_match_invoice_state(self):
+        from .selectors import debtors, payment_marks
+        self.terms()
+        invoice = self.issue()
+        payment = self.pay(amount=200000, invoice_id=invoice.pk)
+        services.refund_payment(actor=self.admin, payment_id=payment.pk, amount=50000,
+            paid_at=timezone.now(), reason='Sinov refund', key=uuid.uuid4())
+        expected = services.invoice_state(invoice)['debt']
+        rows = debtors()
+        self.assertEqual([(row['student'].pk, row['debt']) for row in rows], [(self.student.pk, expected)])
+        self.assertEqual(payment_marks([self.student.pk]), {str(self.student.pk): 'debt'})
+        self.login_as(self.admin)
+        page = self.client.get(reverse('billing:debtors'))
+        self.assertContains(page, self.student.full_name)
+        self.assertContains(page, f'{expected} so‘m')
+        # Teachers see only the colour on their roster, never the amount or the debtors page.
+        self.login_as(self.teacher)
+        self.assertEqual(self.client.get(reverse('billing:debtors')).status_code, 403)
+        roster = self.client.get(reverse('academics:teaching-group', args=[self.group.pk]))
+        self.assertContains(roster, 'pay-dot pay-debt')
+        self.assertNotContains(roster, str(expected))
+        self.pay(amount=expected, invoice_id=invoice.pk)
+        self.assertEqual(debtors(), [])
+        self.assertEqual(payment_marks([self.student.pk]), {str(self.student.pk): 'paid'})
+
     def test_credit_and_cross_student_block(self):
         self.terms()
         invoice = self.issue()
