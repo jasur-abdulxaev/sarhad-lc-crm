@@ -30,6 +30,17 @@ class AccountsTests(TestCase):
         self.assertEqual(response.status_code, 302)
         return client
 
+    def test_top_bar_season_follows_tashkent_month(self):
+        from datetime import date
+        from .context_processors import SEASON_BY_MONTH
+        self.assertEqual(sorted(SEASON_BY_MONTH), list(range(1, 13)))
+        self.sign_in(self.teacher)
+        for day, season in [(date(2026, 12, 19), 'winter'), (date(2026, 4, 1), 'spring'),
+                            (date(2026, 7, 1), 'summer'), (date(2026, 10, 1), 'autumn')]:
+            with patch('accounts.context_processors.timezone.localdate', return_value=day):
+                page = self.client.get(reverse('profile'))
+            self.assertContains(page, f'season-fx season-{season}" aria-hidden="true"')
+
     def test_login_logout_and_no_store(self):
         self.sign_in(self.teacher)
         page = self.client.get('/')
