@@ -18,6 +18,8 @@ from .models import WEEKDAYS, SessionRoster
 from .services import Conflict
 from .form_errors import add_form_errors
 
+MONTHS = ('yan', 'fev', 'mar', 'apr', 'may', 'iyun', 'iyul', 'avg', 'sen', 'okt', 'noy', 'dek')
+
 
 def workspace(request, group_id, management_group=None):
     management = management_group is not None
@@ -166,7 +168,10 @@ def workspace(request, group_id, management_group=None):
             known_students.add(student_id)
     if not management:
         rows.sort(key=lambda row: (row['name'].casefold(), row['id']))
+    from billing.selectors import payment_marks
+    pay = payment_marks(row['id'] for row in rows)
     for row in rows:
+        row['pay'] = pay.get(row['id'])
         row['cells'] = []
         for day in month_days.values():
             cells = []
@@ -180,7 +185,7 @@ def workspace(request, group_id, management_group=None):
     previous = date((month_index - 1) // 12, (month_index - 1) % 12 + 1, 1) if month_index > 12 else month
     following = date((month_index + 1) // 12, (month_index + 1) % 12 + 1, 1) if month_index < 119999 else month
     return dict(group=group, groups=selectors.teacher_group_rows(request.user), today=today,
-        month=month, month_query=month_query, previous_month=previous, next_month=following, month_lessons=month_lessons,
+        month=month, month_label=f'{MONTHS[month.month - 1]} {month.year}', month_query=month_query, previous_month=previous, next_month=following, month_lessons=month_lessons,
         month_days=month_days.values(), initial_day=initial_day,
         sessions=sessions, selected_session=session, attendance=attendance, rows=rows, status=status, management=management,
         coin_errors=award.errors if action == 'coin' else None)

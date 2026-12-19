@@ -20,15 +20,23 @@ def invoices_with_debt(invoices=None):
     ).annotate(debt=Greatest(F('net') + F('adjusted') - F('allocated') + F('reversed_amount'), Value(0)))
 
 
+RANK = {'paid': 0, 'partial': 1, 'debt': 2}
+
+
 def payment_marks(student_ids):
-    """{student_id: 'debt' | 'paid'}; students without any invoice get no mark. No amounts leave this function."""
+    """{student_id: 'debt' | 'partial' | 'paid'}; no invoice means no mark. No amounts leave this function.
+
+    An owing invoice with nothing paid is 'debt', one with some money on it is 'partial'.
+    A student's mark is their worst invoice, so an untouched old month stays red.
+    """
     marks = {}
-    for student_id, debt in invoices_with_debt(Invoice.objects.filter(
-            enrollment__student_id__in=list(student_ids))).values_list('enrollment__student_id', 'debt'):
-        if debt > 0:
-            marks[str(student_id)] = 'debt'
-        else:
-            marks.setdefault(str(student_id), 'paid')
+    rows = invoices_with_debt(Invoice.objects.filter(enrollment__student_id__in=list(student_ids))).values_list(
+        'enrollment__student_id', 'debt', 'allocated', 'reversed_amount')
+    for student_id, debt, allocated, reversed_amount in rows:
+        mark = 'paid' if debt <= 0 else 'partial' if allocated - reversed_amount > 0 else 'debt'
+        key = str(student_id)
+        if RANK[mark] >= RANK.get(marks.get(key), -1):
+            marks[key] = mark
     return marks
 
 
