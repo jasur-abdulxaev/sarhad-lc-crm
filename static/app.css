@@ -556,3 +556,7 @@ html[data-theme=dark] .avatar-fallback{background:#3a1f25;color:#ff9aa1}
 .logout-glass:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 html[data-theme=dark] .logout-glass{border-color:rgba(255,255,255,.10);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 3px rgba(0,0,0,.25);color:#c3cad5}
 html[data-theme=dark] .logout-glass:hover{color:#ff9ca3;border-color:rgba(255,141,148,.35);background:linear-gradient(180deg,rgba(255,141,148,.12),rgba(255,141,148,.04))}
+/* Journal rows keep one height whether the coin columns are shown or not (owner 2026-12-20). */
+.teacher-register{--register-control:44px}
+.teacher-register .register-award-input input,.teacher-register .register-award-input button{height:var(--register-control);min-height:0;box-sizing:border-box}
+.teacher-register tbody td{height:calc(var(--register-control) + 13px)}
