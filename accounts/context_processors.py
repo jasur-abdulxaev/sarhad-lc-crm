@@ -1,7 +1,27 @@
 from django.conf import settings
 from django.urls import reverse
+from django.utils import timezone
 
 from .policies import is_management
+
+
+# Owner request 2026-12-19: a light seasonal animation in the top bar only.
+SEASONS = {
+    'winter': ('❄\ufe0e', '❅\ufe0e', '❆\ufe0e'),
+    'spring': ('🌸', '🌼', '🌸'),
+    'summer': ('🦋', '✦', '✧'),
+    'autumn': ('🍂', '🍁', '🍂'),
+}
+SEASON_BY_MONTH = {12: 'winter', 1: 'winter', 2: 'winter', 3: 'spring', 4: 'spring', 5: 'spring',
+                   6: 'summer', 7: 'summer', 8: 'summer', 9: 'autumn', 10: 'autumn', 11: 'autumn'}
+
+
+def season(request):
+    key = SEASON_BY_MONTH[timezone.localdate().month]
+    if settings.DEBUG and request.GET.get('season') in SEASONS:
+        key = request.GET['season']  # local preview of the other seasons
+    glyphs = SEASONS[key]
+    return {'key': key, 'flakes': [glyphs[index % len(glyphs)] for index in range(14)]}
 
 
 def workspace(request):
@@ -65,4 +85,4 @@ def workspace(request):
     name = user.get_full_name() or user.username
     return {'environment_notice': environment_notice, 'workspace': {'navigation': navigation, 'current': current, 'name': name,
         'initial': name[:1].upper(), 'role': user.get_role_display(), 'rail': rail,
-        'home_url': reverse('profile') if rail is not None else reverse('dashboard')}}
+        'home_url': reverse('profile') if rail is not None else reverse('dashboard'), 'season': season(request)}}
