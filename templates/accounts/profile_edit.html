@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% load static %}{% block content %}
+<div class="page-heading"><div><a class="back-link" href="{% url 'profile' %}">← Mening profilim</a><h1>Profilni tahrirlash</h1><p class="page-description">Ismingiz, telefon raqamingiz va rasmingiz markaz xodimlariga ko‘rinadi.</p></div></div>
+<div class="form-layout"><section class="card form-card">
+{% if form.errors %}<div class="form-alert" role="alert"><strong>Ma’lumot saqlanmadi.</strong><ul>{% for field in form.visible_fields %}{% if field.errors %}<li><a href="#{{ field.id_for_label }}">{{ field.label }}: {{ field.errors|striptags }}</a></li>{% endif %}{% endfor %}</ul></div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="profile-form" data-avatar-form>{% csrf_token %}
+  <div class="avatar-editor">
+    <div class="avatar-current">{% if workspace.avatar %}<img src="{{ workspace.avatar }}" alt="" width="96" height="96" data-avatar-preview>{% else %}<span class="avatar-fallback" data-avatar-preview-fallback>{{ workspace.initial }}</span><img src="" alt="" width="96" height="96" data-avatar-preview hidden>{% endif %}</div>
+    <div class="avatar-actions">
+      <label class="button button-secondary" for="{{ form.photo.id_for_label }}">{% if workspace.avatar %}Rasmni almashtirish{% else %}Rasm yuklash{% endif %}</label>
+      {{ form.photo }}
+      <small class="field-help">{{ form.photo.help_text }}</small>
+      {% if form.photo.errors %}<div class="field-errors" role="alert">{{ form.photo.errors }}</div>{% endif %}
+      {% if workspace.avatar %}<label class="checkbox-inline">{{ form.remove_photo }} {{ form.remove_photo.label }}</label>{% endif %}
+    </div>
+  </div>
+  <div class="avatar-crop" data-avatar-crop hidden>
+    <p class="field-help">Rasmni sichqoncha yoki barmoq bilan suring, kattalashtirish uchun pastdagi chiziqdan foydalaning.</p>
+    <div class="avatar-crop-stage"><canvas width="560" height="560" data-avatar-canvas aria-label="Rasmni kesish maydoni" role="img"></canvas></div>
+    <label class="avatar-zoom">Kattalashtirish <input type="range" min="1" max="4" step="0.01" value="1" data-avatar-zoom></label>
+    <button type="button" class="button button-quiet" data-avatar-cancel>Tanlovni bekor qilish</button>
+  </div>
+  <div class="form-fields">
+    {% for field in form %}{% if field.name != 'photo' and field.name != 'remove_photo' %}<div class="field field-{{ field.name }}{% if field.errors %} has-error{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %}<span class="optional" aria-hidden="true">ixtiyoriy</span>{% endif %}</label>{{ field }}{% if field.errors %}<div class="field-errors" role="alert">{{ field.errors }}</div>{% endif %}</div>{% endif %}{% endfor %}
+  </div>
+  <div class="form-footer"><button>Saqlash</button><a class="button button-secondary" href="{% url 'profile' %}">Bekor qilish</a></div>
+</form></section>
+<aside class="form-guidance"><h2>Hisob</h2><dl><dt>Login</dt><dd>{{ user.username }}</dd><dt>Rol</dt><dd>{{ workspace.role }}</dd></dl><p>Login va guruh biriktirishini administrator o‘zgartiradi.</p><a class="button button-secondary" href="{% url 'password-change' %}">Parolni almashtirish</a></aside></div>
+<script src="{% static 'avatar.js' %}" defer></script>
+{% endblock %}

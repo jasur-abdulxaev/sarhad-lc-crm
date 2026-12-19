@@ -3,14 +3,14 @@
 {% if user.role == 'TEACHER' %}
 <div class="teacher-home">
   <section class="card teacher-card">
-    <div class="profile-heading"><div class="account-avatar" aria-hidden="true">{{ profile.name|first }}</div><div><h2>{{ profile.name }}</h2><span class="badge">{{ profile.role }}</span></div></div>
+    <div class="profile-heading">{% if workspace.avatar %}<img class="account-avatar" src="{{ workspace.avatar }}" alt="" width="52" height="52">{% else %}<div class="account-avatar" aria-hidden="true">{{ profile.name|first }}</div>{% endif %}<div><h2>{{ profile.name }}</h2><span class="badge">{{ profile.role }}</span></div></div>
     <dl class="group-facts">
       <div><dt>Login</dt><dd>{{ profile.username }}</dd></div>
+      <div><dt>Telefon</dt><dd>{{ profile.phone|default:'Kiritilmagan' }}</dd></div>
       <div><dt>Markaz</dt><dd>Sarhad Learning Center</dd></div>
       <div><dt>Guruhlar</dt><dd>{{ groups|length }}</dd></div>
     </dl>
-    <p class="muted teacher-card-note">Ism, login yoki guruh biriktirishini o‘zgartirish uchun administratorga murojaat qiling.</p>
-    <a class="button button-secondary" href="{% url 'password-change' %}">Parolni almashtirish</a>
+    <div class="teacher-card-actions"><a class="button" href="{% url 'profile-edit' %}">Profilni tahrirlash</a><a class="button button-secondary" href="{% url 'password-change' %}">Parolni almashtirish</a></div>
   </section>
   <section class="teacher-groups" aria-labelledby="my-groups">
     {% if teacher_lessons %}<h2>Bugungi darslar</h2>
@@ -41,6 +41,6 @@
   {% endif %}
 </div>
 {% else %}
-<div class="form-layout"><section class="card"><div class="profile-heading"><div class="account-avatar" aria-hidden="true">{{ profile.name|first }}</div><div><h2>{{ profile.name }}</h2><span class="badge">{{ profile.role }}</span></div></div><dl class="block"><dt>Login</dt><dd>{{ profile.username }}</dd><dt>Markaz</dt><dd>Sarhad Learning Center</dd><dt>Vaqt mintaqasi</dt><dd>Asia/Tashkent</dd></dl><div class="form-footer"><a class="button" href="{% url 'password-change' %}">Parolni almashtirish</a></div></section><aside class="form-guidance"><h2>Ma’lumotni o‘zgartirish</h2><p>Ism, login yoki guruh biriktirishini o‘zgartirish uchun administratorga murojaat qiling.</p></aside></div>
+<div class="form-layout"><section class="card"><div class="profile-heading">{% if workspace.avatar %}<img class="account-avatar" src="{{ workspace.avatar }}" alt="" width="52" height="52">{% else %}<div class="account-avatar" aria-hidden="true">{{ profile.name|first }}</div>{% endif %}<div><h2>{{ profile.name }}</h2><span class="badge">{{ profile.role }}</span></div></div><dl class="block"><dt>Login</dt><dd>{{ profile.username }}</dd><dt>Telefon</dt><dd>{{ profile.phone|default:'Kiritilmagan' }}</dd><dt>Markaz</dt><dd>Sarhad Learning Center</dd><dt>Vaqt mintaqasi</dt><dd>Asia/Tashkent</dd></dl><div class="form-footer"><a class="button" href="{% url 'profile-edit' %}">Profilni tahrirlash</a><a class="button button-secondary" href="{% url 'password-change' %}">Parolni almashtirish</a></div></section><aside class="form-guidance"><h2>Ma’lumotni o‘zgartirish</h2><p>Ism, telefon va rasmni o‘zingiz o‘zgartirasiz. Login va rolni boshqa administrator o‘zgartiradi.</p></aside></div>
 {% endif %}
 {% endblock %}

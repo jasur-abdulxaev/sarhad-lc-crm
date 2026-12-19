@@ -85,4 +85,5 @@ def workspace(request):
     name = user.get_full_name() or user.username
     return {'environment_notice': environment_notice, 'workspace': {'navigation': navigation, 'current': current, 'name': name,
         'initial': name[:1].upper(), 'role': user.get_role_display(), 'rail': rail,
+        'avatar': f"{reverse('profile-photo', args=[user.pk])}?v={user.photo_version}" if user.photo_version else '',
         'home_url': reverse('profile') if rail is not None else reverse('dashboard'), 'season': season(request)}}

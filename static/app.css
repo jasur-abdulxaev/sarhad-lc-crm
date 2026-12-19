@@ -530,3 +530,23 @@ html[data-theme=dark] .register-mark-options button{background:#1c222c;border-co
 .back-link:hover,.back-link:focus-visible{border-color:var(--accent-line,#ecc3c8);color:var(--red);background:var(--accent-soft,#fff4f3)}
 html[data-theme=dark] .back-link{background:#1c222c;border-color:#364051;color:#d5dbe5}
 html[data-theme=dark] .back-link:hover,html[data-theme=dark] .back-link:focus-visible{background:var(--accent-soft);border-color:var(--accent-line);color:#ff9ca3}
+/* Profile editing + avatar (owner 2026-12-20). */
+img.account-avatar{object-fit:cover;background:none;padding:0}
+.account-avatar-link{display:inline-flex;border-radius:50%;text-decoration:none}
+.account-avatar-link:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media(max-width:900px){.account-avatar-link .account-avatar{display:grid}}
+.teacher-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.avatar-editor{display:flex;align-items:center;gap:20px;margin-bottom:22px}
+.avatar-current img,.avatar-fallback{width:96px;height:96px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid var(--line)}
+.avatar-fallback{display:grid;place-items:center;background:#fbeef0;color:var(--red);font-size:36px;font-weight:700}
+.avatar-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.avatar-actions input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.avatar-actions label.button:has(+ input:focus-visible){outline:2px solid var(--red);outline-offset:2px}
+.checkbox-inline{display:inline-flex;align-items:center;gap:8px;font-size:13px}
+.avatar-crop{margin:0 0 22px;padding:16px;border:1px solid var(--line);border-radius:12px;display:grid;gap:12px;justify-items:start}
+.avatar-crop-stage{width:min(280px,100%);aspect-ratio:1;border-radius:10px;overflow:hidden;background:#0e1218;touch-action:none}
+.avatar-crop-stage canvas{width:100%;height:100%;display:block;cursor:grab}
+.avatar-crop-stage canvas:active{cursor:grabbing}
+.avatar-zoom{display:flex;align-items:center;gap:10px;font-size:13px;width:min(280px,100%)}.avatar-zoom input{flex:1;accent-color:var(--red)}
+.profile-form .form-fields{margin-top:4px}
+html[data-theme=dark] .avatar-fallback{background:#3a1f25;color:#ff9aa1}

@@ -30,6 +30,68 @@ class AccountsTests(TestCase):
         self.assertEqual(response.status_code, 302)
         return client
 
+    @staticmethod
+    def image_file(size=(400, 300), fmt='PNG', name='me.png'):
+        from io import BytesIO
+
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        buf = BytesIO()
+        Image.new('RGB', size, (200, 40, 50)).save(buf, fmt)
+        return SimpleUploadedFile(name, buf.getvalue(), content_type='image/png')
+
+    def test_teacher_edits_own_name_and_phone(self):
+        self.sign_in(self.teacher)
+        page = self.client.get(reverse('profile'))
+        self.assertContains(page, reverse('profile-edit'))
+        response = self.client.post(reverse('profile-edit'), {
+            'first_name': 'Jasur', 'last_name': 'Karimov', 'phone': '90 312 99 98'})
+        self.assertRedirects(response, reverse('profile'), fetch_redirect_response=False)
+        self.teacher.refresh_from_db()
+        self.assertEqual((self.teacher.first_name, self.teacher.last_name, self.teacher.phone),
+                         ('Jasur', 'Karimov', '+998 90 312 99 98'))
+        self.assertContains(self.client.get(reverse('profile')), '+998 90 312 99 98')
+        self.assertTrue(SecurityEvent.objects.filter(target=self.teacher, action='profile.updated').exists())
+        bad = self.client.post(reverse('profile-edit'), {'first_name': 'Jasur', 'phone': '12345'})
+        self.assertContains(bad, '+998 90 123 45 67 ko‘rinishida', status_code=200)
+
+    def test_profile_photo_is_square_jpeg_and_shown_in_top_bar(self):
+        from io import BytesIO
+
+        from PIL import Image
+        from .models import ProfilePhoto
+        self.sign_in(self.teacher)
+        self.client.post(reverse('profile-edit'), {'first_name': 'T', 'photo': self.image_file()})
+        self.teacher.refresh_from_db()
+        self.assertEqual(self.teacher.photo_version, 1)
+        with Image.open(BytesIO(bytes(ProfilePhoto.objects.get(user=self.teacher).image))) as img:
+            self.assertEqual((img.format, img.size), ('JPEG', (256, 256)))
+        url = reverse('profile-photo', args=[self.teacher.pk])
+        self.assertContains(self.client.get(reverse('profile')), f'{url}?v=1')
+        served = self.client.get(url)
+        self.assertEqual((served.status_code, served['Content-Type']), (200, 'image/jpeg'))
+        self.client.post(reverse('profile-edit'), {'first_name': 'T', 'remove_photo': 'on'})
+        self.teacher.refresh_from_db()
+        self.assertEqual(self.teacher.photo_version, 0)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(Client().get(url).status_code, 302)
+
+    def test_profile_photo_rejects_non_images(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        self.sign_in(self.teacher)
+        fake = SimpleUploadedFile('x.png', b'<svg onload=alert(1)>', content_type='image/png')
+        response = self.client.post(reverse('profile-edit'), {'first_name': 'T', 'photo': fake})
+        self.assertEqual(response.status_code, 200)
+        self.teacher.refresh_from_db()
+        self.assertEqual(self.teacher.photo_version, 0)
+
+    def test_password_form_speaks_uzbek(self):
+        self.sign_in(self.teacher)
+        page = self.client.get(reverse('password-change'))
+        self.assertContains(page, 'Hozirgi parol')
+        self.assertNotContains(page, 'Old password')
+        self.assertNotContains(page, 'Your password')
+
     def test_top_bar_season_follows_tashkent_month(self):
         from datetime import date
         from .context_processors import SEASON_BY_MONTH
