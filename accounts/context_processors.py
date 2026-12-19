@@ -49,13 +49,19 @@ def workspace(request):
                 groups = []
                 for group_id, name in current_groups(user).values_list('pk', 'name'):
                     url = reverse('academics:teaching-group', args=[group_id])
-                    group_active = request.path == url
+                    group_active = request.path.startswith(url)
                     groups.append({'label': name, 'url': url, 'active': group_active})
                     if group_active:
                         current = name
                         link['active'] = False
                 link['groups'] = groups
         navigation.append({'heading': heading, 'items': links})
+    rail = None
+    if not is_management(user):
+        # Owner decision 2026-12-19: teachers see only their groups; everything else lives inside a group.
+        rail = [dict(label=group['label'], url=group['url'], icon='groups', active=group['active'])
+                for link in navigation[0]['items'] for group in link.get('groups', [])]
     name = user.get_full_name() or user.username
     return {'environment_notice': environment_notice, 'workspace': {'navigation': navigation, 'current': current, 'name': name,
-        'initial': name[:1].upper(), 'role': user.get_role_display()}}
+        'initial': name[:1].upper(), 'role': user.get_role_display(), 'rail': rail,
+        'home_url': reverse('profile') if rail is not None else reverse('dashboard')}}

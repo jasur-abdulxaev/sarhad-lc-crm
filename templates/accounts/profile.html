@@ -1,1 +1,46 @@
-{% extends 'base.html' %}{% block title %}Mening profilim · Sarhad LC{% endblock %}{% block content %}<div class="page-heading"><div><p class="eyebrow">Shaxsiy hisob</p><h1>Mening profilim</h1><p class="page-description">Hisobingiz va ish maydoningiz haqida.</p></div></div><div class="form-layout"><section class="card"><div class="profile-heading"><div class="account-avatar" aria-hidden="true">{{ profile.name|first }}</div><div><h2>{{ profile.name }}</h2><span class="badge">{{ profile.role }}</span></div></div><dl class="block"><dt>Login</dt><dd>{{ profile.username }}</dd><dt>Markaz</dt><dd>Sarhad Learning Center</dd><dt>Vaqt mintaqasi</dt><dd>Asia/Tashkent</dd></dl><div class="form-footer"><a class="button" href="{% url 'password-change' %}">Parolni almashtirish</a></div></section><aside class="form-guidance"><h2>Ma’lumotni o‘zgartirish</h2><p>Ism, login yoki guruh biriktirishini o‘zgartirish uchun administratorga murojaat qiling.</p>{% if user.role == 'TEACHER' %}<div class="next-step"><strong>Sizning ish maydoningiz</strong><p>O‘z guruhlaringiz, dars davomati va o‘quvchilarni coin bilan rag‘batlantirish.</p></div>{% endif %}</aside></div>{% endblock %}
+{% extends 'base.html' %}{% block title %}Mening profilim · Sarhad LC{% endblock %}{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Shaxsiy hisob</p><h1>{{ profile.name }}</h1></div></div>
+{% if user.role == 'TEACHER' %}
+<div class="teacher-home">
+  <section class="card teacher-card">
+    <div class="profile-heading"><div class="account-avatar" aria-hidden="true">{{ profile.name|first }}</div><div><h2>{{ profile.name }}</h2><span class="badge">{{ profile.role }}</span></div></div>
+    <dl class="group-facts">
+      <div><dt>Login</dt><dd>{{ profile.username }}</dd></div>
+      <div><dt>Markaz</dt><dd>Sarhad Learning Center</dd></div>
+      <div><dt>Guruhlar</dt><dd>{{ groups|length }}</dd></div>
+    </dl>
+    <p class="muted teacher-card-note">Ism, login yoki guruh biriktirishini o‘zgartirish uchun administratorga murojaat qiling.</p>
+    <a class="button button-secondary" href="{% url 'password-change' %}">Parolni almashtirish</a>
+  </section>
+  <section class="teacher-groups" aria-labelledby="my-groups">
+    {% if teacher_lessons %}<h2>Bugungi darslar</h2>
+    {% for lesson in teacher_lessons %}<div class="card teacher-today-row"><span><strong>{{ lesson.group__name }}</strong><small>{{ lesson.starts_at|time:'H:i' }}–{{ lesson.ends_at|time:'H:i' }} · {{ lesson.room__name }}{% if lesson.status == 'cancelled' %} · Bekor qilingan{% endif %}</small></span><span class="journal-links">{% if lesson.status != 'cancelled' %}<a class="button" href="{% url 'academics:teaching-group' lesson.group_id %}#today">Jurnalni ochish</a>{% endif %}<a class="button button-secondary" href="{% url 'academics:lesson-detail' lesson.id %}">Dars tafsiloti</a></span></div>{% endfor %}{% endif %}
+    <h2 id="my-groups">Guruhlar</h2>
+    {% for group in groups %}
+    <a class="card teacher-group-card{% if group.id == selected.id %} is-selected{% endif %}" href="?group={{ group.id }}"{% if group.id == selected.id %} aria-current="true"{% endif %}>
+      <span class="teacher-group-name"><strong>{{ group.name }}</strong><small>{{ group.course__name }}</small></span>
+      <span class="teacher-group-when">{{ group.info.start_date|date:'d.m.Y' }} — {% if group.info.end_date %}{{ group.info.end_date|date:'d.m.Y' }}{% else %}davom etadi{% endif %}{% for slot in group.info.schedule %}<small>{{ slot.days }} · {{ slot.starts_at|time:'H:i' }}</small>{% empty %}{% if group.info.next_lesson %}<small>Keyingi dars: {{ group.info.next_lesson.local_date|date:'d.m' }} · {{ group.info.next_lesson.starts_at|time:'H:i' }}</small>{% endif %}{% endfor %}</span>
+      <span class="teacher-group-count" title="O‘quvchilar soni">{{ group.member_count }}</span>
+    </a>
+    {% empty %}<p class="card muted">Sizga hali guruh biriktirilmagan.</p>{% endfor %}
+  </section>
+  {% if selected %}
+  <section class="card teacher-group-panel" aria-label="{{ selected.name }}">
+    <div class="teacher-group-panel-head">
+      <span class="badge">{{ selected.name }}</span>
+      <h2>{{ selected.course__name }}</h2>
+      {% for slot in selected.info.schedule %}<p>{{ slot.room }} · {{ slot.days }} · <strong>{{ slot.starts_at|time:'H:i' }}</strong></p>{% empty %}{% if selected.info.next_lesson %}<p>{{ selected.info.next_lesson.room__name }} · Keyingi dars: <strong>{{ selected.info.next_lesson.local_date|date:'d.m' }} {{ selected.info.next_lesson.starts_at|time:'H:i' }}</strong></p>{% endif %}{% endfor %}
+    </div>
+    <ol class="group-students">
+      {% for student in selected_detail.students %}
+      <li><a href="{% url 'academics:teaching-student' student.student_id %}">{{ student.student__full_name }}</a><small>{{ student.student__parent_contact|default:'Telefon kiritilmagan' }}</small></li>
+      {% empty %}<li class="muted">Hozircha o‘quvchi yo‘q.</li>{% endfor %}
+    </ol>
+    <a class="teacher-group-open" href="{% url 'academics:teaching-group' selected.id %}">Guruhga o‘tish →</a>
+  </section>
+  {% endif %}
+</div>
+{% else %}
+<div class="form-layout"><section class="card"><div class="profile-heading"><div class="account-avatar" aria-hidden="true">{{ profile.name|first }}</div><div><h2>{{ profile.name }}</h2><span class="badge">{{ profile.role }}</span></div></div><dl class="block"><dt>Login</dt><dd>{{ profile.username }}</dd><dt>Markaz</dt><dd>Sarhad Learning Center</dd><dt>Vaqt mintaqasi</dt><dd>Asia/Tashkent</dd></dl><div class="form-footer"><a class="button" href="{% url 'password-change' %}">Parolni almashtirish</a></div></section><aside class="form-guidance"><h2>Ma’lumotni o‘zgartirish</h2><p>Ism, login yoki guruh biriktirishini o‘zgartirish uchun administratorga murojaat qiling.</p></aside></div>
+{% endif %}
+{% endblock %}

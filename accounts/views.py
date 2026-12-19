@@ -108,6 +108,8 @@ def change_password(request):
 @require_GET
 def dashboard(request):
     # Explicit role projection: never serialize a User or a finance model for teachers.
+    if request.user.role == User.Role.TEACHER:
+        return profile(request)  # teacher home is the profile: groups, roster, today's lessons
     teacher_lessons = []
     management = is_management(request.user)
     overview = None
@@ -139,10 +141,24 @@ def dashboard(request):
 @login_required
 @require_GET
 def profile(request):
-    return render(request, 'accounts/profile.html', {'profile': {
+    context = {'profile': {
         'name': request.user.get_full_name() or request.user.username,
         'username': request.user.username, 'role': request.user.get_role_display(),
-    }})
+        'joined': request.user.date_joined,
+    }}
+    if request.user.role == User.Role.TEACHER:
+        # Teacher home: own groups and one selected group's roster; same projections as the journal.
+        from academics import selectors
+        groups = selectors.teacher_group_rows(request.user)
+        for group in groups:
+            group['info'] = selectors.teacher_group_info(request.user, group['id'])
+        selected = next((g for g in groups if str(g['id']) == request.GET.get('group')), groups[0] if groups else None)
+        from academics.lessons import tashkent_today, visible_sessions
+        context['teacher_lessons'] = list(visible_sessions(request.user).filter(local_date=tashkent_today()).order_by(
+            'starts_at').values('id', 'group_id', 'group__name', 'room__name', 'starts_at', 'ends_at', 'status'))
+        context.update(groups=groups, selected=selected,
+                       selected_detail=selectors.teacher_group_detail(request.user, selected['id']) if selected else None)
+    return render(request, 'accounts/profile.html', context)
 
 
 def _staff_scope(actor):
