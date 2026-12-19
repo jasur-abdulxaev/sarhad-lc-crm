@@ -1,5 +1,11 @@
 # Sessiyalar
 
+## 2026-12-19 — O‘qituvchi yon paneli va profili
+
+- Egasi namunaviy skrinshotlar bo‘yicha: yon panel kichik va o‘zgarmas, logotip profilga, ostida guruhlar; profilda guruhlar ro‘yxati va tanlangan guruh o‘quvchilari.
+- `accounts.context_processors.workspace` teacher uchun `rail` beradi (faqat guruhlar), `dashboard` teacher uchun `profile` ni qaytaradi. Guruh ichki sahifalarida (Baholar va h.k.) ham guruh faol ko‘rinadi.
+- Brauzerda 1600 px ko‘rildi. PostgreSQL 198/198, Ruff.
+
 ## 2026-12-18 — O‘qituvchi guruh sahifasi tuzilishi
 
 - Egasi taklifi: yon panel qolsin, asosiy qismdagi guruhlar qatori kerak emas; chapda guruh ma’lumoti va o‘quvchilar, o‘ngda tablar va jurnal.

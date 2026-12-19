@@ -1,5 +1,9 @@
 # Joriy holat
 
+## 2026-12-19 — O‘qituvchi uchun ixcham yon panel va profil bosh sahifasi
+
+Egasi qarori: o‘qituvchi interfeysi maksimal sodda bo‘lishi kerak. Yon panel 104 px: tepada logotip, u profilga olib boradi; ostida faqat o‘qituvchining guruhlari. O‘qituvchining bosh sahifasi (`/`) endi profil: chapda hisob kartasi, o‘rtada bugungi darslar va guruhlar (sanalar, jadval, o‘quvchi soni), o‘ngda tanlangan guruhning o‘quvchilari telefonlari bilan va “Guruhga o‘tish”. Admin va egasi menyusi o‘zgarmagan. Telefonda (900 px dan tor) avvalgi ochiladigan menyu ishlaydi. PostgreSQL 198/198, Ruff toza.
+
 ## 2026-12-18 — O‘qituvchi guruh sahifasi: ikki ustunli tuzilish
 
 Egasi so‘rovi bo‘yicha guruh jurnalidagi guruhlar qatori olib tashlandi, chunki guruhlar yon menyuda allaqachon bor. Chapda guruh kartasi: kurs, dars vaqti va xonasi (haftalik jadval yo‘q bo‘lsa keyingi dars), o‘quvchilar soni va sig‘im, sanalar, o‘quvchilar ro‘yxati ota-ona telefoni bilan. O‘ngda bo‘lim tablari va jurnal. Jurnal qatorlari ixchamlashtirildi: telefonlar chap kartaga ko‘chdi, coin katagi bitta qatorda. Narx yoki to‘lov ma’lumoti teacherga ko‘rsatilmaydi. 1280 px dan tor ekranda karta jurnal ostiga tushadi. PostgreSQL 198/198, Ruff toza.

@@ -163,6 +163,12 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         foreign_group_url = reverse('academics:teaching-group', args=[self.foreign_group.pk])
         self.assertNotContains(dashboard, foreign_group_url)
         self.assertContains(dashboard, reverse('academics:lesson-detail', args=[lesson.pk]))
+        # Teacher rail: logo opens the profile, only own groups are listed; profile selects a group roster.
+        self.assertContains(dashboard, f'class="rail-brand" href="{reverse("profile")}"')
+        self.assertContains(dashboard, f'href="{self.url}" class="rail-link"')
+        profile = self.client.get(reverse('profile'), {'group': self.group.pk})
+        self.assertEqual(profile.context['selected']['id'], self.group.pk)
+        self.assertContains(profile, 'Guruhga o‘tish')
         response = self.client.get(self.url)
         self.assertContains(response, 'Bugungi darsga')
         self.assertEqual(response.context['initial_day'], self.today)
