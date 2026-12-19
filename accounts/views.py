@@ -108,7 +108,7 @@ def change_password(request):
 def profile_edit(request):
     user = request.user
     form = ProfileForm(request.POST or None, request.FILES or None, initial={
-        'first_name': user.first_name, 'last_name': user.last_name, 'phone': user.phone})
+        'first_name': user.first_name, 'last_name': user.last_name, 'phone': user.phone or ''})
     if request.method == 'POST' and form.is_valid():
         data = form.cleaned_data
         image = None
@@ -124,7 +124,7 @@ def profile_edit(request):
                 fields = ['first_name', 'last_name', 'phone']
                 if image:
                     ProfilePhoto.objects.update_or_create(user=locked, defaults={'image': image})
-                    locked.photo_version += 1
+                    locked.photo_version = (locked.photo_version or 0) + 1
                     fields.append('photo_version')
                 elif data['remove_photo'] and locked.photo_version:
                     ProfilePhoto.objects.filter(user=locked).delete()

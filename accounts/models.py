@@ -15,9 +15,9 @@ class User(AbstractUser):
     session_version = models.PositiveIntegerField(default=1)
     must_change_password = models.BooleanField(default=True)
     last_mfa_step = models.BigIntegerField(default=-1)
-    phone = models.CharField(max_length=20, blank=True)
+    phone = models.CharField(max_length=20, blank=True, null=True)  # nullable: expand-only migration
     # 0 = no photo; bumped on every upload so the topbar URL busts caches without an extra query.
-    photo_version = models.PositiveIntegerField(default=0)
+    photo_version = models.PositiveIntegerField(default=0, null=True)
 
     class Meta:
         constraints = [models.CheckConstraint(
