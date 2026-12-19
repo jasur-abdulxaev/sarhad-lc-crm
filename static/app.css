@@ -637,3 +637,8 @@ html[data-theme=dark] .teacher-register thead .register-date+.register-date,html
 .group-teacher::before{content:'·';margin-right:12px;color:var(--line)}
 html[data-theme=dark] .group-teacher::before{color:#4a5466}
 @media(min-width:1280px){.group-aside{margin-top:63px}}
+/* 12. Quiet scrollbars everywhere (owner 2026-12-20): thin, theme-tinted, transparent track, a bit clearer on hover. */
+html,.register-scroll,.table-wrap,.mobile-drawer,.app-rail,.app-sidebar{scrollbar-width:thin;scrollbar-color:rgba(32,38,53,.22) transparent}
+.register-scroll:hover,.table-wrap:hover{scrollbar-color:rgba(32,38,53,.3) transparent}
+html[data-theme=dark],html[data-theme=dark] .register-scroll,html[data-theme=dark] .table-wrap,html[data-theme=dark] .mobile-drawer,html[data-theme=dark] .app-rail,html[data-theme=dark] .app-sidebar{scrollbar-color:rgba(255,255,255,.16) transparent}
+html[data-theme=dark] .register-scroll:hover,html[data-theme=dark] .table-wrap:hover{scrollbar-color:rgba(255,255,255,.22) transparent}
