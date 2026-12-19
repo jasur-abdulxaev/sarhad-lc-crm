@@ -40,6 +40,9 @@ class AccountsTests(TestCase):
             with patch('accounts.context_processors.timezone.localdate', return_value=day):
                 page = self.client.get(reverse('profile'))
             self.assertContains(page, f'season-fx season-{season}" aria-hidden="true"')
+        # Day/night switch sits in the same top bar; the choice itself lives in the browser.
+        self.assertContains(page, 'data-theme-set="dark"')
+        self.assertContains(page, 'theme.js')
 
     def test_login_logout_and_no_store(self):
         self.sign_in(self.teacher)
