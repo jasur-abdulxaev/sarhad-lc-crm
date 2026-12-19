@@ -573,3 +573,32 @@ html[data-theme=dark] .logout-glass:hover{color:#ff9ca3;border-color:rgba(255,14
   .account-name a{font-size:12.5px}
   .logout-glass{font-size:13.5px;padding:8px 18px}
 }
+/* Design pass 2 (owner 2026-12-20): critique fixes for type, colour and hierarchy, all roles. */
+/* 1. Glass top bar: stays on top while content scrolls under it; seasonal flakes sit behind the text. */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+html[data-theme=dark] .topbar{background:rgba(26,32,41,.78)}
+.topbar-location,.account-controls{position:relative;z-index:1}
+.season-fx i{opacity:.55}
+/* 2. Page-heading shortcuts were loud red underlined links: now quiet pills. */
+.page-heading .journal-links>a:not(.button){display:inline-flex;align-items:center;min-height:34px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:#4a5466;font-size:13px;font-weight:600;text-decoration:none;transition:border-color .15s,color .15s,background .15s}
+.page-heading .journal-links>a:not(.button):hover,.page-heading .journal-links>a:not(.button):focus-visible{border-color:var(--accent-line,#ecc3c8);color:var(--red);background:var(--accent-soft,#fff4f3)}
+html[data-theme=dark] .page-heading .journal-links>a:not(.button){color:#c3cad5;background:#181e27}
+html[data-theme=dark] .page-heading .journal-links>a:not(.button):hover,html[data-theme=dark] .page-heading .journal-links>a:not(.button):focus-visible{color:#ff9ca3}
+/* 3. Group info card: label above value, so dates no longer break mid-phrase. */
+.group-aside .group-facts{gap:14px}
+.group-aside .group-facts>div{display:block}
+.group-aside .group-facts dt{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.group-aside .group-facts dd{font-size:14px;line-height:1.45}
+.group-aside .group-facts dd small{font-size:12.5px;margin-top:2px}
+/* 4. Type floor: nothing a teacher reads all day stays at 11px. */
+.teacher-register thead th{font-size:12px}
+.register-status{font-size:12px}
+.register-note,.register-controls+.register-note{font-size:13px}
+.register-name{font-size:14px}
+/* 5. Month navigation reads as one control instead of five loose boxes. */
+.register-controls .register-month{gap:0;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2,#f7f8fb)}
+.register-controls .register-month .button,.register-controls .register-month button{border-color:transparent;background:transparent;box-shadow:none;border-radius:9px}
+.register-controls .register-month .button:hover,.register-controls .register-month button:not(:disabled):hover{background:#fff;border-color:var(--line)}
+.register-controls .register-month>.button:first-child{margin-right:4px;border-color:var(--line);background:#fff}
+html[data-theme=dark] .register-controls .register-month{background:#141920;border-color:#2b3340}
+html[data-theme=dark] .register-controls .register-month .button:hover,html[data-theme=dark] .register-controls .register-month button:not(:disabled):hover,html[data-theme=dark] .register-controls .register-month>.button:first-child{background:#222a36;border-color:#364051}
