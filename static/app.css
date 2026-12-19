@@ -525,3 +525,8 @@ html[data-theme=dark] .register-mark-options button{background:#1c222c;border-co
 .theme-toggle button[aria-pressed=true]{background:var(--accent-soft,#fbeef0);color:var(--red)}
 .theme-toggle .icon{width:16px;height:16px}
 @media(max-width:640px){.theme-toggle button{width:26px;height:26px}.theme-toggle{margin-right:2px}}
+/* Back link as a quiet button (owner 2026-12-20): easy to spot in both themes. */
+.back-link{display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-bottom:14px;padding:6px 14px 6px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#3c4658;font-size:13px;font-weight:600;text-decoration:none;transition:border-color .15s,color .15s,background .15s}
+.back-link:hover,.back-link:focus-visible{border-color:var(--accent-line,#ecc3c8);color:var(--red);background:var(--accent-soft,#fff4f3)}
+html[data-theme=dark] .back-link{background:#1c222c;border-color:#364051;color:#d5dbe5}
+html[data-theme=dark] .back-link:hover,html[data-theme=dark] .back-link:focus-visible{background:var(--accent-soft);border-color:var(--accent-line);color:#ff9ca3}
