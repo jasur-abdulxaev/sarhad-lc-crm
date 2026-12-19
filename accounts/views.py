@@ -4,19 +4,18 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import PasswordChangeForm
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.exceptions import PermissionDenied
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
-from django.http import JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from . import services
-from .forms import LoginForm, ResetForm, StaffForm, StateForm
-from .models import SecurityEvent, User
+from .forms import LoginForm, ProfileForm, ResetForm, StaffForm, StateForm, UzPasswordChangeForm
+from .models import ProfilePhoto, SecurityEvent, User
 from .policies import is_management, management_required
 
 
@@ -87,7 +86,7 @@ def sign_out(request):
 @login_required
 @require_http_methods(['GET', 'POST'])
 def change_password(request):
-    form = PasswordChangeForm(request.user, request.POST or None)
+    form = UzPasswordChangeForm(request.user, request.POST or None)
     if request.method == 'POST' and form.is_valid():
         with transaction.atomic():
             user = User.objects.select_for_update().get(pk=request.user.pk)
@@ -102,6 +101,52 @@ def change_password(request):
         request.session['account_version'] = user.session_version
         return redirect('dashboard')
     return render(request, 'accounts/form.html', {'form': form, 'title': 'Parolni almashtirish'})
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def profile_edit(request):
+    user = request.user
+    form = ProfileForm(request.POST or None, request.FILES or None, initial={
+        'first_name': user.first_name, 'last_name': user.last_name, 'phone': user.phone})
+    if request.method == 'POST' and form.is_valid():
+        data = form.cleaned_data
+        image = None
+        if data['photo']:
+            try:
+                image = services.square_photo(data['photo'])
+            except ValidationError as exc:
+                form.add_error('photo', exc)
+        if form.is_valid():
+            with transaction.atomic():
+                locked = User.objects.select_for_update().get(pk=user.pk)
+                locked.first_name, locked.last_name, locked.phone = data['first_name'], data['last_name'], data['phone']
+                fields = ['first_name', 'last_name', 'phone']
+                if image:
+                    ProfilePhoto.objects.update_or_create(user=locked, defaults={'image': image})
+                    locked.photo_version += 1
+                    fields.append('photo_version')
+                elif data['remove_photo'] and locked.photo_version:
+                    ProfilePhoto.objects.filter(user=locked).delete()
+                    locked.photo_version = 0
+                    fields.append('photo_version')
+                locked.save(update_fields=fields)
+                SecurityEvent.objects.create(actor=locked, target=locked, action='profile.updated')
+            messages.success(request, 'Profil saqlandi.')
+            return redirect('profile')
+    return render(request, 'accounts/profile_edit.html', {'form': form, 'title': 'Profilni tahrirlash'})
+
+
+@login_required
+@require_GET
+def profile_photo(request, user_id):
+    # Staff-only app: any signed-in staff member may see colleagues' avatars, nothing else about them.
+    photo = ProfilePhoto.objects.filter(user_id=user_id).values_list('image', flat=True).first()
+    if photo is None:
+        raise Http404
+    response = HttpResponse(bytes(photo), content_type='image/jpeg')
+    response['Cache-Control'] = 'private, max-age=31536000, immutable'
+    return response
 
 
 @login_required
@@ -144,7 +189,7 @@ def profile(request):
     context = {'profile': {
         'name': request.user.get_full_name() or request.user.username,
         'username': request.user.username, 'role': request.user.get_role_display(),
-        'joined': request.user.date_joined,
+        'joined': request.user.date_joined, 'phone': request.user.phone,
     }}
     if request.user.role == User.Role.TEACHER:
         # Teacher home: own groups and one selected group's roster; same projections as the journal.

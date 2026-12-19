@@ -146,3 +146,22 @@ def reset_password(*, actor, target_id, password):
     target.session_version += 1
     target.save(update_fields=['password', 'must_change_password', 'session_version'])
     SecurityEvent.objects.create(actor=actor, target=target, action='staff.password_reset')
+
+
+def square_photo(upload, size=256):
+    """Decode, crop to a centred square, re-encode as JPEG. Strips EXIF (incl. GPS) and anything non-image."""
+    from io import BytesIO
+
+    from PIL import Image, ImageOps
+
+    try:
+        with Image.open(upload) as img:
+            if img.width * img.height > 40_000_000:
+                raise ValidationError('Rasm o‘lchami juda katta.')
+            img = ImageOps.exif_transpose(img).convert('RGB')
+            img = ImageOps.fit(img, (size, size), Image.Resampling.LANCZOS)
+            out = BytesIO()
+            img.save(out, 'JPEG', quality=85, optimize=True)
+    except (OSError, Image.DecompressionBombError) as exc:
+        raise ValidationError('Rasmni o‘qib bo‘lmadi. Boshqa rasm tanlang.') from exc
+    return out.getvalue()

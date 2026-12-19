@@ -1,5 +1,8 @@
+import re
+
 from django import forms
 from django.conf import settings
+from django.contrib.auth.forms import PasswordChangeForm
 from .models import User
 
 
@@ -40,3 +43,48 @@ class StateForm(forms.Form):
 class ResetForm(forms.Form):
     password = forms.CharField(label='Yangi vaqtinchalik parol', min_length=8, widget=forms.PasswordInput,
         help_text='Kamida 8 belgi. Juda keng tarqalgan yoki faqat raqamlardan iborat parol tanlamang.')
+
+
+PHOTO_MAX_BYTES = 5 * 1024 * 1024
+
+
+class ProfileForm(forms.Form):
+    first_name = forms.CharField(label='Ism', max_length=150)
+    last_name = forms.CharField(label='Familiya', max_length=150, required=False)
+    phone = forms.CharField(label='Telefon raqami', max_length=20, required=False,
+        widget=forms.TextInput(attrs={'inputmode': 'tel', 'autocomplete': 'tel', 'placeholder': '+998 90 123 45 67'}))
+    photo = forms.ImageField(label='Profil rasmi', required=False,
+        widget=forms.FileInput(attrs={'accept': 'image/jpeg,image/png,image/webp', 'data-avatar-input': ''}),
+        help_text='JPG, PNG yoki WEBP, 5 MB gacha. Rasm kvadrat qilib kesiladi.')
+    remove_photo = forms.BooleanField(label='Rasmni olib tashlash', required=False)
+
+    def clean_phone(self):
+        raw = self.cleaned_data['phone'].strip()
+        if not raw:
+            return ''
+        digits = re.sub(r'\D', '', raw)
+        if len(digits) == 9:
+            digits = '998' + digits
+        if len(digits) != 12 or not digits.startswith('998'):
+            raise forms.ValidationError('Raqamni +998 90 123 45 67 ko‘rinishida kiriting.')
+        return f'+{digits[:3]} {digits[3:5]} {digits[5:8]} {digits[8:10]} {digits[10:]}'
+
+    def clean_photo(self):
+        photo = self.cleaned_data.get('photo')
+        if photo and photo.size > PHOTO_MAX_BYTES:
+            raise forms.ValidationError('Rasm 5 MB dan katta bo‘lmasin.')
+        return photo
+
+
+class UzPasswordChangeForm(PasswordChangeForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['old_password'].label = 'Hozirgi parol'
+        self.fields['new_password1'].label = 'Yangi parol'
+        self.fields['new_password1'].help_text = (
+            'Kamida 8 belgi. Ismingizga o‘xshash, juda keng tarqalgan yoki faqat raqamlardan iborat parol tanlamang.')
+        self.fields['new_password2'].label = 'Yangi parolni tasdiqlash'
+        self.fields['new_password2'].help_text = ''
+        self.error_messages = {**self.error_messages,
+            'password_incorrect': 'Hozirgi parol noto‘g‘ri kiritildi.',
+            'password_mismatch': 'Ikki yangi parol bir xil emas.'}

@@ -15,6 +15,9 @@ class User(AbstractUser):
     session_version = models.PositiveIntegerField(default=1)
     must_change_password = models.BooleanField(default=True)
     last_mfa_step = models.BigIntegerField(default=-1)
+    phone = models.CharField(max_length=20, blank=True)
+    # 0 = no photo; bumped on every upload so the topbar URL busts caches without an extra query.
+    photo_version = models.PositiveIntegerField(default=0)
 
     class Meta:
         constraints = [models.CheckConstraint(
@@ -36,4 +39,11 @@ class LoginThrottle(models.Model):
     key = models.CharField(max_length=64, unique=True)
     failures = models.PositiveSmallIntegerField(default=0)
     blocked_until = models.DateTimeField(null=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class ProfilePhoto(models.Model):
+    # Re-encoded 256x256 JPEG kept in the DB: no media volume to back up or serve separately.
+    user = models.OneToOneField(User, primary_key=True, on_delete=models.CASCADE, related_name='+')
+    image = models.BinaryField()
     updated_at = models.DateTimeField(auto_now=True)
