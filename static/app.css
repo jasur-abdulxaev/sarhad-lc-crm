@@ -509,6 +509,17 @@ html[data-theme=dark] .rail-link,html[data-theme=dark] .rail-link span{color:#a9
 html[data-theme=dark] .rail-link.is-active,html[data-theme=dark] .rail-link.is-active span{color:#ff8d94}
 html[data-theme=dark] .teacher-register .register-coin-heading{color:#e6cf9a}
 html[data-theme=dark] .teacher-register th.register-today{color:#ff8d94}
+/* Night-mode journal palette (owner 2026-12-19): one cool neutral family, colour only for meaning. */
+html[data-theme=dark] .register-status{background:transparent;border-color:#363f4d;color:#8f99a8}
+html[data-theme=dark] .mark-present{background:#16301f;border-color:#2a5a3c;color:#86d9a8}
+html[data-theme=dark] .mark-absent{background:#33191f;border-color:#6a2d37;color:#ff9ca3}
+html[data-theme=dark] .teacher-register .register-today{background:#1f2430}
+html[data-theme=dark] .teacher-register thead th.register-today{background:#262c39;color:#ff8d94}
+html[data-theme=dark] .teacher-register .register-coin-heading{background:#202733;color:#d8c38f}
+html[data-theme=dark] .teacher-register .register-coins{background:#1c222c}
+html[data-theme=dark] .teacher-register .register-coins,html[data-theme=dark] .teacher-register .register-coin-heading{border-color:var(--line)}
+html[data-theme=dark] .register-award-input input{background:#141920;border-color:#364051}
+html[data-theme=dark] .register-mark-options button{background:#1c222c;border-color:#364051}
 .theme-toggle{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;margin-right:6px}
 .theme-toggle button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;min-height:0}
 .theme-toggle button[aria-pressed=true]{background:var(--accent-soft,#fbeef0);color:var(--red)}
