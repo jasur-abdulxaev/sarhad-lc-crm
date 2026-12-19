@@ -1,5 +1,22 @@
 # Joriy holat
 
+## 2026-12-20 — O‘qituvchi kabineti va jurnal dizayni
+
+Egasi so‘rovlari bo‘yicha (PR #76–#83):
+- **O‘qituvchi kabineti:** ism, familiya va telefonni o‘zi o‘zgartiradi. Kvadrat rasm yuklaydi (kesish va kattalashtirish bor), rasm navbarda dumaloq ko‘rinadi.
+- **Navbar:** shishasimon yopishqoq navbar, kattaroq logotip, shishasimon "Chiqish" tugmasi. Sana olib tashlandi.
+- **Guruh sahifasi:** sarlavha bitta qatorda: guruh nomi, daraja belgisi, o‘qituvchi ismi. Chap karta va Davomat bir chiziqdan boshlanadi.
+- **Davomat:**
+  - 10 ta o‘quvchi ko‘rinadi, qolgani jadval ichida skroll qilinadi. Sanalar va coin sarlavhasi tepada qotib turadi.
+  - Coin bor yoki yo‘qligidan qat’i nazar qator balandligi bir xil.
+  - Sanalar va coin ustunlari orasida bilinar-bilinmas chiziqlar.
+  - Tushuntirish yozuvlari olib tashlandi.
+  - Info karta bilan bitta shrift o‘lchamlari.
+- **Butun ilova:** ingichka, mavzuga mos skroll chiziqlari. Tungi rejim jurnal ranglari moslashtirildi. Orqaga qaytish tugma ko‘rinishida.
+- **Sinab ko‘rilib, qaytarilgan:** liquid-glass sarlavha (egasi ma’qullamadi).
+
+PostgreSQL 204/204, Ruff toza. [Sessiya dalili](SESSION_LOG.md#2026-12-20--oqituvchi-kabineti-va-jurnal-dizayni).
+
 ## 2026-12-19 — Jurnal, fasl animatsiyasi, kun/tun rejimi va dizayn tekshiruvi
 
 Egasi so‘rovlari bo‘yicha (PR #69–#74):
