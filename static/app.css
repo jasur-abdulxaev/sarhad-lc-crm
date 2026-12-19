@@ -623,3 +623,5 @@ html[data-theme=dark] .teacher-register thead th::before{background:linear-gradi
 html[data-theme=dark] .teacher-register thead th.register-today::before{background:linear-gradient(180deg,rgba(255,120,130,.2),rgba(255,120,130,.06));border-color:rgba(255,141,148,.3)}
 html[data-theme=dark] .teacher-register .register-coin-heading::before{background:linear-gradient(180deg,rgba(232,200,120,.13),rgba(232,200,120,.03));border-color:rgba(232,200,120,.2)}
 @media(prefers-reduced-transparency:reduce){.teacher-register thead th::before{background:#fff}html[data-theme=dark] .teacher-register thead th::before{background:#222a36}}
+/* 8. The journal never scrolls vertically inside itself (owner 2026-12-20): it grows with the page; only sideways scroll for dates. */
+.register-scroll{overflow-x:auto;overflow-y:hidden;max-height:none}
