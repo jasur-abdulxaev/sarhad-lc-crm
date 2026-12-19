@@ -1,5 +1,18 @@
 # Joriy holat
 
+## 2026-12-19 — Jurnal, fasl animatsiyasi, kun/tun rejimi va dizayn tekshiruvi
+
+Egasi so‘rovlari bo‘yicha (PR #69–#74):
+- **Tor ekran:** o‘qituvchi yon paneli endi 900 px dan tor ekranda sahifani yopmaydi.
+- **To‘lov nuqtasi:** uchinchi rang qo‘shildi, to‘q sariq — qisman to‘langan. Nuqta jurnaldagi ismlar oldida ham chiqadi.
+- **Davomat sarlavhasi:** `Joriy « ‹ dek 2026 › »` va coin ustunlarini yashiradigan "Coinlar" kaliti.
+- **Fasl animatsiyasi:** navbarda faslga qarab qor, gul, kapalak yoki barg; kattaroq va tezroq qilingan.
+- **Kun/tun rejimi:** navbardagi ☀/☾ tugmasi, tanlov brauzerda saqlanadi.
+- **Coin:** jurnalda bitta maydon; `-3` yozilsa ayiriladi, alohida "−" tugmasi olib tashlandi.
+- **Dizayn tekshiruvi:** owner, admin va teacher sahifalari kunduzgi va tungi rejimda, 1280 px va 375 px o‘lchamda avtomatik tekshirildi (kontrast, bosish maydoni, yorliqlar, gorizontal siljish). Topilgan kontrast kamchiliklari va kartalar chetidagi chiziqlar tuzatildi.
+
+PostgreSQL 200/200, Ruff toza. [Sessiya dalili](SESSION_LOG.md#2026-12-19--jurnal-fasl-animatsiyasi-va-tungi-rejim).
+
 ## 2026-12-19 — Qarzdorlar ro‘yxati va to‘lov belgisi
 
 D39 bo‘yicha `Qarzdorlar` sahifasi (`/billing/debtors/`, faqat boshqaruv): o‘quvchi, guruh, umumiy qarz, oylar, muddati o‘tganmi, ota-ona kontakti. Guruh ro‘yxatlarida (teacher jurnali, Baholar va boshqa bo‘limlar, teacher profili, admin guruh sahifasi) ism yonida yashil yoki qizil nuqta. Teacherga summa ko‘rsatilmaydi. PostgreSQL 199/199, Ruff toza.
