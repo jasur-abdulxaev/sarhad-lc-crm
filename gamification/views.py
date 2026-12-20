@@ -18,15 +18,38 @@ from .models import CoinCategory, CoinEntry, Redemption, Reward
 @login_required
 @require_GET
 def index(request):
-    context = {'groups': list(selectors.groups_for(request.user).values('id', 'name')),
-        'rewards': list(selectors.catalog_rows()), 'categories': list(selectors.category_rows()),
-        'management': is_management(request.user)}
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from django.db.models import Count, Q, Sum
+
+    from academics.lessons import tashkent_today
+    from academics.models import Enrollment
+    today = tashkent_today()
+    start = datetime.combine(today.replace(day=1), datetime.min.time(), ZoneInfo('Asia/Tashkent'))
+    groups = list(selectors.groups_for(request.user).order_by('name').values('id', 'name'))
+    ids = [row['id'] for row in groups]
+    pupils = dict(Enrollment.objects.filter(group_id__in=ids, join_date__lte=today, student__status='active').filter(
+        Q(leave_date__isnull=True) | Q(leave_date__gte=today)).values('group_id').annotate(n=Count('student', distinct=True))
+        .values_list('group_id', 'n'))
+    month = CoinEntry.objects.filter(created_at__gte=start)
+    earned = dict(month.filter(kind='earn', group_id__in=ids).values('group_id').annotate(n=Sum('amount'))
+        .values_list('group_id', 'n'))
+    for row in groups:
+        row['pupils'], row['earned'] = pupils.get(row['id'], 0), earned.get(row['id'], 0)
+    context = {'groups': groups, 'rewards': list(selectors.catalog_rows()), 'categories': list(selectors.category_rows()),
+        'management': is_management(request.user), 'today': today}
     if context['management']:
-        context['all_rewards'] = Reward.objects.all()
-        context['all_categories'] = CoinCategory.objects.all()
+        context['all_rewards'] = Reward.objects.order_by('-is_active', 'coin_price', 'name')
+        context['all_categories'] = CoinCategory.objects.order_by('-is_active', 'name')
+        totals = month.aggregate(earn=Sum('amount', filter=Q(kind='earn')), redeem=Sum('amount', filter=Q(kind='redeem')))
+        context['month_earn'] = totals['earn'] or 0
+        context['month_redeem'] = abs(totals['redeem'] or 0)
+        context['in_stock'] = Reward.objects.filter(is_active=True, stock__gt=0).count()
         # Top recent awards are a review signal, never a hidden daily limit.
         context['largest'] = CoinEntry.objects.filter(kind='earn').order_by('-amount', '-created_at').values(
-            'id', 'amount', 'created_at', 'actor__username')[:10]
+            'id', 'amount', 'created_at', 'actor__username', 'actor__first_name', 'actor__last_name',
+            'wallet__student__full_name', 'group__name')[:10]
     return render(request, 'gamification/index.html', context)
 
 
