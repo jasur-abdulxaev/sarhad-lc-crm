@@ -1,0 +1,11 @@
+FROM postgres:18.7
+RUN apt-get update && apt-get install -y --no-install-recommends age ca-certificates python3-venv rclone \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+ENV PATH=/opt/sarhad-venv/bin:$PATH PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1
+COPY requirements.txt requirements-server.txt ./
+RUN python3 -m venv /opt/sarhad-venv \
+    && pip install -r requirements-server.txt
+COPY . .
+USER 10001:10001
+ENTRYPOINT ["python", "scripts/backup_archive.py"]

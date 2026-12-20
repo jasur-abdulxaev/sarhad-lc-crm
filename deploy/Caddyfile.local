@@ -1,0 +1,8 @@
+{
+    admin off
+}
+
+{$SARHAD_SITE} {
+    tls internal
+    import proxy-common.caddy
+}
