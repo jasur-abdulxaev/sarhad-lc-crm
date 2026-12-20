@@ -1,5 +1,18 @@
 # Qarorlar va ochiq savollar
 
+## D41 — Domen Cloudflare orqali, `.com` zonasidan, 2026-12-21
+
+Egasi qarori: domen Cloudflare Registrar orqali olinadi, nom `.com` zonasidan qidiriladi. Aniq nom hali tanlanmagan.
+
+- **Ro‘yxat va DNS:** domen ham, uning DNS’i ham Cloudflare’da turadi.
+- **Serverga yo‘naltirish:** Contabo VPS IP kelgach, A yozuvi serverga qaratiladi.
+- **Sertifikat:** TLS sertifikatini serverdagi Caddy oladi (D-hosting qarori o‘zgarmaydi).
+  - Birinchi ishga tushirishda yozuv **DNS only** (kulrang bulut) holatida bo‘ladi, shunda Caddy sertifikatni to‘g‘ridan-to‘g‘ri oladi.
+  - Keyin Cloudflare proxy yoqilsa, SSL rejimi faqat **Full (strict)** bo‘ladi.
+  - Django’ga mijoz IP’si Caddy orqali to‘g‘ri yetishi alohida tekshiriladi.
+- **Sozlamalar:** `SARHAD_DOMAIN`, `SARHAD_SITE` va `DJANGO_CSRF_TRUSTED_ORIGINS` tanlangan domenga moslanadi ([ENVIRONMENT](ops/ENVIRONMENT.md)).
+- **Kim nima qiladi:** domenni sotib olish, to‘lov va Cloudflare hisobini egasi o‘zi bajaradi. Agent faqat sozlash bo‘yicha yo‘l-yo‘riq beradi.
+
 ## D40 — Ega nazorat qiladi, administrator kundalik ishni yuritadi, 2026-12-21
 
 Egasi owner va admin vazifalarini ajratishni so‘radi. Agent taklifi, egasi lokal ko‘rikda tasdiqlaydi:
@@ -140,7 +153,7 @@ Sana: 2026-11-14. User-stated talablar PROJECT_SPEC.md §2 da. Bu jadvaldagi tak
 | Q08 | Individual kelishilgan foiz, amalda tushgan puldan — TASDIQLANDI | Faqat admin/superadmin ko‘radi; period/credit/refund/teacher almashishi ochiq | P6 payroll |
 | Q09 | Ko‘lam tasdiqlandi; hosting budjeti ochiq | 1 filial, <400 o‘quvchi, <10 teacher; daftar+Excel → CRM (2026-11-14, foydalanuvchi) | Import/staging |
 | Q10 | Ma’lumot saqlash muddati va mas’ul admin kim? | Egasi tayinlaydi; ism/kontakt o‘ylab topilmaydi | Production |
-| Q11 | Domain, hosting, backup joyi va MFA usuli? | Vendor tanlanmagan, xarid qilinmagan | Production |
+| Q11 | Domain, hosting, backup joyi va MFA usuli? | Domen: Cloudflare, `.com` (D41), nom tanlanmagan. Hosting: Contabo VPS, IP kutilmoqda. Backup joyi va MFA ochiq | Production |
 | Q12 | Reyting va excuse foizi markazga mosmi? | Guruh/oy earn reytingi; excused denominator ichida | Pilot |
 
 ## D01 — sodda monolit
