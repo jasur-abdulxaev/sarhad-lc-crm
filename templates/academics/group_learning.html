@@ -35,13 +35,7 @@
       </div>
       {% empty %}<p class="muted">Bu bo‘limda darslar yo‘q.</p>{% endfor %}
     {% endif %}
-    {% if page.has_other_pages %}
-    <nav class="pagination" aria-label="Sahifalar">
-      {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Oldingi</a>{% endif %}
-      <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
-      {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Keyingi</a>{% endif %}
-    </nav>
-    {% endif %}
+    {% include 'components/pager.html' with pg=page param='page' %}
   </section>
   {% if form %}
   <section class="card form-card">

@@ -281,7 +281,7 @@ class ReportingTests(ReportingMixin, TestCase):
         response = self.client.get('/reports/')
         self.assertEqual(response.status_code, 200)
         self.assertIn('no-store', response['Cache-Control'])
-        self.assertContains(response, '200000')
+        self.assertContains(response, '200\u202f000')  # grouped digits, owner 2026-12-21
         self.assertEqual(self.client.get('/reports/export.csv').status_code, 200)
         client = self.login_as(self.admin, Client(enforce_csrf_checks=True))
         self.assertEqual(client.post('/reports/payroll/sync/', {}).status_code, 403)

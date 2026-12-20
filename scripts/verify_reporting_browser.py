@@ -36,7 +36,7 @@ with sync_playwright() as p:
         page.locator('[name=start_date]').fill(start)
         page.locator('[name=reason]').fill('Sun’iy individual kelishuv')
         save(page)
-        expect(page.get_by_role('heading', name='Teacher foiz kelishuvlari')).to_be_visible()
+        expect(page.get_by_role('heading', name='O‘qituvchi foiz kelishuvlari')).to_be_visible()
     page.goto(BASE + '/reports/?month=' + fixture['month'])
     page.get_by_role('button', name='Maosh hisobini yangilash', exact=True).click()
     expect(page.locator('section.card').filter(has=page.get_by_role('heading', name=fixture['other_name'], exact=True))).to_contain_text('50000')

@@ -40,6 +40,30 @@ class AccountsTests(TestCase):
         Image.new('RGB', size, (200, 40, 50)).save(buf, fmt)
         return SimpleUploadedFile(name, buf.getvalue(), content_type='image/png')
 
+    def test_owner_menu_oversees_and_admin_menu_runs_the_day(self):
+        # D40 (2026-12-21): owner sees numbers, money, people and history; daily work is the admin's menu.
+        def labels(user):
+            client = self.sign_in(user, self.client_class())
+            nav = client.get(reverse('dashboard')).context['workspace']['navigation']
+            return client, [link['label'] for section in nav for link in section['items']]
+
+        owner, owner_labels = labels(self.owner)
+        self.assertEqual(owner_labels, ['Bosh sahifa', 'Hisobot va maosh', 'Qarzdorlar', 'Guruhlar', 'O‘quvchilar',
+                                        'O‘qituvchilar', 'Xodimlar', 'Amallar tarixi'])
+        _, admin_labels = labels(self.admin)
+        for label in ('Darslar va davomat', 'Coin va mukofotlar', 'Kurslar', 'Xonalar', 'To‘lovlar', 'Qarzdorlar'):
+            self.assertIn(label, admin_labels)
+        # Owner keeps the spec's server rights: daily pages still open by direct link, without create buttons.
+        self.assertEqual(owner.get(reverse('billing:index')).status_code, 200)
+        groups = owner.get(reverse('academics:list', args=['groups']))
+        self.assertNotContains(groups, reverse('academics:create', args=['groups']))
+
+    def test_only_the_most_specific_menu_item_is_active(self):
+        client = self.sign_in(self.admin)
+        nav = client.get(reverse('billing:debtors')).context['workspace']['navigation']
+        active = [link['label'] for section in nav for link in section['items'] if link['active']]
+        self.assertEqual(active, ['Qarzdorlar'])
+
     def test_teacher_edits_own_name_and_phone(self):
         self.sign_in(self.teacher)
         page = self.client.get(reverse('profile'))

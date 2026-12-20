@@ -41,7 +41,7 @@ TEMPLATES = [{
         'django.contrib.auth.context_processors.auth',
         'django.contrib.messages.context_processors.messages',
         'accounts.context_processors.workspace',
-    ]},
+    ], 'builtins': ['accounts.templatetags.money', 'accounts.templatetags.paging']},
 }]
 WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {'default': {

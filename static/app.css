@@ -647,3 +647,77 @@ html[data-theme=dark] .register-scroll:hover,html[data-theme=dark] .table-wrap:h
 .register-head{margin-bottom:14px}
 /* 14. Coin dividers stay inside their cell: they poked 0.5px below the last row and forced a stray vertical scrollbar while coins were shown (owner 2026-12-20). */
 .teacher-register tbody td.register-coins{overflow:clip}
+/* 15. Owner/admin pass (owner 2026-12-21): the teacher panel is the model - slim rail, numbers first, compact headings. */
+.rail-compact{overflow-y:auto}
+.rail-compact .rail-link{gap:4px;padding:7px 4px;font-size:11.5px}
+.rail-compact .rail-link .icon{width:20px;height:20px}
+.rail-compact .rail-link.is-active::before{top:7px;bottom:7px}
+.rail-divider{display:block;height:1px;margin:6px 14px;background:var(--line)}
+html[data-theme=dark] .rail-divider{background:#2a323f}
+.dash-heading{align-items:baseline;justify-content:flex-start;gap:14px;margin:0 0 16px}
+.dash-heading h1{margin:0;font-size:22px}
+.dash-date{color:var(--muted);font-size:13px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi{display:flex;flex-direction:column;gap:4px;padding:16px 18px;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.kpi:hover{border-color:#e3b7bc;box-shadow:0 6px 18px rgba(32,38,53,.06)}
+.kpi-label{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.kpi strong{font-size:26px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi strong em{font-size:13px;font-style:normal;font-weight:600;color:var(--muted)}
+.kpi small{color:var(--muted);font-size:12px}
+.kpi-alert strong{color:#b32c35}.kpi-warn strong{color:#8a5300}
+html[data-theme=dark] .kpi-alert strong{color:#ff8d94}html[data-theme=dark] .kpi-warn strong{color:#f3cf86}html[data-theme=dark] .kpi:hover{border-color:#5a2a31}
+.today-lessons{padding:18px 20px}
+.today-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.today-head h2{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
+.today-head a{font-size:13px;font-weight:600}
+.count-pill{display:inline-flex;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#fceef0;color:#a91f31;font-size:12px;align-items:center;justify-content:center}
+html[data-theme=dark] .count-pill{background:#3a1f25;color:#ff8d94}
+.today-table{width:100%;font-size:13px}.today-table th{font-size:11px}
+.today-time{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.today-table .is-cancelled td{opacity:.55}
+.badge-success{background:#e3f4ea;color:#1f6b3d}
+html[data-theme=dark] .badge-success{background:#173524;color:#8ee0ad}
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.kpi-grid{gap:10px}.kpi{padding:12px 14px}.kpi strong{font-size:22px}}
+/* 16. Compact page headings and filters on every workspace page (owner 2026-12-21, teacher panel as the model): no section eyebrow, smaller title, one tight filter bar. */
+.content-area>.heading .eyebrow,.content-area>.page-heading .eyebrow{display:none}
+.content-area>.heading,.content-area>.page-heading{margin-bottom:16px;gap:16px}
+.content-area>.heading h1,.content-area>.page-heading h1{font-size:22px;line-height:1.2;letter-spacing:-.4px;margin:0 0 4px}
+.content-area>.heading .page-description,.content-area>.page-heading .page-description{font-size:13px}
+.filters{padding:12px 14px;gap:10px;margin:0 0 14px}
+.filters label{font-size:12px;margin-bottom:4px}
+/* 17. Monthly report reads like the dashboard (owner 2026-12-21): month picker in the heading, action pills, 4-up metrics, real tables. */
+.report-heading{align-items:flex-end}
+.report-month{display:flex;align-items:flex-end;gap:8px}.report-month p{margin:0}.report-month label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.report-month input{min-height:40px}.report-month button{min-height:40px}
+.report-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.report-links a{display:inline-flex;align-items:center;min-height:34px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#4a5466;font-size:13px;font-weight:600;text-decoration:none}
+.report-links a:hover{border-color:#ecc3c8;color:var(--red)}
+html[data-theme=dark] .report-links a{background:#181e27;border-color:#2a323f;color:#c9d0db}
+.report-page .report-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:10px}
+.report-page .report-metrics .card{padding:14px 16px}
+.report-page .report-metrics h2{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin:0}
+.report-page .report-metrics p{font-size:20px;margin:6px 0 0;font-variant-numeric:tabular-nums}
+.report-page .report-metrics p span{font-size:12px;font-weight:600;color:var(--muted)}
+.report-page>.report-footnote{font-size:12px;margin:0 0 20px}
+.report-page>h2{font-size:16px;margin:24px 0 10px}
+.report-table{width:100%;font-size:13px}.report-table th{font-size:11px}
+.report-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.report-table td small{display:block}
+.report-table .is-debt{color:#b32c35;font-weight:600}
+html[data-theme=dark] .report-table .is-debt{color:#ff8d94}
+@media(max-width:1100px){.report-page .report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.report-heading{flex-direction:column;align-items:stretch}.report-month{flex-wrap:wrap}}
+/* 18. Pager (owner 2026-12-21): range on the left, numbered pages with arrows on the right, same look everywhere. */
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
+.pager-info{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}.pager-info span{opacity:.8}
+.pager-pages{display:flex;align-items:center;gap:4px}
+.pager-num,.pager-step{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#3b4557;font-size:13px;font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums;transition:border-color .15s,color .15s,background .15s}
+.pager-step{font-size:18px;line-height:1;padding:0 8px}
+a.pager-num:hover,a.pager-step:hover{border-color:#ecc3c8;color:var(--red);background:#fff4f3}
+.pager-num.is-current{background:var(--red);border-color:var(--red);color:#fff}
+span.pager-step{opacity:.4}
+.pager-gap{min-width:24px;text-align:center;color:var(--muted)}
+html[data-theme=dark] .pager-num,html[data-theme=dark] .pager-step{background:#181e27;border-color:#2a323f;color:#c9d0db}
+html[data-theme=dark] a.pager-num:hover,html[data-theme=dark] a.pager-step:hover{background:#262e3a;border-color:#5a2a31;color:#ff8d94}
+html[data-theme=dark] .pager-num.is-current{background:#b32c35;border-color:#b32c35;color:#fff}
+@media(max-width:520px){.pager{justify-content:center}.pager-info{width:100%;text-align:center}}
