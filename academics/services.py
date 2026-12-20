@@ -63,6 +63,21 @@ def _peak(rows):
     return peak
 
 
+STUDENT_CODE_PREFIX = 'SLC-'
+STUDENT_CODE_LOCK = 51001  # fixed advisory-lock key for student codes
+
+
+def next_student_code():
+    """Next SLC-00001 style code. A transaction-level advisory lock serialises concurrent creates."""
+    from django.db.models import IntegerField, Max
+    from django.db.models.functions import Cast, Substr
+    with connection.cursor() as cursor:
+        cursor.execute('SELECT pg_advisory_xact_lock(%s)', [STUDENT_CODE_LOCK])
+    last = Student.objects.filter(internal_code__regex=r'^SLC-[0-9]+$').annotate(
+        number=Cast(Substr('internal_code', len(STUDENT_CODE_PREFIX) + 1), IntegerField())).aggregate(m=Max('number'))['m'] or 0
+    return f'{STUDENT_CODE_PREFIX}{last + 1:05d}'
+
+
 @transaction.atomic
 def save_record(*, actor, model, data, pk=None, expected_version=None):
     actor = _actor(actor)
@@ -86,7 +101,8 @@ def save_record(*, actor, model, data, pk=None, expected_version=None):
     for key, value in data.items():
         setattr(obj, key, value.strip() if isinstance(value, str) else value)
     if model == Student:
-        obj.internal_code = obj.internal_code.upper()
+        # Owner 2026-12-21: the system gives each new student a short, unique ID; nobody invents one.
+        obj.internal_code = (obj.internal_code or '').strip().upper() or (obj.internal_code if pk else next_student_code())
     if model == Group:
         course = Course.objects.select_for_update().get(pk=obj.course_id)
         if obj.status == Group.Status.ACTIVE and not course.is_active:
