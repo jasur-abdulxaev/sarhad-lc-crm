@@ -51,8 +51,18 @@ class AccountsTests(TestCase):
         self.assertEqual(owner_labels, ['Bosh sahifa', 'Hisobot va maosh', 'Qarzdorlar', 'Guruhlar', 'O‘quvchilar',
                                         'O‘qituvchilar', 'Xodimlar', 'Amallar tarixi'])
         _, admin_labels = labels(self.admin)
-        for label in ('Darslar va davomat', 'Coin va mukofotlar', 'Kurslar', 'Xonalar', 'To‘lovlar', 'Qarzdorlar'):
-            self.assertIn(label, admin_labels)
+        # Owner 2026-12-21: the admin menu is daily work only; setup pages sit on Sozlamalar.
+        self.assertEqual(admin_labels, ['Bosh sahifa', 'Darslar va davomat', 'Guruhlar', 'O‘quvchilar', 'To‘lovlar',
+                                        'Qarzdorlar', 'O‘qituvchilar', 'Sozlamalar'])
+        admin = self.sign_in(self.admin, self.client_class())
+        hub = admin.get(reverse('settings-hub'))
+        for url in (reverse('academics:list', args=['courses']), reverse('academics:list', args=['rooms']),
+                    reverse('coins:index'), reverse('reports:index'), reverse('academics:audit')):
+            self.assertContains(hub, url)
+        self.assertNotContains(hub, reverse('staff-list'))
+        rooms_nav = admin.get(reverse('academics:list', args=['rooms'])).context['workspace']['navigation']
+        self.assertEqual([link['label'] for section in rooms_nav for link in section['items'] if link['active']], ['Sozlamalar'])
+        self.assertEqual(self.sign_in(self.teacher, self.client_class()).get(reverse('settings-hub')).status_code, 403)
         # Owner keeps the spec's server rights: daily pages still open by direct link, without create buttons.
         self.assertEqual(owner.get(reverse('billing:index')).status_code, 200)
         groups = owner.get(reverse('academics:list', args=['groups']))

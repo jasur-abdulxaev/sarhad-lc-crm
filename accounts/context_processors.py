@@ -59,19 +59,21 @@ def workspace(request):
             ('Amallar tarixi', 'academics:audit', None, 'history', ['/center/audit/']),
         ])]
     elif is_management(user):
-        sections.extend([('Markaz', [
+        # Owner request 2026-12-21: the admin menu keeps only daily work. Rarely used setup (courses, rooms,
+        # coin catalogue, report and payroll, history) lives on one Sozlamalar page; staff is the teacher list.
+        sections = [('Kundalik ish', [
+            ('Bosh sahifa', 'dashboard', None, 'home', ['/']),
+            ('Darslar va davomat', 'academics:lessons', None, 'calendar', ['/center/lessons/', '/center/schedules/']),
             ('Guruhlar', 'academics:list', ['groups'], 'groups', ['/center/groups/', '/center/periods/']),
             ('O‘quvchilar', 'academics:list', ['students'], 'users', ['/center/students/']),
-            ('O‘qituvchilar', 'academics:teachers', None, 'teacher', ['/center/teachers/']),
-            ('Kurslar', 'academics:list', ['courses'], 'book', ['/center/courses/']),
-            ('Xonalar', 'academics:list', ['rooms'], 'room', ['/center/rooms/']),
-        ]), ('Boshqaruv', [
+        ]), ('Pul', [
             ('To‘lovlar', 'billing:index', None, 'wallet', ['/billing/']),
             ('Qarzdorlar', 'billing:debtors', None, 'alert', ['/billing/debtors/']),
-            ('Hisobot va maosh', 'reports:index', None, 'chart', ['/reports/']),
-            ('Xodimlar', 'staff-list', None, 'shield', ['/staff/']),
-            ('Amallar tarixi', 'academics:audit', None, 'history', ['/center/audit/']),
-        ])])
+        ]), ('Markaz', [
+            ('O‘qituvchilar', 'academics:teachers', None, 'teacher', ['/center/teachers/', '/staff/']),
+            ('Sozlamalar', 'settings-hub', None, 'settings', ['/settings/', '/center/courses/', '/center/rooms/',
+                                                              '/coins/', '/reports/', '/center/audit/']),
+        ])]
     else:
         sections[0][1].insert(1, ('Mening guruhlarim', 'academics:teaching-groups', None, 'groups', ['/center/teaching/']))
         sections.append(('Hisob', [('Mening profilim', 'profile', None, 'teacher', ['/profile/'])]))

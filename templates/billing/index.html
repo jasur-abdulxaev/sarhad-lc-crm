@@ -1,4 +1,40 @@
-{% extends 'base.html' %}{% block title %}To‘lovlar va hisoblar · Sarhad LC{% endblock %}{% block content %}<div class="heading"><div><p class="eyebrow">Moliya</p><h1>To‘lovlar va hisoblar</h1><p class="page-description">O‘quvchini toping, oylik hisobini ko‘ring yoki kelgan to‘lovni qayd eting.</p></div><div class="actions"><a class="button button-secondary" href="{% url 'billing:debtors' %}">Qarzdorlar</a><a class="button" href="{% url 'billing:payment-create' %}">To‘lov qabul qilish</a><a class="button button-secondary" href="{% url 'billing:issue' %}">Oylik hisob yaratish</a></div></div><form method="get" class="filters"><div><label for="q">O‘quvchi ismi yoki ID</label><input id="q" name="q" value="{{ query }}" placeholder="Masalan, ism yoki o‘quvchi kodi"></div><button>Qidirish</button>{% if query %}<a class="button button-secondary" href="{% url 'billing:index' %}">Tozalash</a>{% endif %}</form>
-<section class="block"><div class="heading"><h2>O‘quvchi va tarif</h2><span class="muted">{{ enrollments.paginator.count }} biriktirish</span></div><div class="card table-wrap"><table><thead><tr><th>O‘quvchi</th><th>Guruh</th><th>Amal</th></tr></thead><tbody>{% for row in enrollments %}<tr><td>{{ row.student.full_name }}<small>{{ row.student.internal_code }}</small></td><td>{{ row.group.name }}</td><td><a href="{% url 'billing:enrollment' row.id %}">Tarif va hisoblar →</a></td></tr>{% empty %}<tr><td colspan="3" class="empty-state">{% if query %}Qidiruvga mos biriktirish yo‘q.{% else %}Avval o‘quvchini guruhga qo‘shing. Guruhga qo‘shilmagan o‘quvchidan ham avans qabul qilish mumkin.{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% include 'components/pager.html' with pg=enrollments param='page' label='Biriktirish sahifalari' %}</section>
-<section class="block"><div class="heading"><h2>Oylik hisoblar</h2><span class="muted">{{ invoices.paginator.count }} hisob</span></div><div class="card table-wrap"><table><thead><tr><th>O‘quvchi / guruh</th><th>Oy</th><th>Asl to‘lanadi</th><th>Amal</th></tr></thead><tbody>{% for row in invoices %}<tr><td>{{ row.enrollment.student.full_name }}<small>{{ row.enrollment.group.name }}</small></td><td>{{ row.billing_month|date:'Y-m' }}</td><td>{{ row.net }} so‘m</td><td><a href="{% url 'billing:invoice' row.id %}">Hisobni ochish →</a></td></tr>{% empty %}<tr><td colspan="4" class="empty-state">{% if query %}Qidiruvga mos hisob yo‘q.{% else %}Oylik hisob hali yaratilmagan. “Oylik hisob yaratish” orqali avval hisobni ko‘rib, keyin tasdiqlang.{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% include 'components/pager.html' with pg=invoices param='invoices' label='Hisob sahifalari' %}</section>
-<section class="block"><div class="heading"><h2>To‘lovlar</h2><span class="muted">{{ payments.paginator.count }} to‘lov</span></div><div class="card table-wrap"><table><thead><tr><th>O‘quvchi</th><th>Summa</th><th>Sana</th><th>Amal</th></tr></thead><tbody>{% for row in payments %}<tr><td>{{ row.student.full_name }}<small>{{ row.student.internal_code }}</small></td><td>{{ row.amount }} so‘m</td><td>{{ row.received_at|date:'d.m.Y H:i' }}</td><td><a href="{% url 'billing:payment' row.id %}">To‘lovni ochish →</a></td></tr>{% empty %}<tr><td colspan="4" class="empty-state">{% if query %}Qidiruvga mos to‘lov yo‘q.{% else %}Hali to‘lov kiritilmagan. Pul kelganda “To‘lov qabul qilish”ni tanlang.{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% include 'components/pager.html' with pg=payments param='payments' label='To‘lov sahifalari' %}</section>{% endblock %}
+{% extends 'base.html' %}{% block title %}To‘lovlar va hisoblar · Sarhad LC{% endblock %}{% block content %}
+{% url 'billing:index' as billing_url %}
+<div class="page-heading">
+  <div><h1>To‘lovlar va hisoblar</h1><p class="page-description">Kelgan pulni qayd eting, oylik hisob va tariflarni ko‘ring.</p></div>
+  <div class="actions"><a class="button" href="{% url 'billing:payment-create' %}">To‘lov qabul qilish</a></div>
+</div>
+<div class="lessons-bar">
+  <nav class="segmented" aria-label="To‘lov bo‘limlari">
+    <a href="{{ billing_url }}{% querystring tab=None page=None invoices=None payments=None %}"{% if tab == 'payments' %} aria-current="page"{% endif %}>To‘lovlar <span class="seg-count">{{ payments.paginator.count }}</span></a>
+    <a href="{{ billing_url }}{% querystring tab='invoices' page=None invoices=None payments=None %}"{% if tab == 'invoices' %} aria-current="page"{% endif %}>Oylik hisoblar <span class="seg-count">{{ invoices.paginator.count }}</span></a>
+    <a href="{{ billing_url }}{% querystring tab='enrollments' page=None invoices=None payments=None %}"{% if tab == 'enrollments' %} aria-current="page"{% endif %}>Tariflar <span class="seg-count">{{ enrollments.paginator.count }}</span></a>
+  </nav>
+  <form method="get" class="lessons-filter" role="search">
+    {% if tab != 'payments' %}<input type="hidden" name="tab" value="{{ tab }}">{% endif %}
+    <label class="sr-only" for="q">O‘quvchi ismi yoki ID</label>
+    <input id="q" name="q" value="{{ query }}" placeholder="O‘quvchi ismi yoki ID">
+    <button>Qidirish</button>
+    {% if query %}<a href="{{ billing_url }}{% querystring q=None page=None invoices=None payments=None %}">Tozalash</a>{% endif %}
+  </form>
+</div>
+<section class="card coin-card">
+{% if tab == 'payments' %}
+  {% if payments %}<div class="table-wrap"><table class="today-table"><thead><tr><th>Sana</th><th>O‘quvchi</th><th class="num">Summa</th><th><span class="sr-only">Amal</span></th></tr></thead><tbody>
+  {% for row in payments %}<tr><td class="today-time">{{ row.received_at|date:'d.m.Y H:i' }}</td><td>{{ row.student.full_name }}<small>{{ row.student.internal_code }}</small></td><td class="num"><strong class="money">{{ row.amount|som }}</strong> <span class="muted">so‘m</span></td><td class="lessons-actions"><a href="{% url 'billing:payment' row.id %}" data-payment="{{ row.id }}">Ochish →</a></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-state"><h2>{% if query %}Qidiruvga mos to‘lov yo‘q{% else %}Hali to‘lov kiritilmagan{% endif %}</h2>{% if not query %}<p>Pul kelganda “To‘lov qabul qilish”ni bosing.</p>{% endif %}</div>{% endif %}
+  {% include 'components/pager.html' with pg=payments param='payments' label='To‘lov sahifalari' %}
+{% elif tab == 'invoices' %}
+  <div class="today-head"><h2>Oylik hisoblar</h2><a href="{% url 'billing:issue' %}">+ Oylik hisob yaratish</a></div>
+  {% if invoices %}<div class="table-wrap"><table class="today-table"><thead><tr><th>Oy</th><th>O‘quvchi</th><th>Guruh</th><th class="num">To‘lanadi</th><th><span class="sr-only">Amal</span></th></tr></thead><tbody>
+  {% for row in invoices %}<tr><td class="today-time">{{ row.billing_month|date:'F Y' }}</td><td>{{ row.enrollment.student.full_name }}</td><td>{{ row.enrollment.group.name }}</td><td class="num"><strong class="money">{{ row.net|som }}</strong> <span class="muted">so‘m</span></td><td class="lessons-actions"><a href="{% url 'billing:invoice' row.id %}">Ochish →</a></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-state"><h2>{% if query %}Qidiruvga mos hisob yo‘q{% else %}Oylik hisob hali yaratilmagan{% endif %}</h2>{% if not query %}<p>“Oylik hisob yaratish” orqali avval hisobni ko‘rib, keyin tasdiqlang.</p>{% endif %}</div>{% endif %}
+  {% include 'components/pager.html' with pg=invoices param='invoices' label='Hisob sahifalari' %}
+{% else %}
+  {% if enrollments %}<div class="table-wrap"><table class="today-table"><thead><tr><th>O‘quvchi</th><th>Guruh</th><th><span class="sr-only">Amal</span></th></tr></thead><tbody>
+  {% for row in enrollments %}<tr><td>{{ row.student.full_name }}<small>{{ row.student.internal_code }}</small></td><td>{{ row.group.name }}</td><td class="lessons-actions"><a href="{% url 'billing:enrollment' row.id %}">Tarif va hisoblar →</a></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-state"><h2>{% if query %}Qidiruvga mos o‘quvchi yo‘q{% else %}Guruhga qo‘shilgan o‘quvchi yo‘q{% endif %}</h2>{% if not query %}<p>Avval o‘quvchini guruhga qo‘shing. Guruhga qo‘shilmagan o‘quvchidan ham avans qabul qilish mumkin.</p>{% endif %}</div>{% endif %}
+  {% include 'components/pager.html' with pg=enrollments param='page' label='Biriktirish sahifalari' %}
+{% endif %}
+</section>
+{% endblock %}

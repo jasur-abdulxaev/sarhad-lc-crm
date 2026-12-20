@@ -254,6 +254,12 @@ def _staff_scope(actor):
 
 @management_required
 @require_GET
+def settings_hub(request):
+    return render(request, 'accounts/settings_hub.html')
+
+
+@management_required
+@require_GET
 def staff_list(request):
     return render(request, 'accounts/staff.html', {'staff': _staff_scope(request.user)})
 

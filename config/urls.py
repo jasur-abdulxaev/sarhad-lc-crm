@@ -17,6 +17,7 @@ urlpatterns = [
     path('profile/edit/', views.profile_edit, name='profile-edit'),
     path('profile/photo/<uuid:user_id>/', views.profile_photo, name='profile-photo'),
     path('', views.dashboard, name='dashboard'),
+    path('settings/', views.settings_hub, name='settings-hub'),
     path('staff/', views.staff_list, name='staff-list'),
     path('staff/create/', views.staff_create, name='staff-create'),
     path('staff/<uuid:user_id>/state/', views.staff_state, name='staff-state'),
