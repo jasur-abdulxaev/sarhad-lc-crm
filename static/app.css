@@ -737,3 +737,32 @@ html[data-theme=dark][data-style=glass] .app-rail,html[data-theme=dark][data-sty
 html[data-theme=dark][data-style=glass] .environment-notice{background:rgba(58,46,23,.6)}html[data-theme=dark][data-style=glass] tbody tr:hover{background:rgba(255,255,255,.04)}
 html[data-theme=dark][data-style=glass] .kpi:hover{border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 20px 44px rgba(0,0,0,.55)}
 @media(prefers-reduced-motion:reduce){html[data-style] .kpi{transition:none}html[data-style] .kpi:hover{transform:none}}
+/* 20. Lessons list as a day-grouped table (owner review 2026-12-21). */
+.lessons-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.segmented{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(32,38,53,.06)}
+.segmented a{padding:7px 16px;border-radius:999px;font-size:13px;font-weight:600;color:#4a5466;text-decoration:none}
+.segmented a[aria-current]{background:#fff;color:var(--red);box-shadow:0 1px 3px rgba(20,24,36,.12)}
+.lessons-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lessons-filter input,.lessons-filter select{min-height:38px;width:auto;font-size:13px}.lessons-filter button{min-height:38px}.lessons-filter a{font-size:13px}
+.lessons-card{padding:6px 20px 14px}
+.lessons-day th{padding:16px 0 6px;font-size:12px;font-weight:700;color:var(--muted);text-transform:none;letter-spacing:0;border-bottom:1px solid var(--line)}
+.lessons-day th .badge{margin-left:6px;vertical-align:1px}
+.lessons-table tbody tr:not(.lessons-day) td{padding-top:10px;padding-bottom:10px}
+.lessons-actions{text-align:right;white-space:nowrap}.lessons-actions>a{font-size:13px;font-weight:600}
+.row-menu{position:relative;display:inline-block;margin-left:10px}.row-menu summary{list-style:none;cursor:pointer;padding:2px 8px;border-radius:8px;color:var(--muted);font-weight:700}.row-menu summary::-webkit-details-marker{display:none}.row-menu summary:hover{background:rgba(32,38,53,.06)}
+.row-menu .settings-panel{top:30px;text-align:left}.row-menu .settings-panel a{display:block;padding:8px 10px;border-radius:8px;font-size:13px}
+html[data-theme=dark] .segmented{background:rgba(255,255,255,.06)}html[data-theme=dark] .segmented a{color:#c9d0db}html[data-theme=dark] .segmented a[aria-current]{background:#2a323f;color:#ff8a92}
+html[data-theme=dark] .row-menu summary:hover{background:rgba(255,255,255,.06)}
+@media(max-width:640px){.lessons-bar{flex-direction:column;align-items:stretch}.segmented{align-self:flex-start}.lessons-card{padding:6px 12px 12px}}
+/* 21. Report: attendance and coin panels, largest awards table (owner review 2026-12-21). */
+.report-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.report-panel{padding:18px 20px}.report-panel h2,.report-awards h2{margin:0 0 14px;font-size:16px}
+.stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat-row-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{padding:10px 12px;border-radius:12px;background:rgba(32,38,53,.04)}.stat span{display:block;font-size:12px;color:var(--muted)}.stat strong{display:block;margin-top:4px;font-size:22px;font-weight:650;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.stat-ok strong{color:#1f8a4c}.stat-bad strong{color:var(--red)}.stat-warn strong{color:#b7791f}
+.split-bar{display:flex;gap:3px;height:8px;margin:14px 0 4px;border-radius:999px;overflow:hidden;background:rgba(32,38,53,.06)}.split-bar i{min-width:0}.split-bar .is-ok{background:#2fa463}.split-bar .is-bad{background:#d9434f}.split-bar .is-warn{background:#e0a33a}
+.report-rates{display:flex;gap:28px;margin:12px 0 0}.report-rates div{margin:0}.report-rates dt{font-size:12px;color:var(--muted)}.report-rates dd{margin:2px 0 0;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+.report-hint{margin:12px 0 0;font-size:12px;color:var(--muted)}
+.report-awards{margin-top:16px;padding:18px 20px}.report-awards .today-head h2{margin:0}
+.coin-pill{display:inline-block;min-width:38px;padding:2px 9px;border-radius:999px;background:#fff4dc;color:#9a6408;font-weight:700;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+html[data-theme=dark] .stat{background:rgba(255,255,255,.05)}html[data-theme=dark] .stat-ok strong{color:#5fd08f}html[data-theme=dark] .stat-warn strong{color:#f0bf63}html[data-theme=dark] .split-bar{background:rgba(255,255,255,.06)}html[data-theme=dark] .coin-pill{background:rgba(240,191,99,.14);color:#f0bf63}
+@media(max-width:900px){.report-pair{grid-template-columns:1fr}}@media(max-width:520px){.stat-row-4{grid-template-columns:repeat(2,minmax(0,1fr))}.stat strong{font-size:19px}}
