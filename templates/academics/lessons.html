@@ -1,78 +1,80 @@
 {% extends 'base.html' %}
 {% block title %}Darslar va davomat · Sarhad LC{% endblock %}
 {% block content %}
-<div class="heading">
+{% url 'academics:lessons' as lesson_list_url %}
+<div class="page-heading">
   <div>
-    <p class="eyebrow">Dars jadvali</p>
     <h1>Darslar va davomat</h1>
-    <p class="page-description">{% if user.role == 'TEACHER' %}O‘zingizga biriktirilgan darslar. Bugungi darsni ochib, yo‘qlamani belgilang.{% else %}Darslar, xonalar va davomatni boshqaring.{% endif %}</p>
+    <p class="page-description">{% if user.role == 'TEACHER' %}O‘zingizga biriktirilgan darslar. Bugungi darsni ochib, yo‘qlamani belgilang.{% else %}Darsni ochib davomatni ko‘ring yoki belgilang.{% endif %}</p>
   </div>
   {% if user.role != 'TEACHER' %}
   <div class="actions">
-    <a class="button" href="{% url 'academics:lesson-create' %}">Dars yaratish</a>
     <a class="button button-secondary" href="{% url 'academics:schedule-create' %}">Haftalik jadval</a>
+    <a class="button" href="{% url 'academics:lesson-create' %}">Dars yaratish</a>
   </div>
   {% endif %}
 </div>
-{% url 'academics:lessons' as lesson_list_url %}
-<form class="filters" method="get" action="{{ lesson_list_url }}" aria-label="Dars filtrlari">
-  {% if group_filter %}<input type="hidden" name="group" value="{{ group_filter }}">{% endif %}
-  <div>
-    <label for="lesson-date">Dars sanasi</label>
+<div class="lessons-bar">
+  <nav class="segmented" aria-label="Dars sanasi">
+    <a href="{{ lesson_list_url }}{% querystring day='today' date=None when=None page=None %}"{% if selected_date == today %} aria-current="page"{% endif %}>Bugun</a>
+    <a href="{{ lesson_list_url }}{% querystring day=None date=None when=None page=None %}"{% if not selected_date and when != 'past' %} aria-current="page"{% endif %}>Kelgusi</a>
+    <a href="{{ lesson_list_url }}{% querystring day=None date=None when='past' page=None %}"{% if not selected_date and when == 'past' %} aria-current="page"{% endif %}>O‘tgan</a>
+  </nav>
+  <form class="lessons-filter" method="get" action="{{ lesson_list_url }}" aria-label="Dars filtrlari">
+    {% if group_filter %}<input type="hidden" name="group" value="{{ group_filter }}">{% endif %}
+    {% if when == 'past' and not selected_date %}<input type="hidden" name="when" value="past">{% endif %}
+    <label class="sr-only" for="lesson-date">Dars sanasi</label>
     <input id="lesson-date" name="date" type="date" value="{{ selected_date|date:'Y-m-d' }}">
-  </div>
-  <div>
-    <label for="lesson-room">Xona</label>
+    <label class="sr-only" for="lesson-room">Xona</label>
     <select id="lesson-room" name="room">
       <option value="">Barcha xonalar</option>
       {% for room in rooms %}
       <option value="{{ room.room_id }}"{% if room.room_id == room_filter %} selected{% endif %}>{{ room.room__name }}</option>
       {% endfor %}
     </select>
-  </div>
-  <button type="submit">Filtrlash</button>
-  <a href="{{ lesson_list_url }}{% querystring date=None day=None room=None page=None %}">Filtrlarni tozalash</a>
-</form>
-{% if filter_errors %}<div class="form-alert" role="alert">{{ filter_errors }}</div>{% endif %}
-<nav class="section-nav" aria-label="Dars sanasi">
-  <a class="button{% if selected_date != today %} button-secondary{% endif %}"
-     href="{{ lesson_list_url }}{% querystring day='today' date=None when=None page=None %}">Bugun · {{ today|date:'d.m.Y' }}</a>
-  <a class="button{% if selected_date or when == 'past' %} button-secondary{% endif %}"
-     href="{{ lesson_list_url }}{% querystring day=None date=None when=None page=None %}">Kelgusi darslar</a>
-  <a class="button{% if selected_date or when != 'past' %} button-secondary{% endif %}"
-     href="{{ lesson_list_url }}{% querystring day=None date=None when='past' page=None %}">O‘tgan darslar</a>
-</nav>
-<div class="grid">
-  {% for row in page %}
-  <section class="card">
-    {% if row.status == 'cancelled' %}<span class="badge badge-inactive">Bekor qilingan</span>
-    {% elif row.local_date < today and row.unmarked %}<span class="badge badge-warning">Davomat belgilanmagan · {{ row.unmarked }}</span>
-    {% elif row.local_date < today or row.status == 'completed' %}<span class="badge badge-inactive">O‘tgan</span>
-    {% elif row.local_date == today %}<span class="badge">Bugun</span>
-    {% else %}<span class="badge">Rejalashtirilgan</span>{% endif %}
-    <h2 class="block">{{ row.group__name }}</h2>
-    <p>{{ row.local_date|date:'d.m.Y' }} · {{ row.starts_at|time:'H:i' }}–{{ row.ends_at|time:'H:i' }}</p>
-    <p class="muted">{{ row.room__name }}</p>
-    <a class="button button-secondary" href="{% url 'academics:lesson-detail' row.id %}">{% if row.local_date == today and row.status != 'cancelled' %}Davomatni belgilash{% else %}Darsni ko‘rish{% endif %}</a>
-    {% if user.role != 'TEACHER' %}
-    <div class="actions block">
-      {% if row.status == 'scheduled' %}<a href="{% url 'academics:lesson-cancel' row.id %}">Bekor qilish</a>{% endif %}
-      {% if row.schedule_id %}<a href="{% url 'academics:schedule-replace' row.schedule_id %}">Jadvalni almashtirish</a>{% endif %}
-    </div>
-    {% endif %}
-  </section>
-  {% empty %}
-  <section class="card empty-state">
-    <h2>{% if selected_date == today and not room_filter and not filter_errors %}Bugun dars yo‘q{% elif selected_date or room_filter or filter_errors %}Filtr bo‘yicha dars topilmadi{% elif when == 'past' %}O‘tgan dars yo‘q{% else %}Kelgusi dars yo‘q{% endif %}</h2>
-    {% if selected_date or room_filter or filter_errors %}
-    <p>Sanani yoki xonani o‘zgartirib ko‘ring.</p>
-    {% elif user.role == 'TEACHER' %}
-    <p>Jadvalni administrator belgilaydi. Coin berish uchun dars bo‘lishi shart emas.</p>
-    {% else %}
-    <p>Dars yoki haftalik jadval yaratib boshlang.</p>
-    {% endif %}
-  </section>
-  {% endfor %}
+    <button type="submit">Ko‘rsatish</button>
+    {% if selected_date or room_filter %}<a href="{{ lesson_list_url }}{% querystring date=None day=None room=None page=None %}">Tozalash</a>{% endif %}
+  </form>
 </div>
+{% if filter_errors %}<div class="form-alert" role="alert">{{ filter_errors }}</div>{% endif %}
+<section class="card lessons-card">
+  {% if page %}
+  <div class="table-wrap"><table class="today-table lessons-table">
+    <thead><tr><th>Vaqt</th><th>Guruh</th>{% if user.role != 'TEACHER' %}<th>O‘qituvchi</th>{% endif %}<th>Xona</th><th>Davomat</th><th><span class="sr-only">Amallar</span></th></tr></thead>
+    <tbody>
+    {% for row in page %}
+    {% ifchanged row.local_date %}<tr class="lessons-day"><th colspan="{% if user.role != 'TEACHER' %}6{% else %}5{% endif %}" scope="rowgroup">{{ row.local_date|date:'j E, l' }}{% if row.local_date == today %} <span class="badge">Bugun</span>{% endif %}</th></tr>{% endifchanged %}
+    <tr{% if row.status == 'cancelled' %} class="is-cancelled"{% endif %}>
+      <td class="today-time">{{ row.starts_at|time:'H:i' }}–{{ row.ends_at|time:'H:i' }}</td>
+      <td><a href="{% url 'academics:lesson-detail' row.id %}">{{ row.group__name }}</a></td>
+      {% if user.role != 'TEACHER' %}<td>{% if row.teacher__first_name or row.teacher__last_name %}{{ row.teacher__first_name }} {{ row.teacher__last_name }}{% else %}{{ row.teacher__username }}{% endif %}</td>{% endif %}
+      <td>{{ row.room__name }}</td>
+      <td>{% if row.status == 'cancelled' %}<span class="badge badge-inactive">Bekor qilingan</span>
+        {% elif row.local_date < today and row.unmarked %}<span class="badge badge-warning">Davomat belgilanmagan · {{ row.unmarked }}</span>
+        {% elif row.local_date > today %}<span class="muted">{{ row.pupils }} o‘quvchi</span>
+        {% elif row.unmarked %}<span class="badge badge-warning">{{ row.unmarked }} / {{ row.pupils }} belgilanmagan</span>
+        {% else %}<span class="badge badge-success">Belgilangan</span>{% endif %}</td>
+      <td class="lessons-actions">
+        <a href="{% url 'academics:lesson-detail' row.id %}">{% if row.local_date == today and row.status != 'cancelled' %}Davomatni belgilash{% else %}Ochish{% endif %}</a>
+        {% if user.role != 'TEACHER' and row.status == 'scheduled' or user.role != 'TEACHER' and row.schedule_id %}
+        <details class="row-menu"><summary aria-label="Boshqa amallar: {{ row.group__name }}, {{ row.local_date|date:'d.m' }}">⋯</summary><div class="settings-panel">
+          {% if row.status == 'scheduled' %}<a href="{% url 'academics:lesson-cancel' row.id %}">Darsni bekor qilish</a>{% endif %}
+          {% if row.schedule_id %}<a href="{% url 'academics:schedule-replace' row.schedule_id %}">Jadvalni almashtirish</a>{% endif %}
+        </div></details>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <div class="empty-state">
+    <h2>{% if selected_date == today and not room_filter and not filter_errors %}Bugun dars yo‘q{% elif selected_date or room_filter or filter_errors %}Filtr bo‘yicha dars topilmadi{% elif when == 'past' %}O‘tgan dars yo‘q{% else %}Kelgusi dars yo‘q{% endif %}</h2>
+    {% if selected_date or room_filter or filter_errors %}<p>Sanani yoki xonani o‘zgartirib ko‘ring.</p>
+    {% elif user.role == 'TEACHER' %}<p>Jadvalni administrator belgilaydi. Coin berish uchun dars bo‘lishi shart emas.</p>
+    {% else %}<p>Dars yoki haftalik jadval yaratib boshlang.</p>{% endif %}
+  </div>
+  {% endif %}
+</section>
 {% include 'academics/pagination.html' %}
 {% endblock %}

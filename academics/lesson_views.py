@@ -143,8 +143,10 @@ def lesson_list(request):
         sessions = sessions.filter(local_date__gte=today)
     if room_id:
         sessions = sessions.filter(room_id=room_id)
-    rows = sessions.annotate(unmarked=Count('roster', filter=Q(roster__mark=SessionRoster.Mark.UNMARKED))).values(
+    rows = sessions.annotate(unmarked=Count('roster', filter=Q(roster__mark=SessionRoster.Mark.UNMARKED)),
+        pupils=Count('roster')).values(
         'id', 'group__name', 'room__name', 'local_date', 'starts_at', 'ends_at', 'status', 'schedule_id', 'unmarked',
+        'pupils', 'teacher__first_name', 'teacher__last_name', 'teacher__username',
     )
     return render(request, 'academics/lessons.html', {'page': Paginator(rows, 25).get_page(request.GET.get('page')),
         'today': today, 'selected_date': selected_date, 'when': when, 'group_filter': group_id or '',
