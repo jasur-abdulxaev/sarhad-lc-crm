@@ -61,8 +61,27 @@ class GroupForm(RecordForm):
         error_messages={'required': 'Kamida bitta dars kunini tanlang.'},
         help_text='Tanlangan kunlar guruh jadvalini tuzishda oldindan belgilanadi.')
 
+    teacher = forms.ModelChoiceField(label='O‘qituvchi', queryset=User.objects.none(), required=False,
+        help_text='Guruh shu o‘qituvchiga guruh boshlangan sanadan biriktiriladi.')
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # Owner 2026-12-21: pick the teacher while creating the group; later changes go through assignments.
+        if self.instance._state.adding:
+            teachers = User.objects.filter(role='TEACHER', is_active=True).order_by('first_name', 'username')
+            self.fields['teacher'].queryset = teachers
+            self.fields['teacher'].required = teachers.exists()
+            self.fields['teacher'].label_from_instance = lambda user: user.get_full_name() or user.username
+            if not teachers.exists():
+                self.fields['teacher'].help_text = 'Hali o‘qituvchi yo‘q. O‘qituvchilar bo‘limida yarating yoki keyin biriktiring.'
+            self.fields['monthly_price'].required = False
+            self.fields['monthly_price'].help_text = 'Bo‘sh qoldirsangiz, kursning standart narxi olinadi.'
+            self.order_fields(['name', 'course', 'teacher'])
+        else:
+            del self.fields['teacher']
+        self.fields['course'].label = 'Kurs (fan)'
+        self.fields['course'].help_text = 'Guruhda qaysi fan o‘qitiladi: Ingliz tili, Matematika va hokazo. Yangi kurs — Sozlamalar → Kurslar.'
+        self.fields['course'].queryset = Course.objects.filter(is_active=True).order_by('name')
         weekdays = self.fields['planned_weekdays']
         weekdays.required = self.instance._state.adding or bool(self.instance.planned_weekdays)
         if weekdays.required:
@@ -70,6 +89,12 @@ class GroupForm(RecordForm):
 
     def clean_planned_weekdays(self):
         return sorted(set(self.cleaned_data['planned_weekdays']))
+
+    def clean(self):
+        data = super().clean()
+        if self.instance._state.adding and data.get('monthly_price') in (None, '') and data.get('course'):
+            data['monthly_price'] = data['course'].monthly_price
+        return data
 
     class Meta:
         model = Group
@@ -79,6 +104,17 @@ class GroupForm(RecordForm):
 
 
 class StudentForm(RecordForm):
+    group = forms.ModelChoiceField(label='Guruh', queryset=Group.objects.none(), required=False,
+        help_text='Tanlasangiz, o‘quvchi bugundan shu guruhga va uning o‘qituvchisiga qo‘shiladi.')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance._state.adding:
+            self.fields['group'].queryset = Group.objects.filter(status__in=['draft', 'active']).select_related('course').order_by('name')
+            self.fields['group'].label_from_instance = lambda group: f'{group.name} · {group.course.name}'
+        else:
+            del self.fields['group']
+
     class Meta:
         model = Student
         fields = ['full_name', 'phone', 'parent_contact_name', 'parent_contact', 'notes', 'status']
