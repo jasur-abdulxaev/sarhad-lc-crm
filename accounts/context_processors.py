@@ -111,6 +111,8 @@ def workspace(request):
             for group in link.get('groups', []):
                 if group['active']:
                     current = group['label']
+    if current == 'Sarhad LC' and request.path.startswith(('/profile/', '/password/')):
+        current = 'Profilni tahrirlash' if request.path.startswith('/profile/edit/') else 'Mening profilim'
     rail = None
     if is_management(user):
         # Owner request 2026-12-21: management gets the same slim rail as teachers, every section one click away.

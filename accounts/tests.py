@@ -68,6 +68,14 @@ class AccountsTests(TestCase):
         groups = owner.get(reverse('academics:list', args=['groups']))
         self.assertNotContains(groups, reverse('academics:create', args=['groups']))
 
+    def test_admin_profile_breadcrumb_and_account_note(self):
+        admin = self.sign_in(self.admin, self.client_class())
+        self.assertEqual(admin.get(reverse('profile')).context['workspace']['current'], 'Mening profilim')
+        edit = admin.get(reverse('profile-edit'))
+        self.assertEqual(edit.context['workspace']['current'], 'Profilni tahrirlash')
+        self.assertContains(edit, 'Login va rolni markaz egasi o‘zgartiradi.')
+        self.assertNotContains(edit, 'guruh biriktirishini administrator')
+
     def test_liquid_glass_only_for_management(self):
         # Owner choice 2026-12-21: owner/admin panels use liquid glass; the teacher panel stays flat.
         for user, expected in [(self.owner, True), (self.admin, True), (self.teacher, False)]:
