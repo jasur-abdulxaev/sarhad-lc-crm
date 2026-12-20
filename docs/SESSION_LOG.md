@@ -1,5 +1,22 @@
 # Sessiyalar
 
+## 2026-12-21 — Admin menyusi, o‘quvchi ID’si, bog‘langan formalar
+
+- **Menyu:**
+  - `accounts/context_processors.py` da admin bo‘limlari 8 ta.
+  - `settings-hub` (`/settings/`) — management uchun plitkali sahifa (`accounts/settings_hub.html`).
+  - Sozlamalar bo‘limi kurs, xona, coin, hisobot va tarix sahifalarida ham faol ko‘rinadi.
+- **To‘lovlar:** `billing:index` `?tab=payments|invoices|enrollments` bilan tablarga bo‘lingan.
+- **O‘quvchi ID’si:**
+  - `services.next_student_code()` raqamni beradi.
+  - `pg_advisory_xact_lock(51001)` ostida eng katta `SLC-` raqamga +1 qo‘shiladi.
+  - `StudentForm` da `internal_code` maydoni yo‘q.
+  - Tahrirlashda kod saqlanadi, `import_students` fayldagi kodni ishlatadi.
+- **Formalar:**
+  - `GroupForm.teacher` va `StudentForm.group` faqat yaratishda ko‘rinadi.
+  - `record_edit` `save_record` ni va `add_assignment` yoki `add_enrollment` ni bitta `transaction.atomic()` ichida chaqiradi.
+- **Testlar:** ketma-ket kodlar (SLC-00041 → 00042, 00043); guruh o‘qituvchi va kurs narxi bilan yaratilishi; o‘quvchining bir qadamda qo‘shilishi; to‘lgan guruhda hech narsa yaratilmasligi.
+
 ## 2026-12-21 — Liquid glass va owner sahifalari
 
 - **Uslub:**
