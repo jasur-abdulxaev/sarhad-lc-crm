@@ -58,6 +58,12 @@ class AccountsTests(TestCase):
         groups = owner.get(reverse('academics:list', args=['groups']))
         self.assertNotContains(groups, reverse('academics:create', args=['groups']))
 
+    def test_liquid_glass_only_for_management(self):
+        # Owner choice 2026-12-21: owner/admin panels use liquid glass; the teacher panel stays flat.
+        for user, expected in [(self.owner, True), (self.admin, True), (self.teacher, False)]:
+            page = self.sign_in(user, self.client_class()).get(reverse('dashboard'))
+            self.assertEqual('data-style="glass"' in page.content.decode(), expected, user.username)
+
     def test_only_the_most_specific_menu_item_is_active(self):
         client = self.sign_in(self.admin)
         nav = client.get(reverse('billing:debtors')).context['workspace']['navigation']

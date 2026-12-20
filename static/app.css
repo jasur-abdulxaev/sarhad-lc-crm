@@ -721,3 +721,19 @@ html[data-theme=dark] .pager-num,html[data-theme=dark] .pager-step{background:#1
 html[data-theme=dark] a.pager-num:hover,html[data-theme=dark] a.pager-step:hover{background:#262e3a;border-color:#5a2a31;color:#ff8d94}
 html[data-theme=dark] .pager-num.is-current{background:#b32c35;border-color:#b32c35;color:#fff}
 @media(max-width:520px){.pager{justify-content:center}.pager-info{width:100%;text-align:center}}
+/* 19. Liquid glass for the owner and admin panels (owner choice 2026-12-21); the teacher panel keeps its flat look. */
+/* Liquid glass: frosted translucent surfaces over a soft brand-tinted backdrop, light top highlight, gentle shadow. */
+html[data-style=glass] body{background:radial-gradient(900px 520px at 8% -8%,rgba(179,44,53,.26),transparent 60%),radial-gradient(760px 520px at 100% 0%,rgba(80,120,220,.22),transparent 60%),radial-gradient(900px 600px at 60% 110%,rgba(240,170,90,.22),transparent 60%),#eceff6;background-attachment:fixed}
+html[data-style=glass] .card,html[data-style=glass] .filters,html[data-style=glass] .kpi,html[data-style=glass] .pager-num,html[data-style=glass] .pager-step{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.75);border-radius:18px;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 10px 30px rgba(31,38,64,.09)}
+html[data-style=glass] .pager-num,html[data-style=glass] .pager-step{border-radius:12px}html[data-style=glass] .pager-num.is-current{background:var(--red);border-color:var(--red)}
+html[data-style=glass] .app-rail,html[data-style=glass] .app-sidebar{background:rgba(255,255,255,.55);border-right:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}
+html[data-style=glass] .topbar{background:rgba(255,255,255,.5)}
+html[data-style=glass] .environment-notice{background:rgba(255,246,224,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html[data-style=glass] .kpi{transition:transform .18s,box-shadow .18s}html[data-style=glass] .kpi:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 40px rgba(31,38,64,.14)}
+html[data-style=glass] thead th{background:transparent}html[data-style=glass] tbody tr:hover{background:rgba(255,255,255,.45)}
+html[data-theme=dark][data-style=glass] body{background:radial-gradient(900px 520px at 8% -8%,rgba(193,56,67,.22),transparent 60%),radial-gradient(760px 520px at 100% 0%,rgba(70,100,200,.18),transparent 60%),radial-gradient(900px 600px at 60% 110%,rgba(200,120,60,.12),transparent 60%),#0d1117;background-attachment:fixed}
+html[data-theme=dark][data-style=glass] .card,html[data-theme=dark][data-style=glass] .filters,html[data-theme=dark][data-style=glass] .kpi,html[data-theme=dark][data-style=glass] .pager-num,html[data-theme=dark][data-style=glass] .pager-step{background:rgba(30,36,47,.55);border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 34px rgba(0,0,0,.45)}
+html[data-theme=dark][data-style=glass] .app-rail,html[data-theme=dark][data-style=glass] .app-sidebar{background:rgba(22,27,36,.6);border-right-color:rgba(255,255,255,.06)}html[data-theme=dark][data-style=glass] .topbar{background:rgba(22,27,36,.55)}
+html[data-theme=dark][data-style=glass] .environment-notice{background:rgba(58,46,23,.6)}html[data-theme=dark][data-style=glass] tbody tr:hover{background:rgba(255,255,255,.04)}
+html[data-theme=dark][data-style=glass] .kpi:hover{border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 20px 44px rgba(0,0,0,.55)}
+@media(prefers-reduced-motion:reduce){html[data-style] .kpi{transition:none}html[data-style] .kpi:hover{transform:none}}
