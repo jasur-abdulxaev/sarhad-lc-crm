@@ -1,5 +1,17 @@
 # Sessiyalar
 
+## 2026-12-21 — Liquid glass va owner sahifalari
+
+- **Uslub:**
+  - Liquid glass `<html data-style="glass">` orqali faqat management uchun yoqiladi (`workspace.rail_compact`).
+  - CSS — `static/app.css`, 19-bo‘lim.
+  - Localdagi uslub almashtirgich va "yumshoq soya" varianti olib tashlandi.
+- **Guruh sahifasi:**
+  - `record_detail` owner uchun GET so‘rovida kundalik jurnal kontekstini qurmaydi; POST esa server huquqi sifatida ishlayveradi.
+  - O‘quvchilar ro‘yxati `academics/group_members.html` ga ajratildi.
+- **Amallar tarixi:** `AUDIT_ACTIONS` va `AUDIT_ENTITIES` (`academics/views.py`) kodlarni o‘zbekcha nomlarga aylantiradi; nomi yo‘q kod o‘zicha chiqadi.
+- **Testlar:** owner guruh sahifasi, tarix yozuvlari, glass faqat management uchun; management workspace testi D40 ga moslandi.
+
 ## 2026-12-21 — Owner va admin paneli
 
 - **Navigatsiya:**
