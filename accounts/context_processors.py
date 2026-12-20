@@ -122,4 +122,4 @@ def workspace(request):
     return {'environment_notice': environment_notice, 'workspace': {'navigation': navigation, 'current': current, 'name': name,
         'initial': name[:1].upper(), 'role': user.get_role_display(), 'rail': rail,
         'avatar': f"{reverse('profile-photo', args=[user.pk])}?v={user.photo_version}" if user.photo_version else '',
-        'home_url': reverse('dashboard') if is_management(user) else reverse('profile'), 'home_title': 'Bosh sahifa' if is_management(user) else 'Mening profilim', 'rail_compact': is_management(user), 'season': season(request)}}
+        'home_url': reverse('dashboard') if is_management(user) else reverse('profile'), 'home_title': 'Bosh sahifa' if is_management(user) else 'Mening profilim', 'rail_compact': is_management(user), 'style_switch': settings.DEBUG, 'season': season(request)}}
