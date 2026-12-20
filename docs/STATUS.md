@@ -1,5 +1,34 @@
 # Joriy holat
 
+## 2026-12-21 — Admin ishini soddalashtirish va bog‘langan formalar
+
+Egasi so‘rovlari bo‘yicha (PR #90–#96):
+- **Domen (D41, PR #90):** `.com` domeni Cloudflare’dan olinadi. Avval faqat DNS (proxy o‘chiq), Caddy TLS sertifikatini o‘zi oladi.
+- **Darslar (PR #91):** kunlar bo‘yicha guruhlangan jadval. Bugun, kelgusi va o‘tgan darslar uchun alohida tablar bor, xona va sana bo‘yicha filtrlash mumkin.
+- **Hisobot (PR #91):** davomat va coin bo‘limlari raqamli kartalar va ulush chizig‘i bilan ko‘rsatiladi.
+- **Coin sahifalari (PR #92):** jadvallar, oylik ko‘rsatkichlar va guruh reytingi.
+- **Admin menyusi (PR #93):** 13 bo‘limdan 8 taga qisqardi:
+  - kundalik ish: Bosh sahifa, Darslar, Guruhlar, O‘quvchilar;
+  - pul: To‘lovlar, Qarzdorlar;
+  - markaz: O‘qituvchilar, Sozlamalar.
+  - Kurslar, xonalar, coin, hisobot, xodimlar va tarix **Sozlamalar** sahifasiga ko‘chdi.
+  - To‘lovlar sahifasi tablarga bo‘lindi: To‘lovlar, Oylik hisoblar, Tariflar.
+- **Admin profili (PR #94):** to‘g‘ri sarlavha, rasm kesish oynasi faqat rasm tanlanganda chiqadi, akkaunt kartasi tartiblandi.
+- **O‘quvchi ID’si (PR #95):** tizim o‘zi beradi (`SLC-00001`, `SLC-00002`, …), admin kiritmaydi.
+  - Mavjud ID’lar va import o‘zgarmagan.
+  - Bir vaqtda yaratishda PostgreSQL qulfi bir xil raqam chiqishiga yo‘l qo‘ymaydi.
+  - Migratsiya yo‘q.
+- **Bog‘langan formalar (PR #96):**
+  - Guruh yaratishda o‘qituvchi tanlanadi, bo‘sh narx kurs narxidan olinadi.
+  - O‘quvchi yaratishda guruhni tanlash mumkin, o‘quvchi darhol guruhga qo‘shiladi.
+  - Yaratish va biriktirish bitta tranzaksiyada bajariladi: biriktirish rad etilsa, hech narsa yaratilmaydi.
+  - Kurslar va xonalar ro‘yxatida "Tahrirlash" havolasi bor.
+- **Kurslar:** fanlar kurs bo‘ladi (Ingliz tili, Matematika, Ona tili, Turk tili, Tarix). IELTS, CEFR va Milliy sertifikat narxi farq qilmasa guruh nomida yoziladi, farq qilsa alohida kurs ochiladi.
+- **Testlar va CI:** PostgreSQL 213/213, CI yashil.
+- **Keyingi qadam:**
+  - Kurslar va Xonalar sahifalarining dizayni;
+  - Contabo’ga joylash (VPS IP kutilmoqda).
+
 ## 2026-12-21 — Liquid glass va owner sahifalari
 
 - **Uslub (PR #87):** egasi uch variantni localda solishtirdi: hozirgi, yumshoq soya va liquid glass. **Liquid glass** tanlandi.
