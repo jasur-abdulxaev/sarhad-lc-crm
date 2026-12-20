@@ -1,5 +1,24 @@
 # Qarorlar va ochiq savollar
 
+## D40 — Ega nazorat qiladi, administrator kundalik ishni yuritadi, 2026-12-21
+
+Egasi owner va admin vazifalarini ajratishni so‘radi. Agent taklifi, egasi lokal ko‘rikda tasdiqlaydi:
+
+| Soha | Ega (superadmin) | Administrator |
+| --- | --- | --- |
+| Bosh sahifa: o‘quvchilar, tushum, qarz, davomat to‘liqligi, darslar | Ko‘radi | Ko‘radi |
+| Oylik hisobot, maosh, o‘qituvchi foizlari, xarajatlar | Asosiy egasi | Spetsifikatsiya bo‘yicha qoladi |
+| Qarzdorlar | Ko‘radi | Ko‘radi va to‘lov qabul qiladi |
+| Guruhlar, o‘quvchilar, o‘qituvchilar | Ko‘radi (nazorat) | Yaratadi va yuritadi |
+| Darslar, davomat tuzatish, jadval | Menyuda yo‘q | Yuritadi |
+| Coin va mukofotlar | Menyuda yo‘q | Yuritadi |
+| Kurslar, xonalar | Menyuda yo‘q | Yuritadi |
+| To‘lov qabul qilish, oylik hisob yaratish | Menyuda yo‘q | Yuritadi |
+| Xodimlar: admin tayinlash, bloklash, parol | Faqat ega | Faqat teacher |
+| Amallar tarixi | To‘liq | Operativ |
+
+Egasining menyusi uch bo‘lim: Nazorat (Bosh sahifa, Hisobot va maosh, Qarzdorlar), Markaz (Guruhlar, O‘quvchilar, O‘qituvchilar), Boshqaruv (Xodimlar, Amallar tarixi). Ro‘yxatlardagi “yaratish” tugmalari egaga ko‘rsatilmaydi. Bu ko‘rinish qarori: PROJECT_SPEC §3 dagi superadmin huquqlari serverda saqlanadi, shuning uchun admin yo‘q paytda ega kundalik sahifani to‘g‘ridan-to‘g‘ri havola bilan ochib ishni bajara oladi.
+
 ## D39 — Teacher interfeysi, qarzdorlar ro‘yxati va to‘lov belgisi, 2026-12-19
 
 Egasi Modme’ga o‘xshash tuzilishni so‘radi va uch qaror berdi:

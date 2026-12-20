@@ -42,7 +42,23 @@ def workspace(request):
         ('Darslar va davomat', 'academics:lessons', None, 'calendar', ['/center/lessons/', '/center/schedules/']),
         ('Coin va mukofotlar', 'coins:index', None, 'coin', ['/coins/']),
     ])]
-    if is_management(user):
+    if user.role == user.Role.SUPERADMIN:
+        # D40 (owner 2026-12-21): the owner oversees - numbers, money, people and history. Daily work
+        # (lessons, coins, courses, rooms, taking payments) is the administrator's menu. The owner keeps
+        # full server rights from PROJECT_SPEC §3, so those pages still open by direct link when needed.
+        sections = [('Nazorat', [
+            ('Bosh sahifa', 'dashboard', None, 'home', ['/']),
+            ('Hisobot va maosh', 'reports:index', None, 'chart', ['/reports/']),
+            ('Qarzdorlar', 'billing:debtors', None, 'alert', ['/billing/debtors/']),
+        ]), ('Markaz', [
+            ('Guruhlar', 'academics:list', ['groups'], 'groups', ['/center/groups/', '/center/periods/']),
+            ('O‘quvchilar', 'academics:list', ['students'], 'users', ['/center/students/']),
+            ('O‘qituvchilar', 'academics:teachers', None, 'teacher', ['/center/teachers/']),
+        ]), ('Boshqaruv', [
+            ('Xodimlar', 'staff-list', None, 'shield', ['/staff/']),
+            ('Amallar tarixi', 'academics:audit', None, 'history', ['/center/audit/']),
+        ])]
+    elif is_management(user):
         sections.extend([('Markaz', [
             ('Guruhlar', 'academics:list', ['groups'], 'groups', ['/center/groups/', '/center/periods/']),
             ('O‘quvchilar', 'academics:list', ['students'], 'users', ['/center/students/']),
@@ -63,11 +79,11 @@ def workspace(request):
     for heading, items in sections:
         links = []
         for label, route, args, icon, prefixes in items:
-            active = any(request.path == prefix if prefix == '/' else request.path.startswith(prefix) for prefix in prefixes)
-            link = {'label': label, 'url': reverse(route, args=args), 'icon': icon, 'active': active}
+            matched = [len(prefix) for prefix in prefixes
+                       if (request.path == prefix if prefix == '/' else request.path.startswith(prefix))]
+            link = {'label': label, 'url': reverse(route, args=args), 'icon': icon, 'active': bool(matched),
+                    'match': max(matched, default=0)}
             links.append(link)
-            if active:
-                current = label
             if route == 'academics:teaching-groups':
                 from academics.selectors import current_groups
 
@@ -81,6 +97,18 @@ def workspace(request):
                         link['active'] = False
                 link['groups'] = groups
         navigation.append({'heading': heading, 'items': links})
+    # Only the most specific match lights up: /billing/debtors/ is Qarzdorlar, not also To‘lovlar (owner 2026-12-21).
+    best = max((link['match'] for section in navigation for link in section['items']), default=0)
+    for section in navigation:
+        for link in section['items']:
+            if link['active'] and link.pop('match') < best:
+                link['active'] = False
+            link.pop('match', None)
+            if link['active']:
+                current = link['label']
+            for group in link.get('groups', []):
+                if group['active']:
+                    current = group['label']
     rail = None
     if is_management(user):
         # Owner request 2026-12-21: management gets the same slim rail as teachers, every section one click away.

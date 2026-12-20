@@ -707,3 +707,17 @@ html[data-theme=dark] .report-links a{background:#181e27;border-color:#2a323f;co
 html[data-theme=dark] .report-table .is-debt{color:#ff8d94}
 @media(max-width:1100px){.report-page .report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.report-heading{flex-direction:column;align-items:stretch}.report-month{flex-wrap:wrap}}
+/* 18. Pager (owner 2026-12-21): range on the left, numbered pages with arrows on the right, same look everywhere. */
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
+.pager-info{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}.pager-info span{opacity:.8}
+.pager-pages{display:flex;align-items:center;gap:4px}
+.pager-num,.pager-step{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#3b4557;font-size:13px;font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums;transition:border-color .15s,color .15s,background .15s}
+.pager-step{font-size:18px;line-height:1;padding:0 8px}
+a.pager-num:hover,a.pager-step:hover{border-color:#ecc3c8;color:var(--red);background:#fff4f3}
+.pager-num.is-current{background:var(--red);border-color:var(--red);color:#fff}
+span.pager-step{opacity:.4}
+.pager-gap{min-width:24px;text-align:center;color:var(--muted)}
+html[data-theme=dark] .pager-num,html[data-theme=dark] .pager-step{background:#181e27;border-color:#2a323f;color:#c9d0db}
+html[data-theme=dark] a.pager-num:hover,html[data-theme=dark] a.pager-step:hover{background:#262e3a;border-color:#5a2a31;color:#ff8d94}
+html[data-theme=dark] .pager-num.is-current{background:#b32c35;border-color:#b32c35;color:#fff}
+@media(max-width:520px){.pager{justify-content:center}.pager-info{width:100%;text-align:center}}
