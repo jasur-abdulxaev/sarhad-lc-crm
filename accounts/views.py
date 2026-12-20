@@ -174,6 +174,7 @@ def dashboard(request):
             'unmarked': lessons.filter(local_date__lt=today, local_date__gte=today - timedelta(days=30),
                                        roster__mark=SessionRoster.Mark.UNMARKED).distinct().count(),
         }
+        overview.update(management_numbers(today))
     return render(request, 'accounts/dashboard.html', {
         'teacher_lessons': teacher_lessons,
         'overview': overview,
@@ -181,6 +182,39 @@ def dashboard(request):
         'display_name': request.user.first_name or request.user.username,
         'role_label': request.user.get_role_display(),
     })
+
+
+def management_numbers(today):
+    """Owner request 2026-12-21: the management home shows the centre at a glance, like the teacher home."""
+    from datetime import datetime, time
+
+    from django.db.models import Count, Q, Sum
+    from django.utils import timezone
+
+    from academics.models import Group, LessonSession, SessionRoster, Student
+    from billing.models import Payment
+    from billing.selectors import debtors
+
+    tz = timezone.get_current_timezone()
+    month_start = timezone.make_aware(datetime.combine(today.replace(day=1), time.min), tz)
+    debt_rows = debtors()
+    # A day without lessons shows the next lesson day instead of an empty card.
+    day = today if LessonSession.objects.filter(local_date=today).exists() else (LessonSession.objects.filter(
+        local_date__gt=today).exclude(status='cancelled').order_by('local_date').values_list('local_date', flat=True).first() or today)
+    lessons = LessonSession.objects.filter(local_date=day).order_by('starts_at').annotate(
+        pupils=Count('roster'), unmarked=Count('roster', filter=Q(roster__mark=SessionRoster.Mark.UNMARKED)),
+    ).values('id', 'group_id', 'group__name', 'room__name', 'teacher__first_name', 'teacher__last_name',
+             'teacher__username', 'starts_at', 'ends_at', 'status', 'pupils', 'unmarked')
+    return {
+        'students': Student.objects.filter(status=Student.Status.ACTIVE).count(),
+        'groups': Group.objects.filter(status=Group.Status.ACTIVE).count(),
+        'collected': Payment.objects.filter(received_at__gte=month_start).aggregate(total=Sum('amount'))['total'] or 0,
+        'debtors': len(debt_rows),
+        'debt': sum(row['debt'] for row in debt_rows),
+        'lessons': list(lessons),
+        'lesson_day': day,
+        'month': today,
+    }
 
 
 @login_required

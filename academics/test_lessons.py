@@ -89,6 +89,13 @@ class LessonTests(DataMixin, TestCase):
         self.assertNotContains(dashboard, 'Kursdan birinchi darsgacha')
         self.assertEqual((dashboard.context['overview']['today'], dashboard.context['overview']['unmarked']), (1, 1))
         self.assertContains(dashboard, '?when=past')
+        # Owner 2026-12-21: the management home shows the centre at a glance and today's lessons.
+        overview = dashboard.context['overview']
+        self.assertEqual([lesson['id'] for lesson in overview['lessons']], [self.session.pk])
+        self.assertEqual(overview['lesson_day'], self.today)
+        for label in ('Faol o‘quvchilar', 'Bu oy tushgan', 'Qarzdorlar', 'Belgilanmagan davomat', 'Bugungi darslar'):
+            self.assertContains(dashboard, label)
+        self.assertContains(dashboard, 'class="app-sidebar app-rail rail-compact"')
 
     def test_yesterday_tomorrow_and_midnight(self):
         for offset in [-1, 1]:

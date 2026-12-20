@@ -88,7 +88,8 @@ class BillingTests(BillingMixin, TestCase):
         self.login_as(self.admin)
         page = self.client.get(reverse('billing:debtors'))
         self.assertContains(page, self.student.full_name)
-        self.assertContains(page, f'{expected} so‘m')
+        from accounts.templatetags.money import som
+        self.assertContains(page, f'{som(expected)} so‘m')  # grouped digits, owner 2026-12-21
         # Teachers see only the colour on their roster, never the amount or the debtors page.
         self.login_as(self.teacher)
         self.assertEqual(self.client.get(reverse('billing:debtors')).status_code, 403)

@@ -83,7 +83,7 @@ def issue(request):
                 'fingerprint': calculation['fingerprint'], 'key': str(uuid.uuid4())}, salt='invoice-preview')
             return render(request, 'billing/preview.html', {'calculation': calculation, 'token': token,
                 'enrollment': data['enrollment_id'], 'month': data['month']})
-    return _form(request, form, 'Invoice hisoblash', 400 if request.method == 'POST' else 200)
+    return _form(request, form, 'Oylik hisob yaratish', 400 if request.method == 'POST' else 200)
 
 
 @management_required

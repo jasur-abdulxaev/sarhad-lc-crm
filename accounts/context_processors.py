@@ -16,6 +16,10 @@ SEASON_BY_MONTH = {12: 'winter', 1: 'winter', 2: 'winter', 3: 'spring', 4: 'spri
                    6: 'summer', 7: 'summer', 8: 'summer', 9: 'autumn', 10: 'autumn', 11: 'autumn'}
 
 
+RAIL_LABELS = {'Bosh sahifa': 'Bosh sahifa', 'Darslar va davomat': 'Darslar', 'Coin va mukofotlar': 'Coin',
+               'Hisobot va maosh': 'Hisobot', 'Amallar tarixi': 'Tarix'}
+
+
 def season(request):
     key = SEASON_BY_MONTH[timezone.localdate().month]
     if settings.DEBUG and request.GET.get('season') in SEASONS:
@@ -78,12 +82,16 @@ def workspace(request):
                 link['groups'] = groups
         navigation.append({'heading': heading, 'items': links})
     rail = None
-    if not is_management(user):
+    if is_management(user):
+        # Owner request 2026-12-21: management gets the same slim rail as teachers, every section one click away.
+        rail = [dict(item, label=RAIL_LABELS.get(item['label'], item['label']), title=item['label'], divider=index > 0 and position == 0)
+                for index, section in enumerate(navigation) for position, item in enumerate(section['items'])]
+    else:
         # Owner decision 2026-12-19: teachers see only their groups; everything else lives inside a group.
-        rail = [dict(label=group['label'], url=group['url'], icon='groups', active=group['active'])
+        rail = [dict(label=group['label'], title=group['label'], url=group['url'], icon='groups', active=group['active'])
                 for link in navigation[0]['items'] for group in link.get('groups', [])]
     name = user.get_full_name() or user.username
     return {'environment_notice': environment_notice, 'workspace': {'navigation': navigation, 'current': current, 'name': name,
         'initial': name[:1].upper(), 'role': user.get_role_display(), 'rail': rail,
         'avatar': f"{reverse('profile-photo', args=[user.pk])}?v={user.photo_version}" if user.photo_version else '',
-        'home_url': reverse('profile') if rail is not None else reverse('dashboard'), 'season': season(request)}}
+        'home_url': reverse('dashboard') if is_management(user) else reverse('profile'), 'home_title': 'Bosh sahifa' if is_management(user) else 'Mening profilim', 'rail_compact': is_management(user), 'season': season(request)}}
