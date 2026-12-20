@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -24,8 +24,8 @@ KINDS = {
 GUIDANCE = {
     'courses': ('Kurs', 'Kurs — ta’lim yo‘nalishi', 'Bu yerda yo‘nalish va standart narx yaratiladi. O‘qituvchi, o‘quvchi va jadval guruhga biriktiriladi.', 'Kursni saqlang, so‘ng Guruhlar bo‘limida shu kurs uchun guruh oching.'),
     'rooms': ('Xona', 'Dars o‘tiladigan joy', 'Xona sig‘imi jadvaldagi guruh sig‘imiga mos bo‘lishi kerak.', 'Guruh dars jadvalida xonani tanlang.'),
-    'groups': ('Guruh', 'Birga o‘qiydigan o‘quvchilar', 'Kurs, muddat, dars kunlari va tarifni belgilang. O‘qituvchi va o‘quvchilar saqlashdan keyin biriktiriladi.', 'Guruhga o‘qituvchi va o‘quvchilarni qo‘shing, keyin dars jadvalini tuzing.'),
-    'students': ('O‘quvchi', 'O‘quvchi ma’lumotlari', 'ID raqamni tizim o‘zi beradi (masalan, SLC-00001). Kontaktlar faqat boshqaruv uchun ko‘rinadi.', 'O‘quvchini guruhga qo‘shing va qo‘shilgan sanasini belgilang.'),
+    'groups': ('Guruh', 'Birga o‘qiydigan o‘quvchilar', 'Kurs (fan), o‘qituvchi, muddat va dars kunlarini belgilang. O‘qituvchi shu yerning o‘zida biriktiriladi.', 'O‘quvchi yaratayotganda shu guruhni tanlang — u darhol guruhga va o‘qituvchiga qo‘shiladi. Keyin dars jadvalini tuzing.'),
+    'students': ('O‘quvchi', 'O‘quvchi ma’lumotlari', 'ID raqamni tizim o‘zi beradi (masalan, SLC-00001). Kontaktlar faqat boshqaruv uchun ko‘rinadi.', 'Guruhni shu formaning o‘zida tanlasangiz, o‘quvchi bugundan guruhga qo‘shiladi.'),
 }
 
 
@@ -86,17 +86,32 @@ def record_edit(request, kind, pk=None):
             raise Http404 from None
         course = get_object_or_404(Course, pk=course_id, is_active=True)
         initial = {'course': course, 'monthly_price': course.monthly_price}
+    if return_group:
+        initial['group'] = return_group
     form = form_class(request.POST if request.method == 'POST' else None, instance=obj, initial=initial)
     status = 200
     if request.method == 'POST' and form.is_valid():
         data = form.cleaned_data.copy()
         expected = data.pop('expected_version', None)
+        teacher, join_group = data.pop('teacher', None), data.pop('group', None)
         try:
-            obj = services.save_record(actor=request.user, model=model, data=data, pk=pk, expected_version=expected)
+            # Owner 2026-12-21: a new group gets its teacher and a new student joins a group in the same step;
+            # one transaction, so a refused assignment or enrollment leaves nothing half-created.
+            with transaction.atomic():
+                obj = services.save_record(actor=request.user, model=model, data=data, pk=pk, expected_version=expected)
+                if teacher:
+                    services.add_assignment(actor=request.user, group_id=obj.pk, teacher=teacher, start_date=obj.start_date)
+                if join_group:
+                    from django.utils import timezone
+                    services.add_enrollment(actor=request.user, group_id=join_group.pk, student=obj,
+                                            join_date=max(timezone.localdate(), join_group.start_date))
         except (ValidationError, IntegrityError, services.Conflict) as exc:
             status = add_form_errors(form, exc)
         else:
             messages.success(request, 'Ma’lumot saqlandi.')
+            if join_group:
+                messages.success(request, f'{obj.full_name} «{join_group.name}» guruhiga qo‘shildi.')
+                return redirect('academics:detail', kind='groups', pk=join_group.pk)
             if return_group:
                 return redirect(reverse('academics:relation-add', args=[return_group.pk, 'enrollments']) + '?student=' + str(obj.pk))
             return redirect('academics:detail', kind=kind, pk=obj.pk)

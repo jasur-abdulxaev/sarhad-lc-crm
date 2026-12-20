@@ -187,11 +187,40 @@ class AcademicsTests(DataMixin, TestCase):
         self.assertEqual(response.context['form']['course'].value(), self.course.pk)
         self.assertEqual(self.client.get('/center/groups/new/?course=invalid').status_code, 404)
 
+    def test_group_is_created_with_its_teacher_and_course_price(self):
+        # Owner 2026-12-21: the teacher is picked on the group form; a blank price takes the course price.
+        self.login_as(self.admin)
+        url = reverse('academics:create', args=['groups'])
+        data = {'name': 'Alfa Pro', 'course': self.course.pk, 'capacity': 10, 'start_date': self.today,
+                'planned_weekdays': ['0', '2'], 'status': 'active', 'monthly_price': ''}
+        self.assertEqual(self.client.post(url, data).status_code, 400)
+        self.assertFalse(Group.objects.filter(name='Alfa Pro').exists())
+        response = self.client.post(url, {**data, 'teacher': self.other.pk})
+        group = Group.objects.get(name='Alfa Pro')
+        self.assertRedirects(response, reverse('academics:detail', args=['groups', group.pk]))
+        self.assertEqual(group.monthly_price, self.course.monthly_price)
+        self.assertEqual(list(group.assignments.values_list('teacher_id', 'start_date')), [(self.other.pk, self.today)])
+        self.assertNotIn('teacher', self.client.get(reverse('academics:edit', args=['groups', group.pk])).context['form'].fields)
+
+    def test_new_student_joins_the_chosen_group_in_one_step(self):
+        self.login_as(self.admin)
+        url = reverse('academics:create', args=['students'])
+        contact = {'status': 'active', 'parent_contact_name': 'Guardian Demo', 'parent_contact': '+999000000003'}
+        response = self.client.post(url, {'full_name': 'Ibrohim Aliyev', 'group': self.group.pk, **contact})
+        student = Student.objects.get(full_name='Ibrohim Aliyev')
+        self.assertRedirects(response, reverse('academics:detail', args=['groups', self.group.pk]))
+        self.assertEqual(list(student.enrollments.values_list('group_id', 'join_date')), [(self.group.pk, self.today)])
+        # The group is now full (capacity 2): nothing is half-created when the enrollment is refused.
+        response = self.client.post(url, {'full_name': 'Islom Karimov', 'group': self.group.pk, **contact})
+        self.assertContains(response, 'Guruh sig‘imi to‘lgan.', status_code=400)
+        self.assertFalse(Student.objects.filter(full_name='Islom Karimov').exists())
+        self.assertNotIn('group', self.client.get(reverse('academics:edit', args=['students', student.pk])).context['form'].fields)
+
     def test_new_group_requires_days_and_prefills_its_schedule(self):
         self.login_as(self.admin)
         url = reverse('academics:create', args=['groups'])
         data = {'name': 'Group with planned weekdays', 'course': self.course.pk, 'capacity': 8,
-                'start_date': self.today, 'monthly_price': 0, 'status': 'active'}
+                'start_date': self.today, 'monthly_price': 0, 'status': 'active', 'teacher': self.teacher.pk}
         response = self.client.post(url, data)
         self.assertContains(response, 'Kamida bitta dars kunini tanlang.', status_code=400)
         self.assertEqual(self.client.post(url, {**data, 'planned_weekdays': ['7']}).status_code, 400)
@@ -207,7 +236,7 @@ class AcademicsTests(DataMixin, TestCase):
         self.assertEqual(schedule_form['weekdays'].value(), [1, 3])
 
         room = Room.objects.create(name='Planned days room', capacity=8)
-        TeachingAssignment.objects.create(group=group, teacher=self.teacher, start_date=self.today)
+        self.assertTrue(group.assignments.filter(teacher=self.teacher, start_date=self.today).exists())
         response = self.client.post(schedule_url, {
             'group_id': group.pk, 'room_id': room.pk, 'weekdays': schedule_form['weekdays'].value(),
             'start_date': self.today, 'end_date': self.today + timedelta(days=13),
@@ -252,7 +281,8 @@ class AcademicsTests(DataMixin, TestCase):
             ('rooms', {'name': 'Room A', 'capacity': 12, 'is_active': 'on'}),
             ('students', {'internal_code': 's003', 'full_name': 'New Student', 'status': 'active', 'parent_contact': '+999000000003', 'parent_contact_name': 'Guardian Demo'}),
             ('groups', {'name': 'New Group', 'course': self.course.pk, 'capacity': 12,
-                        'start_date': self.today, 'planned_weekdays': ['0'], 'monthly_price': 400000, 'status': 'active'}),
+                        'start_date': self.today, 'planned_weekdays': ['0'], 'monthly_price': 400000, 'status': 'active',
+                        'teacher': self.teacher.pk}),
         ]:
             response = self.client.post(f'/center/{kind}/new/', data)
             self.assertEqual(response.status_code, 302, response.content)
