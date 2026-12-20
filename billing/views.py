@@ -29,7 +29,8 @@ def index(request):
     if query:
         invoices = invoices.filter(enrollment__in=enrollments)
         payments = payments.filter(Q(student__full_name__icontains=query) | Q(student__internal_code__icontains=query))
-    return render(request, 'billing/index.html', {'query': query,
+    tab = request.GET.get('tab') if request.GET.get('tab') in ('invoices', 'enrollments') else 'payments'
+    return render(request, 'billing/index.html', {'query': query, 'tab': tab,
         'enrollments': Paginator(enrollments, 25).get_page(request.GET.get('page')),
         'invoices': Paginator(invoices, 25).get_page(request.GET.get('invoices')),
         'payments': Paginator(payments, 25).get_page(request.GET.get('payments'))})

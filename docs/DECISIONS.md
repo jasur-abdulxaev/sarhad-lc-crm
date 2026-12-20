@@ -32,6 +32,13 @@ Egasi owner va admin vazifalarini ajratishni so‘radi. Agent taklifi, egasi lok
 
 Egasining menyusi uch bo‘lim: Nazorat (Bosh sahifa, Hisobot va maosh, Qarzdorlar), Markaz (Guruhlar, O‘quvchilar, O‘qituvchilar), Boshqaruv (Xodimlar, Amallar tarixi). Ro‘yxatlardagi “yaratish” tugmalari egaga ko‘rsatilmaydi. Bu ko‘rinish qarori: PROJECT_SPEC §3 dagi superadmin huquqlari serverda saqlanadi, shuning uchun admin yo‘q paytda ega kundalik sahifani to‘g‘ridan-to‘g‘ri havola bilan ochib ishni bajara oladi.
 
+**Admin menyusi soddalashtirildi (egasi so‘rovi, 2026-12-21).** Admin menyusida faqat kundalik ish qoldi:
+- **Kundalik ish:** Bosh sahifa, Darslar va davomat, Guruhlar, O‘quvchilar.
+- **Pul:** To‘lovlar, Qarzdorlar.
+- **Markaz:** O‘qituvchilar, Sozlamalar.
+
+Kam ishlatiladigan bo‘limlar bitta **Sozlamalar** sahifasiga yig‘ildi: Kurslar, Xonalar, Coin va sovg‘alar, Hisobot va maosh, Amallar tarixi. Admin faqat o‘qituvchilarni boshqargani uchun "Xodimlar" sahifasi O‘qituvchilar bilan bir xil ishni qilardi. U admin menyusidan olib tashlandi: o‘qituvchi yaratish, bloklash va parol tiklash O‘qituvchilar sahifasida qoladi. Coin berish guruh jurnalida bajariladi. Server huquqlari o‘zgarmagan.
+
 ## D39 — Teacher interfeysi, qarzdorlar ro‘yxati va to‘lov belgisi, 2026-12-19
 
 Egasi Modme’ga o‘xshash tuzilishni so‘radi va uch qaror berdi:
