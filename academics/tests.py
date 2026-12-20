@@ -55,7 +55,7 @@ class AcademicsTests(DataMixin, TestCase):
                       {'parent_contact_name': 'Guardian Demo', 'parent_contact': 'not-a-phone'}]:
             response = self.client.post('/center/students/new/', {**data, **extra})
             self.assertEqual(response.status_code, 400)
-            self.assertFalse(Student.objects.filter(internal_code='CONTACT-1').exists())
+            self.assertFalse(Student.objects.filter(full_name='Student with guardian').exists())
         response = self.client.post('/center/students/new/', {**data,
             'parent_contact_name': 'Guardian Demo', 'parent_contact': '+999 000 000 003'})
         self.assertEqual(response.status_code, 302)
@@ -63,6 +63,25 @@ class AcademicsTests(DataMixin, TestCase):
         self.assertContains(detail, 'Guardian Demo')
         self.assertContains(detail, '+999 000 000 003')
         self.assertNotContains(detail, 'tel:')
+
+    def test_new_students_get_sequential_unique_codes(self):
+        # Owner 2026-12-21: the admin does not invent IDs; the system numbers students SLC-00001, SLC-00002, ...
+        Student.objects.create(internal_code='SLC-00041', full_name='Imported earlier')
+        self.login_as(self.admin)
+        form = self.client.get('/center/students/new/').context['form']
+        self.assertNotIn('internal_code', form.fields)
+        codes = []
+        for name in ('Doniyor Karimov', 'Imrona Aliyeva'):
+            response = self.client.post('/center/students/new/', {'full_name': name, 'status': 'active',
+                'parent_contact_name': 'Guardian Demo', 'parent_contact': '+999000000003', 'internal_code': 'HACK-1'})
+            self.assertEqual(response.status_code, 302)
+            codes.append(Student.objects.get(full_name=name).internal_code)
+        self.assertEqual(codes, ['SLC-00042', 'SLC-00043'])
+        student = Student.objects.get(full_name='Doniyor Karimov')
+        self.client.post(f'/center/students/{student.pk}/edit/', {'full_name': 'Doniyor K.', 'status': 'active',
+            'parent_contact_name': 'Guardian Demo', 'parent_contact': '+999000000003', 'expected_version': student.version})
+        student.refresh_from_db()
+        self.assertEqual((student.full_name, student.internal_code), ('Doniyor K.', 'SLC-00042'))
 
     def test_legacy_contact_is_preserved_but_required_before_new_enrollment(self):
         legacy = Student.objects.create(internal_code='LEGACY-C', full_name='Legacy student')
@@ -153,7 +172,7 @@ class AcademicsTests(DataMixin, TestCase):
         self.login_as(self.admin)
         response = self.client.post(f'/center/students/new/?group={self.group.pk}', {
             'internal_code': 'HANDOFF-1', 'full_name': 'New via group', 'status': 'active', 'parent_contact': '+999000000003', 'parent_contact_name': 'Guardian Demo'})
-        student = Student.objects.get(internal_code='HANDOFF-1')
+        student = Student.objects.get(full_name='New via group')
         self.assertRedirects(response, f'/center/groups/{self.group.pk}/enrollments/add/?student={student.pk}')
         form = self.client.get(response.url).context['form']
         self.assertEqual(str(form['student'].value()), str(student.pk))
@@ -239,7 +258,7 @@ class AcademicsTests(DataMixin, TestCase):
             self.assertEqual(response.status_code, 302, response.content)
             detail = self.client.get(response.url)
             self.assertEqual(detail.status_code, 200)
-        self.assertTrue(Student.objects.filter(internal_code='S003').exists())
+        self.assertRegex(Student.objects.get(full_name='New Student').internal_code, r'^SLC-\d{5}$')
         course = Course.objects.get(name='Mathematics')
         response = self.client.post(f'/center/courses/{course.pk}/edit/', {
             'name': course.name, 'description': 'Changed', 'monthly_price': 450000,

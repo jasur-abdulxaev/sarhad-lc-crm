@@ -81,15 +81,13 @@ class GroupForm(RecordForm):
 class StudentForm(RecordForm):
     class Meta:
         model = Student
-        fields = ['internal_code', 'full_name', 'phone', 'parent_contact_name', 'parent_contact', 'notes', 'status']
+        fields = ['full_name', 'phone', 'parent_contact_name', 'parent_contact', 'notes', 'status']
         labels = {'phone': 'O‘quvchining telefoni'}
         widgets = {'parent_contact': forms.TextInput(attrs={'type': 'tel', 'placeholder': '+998 90 123 45 67', 'autocomplete': 'off'}),
                    'parent_contact_name': forms.TextInput(attrs={'placeholder': 'Ota yoki onaning ism-familiyasi', 'autocomplete': 'off'})}
         help_texts = {'parent_contact_name': 'Raqam kimga tegishli ekanini yozing. Ota yoki onadan bittasining kontakti yetarli.',
                       'parent_contact': 'Bu raqam va kontakt egasining ismi guruhga biriktirilgan o‘qituvchiga ham ko‘rinadi.'}
 
-    def clean_internal_code(self):
-        return self.cleaned_data['internal_code'].strip().upper()
 
 
 class AssignmentForm(forms.Form):
