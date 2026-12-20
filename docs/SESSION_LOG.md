@@ -1,5 +1,24 @@
 # Sessiyalar
 
+## 2026-12-21 — Owner va admin paneli
+
+- **Navigatsiya:**
+  - `workspace.rail` management uchun ham quriladi (`rail-compact`, bo‘lim oralig‘ida `rail-divider`).
+  - SUPERADMIN uchun alohida bo‘limlar: Nazorat, Markaz, Boshqaruv.
+  - Faol bo‘lim eng uzun mos prefiks bilan tanlanadi.
+- **Bosh sahifa:** `management_numbers` bir necha yig‘ma so‘rov bilan hisoblaydi: `Payment` oy boshidan (Toshkent), `debtors()`, bugungi yoki keyingi dars kuni rosteri.
+- **Templatetag’lar** (`builtins` ga ulangan):
+  - `som` — raqamlarni xonalab ajratadi (narrow no-break space);
+  - `page_url` va `page_window` — Django’ning elided page range’i asosida.
+- **Testlar:**
+  - dashboard ko‘rsatkichlari;
+  - owner va admin menyulari;
+  - owner kundalik sahifani to‘g‘ridan-to‘g‘ri ocha olishi;
+  - faqat eng aniq bo‘lim faol bo‘lishi;
+  - qarzdorlar va hisobot summalari formatlangan holda.
+- **Tekshiruv:** brauzerda 1300 px (kunduzgi va tungi rejim) va 375 px; gorizontal siljish yo‘q.
+- **Qolgan ish:** liquid glass varianti egasi taklifi bilan ko‘rib chiqiladi. Agent tavsiyasi: to‘liq glass emas, yengil soya va ko‘tarilgan kartalar.
+
 ## 2026-12-20 — O‘qituvchi kabineti va jurnal dizayni
 
 - **PR #76, #77:** tungi rejim jurnal palitrasi; "← Orqaga" havolasi tugmaga aylandi.
