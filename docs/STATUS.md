@@ -1,5 +1,19 @@
 # Joriy holat
 
+## 2026-12-21 — Liquid glass va owner sahifalari
+
+- **Uslub (PR #87):** egasi uch variantni localda solishtirdi: hozirgi, yumshoq soya va liquid glass. **Liquid glass** tanlandi.
+  - Owner va admin sahifalari: xira shisha kartalar, yon panel va navbar, fonda Sarhad qizili, ko‘k va iliq sariq ranglarning yengil aralashmasi.
+  - Kunduzgi va tungi rejimda ishlaydi.
+  - Teacher paneli tekis ko‘rinishda qoldi.
+- **Owner sahifalari (PR #88, D40 asosida):**
+  - **Guruh sahifasi:** owner faqat o‘quvchilar ro‘yxatini ko‘radi. Sozlamalar, coin, davomat, o‘quvchi qo‘shish va jadval tuzish tugmalari yo‘q.
+  - **Qarzdorlar:** "To‘lov qabul qilish" tugmasi yo‘q.
+  - **Amallar tarixi:** oddiy o‘zbekcha yozuvlar ("Davomat saqlandi"), xodim ismi va roli; ID raqamlar ko‘rsatilmaydi.
+  - Owner’ning server huquqlari o‘zgarmagan.
+- **Testlar va CI:** PostgreSQL 209/209, CI yashil.
+- **Keyingi qadam:** admin panelini egasi bilan ko‘rib chiqish.
+
 ## 2026-12-21 — Owner va admin paneli, rollar taqsimoti
 
 Egasi teacher panelini namuna qilib owner va admin panellarini soddalashtirishni so‘radi (PR #85):
