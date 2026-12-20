@@ -41,6 +41,30 @@ class LessonTests(DataMixin, TestCase):
         self.assertEqual(event.changes['before'][str(self.student.pk)], 'present')
         self.assertEqual(event.changes['after'][str(self.student.pk)], 'absent')
 
+    def test_owner_sees_group_roster_without_daily_controls(self):
+        # D40 owner review 2026-12-21: the owner oversees a group; settings, coins and setup stay with the admin.
+        url = reverse('academics:detail', args=['groups', self.group.pk])
+        self.login_as(self.owner)
+        page = self.client.get(url)
+        self.assertEqual(page.status_code, 200)
+        self.assertNotIn('rows', page.context)
+        for text in ('Guruh sozlamalari', 'Coin berish', 'Davomat va coin', reverse('academics:relation-add', args=[self.group.pk, 'enrollments'])):
+            self.assertNotContains(page, text)
+        self.assertContains(page, 'Guruh o‘quvchilari')
+        self.assertContains(page, self.student.full_name)
+        self.login_as(self.admin)
+        admin_page = self.client.get(url)
+        self.assertContains(admin_page, 'Guruh sozlamalari')
+        self.assertIn('rows', admin_page.context)
+
+    def test_audit_list_reads_in_plain_words(self):
+        self.mark()
+        self.login_as(self.owner)
+        page = self.client.get(reverse('academics:audit'))
+        self.assertContains(page, 'Davomat saqlandi')
+        self.assertNotContains(page, 'attendance.saved')
+        self.assertNotContains(page, str(self.session.pk))
+
     def test_teacher_cannot_access_lessons_outside_group_active_dates(self):
         self.login_as(self.teacher)
         for dates in [{'end_date': self.today - timedelta(days=1)},

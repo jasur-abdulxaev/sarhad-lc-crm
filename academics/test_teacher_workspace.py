@@ -262,9 +262,11 @@ class ManagementWorkspaceTests(DataMixin, TestCase):
             with self.subTest(role=actor.role):
                 self.login_as(actor)
                 response = self.client.get(self.url)
-                self.assertContains(response, 'Davomatni saqlash sababi')
-                self.assertContains(response, 'O‘quvchilarni boshqarish')
-                self.assertContains(response, 'Coinni tuzatish')
+                # D40 (2026-12-21): only the admin page shows the daily controls; the owner keeps the server right.
+                check = self.assertContains if actor == self.admin else self.assertNotContains
+                check(response, 'Davomatni saqlash sababi')
+                check(response, 'O‘quvchilarni boshqarish')
+                check(response, 'Coinni tuzatish')
                 self.lesson.refresh_from_db()
                 data = dict(action='attendance', lesson_id=str(self.lesson.pk),
                     expected_version=self.lesson.version, **{str(self.student.pk): 'absent'})

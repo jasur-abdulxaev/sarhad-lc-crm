@@ -119,7 +119,9 @@ def record_detail(request, kind, pk):
         from .group_workspace import workspace
         context.update(workspace(obj, request.GET))
         status = 200
-        if context['tab'] == 'students' or request.method == 'POST':
+        owner = request.user.role == request.user.Role.SUPERADMIN
+        # D40: the owner sees the roster only; daily attendance and coins stay with the admin.
+        if request.method == 'POST' or (context['tab'] == 'students' and not owner):
             from .teacher_workspace import workspace as daily_workspace
             daily = daily_workspace(request, obj.pk, management_group=obj)
             if not isinstance(daily, dict):
@@ -295,4 +297,35 @@ def teaching_student(request, pk):
 @management_required
 @require_GET
 def audit_list(request):
-    return render(request, 'academics/audit.html', {'page': Paginator(AuditEvent.objects.select_related('actor'), 25).get_page(request.GET.get('page'))})
+    page = Paginator(AuditEvent.objects.select_related('actor'), 25).get_page(request.GET.get('page'))
+    for event in page:
+        event.label = AUDIT_ACTIONS.get(event.action, event.action)
+        event.entity_label = AUDIT_ENTITIES.get(event.entity, event.entity)
+    return render(request, 'academics/audit.html', {'page': page})
+
+
+# Plain Uzbek labels for the audit list (owner review 2026-12-21); unknown codes fall back to the raw code.
+AUDIT_ACTIONS = {
+    'created': 'Yaratildi', 'updated': 'Tahrirlandi', 'archived': 'Arxivlandi',
+    'assigned': 'O‘qituvchi biriktirildi', 'enrolled': 'Guruhga qo‘shildi', 'period.closed': 'Davr yakunlandi',
+    'teacher.updated': 'O‘qituvchi ma’lumoti yangilandi', 'schedule.created': 'Jadval tuzildi',
+    'lesson.created': 'Dars yaratildi', 'lesson.cancelled': 'Dars bekor qilindi',
+    'lesson.teacher_changed': 'Dars o‘qituvchisi almashdi', 'attendance.saved': 'Davomat saqlandi',
+    'learning.grades.saved': 'Baholar saqlandi', 'learning.material.saved': 'Dars materiali saqlandi',
+    'coin.award': 'Coin berildi', 'coin.deduct': 'Coin ayirildi', 'coin.cancel': 'Coin bekor qilindi',
+    'coin.redeem': 'Coin sovg‘aga almashtirildi', 'coin.catalog-reward': 'Sovg‘a katalogi yangilandi',
+    'billing.payment': 'To‘lov qabul qilindi', 'billing.invoice': 'Oylik hisob yaratildi',
+    'billing.reprice': 'Hisob qayta hisoblandi', 'billing.adjust': 'Hisob tuzatildi', 'billing.refund': 'Pul qaytarildi',
+    'billing.freeze': 'O‘qish muzlatildi', 'billing.terms': 'Tarif belgilandi',
+    'billing.salary-agreement': 'Maosh kelishuvi saqlandi', 'billing.cash-entry': 'Xarajat yoki maosh to‘lovi',
+    'billing.report-snapshot': 'Oylik hisobot yopildi', 'payroll.sync': 'Maosh hisoblandi',
+}
+AUDIT_ENTITIES = {
+    'group': 'Guruh', 'student': 'O‘quvchi', 'course': 'Kurs', 'room': 'Xona', 'teacherprofile': 'O‘qituvchi',
+    'teachingassignment': 'O‘qituvchi biriktiruvi', 'enrollment': 'Guruhdagi o‘quvchi',
+    'lessonschedule': 'Dars jadvali', 'lessonsession': 'Dars', 'coinentry': 'Coin', 'reward': 'Sovg‘a',
+    'redemption': 'Sovg‘a almashuvi', 'payment': 'To‘lov', 'invoice': 'Oylik hisob',
+    'invoiceadjustment': 'Hisob tuzatishi', 'refund': 'Pul qaytarish', 'enrollmentfreeze': 'Muzlatish',
+    'billingterms': 'Tarif', 'salaryagreement': 'Maosh kelishuvi', 'cashentry': 'Kassa yozuvi',
+    'reportsnapshot': 'Oylik hisobot', 'payrollsource': 'Maosh',
+}
