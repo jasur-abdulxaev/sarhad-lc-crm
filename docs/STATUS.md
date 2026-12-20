@@ -1,5 +1,22 @@
 # Joriy holat
 
+## 2026-12-21 — Owner va admin paneli, rollar taqsimoti
+
+Egasi teacher panelini namuna qilib owner va admin panellarini soddalashtirishni so‘radi (PR #85):
+- **Yon panel:** owner va admin uchun ham teacher’dagidek ingichka (104 px).
+- **Bosh sahifa:**
+  - 4 ta raqam: faol o‘quvchilar va guruhlar, bu oy tushgan pul, qarzdorlar va jami qarz, belgilanmagan davomat.
+  - Bugungi darslar jadvali; bugun dars bo‘lmasa keyingi dars kuni chiqadi.
+- **Rollar (D40, egasi tasdiqladi):** owner nazorat qiladi — hisobot va maosh, qarzdorlar, guruh, o‘quvchi va o‘qituvchilarni ko‘rish, xodimlar, tarix. Kundalik ish (darslar, coin, kurs, xona, to‘lov qabul qilish) admin menyusida. Server huquqlari o‘zgarmagan.
+- **Sahifalar:** ixcham sarlavha va filtrlar.
+- **Hisobot:** jadvallar, summalar xonalab ajratilgan (`12 000 000`).
+- **Pagination:** yagona komponent, raqamli sahifalar bilan.
+- **Tuzatish:** faqat ochiq bo‘lim yonadi ("Qarzdorlar" ochilganda "To‘lovlar" endi yonmaydi).
+- **Yozuvlar:** "Invoice" va "Teacher" o‘zbekchaga o‘girildi.
+- **Ko‘lam:** moliya mantig‘iga tegilmadi, faqat ko‘rinish o‘zgardi.
+
+PostgreSQL 206/206, Ruff toza, CI yashil. [Sessiya dalili](SESSION_LOG.md#2026-12-21--owner-va-admin-paneli).
+
 ## 2026-12-20 — O‘qituvchi kabineti va jurnal dizayni
 
 Egasi so‘rovlari bo‘yicha (PR #76–#83):
