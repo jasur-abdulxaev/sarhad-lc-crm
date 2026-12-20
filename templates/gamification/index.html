@@ -1,5 +1,31 @@
-{% extends 'base.html' %}{% block title %}Coin va mukofotlar · Sarhad LC{% endblock %}{% block content %}<h1>Coin va mukofotlar</h1><p><a href="{% url 'coins:history' %}">Coin tarixi</a>{% if management %} · <a href="{% url 'coins:redeem' %}">Sovg‘a topshirish</a> · <a href="{% url 'coins:redemptions' %}">Topshirish tarixi</a>{% endif %}</p><p>Coin — rag‘bat birligi. To‘lov va qarzga bog‘liq emas.</p>
-<h2>Guruhlar</h2><div class="grid">{% for row in groups %}<a class="card" href="{% url 'coins:group' row.id %}">{{ row.name }} → Coin berish va reyting</a>{% empty %}<p>Faol guruh yo‘q.</p>{% endfor %}</div>
-<h2>Sabablar</h2>{% for row in categories %}<p>{{ row.name }} · tavsiya {{ row.suggested_amount }} coin</p>{% empty %}<p>Kategoriyalar hali kiritilmagan. Izohli qo‘lda award berish mumkin.</p>{% endfor %}
-<h2>Mukofotlar</h2><div class="grid">{% for row in rewards %}<section class="card"><h3>{{ row.name }}</h3><p>{{ row.coin_price }} coin · qoldiq {{ row.stock }}</p></section>{% empty %}<p>Hozircha mukofot yo‘q.</p>{% endfor %}</div>
-{% if management %}<h2>Katalog boshqaruvi</h2><p><a href="{% url 'coins:category-new' %}">Sabab yaratish</a> · <a href="{% url 'coins:reward-new' %}">Sovg‘a yaratish</a></p>{% for row in all_categories %}<p><a href="{% url 'coins:category-edit' row.id %}">{{ row.name }} · {% if row.is_active %}faol{% else %}arxiv{% endif %}</a></p>{% endfor %}{% for row in all_rewards %}<p><a href="{% url 'coins:reward-edit' row.id %}">{{ row.name }} · {{ row.coin_price }} coin · qoldiq {{ row.stock }}</a></p>{% endfor %}<h2>Tekshirish uchun yirik awardlar</h2><p>Eng katta 10 award; bu avtomatik cheklov emas.</p>{% for row in largest %}<p>{{ row.created_at }} · {{ row.actor__username }} · {{ row.amount }} coin</p>{% empty %}<p>Award yo‘q.</p>{% endfor %}{% endif %}{% endblock %}
+{% extends 'base.html' %}{% block title %}Coin va mukofotlar · Sarhad LC{% endblock %}{% block content %}
+<div class="page-heading">
+  <div><h1>Coin va mukofotlar</h1><p class="page-description">Coin — rag‘bat bali. To‘lov va qarzga bog‘liq emas.</p></div>
+  {% if management %}<div class="actions"><a class="button" href="{% url 'coins:redeem' %}">Sovg‘a topshirish</a></div>{% endif %}
+</div>
+<nav class="report-links" aria-label="Coin bo‘limlari"><a href="{% url 'coins:history' %}">Coin tarixi</a>{% if management %}<a href="{% url 'coins:redemptions' %}">Sovg‘a topshirish tarixi</a>{% endif %}</nav>
+{% if management %}<div class="kpi-grid coin-kpis">
+  <div class="card kpi"><span class="kpi-label">Bu oy berilgan</span><strong>{{ month_earn }}<em> coin</em></strong><small>{{ today|date:'F' }} oyi</small></div>
+  <div class="card kpi"><span class="kpi-label">Sovg‘aga sarflangan</span><strong>{{ month_redeem }}<em> coin</em></strong><small>{{ today|date:'F' }} oyi</small></div>
+  <a class="card kpi" href="#coin-rewards"><span class="kpi-label">Mavjud sovg‘alar</span><strong>{{ in_stock }}</strong><small>qoldig‘i bor</small></a>
+  <a class="card kpi" href="#coin-groups"><span class="kpi-label">Faol guruhlar</span><strong>{{ groups|length }}</strong><small>coin berish mumkin</small></a>
+</div>{% endif %}
+<section class="card coin-card" id="coin-groups"><div class="today-head"><h2>Guruhlar <span class="count-pill">{{ groups|length }}</span></h2></div>
+{% if groups %}<div class="table-wrap"><table class="today-table"><thead><tr><th>Guruh</th><th class="num">O‘quvchilar</th><th class="num">Bu oy berilgan</th><th><span class="sr-only">Amal</span></th></tr></thead><tbody>
+{% for row in groups %}<tr><td><a href="{% url 'coins:group' row.id %}">{{ row.name }}</a></td><td class="num">{{ row.pupils }}</td><td class="num">{% if row.earned %}<span class="coin-pill">{{ row.earned }}</span>{% else %}<span class="muted">—</span>{% endif %}</td><td class="lessons-actions"><a href="{% url 'coins:group' row.id %}">Coin berish va reyting →</a></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">Faol guruh yo‘q.</p>{% endif %}</section>
+<div class="report-pair">
+<section class="card coin-card" id="coin-rewards"><div class="today-head"><h2>Sovg‘alar</h2>{% if management %}<a href="{% url 'coins:reward-new' %}">+ Sovg‘a qo‘shish</a>{% endif %}</div>
+{% with rows=all_rewards|default:rewards %}{% if rows %}<div class="table-wrap"><table class="today-table"><thead><tr><th>Sovg‘a</th><th class="num">Narx</th><th class="num">Qoldiq</th></tr></thead><tbody>
+{% for row in rows %}<tr{% if management and not row.is_active %} class="is-cancelled"{% endif %}><td>{% if management %}<a href="{% url 'coins:reward-edit' row.id %}">{{ row.name }}</a>{% if not row.is_active %} <span class="badge badge-inactive">Arxiv</span>{% endif %}{% else %}{{ row.name }}{% endif %}</td><td class="num"><span class="coin-pill">{{ row.coin_price }}</span></td><td class="num">{% if row.stock %}{{ row.stock }}{% else %}<span class="badge badge-warning">Tugagan</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">Hozircha sovg‘a yo‘q.{% if management %} “Sovg‘a qo‘shish” orqali katalog yarating.{% endif %}</p>{% endif %}{% endwith %}</section>
+<section class="card coin-card"><div class="today-head"><h2>Coin berish sabablari</h2>{% if management %}<a href="{% url 'coins:category-new' %}">+ Sabab qo‘shish</a>{% endif %}</div>
+{% with rows=all_categories|default:categories %}{% if rows %}<div class="table-wrap"><table class="today-table"><thead><tr><th>Sabab</th><th class="num">Tavsiya</th></tr></thead><tbody>
+{% for row in rows %}<tr{% if management and not row.is_active %} class="is-cancelled"{% endif %}><td>{% if management %}<a href="{% url 'coins:category-edit' row.id %}">{{ row.name }}</a>{% if not row.is_active %} <span class="badge badge-inactive">Arxiv</span>{% endif %}{% else %}{{ row.name }}{% endif %}</td><td class="num">{{ row.suggested_amount }} coin</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">Sabablar hali kiritilmagan. Izoh yozib coin berish mumkin.</p>{% endif %}{% endwith %}</section>
+</div>
+{% if management %}<section class="card report-awards"><div class="today-head"><h2>Eng katta coin berishlar <span class="count-pill">{{ largest|length }}</span></h2><span class="muted">Tekshirib turish uchun, cheklov emas</span></div>
+{% if largest %}<div class="table-wrap"><table class="today-table"><thead><tr><th>Sana</th><th>O‘quvchi</th><th>Guruh</th><th>Kim berdi</th><th class="num">Coin</th></tr></thead><tbody>
+{% for row in largest %}<tr><td class="today-time">{{ row.created_at|date:'d.m.Y H:i' }}</td><td>{{ row.wallet__student__full_name }}</td><td>{{ row.group__name|default:'—' }}</td><td class="muted">{% if row.actor__first_name or row.actor__last_name %}{{ row.actor__first_name }} {{ row.actor__last_name }}{% else %}{{ row.actor__username }}{% endif %}</td><td class="num"><span class="coin-pill">{{ row.amount }}</span></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">Hali coin berilmagan.</p>{% endif %}</section>{% endif %}
+{% endblock %}

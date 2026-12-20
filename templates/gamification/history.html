@@ -1,30 +1,21 @@
 {% extends 'base.html' %}{% block title %}Coin tarixi · Sarhad LC{% endblock %}
 {% block content %}
-<a class="back-link" href="{% url 'coins:index' %}">← Coin</a>
-<h1>Coin tarixi</h1>
-<div class="grid">
-  {% for row in page %}
-  <section class="card">
-    <p>{{ row.created_at }} · {{ row.wallet__student__full_name }} · {{ row.group__name|default:'' }}</p>
-    <h2>{{ row.amount }} coin</h2>
-    {% if row.category_name %}<p>{{ row.category_name }}</p>{% endif %}
-    {% if row.kind == 'deduction' %}<p>Coin ayirildi.</p>{% endif %}
-    {% if not management and row.kind == 'reversal' %}
-      <p>{% if row.reversal_of__kind == 'deduction' %}Ayirish administrator tomonidan qaytarildi.{% else %}Award boshqaruv tomonidan qaytarilgan.{% endif %}</p>
-    {% elif row.reason %}
-      <p>{{ row.reason }}</p>
-    {% endif %}
-    {% if management and not row.reversal__id %}
-      {% if row.kind == 'earn' %}
-        <a href="{% url 'coins:reverse' row.id %}">Awardni sabab bilan qaytarish</a>
-      {% elif row.kind == 'deduction' %}
-        <a href="{% url 'coins:reverse' row.id %}">Ayirishni sabab bilan qaytarish</a>
-      {% endif %}
-    {% endif %}
-  </section>
-  {% empty %}
-    <p>Tarix yo‘q.</p>
-  {% endfor %}
-</div>
+<a class="back-link" href="{% url 'coins:index' %}">← Coin va mukofotlar</a>
+<div class="page-heading"><div><h1>Coin tarixi</h1><p class="page-description">Berilgan, ayirilgan va qaytarilgan coinlar, eng yangisi tepada.</p></div></div>
+<section class="card coin-card">
+{% if page %}<div class="table-wrap"><table class="today-table"><thead><tr><th>Sana</th><th>O‘quvchi</th><th>Guruh</th><th>Sabab</th><th class="num">Coin</th>{% if management %}<th><span class="sr-only">Amal</span></th>{% endif %}</tr></thead><tbody>
+{% for row in page %}<tr{% if row.reversal__id %} class="is-cancelled"{% endif %}>
+  <td class="today-time">{{ row.created_at|date:'d.m.Y H:i' }}</td>
+  <td>{{ row.wallet__student__full_name }}</td>
+  <td>{{ row.group__name|default:'—' }}</td>
+  <td>{% if row.category_name %}<strong class="coin-reason">{{ row.category_name }}</strong>{% endif %}
+    {% if not management and row.kind == 'reversal' %}<small>{% if row.reversal_of__kind == 'deduction' %}Ayirish administrator tomonidan qaytarildi.{% else %}Award boshqaruv tomonidan qaytarilgan.{% endif %}</small>
+    {% elif row.reason %}<small>{{ row.reason }}</small>{% endif %}
+    {% if row.reversal__id %}<small>Qaytarilgan</small>{% endif %}</td>
+  <td class="num"><span class="coin-amount{% if row.amount < 0 %} is-minus{% endif %}">{% if row.amount > 0 %}+{% endif %}{{ row.amount }}</span></td>
+  {% if management %}<td class="lessons-actions">{% if not row.reversal__id %}{% if row.kind == 'earn' %}<a href="{% url 'coins:reverse' row.id %}">Qaytarish</a>{% elif row.kind == 'deduction' %}<a href="{% url 'coins:reverse' row.id %}">Qaytarish</a>{% endif %}{% endif %}</td>{% endif %}
+</tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty-state"><h2>Tarix yo‘q</h2><p>Coin berilganda shu yerda ko‘rinadi.</p></div>{% endif %}
+</section>
 {% include 'academics/pagination.html' %}
 {% endblock %}
