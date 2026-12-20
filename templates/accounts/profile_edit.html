@@ -1,4 +1,4 @@
-{% extends 'base.html' %}{% load static %}{% block content %}
+{% extends 'base.html' %}{% load static %}{% block title %}Profilni tahrirlash · Sarhad LC{% endblock %}{% block content %}
 <div class="page-heading"><div><a class="back-link" href="{% url 'profile' %}">← Mening profilim</a><h1>Profilni tahrirlash</h1><p class="page-description">Ismingiz, telefon raqamingiz va rasmingiz markaz xodimlariga ko‘rinadi.</p></div></div>
 <div class="form-layout"><section class="card form-card">
 {% if form.errors %}<div class="form-alert" role="alert"><strong>Ma’lumot saqlanmadi.</strong><ul>{% for field in form.visible_fields %}{% if field.errors %}<li><a href="#{{ field.id_for_label }}">{{ field.label }}: {{ field.errors|striptags }}</a></li>{% endif %}{% endfor %}</ul></div>{% endif %}
@@ -24,6 +24,6 @@
   </div>
   <div class="form-footer"><button>Saqlash</button><a class="button button-secondary" href="{% url 'profile' %}">Bekor qilish</a></div>
 </form></section>
-<aside class="form-guidance"><h2>Hisob</h2><dl><dt>Login</dt><dd>{{ user.username }}</dd><dt>Rol</dt><dd>{{ workspace.role }}</dd></dl><p>Login va guruh biriktirishini administrator o‘zgartiradi.</p><a class="button button-secondary" href="{% url 'password-change' %}">Parolni almashtirish</a></aside></div>
+<aside class="form-guidance profile-account"><h2>Hisob</h2><dl><div><dt>Login</dt><dd>{{ user.username }}</dd></div><div><dt>Rol</dt><dd>{{ workspace.role }}</dd></div></dl>{% if user.role == 'TEACHER' %}<p>Login va guruh biriktirishini administrator o‘zgartiradi.</p>{% elif user.role == 'ADMIN' %}<p>Login va rolni markaz egasi o‘zgartiradi.</p>{% endif %}<a class="button button-secondary" href="{% url 'password-change' %}">Parolni almashtirish</a></aside></div>
 <script src="{% static 'avatar.js' %}" defer></script>
 {% endblock %}
