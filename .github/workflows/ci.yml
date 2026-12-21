@@ -1,10 +1,16 @@
 name: Django checks
 on:
+  # PR branches are checked once through pull_request; push runs only on main (after a merge).
   push:
+    branches: [main]
   pull_request:
   schedule:
     # Monthly run on main so new CVEs in pinned images and packages surface without a PR.
     - cron: "21 4 1 * *"
+concurrency:
+  # A newer push to the same PR cancels the run it replaces.
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
