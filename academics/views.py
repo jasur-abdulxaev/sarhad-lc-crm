@@ -24,7 +24,7 @@ KINDS = {
 GUIDANCE = {
     'courses': ('Kurs', 'Kurs — ta’lim yo‘nalishi', 'Bu yerda yo‘nalish va standart narx yaratiladi. O‘qituvchi, o‘quvchi va jadval guruhga biriktiriladi.', 'Kursni saqlang, so‘ng Guruhlar bo‘limida shu kurs uchun guruh oching.'),
     'rooms': ('Xona', 'Dars o‘tiladigan joy', 'Xona sig‘imi jadvaldagi guruh sig‘imiga mos bo‘lishi kerak.', 'Guruh dars jadvalida xonani tanlang.'),
-    'groups': ('Guruh', 'Birga o‘qiydigan o‘quvchilar', 'Kurs (fan), o‘qituvchi, muddat va dars kunlarini belgilang. O‘qituvchi shu yerning o‘zida biriktiriladi.', 'O‘quvchi yaratayotganda shu guruhni tanlang — u darhol guruhga va o‘qituvchiga qo‘shiladi. Keyin dars jadvalini tuzing.'),
+    'groups': ('Guruh', 'Birga o‘qiydigan o‘quvchilar', 'Kurs, o‘qituvchi, kunlar, vaqt va xonani bir joyda belgilang. Saqlanganda darslar avtomatik yaratiladi.', 'O‘quvchi yaratayotganda shu guruhni tanlang — u darhol guruh darslariga va o‘qituvchi jurnaliga qo‘shiladi.'),
     'students': ('O‘quvchi', 'O‘quvchi ma’lumotlari', 'ID raqamni tizim o‘zi beradi (masalan, SLC-00001). Kontaktlar faqat boshqaruv uchun ko‘rinadi.', 'Guruhni shu formaning o‘zida tanlasangiz, o‘quvchi bugundan guruhga qo‘shiladi.'),
 }
 
@@ -121,13 +121,24 @@ def record_edit(request, kind, pk=None):
         data = form.cleaned_data.copy()
         expected = data.pop('expected_version', None)
         teacher, join_group = data.pop('teacher', None), data.pop('group', None)
+        timetable = {key: data.pop(key, None) for key in ('room', 'starts_at', 'ends_at')}
         try:
             # Owner 2026-12-21: a new group gets its teacher and a new student joins a group in the same step;
             # one transaction, so a refused assignment or enrollment leaves nothing half-created.
             with transaction.atomic():
                 obj = services.save_record(actor=request.user, model=model, data=data, pk=pk, expected_version=expected)
                 if teacher:
-                    services.add_assignment(actor=request.user, group_id=obj.pk, teacher=teacher, start_date=obj.start_date)
+                    services.add_assignment(actor=request.user, group_id=obj.pk, teacher=teacher,
+                                            start_date=obj.start_date, end_date=obj.end_date)
+                if teacher and all(timetable.values()) and obj.status == Group.Status.ACTIVE:
+                    from datetime import timedelta
+                    from django.utils import timezone
+                    from . import lessons
+                    first = max(timezone.localdate(), obj.start_date)
+                    last = min(obj.end_date or first + timedelta(days=365), first + timedelta(days=365))
+                    lessons.create_schedules(actor=request.user, weekdays=obj.planned_weekdays, group_id=obj.pk,
+                        room_id=timetable['room'].pk, start_date=first, end_date=last,
+                        starts_at=timetable['starts_at'], ends_at=timetable['ends_at'])
                 if join_group:
                     from django.utils import timezone
                     services.add_enrollment(actor=request.user, group_id=join_group.pk, student=obj,

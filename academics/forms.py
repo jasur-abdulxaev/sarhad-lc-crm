@@ -59,10 +59,14 @@ class GroupForm(RecordForm):
     planned_weekdays = forms.TypedMultipleChoiceField(label='Dars kunlari', coerce=int,
         choices=tuple(enumerate(WEEKDAYS)), widget=forms.CheckboxSelectMultiple(attrs={'class': 'weekday-options'}),
         error_messages={'required': 'Kamida bitta dars kunini tanlang.'},
-        help_text='Tanlangan kunlar guruh jadvalini tuzishda oldindan belgilanadi.')
+        help_text='Darslar shu kunlarda bo‘ladi.')
 
     teacher = forms.ModelChoiceField(label='O‘qituvchi', queryset=User.objects.none(), required=False,
         help_text='Guruh shu o‘qituvchiga guruh boshlangan sanadan biriktiriladi.')
+    room = forms.ModelChoiceField(label='Xona', queryset=Room.objects.none(), required=False)
+    starts_at = forms.TimeField(label='Dars boshlanishi', required=False, widget=forms.TimeInput(attrs={'type': 'time'}))
+    ends_at = forms.TimeField(label='Dars tugashi', required=False, widget=forms.TimeInput(attrs={'type': 'time'}),
+        help_text='Darslar tanlangan kunlarda shu vaqtda, guruh tugash sanasigacha (bo‘lmasa bir yilga) avtomatik yaratiladi.')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -76,9 +80,19 @@ class GroupForm(RecordForm):
                 self.fields['teacher'].help_text = 'Hali o‘qituvchi yo‘q. O‘qituvchilar bo‘limida yarating yoki keyin biriktiring.'
             self.fields['monthly_price'].required = False
             self.fields['monthly_price'].help_text = 'Bo‘sh qoldirsangiz, kursning standart narxi olinadi.'
-            self.order_fields(['name', 'course', 'teacher'])
+            # Owner 2026-12-21: group, teacher and weekly timetable in one form.
+            self.fields['room'].queryset = Room.objects.filter(is_active=True).order_by('name')
+            self.fields['room'].label_from_instance = lambda room: f'{room.name} · {room.capacity} o‘rin'
+            # Required for an active group (checked in clean); a draft group may leave them empty.
+            for name in ('teacher', 'room', 'starts_at', 'ends_at'):
+                self.fields[name].hide_optional = True
+            self.fields['status'].initial = Group.Status.ACTIVE
+            self.fields['status'].help_text = 'Faol guruh darhol darslar bilan ochiladi. Tayyorlanayotgan guruhda o‘qituvchi, vaqt va xona keyin belgilanishi mumkin.'
+            self.order_fields(['name', 'course', 'teacher', 'start_date', 'end_date', 'planned_weekdays',
+                               'starts_at', 'ends_at', 'room', 'capacity', 'monthly_price', 'status'])
         else:
-            del self.fields['teacher']
+            for name in ('teacher', 'room', 'starts_at', 'ends_at'):
+                del self.fields[name]
         self.fields['course'].label = 'Kurs (fan)'
         self.fields['course'].help_text = 'Guruhda qaysi fan o‘qitiladi: Ingliz tili, Matematika va hokazo. Yangi kurs — Sozlamalar → Kurslar.'
         self.fields['course'].queryset = Course.objects.filter(is_active=True).order_by('name')
@@ -94,6 +108,17 @@ class GroupForm(RecordForm):
         data = super().clean()
         if self.instance._state.adding and data.get('monthly_price') in (None, '') and data.get('course'):
             data['monthly_price'] = data['course'].monthly_price
+        if self.instance._state.adding and data.get('status') == Group.Status.ACTIVE:
+            # An active group starts with its lessons; a draft group can get its timetable later.
+            for name, message in (('teacher', 'Faol guruh uchun o‘qituvchini tanlang.'), ('room', 'Xonani tanlang.'),
+                                  ('starts_at', 'Dars boshlanish vaqtini kiriting.'), ('ends_at', 'Dars tugash vaqtini kiriting.')):
+                if not data.get(name) and name not in self.errors:
+                    self.add_error(name, message)
+            room, capacity = data.get('room'), data.get('capacity')
+            if room and capacity and room.capacity < capacity:
+                self.add_error('room', f'Xona sig‘imi ({room.capacity}) guruh sig‘imidan kichik.')
+            if data.get('starts_at') and data.get('ends_at') and data['ends_at'] <= data['starts_at']:
+                self.add_error('ends_at', 'Tugash vaqti boshlanishdan keyin bo‘lsin.')
         return data
 
     class Meta:
