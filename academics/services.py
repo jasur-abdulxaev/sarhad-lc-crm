@@ -2,7 +2,7 @@ from datetime import date, timedelta
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
-from django.db.models import F, Q
+from django.db.models import Exists, F, OuterRef, Q
 from django.utils import timezone
 
 from accounts.models import User
@@ -151,6 +151,30 @@ def _within_group(group, start, end):
         raise ValidationError('Sana oralig‘i guruh sanalariga mos bo‘lishi kerak.')
 
 
+def student_time_clash(student_ids, sessions, exclude_group_id=None):
+    """First (lesson, other roster row) where a student already sits in another lesson at the same time."""
+    # Owner 2026-12-21: a student in two groups must not have overlapping lessons.
+    busy = SessionRoster.objects.filter(student_id__in=student_ids, session__local_date=OuterRef('local_date'),
+        session__starts_at__lt=OuterRef('ends_at'), session__ends_at__gt=OuterRef('starts_at')).exclude(
+        session__status='cancelled')
+    if exclude_group_id:
+        busy = busy.exclude(session__group_id=exclude_group_id)
+    lesson = sessions.exclude(status='cancelled').filter(Exists(busy)).order_by('local_date', 'starts_at').first()
+    if lesson is None:
+        return None
+    other = SessionRoster.objects.filter(student_id__in=student_ids, session__local_date=lesson.local_date,
+        session__starts_at__lt=lesson.ends_at, session__ends_at__gt=lesson.starts_at).exclude(
+        session__status='cancelled').exclude(session__group_id=exclude_group_id).select_related(
+        'student', 'session__group').first()
+    return lesson, other
+
+
+def clash_message(other):
+    s = other.session
+    return (f'{other.student.full_name} shu vaqtda «{s.group.name}» guruhida darsda: '
+            f'{s.local_date:%d.%m.%Y}, {s.starts_at:%H:%M}–{s.ends_at:%H:%M}. Vaqtlari to‘qnashmaydigan guruh yoki vaqt tanlang.')
+
+
 def _future_sessions(group_id, start, end):
     sessions = LessonSession.objects.filter(
         group_id=group_id, status='scheduled', local_date__gte=start, local_date__gt=timezone.localdate())
@@ -231,6 +255,9 @@ def add_assignment(*, actor, group_id, teacher, start_date, end_date=None):
 @transaction.atomic
 def add_enrollment(*, actor, group_id, student, join_date, leave_date=None, price_override=None):
     actor = _actor(actor)
+    # Same lock as lesson creation (taken before the group lock there too): student clash checks see a stable timetable.
+    with connection.cursor() as cursor:
+        cursor.execute('SELECT pg_advisory_xact_lock(73420301)')
     group = Group.objects.select_for_update().get(pk=group_id)
     student = Student.objects.select_for_update().get(pk=student.pk)
     if not student.parent_contact_complete:
@@ -246,11 +273,15 @@ def add_enrollment(*, actor, group_id, student, join_date, leave_date=None, pric
     ranges = list(group.enrollments.values_list('join_date', 'leave_date')) + [(join_date, leave_date)]
     if _peak(ranges) > group.capacity:
         raise ValidationError('Guruh sig‘imi to‘lgan.')
+    upcoming = _today_open_sessions(group.pk, join_date, leave_date) + _future_sessions(group.pk, join_date, leave_date)
+    clash = student_time_clash([student.pk], LessonSession.objects.filter(pk__in=upcoming), exclude_group_id=group.pk)
+    if clash:
+        raise ValidationError(clash_message(clash[1]))
     enrollment = Enrollment(group=group, student=student, join_date=join_date,
                             leave_date=leave_date, price_override=price_override)
     enrollment.full_clean()
     enrollment.save()
-    session_ids = _today_open_sessions(group.pk, join_date, leave_date) + _future_sessions(group.pk, join_date, leave_date)
+    session_ids = upcoming
     existing = set(SessionRoster.objects.filter(
         session_id__in=session_ids, student=student).values_list('session_id', flat=True))
     missing = [pk for pk in session_ids if pk not in existing]

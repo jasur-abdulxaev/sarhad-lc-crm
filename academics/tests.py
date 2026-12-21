@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from . import selectors, services
-from .models import AuditEvent, Course, Enrollment, Group, Room, Student, TeachingAssignment
+from .models import AuditEvent, Course, Enrollment, Group, LessonSession, Room, Student, TeachingAssignment
 
 
 class DataMixin:
@@ -186,6 +186,31 @@ class AcademicsTests(DataMixin, TestCase):
         self.assertEqual(response.context['form']['monthly_price'].value(), self.course.monthly_price)
         self.assertEqual(response.context['form']['course'].value(), self.course.pk)
         self.assertEqual(self.client.get('/center/groups/new/?course=invalid').status_code, 404)
+
+    def test_student_cannot_sit_in_two_groups_at_the_same_time(self):
+        # Owner 2026-12-21: one student in Math and English is fine, but not in two lessons at once.
+        from datetime import time
+        from . import lessons
+        day = self.today + timedelta(days=2)
+        room_a = Room.objects.create(name='Clash room A', capacity=10)
+        room_b = Room.objects.create(name='Clash room B', capacity=10)
+        lessons.create_session(actor=self.admin, group_id=self.group.pk, room_id=room_a.pk, local_date=day,
+                               starts_at=time(10), ends_at=time(11))
+        math = Group.objects.create(name='Math clash', course=self.course, capacity=5, start_date=self.start, status='active')
+        TeachingAssignment.objects.create(group=math, teacher=self.other, start_date=self.start)
+        overlapping = lessons.create_session(actor=self.admin, group_id=math.pk, room_id=room_b.pk, local_date=day,
+                                             starts_at=time(10, 30), ends_at=time(11, 30))
+        with self.assertRaisesMessage(ValidationError, '«English A» guruhida darsda'):
+            services.add_enrollment(actor=self.admin, group_id=math.pk, student=self.student, join_date=self.today)
+        self.assertFalse(Enrollment.objects.filter(group=math, student=self.student).exists())
+        # Moving the Math lesson to a free time lets the student join both groups.
+        LessonSession.objects.filter(pk=overlapping.pk).update(starts_at=time(12), ends_at=time(13))
+        services.add_enrollment(actor=self.admin, group_id=math.pk, student=self.student, join_date=self.today)
+        self.assertEqual(Enrollment.objects.filter(student=self.student).count(), 2)
+        # A new lesson that would put the shared student in two places at once is refused.
+        with self.assertRaisesMessage(ValidationError, 'Own student shu vaqtda «Math clash» guruhida darsda'):
+            lessons.create_session(actor=self.admin, group_id=self.group.pk, room_id=room_a.pk, local_date=day,
+                                   starts_at=time(12, 30), ends_at=time(13, 30))
 
     def test_duplicate_names_are_explained_in_plain_words(self):
         # Owner 2026-12-21: "Constraint unique_group_name is violated" became a plain message on the name field.
