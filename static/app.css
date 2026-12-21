@@ -788,3 +788,7 @@ html[data-theme=dark] .coin-amount{color:#5fd08f}html[data-theme=dark] .coin-amo
 .avatar-crop[hidden]{display:none}
 .profile-account{min-width:220px}.profile-account dl{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 16px}.profile-account dl div{margin:0}.profile-account dt{font-size:12px;color:var(--muted)}.profile-account dd{margin:2px 0 0;font-size:14px;font-weight:600;color:#26303f;overflow-wrap:anywhere}
 html[data-theme=dark] .profile-account dd{color:#e3e7ee}
+
+/* 26. Owner 2026-12-21: today's coin change goes red when deductions outweigh awards. */
+.register-earned.is-minus,.register-earned.is-minus .register-coin-icon{color:var(--red,#b42332)}
+html[data-theme=dark] .register-earned.is-minus,html[data-theme=dark] .register-earned.is-minus .register-coin-icon{color:#ff8a8a}

@@ -58,7 +58,7 @@
 <td class="register-coins" colspan="3">
   <div class="register-coin-content">
     {% if row.coin %}
-    <strong class="register-earned"><svg class="icon register-coin-icon" aria-hidden="true"><use href="#i-coin"/></svg><span>{{ row.today_coin }}</span></strong>
+    <strong class="register-earned{% if row.today_coin < 0 %} is-minus{% endif %}" title="Bugungi o‘zgarish"><svg class="icon register-coin-icon" aria-hidden="true"><use href="#i-coin"/></svg><span>{% if row.today_coin > 0 %}+{% elif row.today_coin < 0 %}−{% endif %}{% if row.today_coin < 0 %}{{ row.today_coin|stringformat:"d"|slice:"1:" }}{% else %}{{ row.today_coin }}{% endif %}</span></strong>
     <strong class="register-balance"><svg class="icon register-coin-icon" aria-hidden="true"><use href="#i-coin"/></svg><span>{{ row.coin.coin_balance }}</span></strong>
     <form method="post" class="register-award">
       {% csrf_token %}
