@@ -36,6 +36,31 @@ def _config(kind):
     return KINDS[kind]
 
 
+def _catalog_list(request, kind, model, qs, query, state):
+    # Owner 2026-12-21: courses and rooms read like the other management tables.
+    from datetime import timedelta
+    from django.db.models import Count
+    from django.utils import timezone
+    today = timezone.localdate()
+    if model == Course:
+        open_group = Q(group__status__in=['draft', 'active'])
+        current = open_group & Q(group__enrollments__join_date__lte=today) & (
+            Q(group__enrollments__leave_date__isnull=True) | Q(group__enrollments__leave_date__gte=today))
+        qs = qs.annotate(groups=Count('group', filter=open_group, distinct=True),
+                         pupils=Count('group__enrollments__student', filter=current, distinct=True))
+    else:
+        monday = today - timedelta(days=today.weekday())
+        qs = qs.annotate(week_lessons=Count('lessonsession', distinct=True, filter=Q(
+            lessonsession__local_date__range=(monday, monday + timedelta(days=6))) & ~Q(lessonsession__status='cancelled')))
+    counts = model.objects.aggregate(active=Count('pk', filter=Q(is_active=True)), archived=Count('pk', filter=Q(is_active=False)))
+    page = Paginator(qs.order_by('name'), 25).get_page(request.GET.get('page'))
+    return render(request, 'academics/catalog_list.html', {
+        'page': page, 'kind': kind, 'query': query, 'state': state, 'counts': counts,
+        'title': KINDS[kind][2], 'create_label': GUIDANCE[kind][0] + ' qo‘shish',
+        'description': {'courses': 'Markazda o‘qitiladigan fanlar va ularning standart oylik narxi. Guruh ochishda narx shu yerdan olinadi.',
+                        'rooms': 'Dars o‘tiladigan xonalar va sig‘imi. Dars jadvalini tuzishda xona tanlanadi.'}[kind]})
+
+
 @management_required
 @require_GET
 def record_list(request, kind):
@@ -56,6 +81,8 @@ def record_list(request, kind):
         for field in fields:
             condition |= Q(**{field + '__icontains': query})
         qs = qs.filter(condition)
+    if model in (Course, Room):
+        return _catalog_list(request, kind, model, qs, query, state)
     page = Paginator(qs, 25).get_page(request.GET.get('page'))
     return render(request, 'academics/list.html', {'page': page, 'title': title, 'kind': kind,
                                                   'query': query, 'state': state, 'create_label': GUIDANCE[kind][0] + ' yaratish',

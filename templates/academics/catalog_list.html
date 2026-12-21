@@ -1,0 +1,54 @@
+{% extends 'base.html' %}{% block title %}{{ title }} · Sarhad LC{% endblock %}{% block content %}
+{% url 'academics:list' kind as list_url %}{% url 'settings-hub' as hub_url %}
+<a class="back-link" href="{{ hub_url }}">← Sozlamalar</a>
+<div class="page-heading">
+  <div><h1>{{ title }}</h1><p class="page-description">{{ description }}</p></div>
+  {% if user.role != 'SUPERADMIN' %}<div class="actions"><a class="button" href="{% url 'academics:create' kind %}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>{{ create_label }}</a></div>{% endif %}
+</div>
+<div class="lessons-bar">
+  <nav class="segmented" aria-label="Holat">
+    <a href="{{ list_url }}{% querystring state=None page=None %}"{% if state == 'current' %} aria-current="page"{% endif %}>Faol <span class="seg-count">{{ counts.active }}</span></a>
+    <a href="{{ list_url }}{% querystring state='archived' page=None %}"{% if state == 'archived' %} aria-current="page"{% endif %}>Arxiv <span class="seg-count">{{ counts.archived }}</span></a>
+  </nav>
+  <form method="get" class="lessons-filter" role="search">
+    {% if state != 'current' %}<input type="hidden" name="state" value="{{ state }}">{% endif %}
+    <label class="sr-only" for="q">Nomi bo‘yicha qidirish</label>
+    <input id="q" name="q" value="{{ query }}" placeholder="Nomi bo‘yicha qidirish">
+    <button>Qidirish</button>
+    {% if query %}<a href="{{ list_url }}{% querystring q=None page=None %}">Tozalash</a>{% endif %}
+  </form>
+</div>
+<section class="card coin-card">
+{% if page %}
+  <div class="table-wrap"><table class="today-table">
+    <thead><tr>
+      <th>{% if kind == 'courses' %}Kurs (fan){% else %}Xona{% endif %}</th>
+      {% if kind == 'courses' %}<th class="num">Oylik narx</th><th class="num">Ochiq guruhlar</th><th class="num">O‘quvchilar</th>
+      {% else %}<th class="num">Sig‘im</th><th class="num">Shu hafta darslar</th>{% endif %}
+      <th>Holat</th>
+      {% if user.role != 'SUPERADMIN' %}<th><span class="sr-only">Amal</span></th>{% endif %}
+    </tr></thead>
+    <tbody>{% for row in page %}<tr>
+      <td><a href="{% url 'academics:detail' kind row.pk %}"><strong>{{ row.name }}</strong></a>{% if kind == 'courses' and row.description %}<small>{{ row.description|truncatechars:70 }}</small>{% endif %}</td>
+      {% if kind == 'courses' %}
+      <td class="num">{% if row.monthly_price %}<strong class="money">{{ row.monthly_price|som }}</strong> <span class="muted">so‘m</span>{% else %}<span class="contact-missing">Narx kiritilmagan</span>{% endif %}</td>
+      <td class="num">{{ row.groups }}</td>
+      <td class="num">{{ row.pupils }}</td>
+      {% else %}
+      <td class="num">{{ row.capacity }} <span class="muted">o‘rin</span></td>
+      <td class="num">{{ row.week_lessons }}</td>
+      {% endif %}
+      <td><span class="badge{% if not row.is_active %} badge-inactive{% endif %}">{% if row.is_active %}Faol{% else %}Arxivda{% endif %}</span></td>
+      {% if user.role != 'SUPERADMIN' %}<td class="lessons-actions"><a href="{% url 'academics:edit' kind row.pk %}">Tahrirlash</a></td>{% endif %}
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% include 'academics/pagination.html' %}
+{% else %}
+  <div class="empty-state">
+    {% if query %}<h2>Hech narsa topilmadi</h2><p>Boshqa nom bilan qidirib ko‘ring.</p>
+    {% elif state == 'archived' %}<h2>Arxiv bo‘sh</h2><p>Arxivlangan {% if kind == 'courses' %}kurslar{% else %}xonalar{% endif %} shu yerda ko‘rinadi.</p>
+    {% else %}<h2>Hozircha {% if kind == 'courses' %}kurs{% else %}xona{% endif %} yo‘q</h2><p>{{ description }}</p>{% if user.role != 'SUPERADMIN' %}<a class="button" href="{% url 'academics:create' kind %}">{{ create_label }}</a>{% endif %}{% endif %}
+  </div>
+{% endif %}
+</section>
+{% endblock %}
