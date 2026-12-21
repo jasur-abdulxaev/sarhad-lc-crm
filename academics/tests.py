@@ -187,6 +187,25 @@ class AcademicsTests(DataMixin, TestCase):
         self.assertEqual(response.context['form']['course'].value(), self.course.pk)
         self.assertEqual(self.client.get('/center/groups/new/?course=invalid').status_code, 404)
 
+    def test_course_and_room_lists_read_as_tables(self):
+        # Owner 2026-12-21: courses show open groups and current students; rooms show this week's lessons.
+        Course.objects.create(name='Old subject', is_active=False)
+        Room.objects.create(name='Room 7', capacity=9)
+        self.login_as(self.admin)
+        response = self.client.get('/center/courses/')
+        self.assertTemplateUsed(response, 'academics/catalog_list.html')
+        row = next(c for c in response.context['page'] if c.pk == self.course.pk)
+        self.assertEqual((row.groups, row.pupils), (2, 2))
+        self.assertEqual(response.context['counts'], {'active': 1, 'archived': 1})
+        self.assertContains(response, 'Tahrirlash')
+        self.assertContains(response, '713')
+        archived = self.client.get('/center/courses/', {'state': 'archived'})
+        self.assertEqual([c.name for c in archived.context['page']], ['Old subject'])
+        rooms = self.client.get('/center/rooms/')
+        self.assertEqual([(r.name, r.week_lessons) for r in rooms.context['page']], [('Room 7', 0)])
+        self.login_as(self.owner)
+        self.assertNotContains(self.client.get('/center/courses/'), 'Tahrirlash')
+
     def test_group_is_created_with_its_teacher_and_course_price(self):
         # Owner 2026-12-21: the teacher is picked on the group form; a blank price takes the course price.
         self.login_as(self.admin)
