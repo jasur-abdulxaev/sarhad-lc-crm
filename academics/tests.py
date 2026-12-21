@@ -187,6 +187,20 @@ class AcademicsTests(DataMixin, TestCase):
         self.assertEqual(response.context['form']['course'].value(), self.course.pk)
         self.assertEqual(self.client.get('/center/groups/new/?course=invalid').status_code, 404)
 
+    def test_duplicate_names_are_explained_in_plain_words(self):
+        # Owner 2026-12-21: "Constraint unique_group_name is violated" became a plain message on the name field.
+        Room.objects.create(name='Room 5', capacity=12)
+        self.login_as(self.admin)
+        cases = [('groups', {'name': 'english a', 'course': self.course.pk, 'capacity': 2, 'start_date': self.today,
+                             'planned_weekdays': ['0'], 'status': 'draft', 'monthly_price': 0}, 'Bu nomdagi guruh allaqachon bor.'),
+                 ('courses', {'name': 'ENGLISH', 'monthly_price': 0, 'is_active': 'on'}, 'Bu nomdagi kurs allaqachon bor.'),
+                 ('rooms', {'name': 'room 5', 'capacity': 12, 'is_active': 'on'}, 'Bu nomdagi xona allaqachon bor.')]
+        for kind, data, message in cases:
+            response = self.client.post(f'/center/{kind}/new/', data)
+            self.assertEqual(response.status_code, 400, kind)
+            self.assertIn(message, ' '.join(response.context['form'].errors.get('name', [])))
+            self.assertNotContains(response, 'Constraint', status_code=400)
+
     def test_course_and_room_lists_read_as_tables(self):
         # Owner 2026-12-21: courses show open groups and current students; rooms show this week's lessons.
         Course.objects.create(name='Old subject', is_active=False)

@@ -17,6 +17,27 @@ def attendance_field(*, label, mark, widget=None):
 class RecordForm(forms.ModelForm):
     expected_version = forms.IntegerField(widget=forms.HiddenInput, required=False)
 
+    def _post_clean(self):
+        # ModelForm checks DB constraints itself; show their technical names as plain words on the field.
+        super()._post_clean()
+        from django.core.exceptions import NON_FIELD_ERRORS
+        from .form_errors import _plain
+        general = self._errors.get(NON_FIELD_ERRORS) if self._errors else None
+        if not general:
+            return
+        keep, moved = [], []
+        for message in general:
+            field, text = _plain(message)
+            (moved if field in self.fields else keep).append((field, text if field in self.fields else message))
+        if not moved:
+            return
+        if keep:
+            self._errors[NON_FIELD_ERRORS] = self.error_class([text for _, text in keep], error_class='nonfield')
+        else:
+            del self._errors[NON_FIELD_ERRORS]
+        for field, text in moved:
+            self.add_error(field, text)
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance.pk:
