@@ -206,12 +206,42 @@ class AcademicsTests(DataMixin, TestCase):
         self.login_as(self.owner)
         self.assertNotContains(self.client.get('/center/courses/'), 'Tahrirlash')
 
+    def test_active_group_is_created_with_teacher_and_lessons_in_one_form(self):
+        # Owner 2026-12-21: group, teacher, days, time and room in one form; lessons are created on save.
+        self.login_as(self.admin)
+        url = reverse('academics:create', args=['groups'])
+        room = Room.objects.create(name='One form room', capacity=10)
+        small = Room.objects.create(name='Small room', capacity=4)
+        tomorrow = self.today + timedelta(days=1)
+        data = {'name': 'Beta', 'course': self.course.pk, 'capacity': 10, 'start_date': self.today,
+                'end_date': self.today + timedelta(days=20), 'planned_weekdays': [str(self.today.weekday()), str(tomorrow.weekday())],
+                'status': 'active', 'monthly_price': '', 'teacher': self.other.pk}
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(set(response.context['form'].errors), {'room', 'starts_at', 'ends_at'})
+        response = self.client.post(url, {**data, 'room': small.pk, 'starts_at': '15:00', 'ends_at': '14:00'})
+        self.assertEqual(set(response.context['form'].errors), {'room', 'ends_at'})
+        self.assertFalse(Group.objects.filter(name='Beta').exists())
+        response = self.client.post(url, {**data, 'room': room.pk, 'starts_at': '23:00', 'ends_at': '23:30'})
+        group = Group.objects.get(name='Beta')
+        self.assertRedirects(response, reverse('academics:detail', args=['groups', group.pk]))
+        lessons = list(group.lessons.order_by('local_date').values_list('local_date', 'room_id', 'teacher_id'))
+        expected = [self.today + timedelta(days=d) for d in range(21)
+                    if (self.today + timedelta(days=d)).weekday() in (self.today.weekday(), tomorrow.weekday())]
+        self.assertEqual([row[0] for row in lessons], expected)
+        self.assertEqual({row[1:] for row in lessons}, {(room.pk, self.other.pk)})
+        # A clash with that room and time refuses the whole form: no group, no teacher link.
+        response = self.client.post(url, {**data, 'name': 'Gamma', 'teacher': self.teacher.pk, 'room': room.pk,
+                                          'starts_at': '23:00', 'ends_at': '23:30'})
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Group.objects.filter(name='Gamma').exists())
+
     def test_group_is_created_with_its_teacher_and_course_price(self):
         # Owner 2026-12-21: the teacher is picked on the group form; a blank price takes the course price.
         self.login_as(self.admin)
         url = reverse('academics:create', args=['groups'])
         data = {'name': 'Alfa Pro', 'course': self.course.pk, 'capacity': 10, 'start_date': self.today,
-                'planned_weekdays': ['0', '2'], 'status': 'active', 'monthly_price': ''}
+                'planned_weekdays': ['0', '2'], 'status': 'draft', 'monthly_price': ''}
         self.assertEqual(self.client.post(url, data).status_code, 400)
         self.assertFalse(Group.objects.filter(name='Alfa Pro').exists())
         response = self.client.post(url, {**data, 'teacher': self.other.pk})
@@ -239,7 +269,7 @@ class AcademicsTests(DataMixin, TestCase):
         self.login_as(self.admin)
         url = reverse('academics:create', args=['groups'])
         data = {'name': 'Group with planned weekdays', 'course': self.course.pk, 'capacity': 8,
-                'start_date': self.today, 'monthly_price': 0, 'status': 'active', 'teacher': self.teacher.pk}
+                'start_date': self.today, 'monthly_price': 0, 'status': 'draft', 'teacher': self.teacher.pk}
         response = self.client.post(url, data)
         self.assertContains(response, 'Kamida bitta dars kunini tanlang.', status_code=400)
         self.assertEqual(self.client.post(url, {**data, 'planned_weekdays': ['7']}).status_code, 400)
@@ -250,6 +280,7 @@ class AcademicsTests(DataMixin, TestCase):
         self.assertRedirects(response, reverse('academics:detail', args=['groups', group.pk]))
         self.assertEqual(group.planned_weekdays, [1, 3])
         self.assertFalse(group.lessons.exists())
+        Group.objects.filter(pk=group.pk).update(status='active')
         schedule_url = reverse('academics:schedule-create')
         schedule_form = self.client.get(schedule_url, {'group': group.pk}).context['form']
         self.assertEqual(schedule_form['weekdays'].value(), [1, 3])
@@ -301,7 +332,8 @@ class AcademicsTests(DataMixin, TestCase):
             ('students', {'internal_code': 's003', 'full_name': 'New Student', 'status': 'active', 'parent_contact': '+999000000003', 'parent_contact_name': 'Guardian Demo'}),
             ('groups', {'name': 'New Group', 'course': self.course.pk, 'capacity': 12,
                         'start_date': self.today, 'planned_weekdays': ['0'], 'monthly_price': 400000, 'status': 'active',
-                        'teacher': self.teacher.pk}),
+                        'teacher': self.teacher.pk, 'room': Room.objects.create(name='Onboarding room', capacity=12).pk,
+                        'starts_at': '09:00', 'ends_at': '10:00'}),
         ]:
             response = self.client.post(f'/center/{kind}/new/', data)
             self.assertEqual(response.status_code, 302, response.content)
