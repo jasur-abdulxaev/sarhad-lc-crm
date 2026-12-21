@@ -45,6 +45,16 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         deduction = CoinEntry.objects.get(kind='deduction')
         self.assertEqual((deduction.amount, deduction.reason), (-3, 'Jurnal orqali ayirildi'))
         self.assertEqual(self.client.get(self.url).context['rows'][0]['coin']['coin_balance'], 2)
+        # Today's change is signed: +5 then −3 shows +2; a further −2 net goes negative and red.
+        self.assertEqual(self.client.get(self.url).context['rows'][0]['today_coin'], 2)
+        # Coins given by the admin are not the teacher's own change; the teacher then takes 4 away.
+        from gamification import services as coin_services
+        coin_services.award(actor=self.admin, group_id=self.group.pk, student_id=self.student.pk, amount=10, key=str(uuid.uuid4()))
+        self.assertEqual(self.client.post(self.url, {**self.coin_data(), 'amount': -4}).status_code, 302)
+        response = self.client.get(self.url)
+        self.assertEqual(response.context['rows'][0]['today_coin'], -2)
+        self.assertContains(response, 'register-earned is-minus')
+        self.assertContains(response, '<span>−2</span>', html=True)
 
     def test_inline_attendance_and_stale_version(self):
         lesson = self.create_lesson()
