@@ -12,7 +12,7 @@ from accounts.models import User
 from accounts.policies import is_management
 from .selectors import visible_sessions
 from .models import AuditEvent, Enrollment, Group, LessonSchedule, LessonSession, Room, SessionRoster
-from .services import _actor, _version
+from .services import _actor, _version, clash_message
 
 
 @transaction.atomic
@@ -102,6 +102,14 @@ def create_session(*, actor, group_id, room_id, local_date, starts_at, ends_at, 
                                               ends_at__gt=starts_at).exclude(status='cancelled')
     if collisions.filter(Q(room=room) | Q(teacher=teacher) | Q(group=group)).exists():
         raise ValidationError('Xona, teacher yoki guruh vaqti boshqa dars bilan kesishadi.')
+    enrolled = list(Enrollment.objects.filter(group=group, join_date__lte=local_date).filter(
+        Q(leave_date__isnull=True) | Q(leave_date__gte=local_date)).values_list('student_id', flat=True))
+    if enrolled:
+        other = SessionRoster.objects.filter(student_id__in=enrolled, session__local_date=local_date,
+            session__starts_at__lt=ends_at, session__ends_at__gt=starts_at).exclude(session__status='cancelled').exclude(
+            session__group=group).select_related('student', 'session__group').first()
+        if other:
+            raise ValidationError(clash_message(other))
     original = None
     if makeup_for:
         original = LessonSession.objects.select_for_update().get(pk=makeup_for)
