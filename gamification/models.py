@@ -46,6 +46,7 @@ class CoinEntry(models.Model):
         REDEEM = 'redeem', 'Sovg‘aga sarflangan'
         REVERSAL = 'reversal', 'Qaytarish'
         ADJUSTMENT = 'admin_adjustment', 'Boshqaruv tuzatishi'
+        EXPIRED = 'expired', 'Muddati tugagan'
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     wallet = models.ForeignKey(CoinWallet, on_delete=models.PROTECT, related_name='entries')
@@ -55,7 +56,8 @@ class CoinEntry(models.Model):
     category = models.ForeignKey(CoinCategory, on_delete=models.PROTECT, null=True, blank=True)
     category_name = models.CharField(max_length=100, blank=True)
     reason = models.CharField(max_length=300)
-    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    # Empty when the pupil ordered a reward or the system expired frozen coins (D42).
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True)
     reversal_of = models.OneToOneField('self', on_delete=models.PROTECT, null=True, blank=True, related_name='reversal')
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -68,7 +70,10 @@ class CoinEntry(models.Model):
                 | Q(kind='deduction', amount__lt=0, group__isnull=False, reversal_of__isnull=True)
                 | Q(kind='redeem', amount__lt=0, reversal_of__isnull=True)
                 | Q(kind='reversal', reversal_of__isnull=False)
-                | Q(kind='admin_adjustment', reversal_of__isnull=True)), name='coin_entry_valid_kind'),
+                | Q(kind='admin_adjustment', reversal_of__isnull=True)
+                | Q(kind='expired', amount__lt=0, reversal_of__isnull=True)), name='coin_entry_valid_kind'),
+            models.CheckConstraint(condition=Q(actor__isnull=False) | Q(kind__in=['redeem', 'expired']),
+                name='coin_entry_actor_required'),
             models.CheckConstraint(condition=~Q(id=F('reversal_of')), name='coin_no_self_reversal'),
         ]
 

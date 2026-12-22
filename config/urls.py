@@ -1,11 +1,14 @@
 from django.urls import include, path
 from accounts import views
+from portal import views as portal_views
 
 urlpatterns = [
     path('reports/', include('reporting.urls')),
     path('coins/', include('gamification.urls')),
     path('billing/', include('billing.urls')),
     path('center/', include('academics.urls')),
+    path('app/', include('portal.urls')),
+    path('telegram/webhook/', portal_views.webhook, name='telegram-webhook'),
     path('health/live/', views.health_live, name='health-live'),
     path('health/ready/', views.health_ready, name='health-ready'),
     path('healthz/', views.health_live, name='healthz'),

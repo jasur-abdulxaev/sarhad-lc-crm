@@ -6,6 +6,7 @@ from django.contrib.postgres.fields import ArrayField, DateRangeField, RangeOper
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator
 from django.db import models
+from django.utils import timezone
 from django.db.models import F, Func, Q, Value
 from django.db.models.functions import Lower
 
@@ -105,6 +106,8 @@ class Student(Record):
     parent_contact_name = models.CharField('Kontakt egasining ism-familiyasi', max_length=180, default='', validators=[validate_contact_name])
     notes = models.TextField('Ichki izoh', max_length=2000, blank=True)
     status = models.CharField('Holat', choices=Status.choices, max_length=12, default=Status.ACTIVE)
+    # D42: the day the pupil left. Coins stay frozen for one month from here, then expire.
+    left_on = models.DateField(null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ['full_name', 'internal_code']
@@ -112,6 +115,17 @@ class Student(Record):
 
     def __str__(self):
         return f'{self.full_name} ({self.internal_code})'
+
+    @property
+    def has_left(self):
+        return self.status in (self.Status.LEFT, self.Status.ARCHIVED)
+
+    def save(self, *args, **kwargs):
+        if not self.has_left:
+            self.left_on = None
+        elif self.left_on is None:
+            self.left_on = timezone.localdate()
+        super().save(*args, **kwargs)
 
     @property
     def parent_contact_complete(self):

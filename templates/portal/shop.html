@@ -1,0 +1,5 @@
+{% extends 'portal/base.html' %}{% block content %}
+<h1>{% if student %}Salom, {{ student.full_name }}!{% else %}Sovg‘alar do‘koni{% endif %}</h1>
+<p class="lead">{% if student %}Coinlaringizga sovg‘a tanlang.{% else %}Coinlaringizni ko‘rish va sovg‘aga almashtirish uchun <a href="{% url 'portal:login' %}">kiring</a>.{% endif %}</p>
+{% if rewards %}<ul class="grid">{% for row in rewards %}<li><a class="item{% if not row.stock %} is-out{% endif %}" href="{% url 'portal:order' row.id %}">{% include 'portal/photo.html' with id=row.id photo=row.photo__updated_at %}<strong>{{ row.name }}</strong><span class="price"><span class="coin" aria-hidden="true"></span>{{ row.coin_price }} coin</span>{% if not row.stock %}<small>Tugagan</small>{% elif student %}{% if row.missing %}<progress max="100" value="{{ row.percent }}" aria-label="Yig‘ilgan coin">{{ row.percent }}%</progress><small>yana {{ row.missing }} coin kerak</small>{% else %}<small class="ok">Olishingiz mumkin</small>{% endif %}{% endif %}</a></li>{% endfor %}</ul>
+{% else %}<p class="empty">Hozircha sovg‘a yo‘q. Tez orada qo‘shiladi.</p>{% endif %}{% endblock %}

@@ -792,3 +792,6 @@ html[data-theme=dark] .profile-account dd{color:#e3e7ee}
 /* 26. Owner 2026-12-21: today's coin change goes red when deductions outweigh awards. */
 .register-earned.is-minus,.register-earned.is-minus .register-coin-icon{color:var(--red,#b42332)}
 html[data-theme=dark] .register-earned.is-minus,html[data-theme=dark] .register-earned.is-minus .register-coin-icon{color:#ff8a8a}
+
+/* 27. Student Mini App: order queue and one-time password (D42). */
+.order-actions{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin:0}.access-password{font:700 22px/1.4 ui-monospace,Consolas,monospace;letter-spacing:2px}

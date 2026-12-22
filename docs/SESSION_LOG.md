@@ -1,5 +1,9 @@
 # Sessiyalar
 
+## 2026-12-22 — O‘quvchi Mini App’i
+
+Natija: `portal` ilovasi, coin muzlatish va Telegram bot kodi (`feat/telegram-mini-app`). Sabab: D42. Tekshiruv: 239/239 test, Ruff, lokal brauzerda kirish, almashtirish va administrator sahifalari. To‘siq: bot tokeni, domen va Cloudflare hisobi egasida. Keyingi qadam: D43 sinov muhiti.
+
 ## 2026-12-21 — Admin menyusi, o‘quvchi ID’si, bog‘langan formalar
 
 - **Menyu:**

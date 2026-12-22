@@ -2,6 +2,7 @@ import uuid
 
 from django import forms
 
+from accounts.services import square_photo
 from .models import CoinCategory, Reward
 from .services import MAX_AWARD, MAX_COIN
 
@@ -62,9 +63,19 @@ class CategoryForm(RequestForm, forms.ModelForm):
 
 
 class RewardForm(RequestForm, forms.ModelForm):
+    photo = forms.ImageField(label='Rasm', required=False, help_text='O‘quvchilar do‘konida ko‘rinadi. JPG yoki PNG, 4 MB gacha.')
     reason = forms.CharField(label='O‘zgarish/qoldiq sababi', max_length=300)
     expected_version = forms.IntegerField(widget=forms.HiddenInput, required=False)
 
     class Meta:
         model = Reward
         fields = ['name', 'coin_price', 'stock', 'is_active']
+
+    def clean_photo(self):
+        upload = self.cleaned_data['photo']
+        if not upload:
+            return None
+        if upload.size > 4 * 1024 * 1024:
+            raise forms.ValidationError('Rasm 4 MB dan kichik bo‘lsin.')
+        upload.seek(0)
+        return square_photo(upload, size=480)

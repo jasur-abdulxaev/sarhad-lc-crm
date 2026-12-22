@@ -27,8 +27,8 @@ THROTTLE_LIMITS = {'pair': 5, 'account': 20, 'ip': 30}
 RESET_ON_SUCCESS = {'pair', 'account'}
 
 
-def _keys(username, ip):
-    values = {'pair': f'pair:{username}\x00{ip}', 'account': 'account:' + username, 'ip': 'ip:' + ip}
+def _keys(username, ip, scope=''):
+    values = {'pair': f'{scope}pair:{username}\x00{ip}', 'account': f'{scope}account:{username}', 'ip': f'{scope}ip:{ip}'}
     return {salted_hmac('login-throttle', value).hexdigest(): kind for kind, value in values.items()}
 
 
@@ -50,10 +50,20 @@ def _confirm_owner_factor(user, mfa_code, now):
     return None
 
 
-@transaction.atomic
 def attempt_login(request, username, password, mfa_code=''):
+    def check(now):
+        user = authenticate(request, username=username, password=password)
+        if user is not None and user.role == User.Role.SUPERADMIN and settings.OWNER_MFA_REQUIRED:
+            user = _confirm_owner_factor(user, mfa_code, now)
+        return user
+    return throttled_attempt(username, request.META.get('REMOTE_ADDR', 'unknown'), check)
+
+
+@transaction.atomic
+def throttled_attempt(username, ip, check, scope='', limits=THROTTLE_LIMITS):
+    """Run check(now) unless this caller is blocked. Returns (result or None, throttled)."""
     # Lock in a stable order; limits shared by every worker via PostgreSQL.
-    keys = _keys(username, request.META.get('REMOTE_ADDR', 'unknown'))
+    keys = _keys(username, ip, scope)
     buckets = []
     for key in sorted(keys):
         LoginThrottle.objects.get_or_create(key=key)
@@ -61,9 +71,7 @@ def attempt_login(request, username, password, mfa_code=''):
     now = timezone.now()
     if any(b.blocked_until and b.blocked_until > now for _, b in buckets):
         return None, True
-    user = authenticate(request, username=username, password=password)
-    if user is not None and user.role == User.Role.SUPERADMIN and settings.OWNER_MFA_REQUIRED:
-        user = _confirm_owner_factor(user, mfa_code, now)
+    user = check(now)
     for kind, bucket in buckets:
         # A counter older than the window starts again, so slow mistakes never add up to a block.
         if (bucket.blocked_until and bucket.blocked_until <= now) or (
@@ -72,7 +80,7 @@ def attempt_login(request, username, password, mfa_code=''):
             bucket.blocked_until = None
         if user is None:
             bucket.failures = min(bucket.failures + 1, 32767)
-            if bucket.failures >= THROTTLE_LIMITS[kind]:
+            if bucket.failures >= limits[kind]:
                 bucket.blocked_until = now + THROTTLE_WINDOW
         elif kind in RESET_ON_SUCCESS:
             bucket.failures = 0

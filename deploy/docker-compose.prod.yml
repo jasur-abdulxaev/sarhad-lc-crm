@@ -60,6 +60,7 @@ services:
       <<: *app-env
       SARHAD_REQUEST_LOG: "1"
       SENTRY_DSN: ${SENTRY_DSN:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
     command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--forwarded-allow-ips=", "--workers", "2", "--threads", "10"]
     logging:
       driver: json-file
