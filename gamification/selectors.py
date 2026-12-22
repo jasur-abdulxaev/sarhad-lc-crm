@@ -57,20 +57,16 @@ def category_rows():
     return CoinCategory.objects.filter(is_active=True).values('id', 'name', 'suggested_amount')
 
 
-def leaderboard(actor, group_id):
-    if not groups_for(actor).filter(pk=group_id).exists():
-        raise Http404
-    today = tashkent_today()
+def month_range(today):
     first = today.replace(day=1)
     next_month = first.replace(year=first.year + 1, month=1) if first.month == 12 else first.replace(month=first.month + 1)
     zone = ZoneInfo('Asia/Tashkent')
     start, end = [datetime.combine(day, datetime.min.time(), zone) for day in (first, next_month)]
-    awards = CoinEntry.objects.filter(group_id=group_id, kind='earn', created_at__gte=start, created_at__lt=end)
-    if not is_management(actor):
-        awards = awards.filter(wallet_id__in=[row['id'] for row in student_rows(actor, group_id)])
-    rows = list(awards.values('wallet_id', 'wallet__student__full_name', 'wallet__student__internal_code').annotate(
-        score=Sum(F('amount') + Coalesce(F('reversal__amount'), Value(0)), output_field=BigIntegerField()),
-    ).order_by('-score', 'wallet__student__full_name', 'wallet_id'))
+    return start, end
+
+
+def add_ranks(rows):
+    """Rows sorted by score, highest first; equal scores share a rank."""
     last, rank = None, 0
     for index, row in enumerate(rows, 1):
         if row['score'] != last:
@@ -78,3 +74,16 @@ def leaderboard(actor, group_id):
         row['rank'] = rank
         last = row['score']
     return rows
+
+
+def leaderboard(actor, group_id):
+    if not groups_for(actor).filter(pk=group_id).exists():
+        raise Http404
+    start, end = month_range(tashkent_today())
+    awards = CoinEntry.objects.filter(group_id=group_id, kind='earn', created_at__gte=start, created_at__lt=end)
+    if not is_management(actor):
+        awards = awards.filter(wallet_id__in=[row['id'] for row in student_rows(actor, group_id)])
+    rows = list(awards.values('wallet_id', 'wallet__student__full_name', 'wallet__student__internal_code').annotate(
+        score=Sum(F('amount') + Coalesce(F('reversal__amount'), Value(0)), output_field=BigIntegerField()),
+    ).order_by('-score', 'wallet__student__full_name', 'wallet_id'))
+    return add_ranks(rows)

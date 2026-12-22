@@ -16,11 +16,11 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
-from academics.models import Student
+from academics.models import Course, Enrollment, Group, Student
 from gamification import services as coins
 from gamification.models import CoinEntry, CoinWallet, Reward
 from gamification.tests import CoinMixin
-from . import services, telegram
+from . import rating, services, telegram
 from .models import RewardOrder, RewardPhoto, StudentAccess
 
 TOKEN = '1:test-token'
@@ -179,6 +179,74 @@ class PortalTests(PortalMixin, TestCase):
         response = self.client.get(reverse('portal:photo', args=[photo.pk]))
         self.assertEqual(Image.open(BytesIO(response.content)).size, (480, 480))
         self.assertContains(self.client.get(reverse('portal:shop')), response.request['PATH_INFO'])
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class RatingTests(PortalMixin, TestCase):
+    def pupil(self, code, name, group, amount=0):
+        student = Student.objects.create(internal_code=code, full_name=name)
+        Enrollment.objects.create(group=group, student=student, join_date=group.start_date)
+        if amount:
+            self.coins(student, group, amount)
+        return student
+
+    def coins(self, student, group, amount):
+        return coins.award(actor=self.admin, group_id=group.pk, student_id=student.pk, amount=amount,
+            reason='Darsda faol', key=uuid.uuid4())
+
+    def new_group(self, name, course):
+        return Group.objects.create(name=name, course=course, capacity=9, start_date=self.group.start_date, status='active')
+
+    def names(self, by, scope):
+        return [(row['rank'], row['name'], row['score']) for row in rating.rating(self.student, by, scope.pk)['rows']]
+
+    def test_course_rating_never_mixes_subjects(self):
+        english = self.group.course
+        history = self.new_group('Tarix 7', Course.objects.create(name='Tarix', monthly_price=1))
+        self.pupil('R1', 'Karimov Aziz', self.new_group('English B', english), 60)
+        self.pupil('R2', 'Tarixchi Bola', history, 90)
+        # The same pupil also studies history: those coins stay in the history rating.
+        Enrollment.objects.create(group=history, student=self.student, join_date=history.start_date)
+        self.coins(self.student, history, 40)
+        english_rows = self.names('course', english)
+        self.assertEqual(english_rows[:2], [(1, 'Own student', 100), (2, 'Karimov A.', 60)])
+        self.assertNotIn('Tarixchi B.', [row[1] for row in english_rows])
+        self.assertEqual(self.names('course', history.course), [(1, 'Tarixchi B.', 90), (2, 'Own student', 40)])
+        self.assertNotIn('Karimov Aziz', [row[1] for row in self.names('group', self.group)])
+        self.assertEqual(rating.scopes(self.student, 'course'), [(english.pk, english.name), (history.course_id, 'Tarix')])
+
+    def test_only_current_pupils_and_this_months_kept_coins_count(self):
+        group = self.new_group('English C', self.group.course)
+        Enrollment.objects.create(group=group, student=self.student, join_date=group.start_date)
+        gone = self.pupil('R3', 'Ketgan Bola', group, 70)
+        gone.status = 'left'
+        gone.save()
+        cancelled = self.coins(self.pupil('R4', 'Bekor Bola', group), group, 50)
+        coins.reverse_award(actor=self.admin, entry_id=cancelled.pk, reason='Xato berilgan', key=uuid.uuid4())
+        self.assertEqual({row[1:] for row in self.names('group', group)}, {('Bekor Bola', 0), ('Own student', 0)})
+        self.order()  # spending coins does not lower the place
+        self.assertEqual(self.names('group', self.group)[0], (1, 'Own student', 100))
+        with patch('portal.rating.tashkent_today', return_value=date(2099, 1, 5)):
+            self.assertEqual(rating.rating(self.student, 'group', self.group.pk)['mine']['score'], 0)
+
+    def test_ties_share_a_place_and_own_row_shows_below_the_top(self):
+        group = self.new_group('English D', self.group.course)
+        Group.objects.filter(pk=group.pk).update(capacity=30)
+        for number in range(rating.TOP + 1):
+            self.coins(self.pupil(f'T{number}', f'Bola {number:02}', group, 100), group, 10)
+        data = rating.rating(self.student, 'course', self.group.course_id)
+        self.assertEqual({row['rank'] for row in data['rows']}, {1})
+        self.assertEqual((len(data['rows']), data['mine']['rank'], data['outside']), (rating.TOP, rating.TOP + 2, True))
+
+    def test_page_needs_sign_in_and_opens_only_own_scopes(self):
+        url = reverse('portal:rating')
+        self.assertRedirects(self.client.get(url), reverse('portal:login'))
+        self.sign_in()
+        for query in ({}, {'by': 'group', 'id': self.foreign_group.pk}, {'by': 'group', 'id': 'x'},
+                      {'by': 'course'}, {'by': 'course', 'id': uuid.uuid4()}):
+            page = self.client.get(url, query)
+            self.assertContains(page, 'Own student')
+            self.assertNotContains(page, self.foreign.full_name)
 
 
 @override_settings(SECURE_SSL_REDIRECT=False, TELEGRAM_BOT_TOKEN=TOKEN)
