@@ -795,3 +795,9 @@ html[data-theme=dark] .register-earned.is-minus,html[data-theme=dark] .register-
 
 /* 27. Student Mini App: order queue and one-time password (D42). */
 .order-actions{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin:0}.access-password{font:700 22px/1.4 ui-monospace,Consolas,monospace;letter-spacing:2px}
+
+/* Question bank (D49). */
+.question-list{list-style:none;margin:0;padding:0}.question-list li{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+.question-list li>div{flex:1;min-width:0;overflow-wrap:anywhere}.question-list input{flex:none;width:20px;height:20px;min-height:0;margin:2px 0 0}.question-list label{margin:0;font-size:16px;font-weight:600}
+.question-list p{font-size:15px;display:flex;flex-wrap:wrap;gap:4px 18px;margin:4px 0}.question-list .is-answer{font-weight:700}
+.subject-tabs{width:fit-content;max-width:100%;margin-bottom:12px;overflow-x:auto}.subject-tabs a{flex:none;white-space:nowrap}

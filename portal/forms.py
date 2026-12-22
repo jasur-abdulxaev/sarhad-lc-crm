@@ -2,6 +2,8 @@ import uuid
 
 from django import forms
 
+from .models import Question
+
 
 class SignInForm(forms.Form):
     code = forms.CharField(label='ID raqamingiz', max_length=32, widget=forms.TextInput(attrs={
@@ -12,3 +14,22 @@ class SignInForm(forms.Form):
 
 class OrderForm(forms.Form):
     key = forms.UUIDField(widget=forms.HiddenInput, initial=uuid.uuid4)
+
+
+class QuestionForm(forms.ModelForm):
+    class Meta:
+        model = Question
+        fields = ['course', 'level', 'text', 'option_1', 'option_2', 'option_3', 'option_4', 'answer', 'explanation']
+        widgets = {'text': forms.Textarea(attrs={'rows': 3}), 'explanation': forms.Textarea(attrs={'rows': 2})}
+
+    def __init__(self, *args, courses, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['course'].queryset = courses
+
+    def clean(self):
+        data = super().clean()
+        options = [(data.get(f'option_{number}') or '').strip() for number in range(1, 5)]
+        # Compared exactly: "Toshkent / toshkent" is a real spelling question.
+        if all(options) and len(set(options)) != 4:
+            self.add_error(None, 'To‘rtta javob bir-biridan farq qilsin.')
+        return data

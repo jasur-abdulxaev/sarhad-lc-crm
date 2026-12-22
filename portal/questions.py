@@ -1,0 +1,119 @@
+"""Question bank: teachers and administrators write and approve questions for the Mini App (D49)."""
+import random
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Count, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
+from academics.lessons import tashkent_today
+from academics.models import AuditEvent, Course
+from accounts.models import User
+from accounts.policies import is_management
+from .forms import QuestionForm
+from .models import Question
+
+PAGE = 20
+
+
+def courses_for(user):
+    """Management works with every open course, a teacher with the courses taught now."""
+    if is_management(user):
+        return Course.objects.filter(is_active=True)
+    if not user.is_authenticated or not user.is_active or user.role != User.Role.TEACHER:
+        raise PermissionDenied
+    today = tashkent_today()
+    return Course.objects.filter(group__status='active', group__assignments__in=user.teaching_assignments.filter(
+        start_date__lte=today).filter(Q(end_date__isnull=True) | Q(end_date__gte=today))).distinct()
+
+
+def read_bank(lines):
+    """`level | question | right | wrong | wrong | wrong | note` lines; the right answer is spread evenly over A-D."""
+    rows, places = [], []
+    for number, line in enumerate(lines, 1):
+        line = line.strip()
+        if not line or line.startswith('#'):
+            continue
+        parts = [part.strip() for part in line.split(' | ')]
+        if len(parts) != 7 or parts[0] not in ('1', '2', '3') or not all(parts[:6]) or len(set(parts[2:6])) != 4:
+            raise ValidationError(f'{number}-qator noto‘g‘ri yozilgan.')
+        if not places:
+            places = random.sample([1, 2, 3, 4], 4)
+        answer = places.pop()
+        options = parts[3:6]
+        options.insert(answer - 1, parts[2])
+        rows.append({'level': int(parts[0]), 'text': parts[1], 'answer': answer, 'explanation': parts[6],
+            **{f'option_{place}': option for place, option in enumerate(options, 1)}})
+    return rows
+
+
+@login_required
+@require_GET
+def index(request):
+    courses = list(courses_for(request.user).order_by('name'))
+    chosen = next((course for course in courses if str(course.pk) == request.GET.get('course')), None)
+    if chosen is None and courses:
+        waiting = set(Question.objects.filter(course__in=courses, status='draft').values_list('course_id', flat=True))
+        chosen = next((course for course in courses if course.pk in waiting), courses[0])
+    state = request.GET.get('state')
+    if state not in Question.Status.values:
+        state = 'draft'
+    rows = Question.objects.filter(course=chosen)
+    counts = rows.aggregate(**{value: Count('pk', filter=Q(status=value)) for value in Question.Status.values})
+    return render(request, 'portal/questions.html', {'courses': courses, 'chosen': chosen, 'state': state, 'counts': counts,
+        'page': Paginator(rows.filter(status=state), PAGE).get_page(request.GET.get('page'))})
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def edit(request, pk=None):
+    courses = courses_for(request.user)
+    question = get_object_or_404(Question, pk=pk, course__in=courses) if pk else None
+    initial = {'course': request.GET.get('course')} if not pk else None
+    form = QuestionForm(request.POST or None, instance=question, courses=courses, initial=initial)
+    if request.method == 'POST' and form.is_valid():
+        with transaction.atomic():
+            row = form.save(commit=False)
+            # Changed text is read again by someone before pupils see it.
+            row.status, row.approved_by = Question.Status.DRAFT, None
+            row.version += 1 if pk else 0
+            row.save()
+            _log(request.user, 'question.changed' if pk else 'question.created', row)
+        messages.success(request, 'Savol saqlandi. Tasdiqlangandan keyin o‘quvchilarga chiqadi.')
+        return redirect(f"{reverse('portal:questions')}?course={row.course_id}")
+    back = f"{reverse('portal:questions')}?course={question.course_id}" if question else reverse('portal:questions')
+    return render(request, 'academics/form.html', {'form': form, 'title': 'Savolni tahrirlash' if pk else 'Yangi savol',
+        'back': back, 'guidance_title': 'Yaxshi savol', 'guidance_text': 'Bitta aniq to‘g‘ri javob bo‘lsin, qolgan uchtasi '
+        'ishonarli, lekin aniq noto‘g‘ri bo‘lsin. Izoh javobdan keyin o‘quvchiga ko‘rinadi.'}, status=400 if form.errors else 200)
+
+
+@login_required
+@require_POST
+def decide(request):
+    """Approve or archive the ticked questions of one page."""
+    status = {'approve': Question.Status.APPROVED, 'archive': Question.Status.ARCHIVED}.get(request.POST.get('action'))
+    course = get_object_or_404(courses_for(request.user), pk=request.POST.get('course'))
+    if status is None:
+        raise PermissionDenied
+    with transaction.atomic():
+        rows = list(Question.objects.select_for_update().filter(course=course, pk__in=request.POST.getlist('ids')[:PAGE]).exclude(status=status))
+        for row in rows:
+            row.status = status
+            row.approved_by = request.user if status == Question.Status.APPROVED else None
+            row.version += 1
+            row.save(update_fields=['status', 'approved_by', 'version', 'updated_at'])
+            _log(request.user, f'question.{status}', row)
+    if rows:
+        messages.success(request, f'{len(rows)} ta savol ' + ('tasdiqlandi.' if status == 'approved' else 'arxivlandi.'))
+    else:
+        messages.error(request, 'Kamida bitta savolni belgilang.')
+    return redirect(f"{reverse('portal:questions')}?course={course.pk}")
+
+
+def _log(actor, action, row):
+    AuditEvent.objects.create(actor=actor, action=action, entity='question', entity_id=row.pk, changes={'status': row.status})

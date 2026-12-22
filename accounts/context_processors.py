@@ -72,10 +72,11 @@ def workspace(request):
         ]), ('Markaz', [
             ('O‘qituvchilar', 'academics:teachers', None, 'teacher', ['/center/teachers/', '/staff/']),
             ('Sozlamalar', 'settings-hub', None, 'settings', ['/settings/', '/center/courses/', '/center/rooms/',
-                                                              '/coins/', '/reports/', '/center/audit/']),
+                                                              '/coins/', '/reports/', '/center/audit/', '/app/questions/']),
         ])]
     else:
         sections[0][1].insert(1, ('Mening guruhlarim', 'academics:teaching-groups', None, 'groups', ['/center/teaching/']))
+        sections[0][1].append(('Savollar', 'portal:questions', None, 'book', ['/app/questions/']))
         sections.append(('Hisob', [('Mening profilim', 'profile', None, 'teacher', ['/profile/'])]))
     navigation, current = [], 'Sarhad LC'
     for heading, items in sections:

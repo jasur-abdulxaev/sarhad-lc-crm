@@ -1,0 +1,43 @@
+# daraja | savol | to‘g‘ri javob | xato | xato | xato | izoh
+1 | O‘zbek tilida nechta unli tovush bor? | 6 ta | 5 ta | 8 ta | 10 ta | Unlilar: a, e, i, o, u, o‘.
+1 | Ot qanday so‘roqlarga javob bo‘ladi? | Kim? Nima? | Qanday? Qanaqa? | Nima qildi? | Nechta? Qancha? | Ot shaxs, narsa va joy nomini bildiradi.
+1 | Qaysi so‘z sifat? | baland | kitob | yugurdi | beshta | Baland – qanday? so‘rog‘iga javob bo‘ladi.
+1 | Qaysi so‘z fe’l? | o‘qidi | o‘quvchi | chiroyli | uchinchi | O‘qidi – nima qildi? so‘rog‘iga javob bo‘ladi.
+1 | Qaysi so‘z son? | o‘ttiz | o‘tkir | o‘rmon | o‘tdi | O‘ttiz miqdorni bildiradi.
+1 | Shahar nomi qaysi qatorda to‘g‘ri yozilgan? | Toshkent | toshkent | Tashkent | Toshkend | Shahar nomi bosh harf bilan yoziladi.
+1 | "Katta" so‘zining antonimi qaysi? | kichik | ulkan | baland | keng | Antonim – qarama-qarshi ma’noli so‘z.
+1 | "Chiroyli" so‘zining sinonimi qaysi? | go‘zal | xunuk | baland | tez | Sinonim – ma’nosi yaqin so‘z.
+1 | So‘roq gap oxiriga qaysi tinish belgisi qo‘yiladi? | so‘roq belgisi | nuqta | undov belgisi | vergul | So‘roq gap so‘roq belgisi bilan tugaydi.
+1 | "Maktabda" so‘zi necha bo‘g‘inli? | 3 | 2 | 4 | 1 | Mak-tab-da.
+1 | "Kitoblar" so‘zida ko‘plik qo‘shimchasi qaysi? | -lar | -ob | -ar | -blar | Ko‘plik qo‘shimchasi – -lar.
+1 | O‘quvchilar o‘qiydigan joy nomi qaysi qatorda to‘g‘ri yozilgan? | maktab | maktap | mahtab | maktob | To‘g‘ri yozilishi: maktab.
+1 | Atoqli ot qaysi? | Samarqand | shahar | daryo | bola | Atoqli ot bitta narsaning maxsus nomi, bosh harf bilan yoziladi.
+1 | "Men" qaysi so‘z turkumiga kiradi? | olmosh | ot | sifat | ravish | Men, sen, u – kishilik olmoshlari.
+2 | Gapning bosh bo‘laklari qaysilar? | ega va kesim | aniqlovchi va hol | to‘ldiruvchi va hol | ega va aniqlovchi | Ega va kesim gapning asosini tashkil qiladi.
+2 | "Laylo kitob o‘qidi" gapida ega qaysi? | Laylo | kitob | o‘qidi | kitob o‘qidi | Kim o‘qidi? – Laylo.
+2 | "Laylo kitob o‘qidi" gapida kesim qaysi? | o‘qidi | Laylo | kitob | Laylo kitob | Nima qildi? – o‘qidi.
+2 | O‘zbek tilida nechta kelishik bor? | 6 ta | 5 ta | 4 ta | 7 ta | Bosh, qaratqich, tushum, jo‘nalish, o‘rin-payt, chiqish.
+2 | "Maktabga" so‘zi qaysi kelishikda? | jo‘nalish kelishigi | o‘rin-payt kelishigi | chiqish kelishigi | tushum kelishigi | Jo‘nalish kelishigi qo‘shimchasi – -ga (-ka, -qa).
+2 | "Uydan" so‘zi qaysi kelishikda? | chiqish kelishigi | jo‘nalish kelishigi | qaratqich kelishigi | o‘rin-payt kelishigi | Chiqish kelishigi qo‘shimchasi – -dan.
+2 | Qaratqich kelishigi qo‘shimchasi qaysi? | -ning | -ni | -ga | -da | Qaratqich – -ning, tushum – -ni.
+2 | Nuqta o‘rniga mos qo‘shimchani toping: Islom... daftari yangi. | ning | ni | ga | dan | Kimning daftari? – Islomning.
+2 | Nuqta o‘rniga mos qo‘shimchani toping: Men kitob... o‘qib bo‘ldim. | ni | ning | da | dan | Nimani? – kitobni, tushum kelishigi.
+2 | "Eng baland" sifatning qaysi darajasida? | orttirma daraja | oddiy daraja | qiyosiy daraja | ozaytirma daraja | "Eng" orttirma darajani hosil qiladi.
+2 | "Balandroq" sifatning qaysi darajasida? | qiyosiy daraja | oddiy daraja | orttirma daraja | daraja bildirmaydi | -roq qo‘shimchasi qiyosiy darajani hosil qiladi.
+2 | "O‘qiyapman" fe’li qaysi zamonda? | hozirgi zamon | o‘tgan zamon | kelasi zamon | zamon bildirmaydi | -yap qo‘shimchasi ish hozir bo‘layotganini bildiradi.
+2 | Qaysi so‘z yasama ot? | gulchi | gul | daftar | suv | Gul + -chi: yasovchi qo‘shimcha qo‘shilgan.
+2 | Qaysi so‘z ravish? | tez | qizil | olma | sakkiz | "Tez yugurdi" – qanday yugurdi? Ravish harakat belgisini bildiradi.
+2 | "Qo‘l uchida" iborasining ma’nosi qaysi? | sifatsiz, e’tiborsiz | juda tez | mehr bilan | yashirincha | Qo‘l uchida qilmoq – chala, e’tiborsiz bajarmoq.
+2 | "Og‘zi qulog‘ida" iborasi nimani bildiradi? | juda xursand | juda charchagan | juda xafa | juda och | Og‘zi qulog‘ida – sevinchi ichiga sig‘maydi.
+3 | Undalma nima? | nutq qaratilgan shaxs yoki narsani bildiruvchi so‘z | gapning kesimi | ikki gapni bog‘lovchi so‘z | harakat belgisini bildiruvchi so‘z | Undalma tinglovchining e’tiborini jalb qiladi va vergul bilan ajratiladi.
+3 | Qaysi gapda tinish belgisi to‘g‘ri qo‘yilgan? | Ibrohim, darsingni qildingmi? | Ibrohim darsingni, qildingmi? | Ibrohim darsingni qildingmi, | Ibrohim. darsingni qildingmi? | Undalma gapning boshida kelsa, undan keyin vergul qo‘yiladi.
+3 | Qaysi gap qo‘shma gap? | Quyosh chiqdi va qor eridi. | Qor sekin eridi. | Bolalar maktabga ketishdi. | Bahor keldi. | Unda ikkita kesim va ikkita ega bor.
+3 | "Olma, anor va uzum pishdi" gapida qanday bo‘laklar uyushgan? | egalar | kesimlar | hollar | aniqlovchilar | Nimalar pishdi? – olma, anor, uzum.
+3 | "Qizil olma pishdi" gapida "qizil" qaysi gap bo‘lagi? | aniqlovchi | hol | to‘ldiruvchi | kesim | Qanday olma? – qizil.
+3 | "U kecha keldi" gapida "kecha" qaysi gap bo‘lagi? | hol | ega | aniqlovchi | to‘ldiruvchi | Qachon keldi? – kecha, payt holi.
+3 | "Men do‘stimga xat yozdim" gapida "do‘stimga" qaysi gap bo‘lagi? | to‘ldiruvchi | ega | aniqlovchi | kesim | Kimga? so‘rog‘iga javob bo‘ladi.
+3 | Qaysi qatorda faqat shakldosh so‘z (omonim) berilgan? | ot, yoz, uch | katta, kichik, o‘rta | go‘zal, chiroyli, ko‘rkam | kitob, daftar, qalam | Ot – hayvon va harakat; yoz – fasl va harakat; uch – son va harakat.
+3 | "Kuchli his, ta’sir" ma’nosidagi so‘z qaysi qatorda to‘g‘ri yozilgan? | taassurot | tasurot | taasurot | tassurot | To‘g‘ri yozilishi: taassurot.
+3 | "Erkin, hech kimga qaram bo‘lmagan" ma’nosidagi so‘z qaysi qatorda to‘g‘ri yozilgan? | mustaqil | mustakil | mustaqill | mustahkil | To‘g‘ri yozilishi: mustaqil.
+3 | Bog‘lovchi qaysi qatorda berilgan? | va, ammo, lekin | bilan, uchun, kabi | men, sen, u | tez, sekin, asta | Bilan, uchun, kabi – ko‘makchilar.
+3 | Ko‘chirma gap qaysi tinish belgisi ichiga olinadi? | qo‘shtirnoq | qavs | tire | ko‘p nuqta | Ko‘chirma gap qo‘shtirnoq ichida yoziladi.

@@ -1,0 +1,43 @@
+# daraja | savol | to‘g‘ri javob | xato | xato | xato | izoh
+1 | "Merhaba" nimani bildiradi? | Salom | Xayr | Rahmat | Kechirasiz | Merhaba – salom.
+1 | "Teşekkür ederim" nimani bildiradi? | Rahmat | Marhamat | Xayr | Yaxshi | Teşekkür ederim – rahmat.
+1 | "Günaydın" qachon aytiladi? | ertalab | kechqurun | tunda | xayrlashganda | Günaydın – xayrli tong.
+1 | Benim adım Laylo. Senin ___ ne? | adın | adım | adı | adımız | Senin + -ın: adın (isming).
+1 | "Kitap" so‘zining ko‘pligi qaysi? | kitaplar | kitapler | kitaplır | kitaplık | Qalin unlidan keyin -lar qo‘shiladi.
+1 | "Ev" so‘zining ko‘pligi qaysi? | evler | evlar | evlir | evlik | Ingichka unlidan keyin -ler qo‘shiladi.
+1 | "Beş" qaysi son? | 5 | 4 | 6 | 15 | Beş – besh.
+1 | "Yirmi" qaysi son? | 20 | 12 | 30 | 2 | Yirmi – yigirma.
+1 | "Kırmızı" qaysi rang? | qizil | ko‘k | yashil | sariq | Kırmızı – qizil.
+1 | "Mavi" qaysi rang? | ko‘k | qizil | qora | oq | Mavi – ko‘k.
+1 | "Anne" kim? | ona | ota | aka | opa | Anne – ona, baba – ota.
+1 | "Evet" so‘zining teskarisi qaysi? | hayır | tamam | belki | lütfen | Evet – ha, hayır – yo‘q.
+1 | "Su" nimani bildiradi? | suv | non | sut | choy | Su – suv.
+1 | "Pazartesi" qaysi kun? | dushanba | seshanba | yakshanba | shanba | Pazartesi – dushanba, pazar – yakshanba.
+1 | "Nasılsın?" savoliga mos javob qaysi? | İyiyim, teşekkürler. | Adım İslom. | Saat beş. | Evet, var. | Nasılsın? – Qalaysan? İyiyim – Yaxshiman.
+2 | Ben her gün okula ___. | gidiyorum | gidiyorsun | gidiyor | gidiyoruz | Ben – -um: gidiyorum.
+2 | Sen ne ___? | yapıyorsun | yapıyorum | yapıyorlar | yapıyoruz | Sen – -sun: yapıyorsun.
+2 | Dün sinemaya ___. (biz) | gittik | gidiyoruz | gideceğiz | gittim | Dün – kecha; biz bilan o‘tgan zamon: gittik.
+2 | Yarın Ankara’ya ___. (ben) | gideceğim | gittim | gidiyordum | gitmişim | Yarın – ertaga; kelasi zamon: gideceğim.
+2 | Kitap masanın ___. | üstünde | üstüne | üstünden | üstü | Qayerda? – üstünde (ustida).
+2 | Ben okul___ geliyorum. (maktabdan) | dan | da | a | un | Chiqish kelishigi: okuldan.
+2 | İbrohim ev___ . (uyda) | de | den | e | in | O‘rin-payt kelishigi: evde.
+2 | Bu ___ mi? – Evet, benim kitabım. | senin kitabın | benim kitabım | onun kitabı | bizim kitabımız | "Mening kitobim" degan javobga "sening kitobingmi?" savoli mos.
+2 | "Büyük" so‘zining antonimi qaysi? | küçük | uzun | geniş | yeni | Büyük – katta, küçük – kichik.
+2 | "Eski" so‘zining antonimi qaysi? | yeni | kötü | kısa | pahalı | Eski – eski, yeni – yangi.
+2 | "Pahalı" nimani bildiradi? | qimmat | arzon | og‘ir | chiroyli | Pahalı – qimmat, ucuz – arzon.
+2 | Çay ___ misin? (ichasanmi) | içer | içmek | içti | içiyor | İçer misin? – taklif shakli.
+2 | "Saat kaç?" nimani so‘raydi? | vaqtni | yoshni | narxni | ismni | Saat kaç? – Soat necha?
+2 | "Kaç yaşındasın?" savoliga mos javob qaysi? | On iki yaşındayım. | Saat on iki. | On iki lira. | İki kardeşim var. | Savol yosh haqida.
+2 | Benim iki kardeşim ___. | var | yok mu | değil | varım | "Bor" – var.
+3 | Yağmur yağarsa evde ___. (biz) | kalırız | kaldık | kalıyorduk | kalmışız | Shart gapda natija keng zamonda: kalırız.
+3 | "Gelmek" fe’lining inkor buyruq shakli (sen) qaysi? | gelme | gelmez | gelmedi | gelmiyor | Buyruq inkori: gel + -me.
+3 | Doniyor çok yorgun olduğu ___ erken yattı. | için | gibi | kadar | rağmen | Olduğu için – bo‘lgani uchun.
+3 | Hava soğuk olmasına ___ dışarı çıktık. | rağmen | için | göre | kadar | -masına rağmen – bo‘lishiga qaramay.
+3 | "Okuyabilirim" nimani bildiradi? | o‘qiy olaman | o‘qishim kerak | o‘qidim | o‘qimoqchi emasman | -abil/-ebil – qila olish.
+3 | "Gitmeliyim" nimani bildiradi? | borishim kerak | bora olaman | bordim | bormayman | -malı/-meli – kerak, lozim.
+3 | Mektup dün ___. (yozildi) | yazıldı | yazdı | yazıyor | yazdırdı | Majhul nisbat: yaz-ıl-dı.
+3 | "Kitap" so‘ziga -ı qo‘shilsa, qaysi shakl to‘g‘ri? | kitabı | kitapı | kitapi | kitabi | Unli qo‘shilganda p – b ga o‘zgaradi.
+3 | "Ağaç" so‘ziga -ı qo‘shilsa, qaysi shakl to‘g‘ri? | ağacı | ağaçı | ağaci | ağaçi | Unli qo‘shilganda ç – c ga o‘zgaradi.
+3 | "Göz atmak" iborasi nimani bildiradi? | tez ko‘z yugurtirmoq | yig‘lamoq | uxlamoq | qidirmoq | Göz atmak – qisqa ko‘rib chiqmoq.
+3 | Türkiye’nin başkenti neresidir? | Ankara | İstanbul | İzmir | Antalya | Turkiya poytaxti – Anqara.
+3 | O, kitap ___ müzik dinler. (o‘qib turib) | okurken | okuyunca | okumadan | okuduktan | -(r)ken – biror ish davomida.

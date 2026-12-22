@@ -1,0 +1,13 @@
+{% extends 'portal/base.html' %}{% block title %}Kunlik savollar{% endblock %}{% block content %}
+<a class="back" href="{% url 'portal:home' %}">← Bosh sahifa</a>
+{% if error %}<p class="note note-bad" role="alert">{{ error }}</p>{% endif %}
+{% if not quiz %}<p class="panel">Faningiz bo‘yicha savollar tayyorlanmoqda. Tez orada shu yerda chiqadi.</p>
+{% elif row %}<ol class="steps" aria-label="{{ row.position }}-savol, jami {{ rows|length }} ta">{% for item in rows %}<li class="{% if item.correct %}is-right{% elif item.choice %}is-wrong{% elif item.pk == row.pk %}is-now{% endif %}"></li>{% endfor %}</ol>
+<section class="panel"><small>{{ quiz.course.name }} · {{ row.position }}/{{ rows|length }}</small><h1 class="ask">{{ row.question.text }}</h1>
+{% if judged %}<p class="verdict {% if row.correct %}ok{% else %}minus{% endif %}" role="status">{% if row.correct %}To‘g‘ri! +2 XP{% else %}Noto‘g‘ri. To‘g‘ri javob belgilandi.{% endif %}</p>
+<ul class="options">{% for number, letter, text in row.question.options %}<li class="option{% if number == row.question.answer %} is-right{% elif number == row.choice %} is-wrong{% endif %}"><i>{{ letter }}</i><span>{{ text }}</span>{% if number == row.choice %}<small>Sizning javobingiz</small>{% endif %}</li>{% endfor %}</ul>
+{% if row.question.explanation %}<p class="why">{{ row.question.explanation }}</p>{% endif %}<a class="cta" href="{% url 'portal:quiz' %}">{% if last %}Natijani ko‘rish{% else %}Keyingi savol{% endif %}</a>
+{% else %}<form method="post" class="options">{% csrf_token %}<input type="hidden" name="answer" value="{{ row.pk }}">{% for number, letter, text in row.question.options %}<button class="option" name="choice" value="{{ number }}"><i>{{ letter }}</i><span>{{ text }}</span></button>{% endfor %}</form>{% endif %}</section>
+{% else %}<section class="panel total"><p>Bugungi natija</p><strong>{{ quiz.right }}/{{ rows|length }}</strong><p>+{{ quiz.xp }} XP · jami {{ xp }} XP</p></section>
+<p class="note">{{ streak.current }} kun ketma-ket.{% if streak.next %} {{ streak.next }} kunga yetsangiz, qo‘shimcha XP olasiz.{% endif %}</p>
+<h2>Javoblarim</h2><ul class="rows">{% for item in rows %}<li><span><strong>{{ item.question.text }}</strong>{% for number, letter, text in item.question.options %}{% if number == item.question.answer %}<small>Javob: {{ text }}</small>{% endif %}{% endfor %}</span><span class="tag{% if item.correct %} tag-ok{% endif %}">{% if item.correct %}To‘g‘ri{% else %}Xato{% endif %}</span></li>{% endfor %}</ul>{% endif %}{% endblock %}

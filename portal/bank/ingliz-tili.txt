@@ -1,0 +1,101 @@
+# daraja | savol | to‘g‘ri javob | xato | xato | xato | izoh
+1 | She ___ a teacher. | is | are | am | be | He, she, it bilan "is" ishlatiladi.
+1 | They ___ from Tashkent. | are | is | am | be | We, you, they bilan "are" ishlatiladi.
+1 | I ___ twelve years old. | am | is | are | have | Ingliz tilida yosh "to be" bilan aytiladi.
+1 | Laylo ___ to school every day. | goes | go | going | gone | Present Simple: he, she, it bilan fe’lga -s yoki -es qo‘shiladi.
+1 | Do you ___ apples? | like | likes | liking | liked | "Do" dan keyin fe’lning asosiy shakli keladi.
+1 | Islom ___ like milk. | doesn’t | don’t | isn’t | aren’t | He, she, it bilan inkor "doesn’t" bo‘ladi.
+1 | This is ___ apple. | an | a | two | some | Unli tovushdan oldin "an" ishlatiladi.
+1 | There ___ three books on the table. | are | is | am | be | Ko‘plikda "there are" ishlatiladi.
+1 | What is the plural of "child"? | children | childs | childes | childrens | "Child" noto‘g‘ri ko‘plik shakliga ega: children.
+1 | What is the plural of "box"? | boxes | boxs | boxies | box | -x bilan tugagan otlarga -es qo‘shiladi.
+1 | What is the plural of "baby"? | babies | babys | babyes | babis | Undosh + y: y o‘rniga -ies yoziladi.
+1 | What is the opposite of "hot"? | cold | warm | big | dry | Hot – issiq, cold – sovuq.
+1 | What is the opposite of "expensive"? | cheap | rich | small | heavy | Expensive – qimmat, cheap – arzon.
+1 | Which word is a colour? | green | chair | bread | river | Green – yashil.
+1 | Which day comes after Tuesday? | Wednesday | Thursday | Monday | Sunday | Tuesday – seshanba, Wednesday – chorshanba.
+1 | Which month comes before April? | March | May | February | June | Aprel oldidan mart keladi.
+1 | My mother’s sister is my ___. | aunt | uncle | cousin | niece | Aunt – xola yoki amma.
+1 | We see with our ___. | eyes | ears | hands | feet | Eyes – ko‘zlar.
+1 | Imrona has a cat. ___ name is Tom. | Its | It’s | It | Is | "Its" – uning; "it’s" esa "it is" degani.
+1 | This is Ibrohim. I know ___. | him | he | his | himself | Fe’ldan keyin "him" (uni) keladi.
+1 | The book is ___ the table. | on | at | of | to | Ustida – on.
+1 | I get up ___ seven o’clock. | at | on | in | to | Aniq soat bilan "at" ishlatiladi.
+1 | My birthday is ___ May. | in | on | at | to | Oylar bilan "in" ishlatiladi.
+1 | We have English ___ Monday. | on | in | at | to | Hafta kunlari bilan "on" ishlatiladi.
+1 | ___ is your name? | What | Who | Where | When | What is your name? – Isming nima?
+1 | ___ do you live? – In Samarkand. | Where | When | Who | Why | Joy so‘ralganda "where" ishlatiladi.
+1 | I can ___ English. | speak | speaks | speaking | to speak | "Can" dan keyin fe’l "to" siz, asosiy shaklda keladi.
+1 | How ___ brothers do you have? | many | much | old | long | Sanaladigan otlar bilan "how many" ishlatiladi.
+1 | How ___ water do you drink? | much | many | old | far | Sanalmaydigan otlar bilan "how much" ishlatiladi.
+1 | Look! The baby ___. | is sleeping | sleeps | sleep | slept | Hozir bo‘layotgan ish: am/is/are + -ing.
+1 | Which word is a fruit? | peach | carrot | onion | potato | Peach – shaftoli, qolganlari sabzavot.
+1 | A person who cooks in a restaurant is a ___. | chef | driver | nurse | farmer | Chef – oshpaz.
+1 | Choose the correct sentence. | I don’t know. | I not know. | I no know. | I doesn’t know. | "I" bilan inkor "don’t" bo‘ladi.
+1 | These ___ my shoes. | are | is | am | be | "These" ko‘plik, shuning uchun "are".
+1 | Good night! We say it ___. | before going to bed | in the morning | at lunch | when we meet | "Good night" uxlashdan oldin yoki tunda xayrlashganda aytiladi.
+2 | We ___ a film yesterday. | watched | watch | watches | watching | Yesterday – o‘tgan zamon: watched.
+2 | Doniyor ___ to Bukhara last week. | went | goed | goes | gone | "Go" ning o‘tgan zamoni – went.
+2 | Did you ___ your homework? | do | did | done | does | "Did" dan keyin fe’lning asosiy shakli keladi.
+2 | I ___ at home yesterday. | was | were | am | did | O‘tgan zamonda "I" bilan "was" ishlatiladi.
+2 | They ___ at school last Friday. | weren’t | wasn’t | didn’t | aren’t | "They" bilan o‘tgan zamon inkori – weren’t.
+2 | This bag is ___ than that one. | bigger | big | biggest | more big | Qisqa sifat: big – bigger.
+2 | English is ___ than I thought. | easier | easyer | more easy | easiest | Easy – easier.
+2 | It is the ___ building in the city. | tallest | taller | tall | most tall | Orttirma daraja: the + -est.
+2 | Marxamat is the ___ student in the group. | best | better | goodest | most good | Good – better – the best.
+2 | This exercise is ___ than the last one. | more difficult | difficulter | most difficult | difficult | Uzun sifatlar "more" bilan qiyoslanadi.
+2 | I have ___ been to London. | never | ever | yet | ago | "Never" – hech qachon.
+2 | She has already ___ lunch. | had | have | has | having | Present Perfect: has + V3. Have – had – had.
+2 | Have you ___ eaten sushi? | ever | never | ago | last | Savolda "ever" – biror marta.
+2 | I ___ my keys. I can’t open the door now. | have lost | lose | am losing | was lost | Natijasi hozir sezilayotgan ish – Present Perfect.
+2 | We met three years ___. | ago | before | since | for | Three years ago – uch yil oldin.
+2 | I have lived here ___ 2020. | since | for | from | ago | Boshlanish vaqti bilan "since" ishlatiladi.
+2 | She has worked here ___ five years. | for | since | from | during | Davomiylik bilan "for" ishlatiladi.
+2 | You ___ wear a seat belt. It’s the law. | must | can | may | might | Majburiyat – must.
+2 | You ___ eat so much sugar. It’s bad for you. | shouldn’t | should | must | can | Maslahat inkori – shouldn’t.
+2 | Look at those clouds! It ___. | is going to rain | rains | rained | has rained | Belgi ko‘rinib turgan kelajak – be going to.
+2 | The phone is ringing. I ___ it. | will answer | answered | am answered | have answered | Shu onda qilingan qaror – will.
+2 | There isn’t ___ milk in the fridge. | any | some | many | a | Inkorda "any" ishlatiladi.
+2 | We have only ___ minutes left. | a few | a little | much | any | Sanaladigan ko‘plik ot bilan "a few" ishlatiladi.
+2 | Islom enjoys ___ football. | playing | play | to playing | played | "Enjoy" dan keyin -ing shakli keladi.
+2 | I want ___ a doctor. | to be | be | being | been | "Want" dan keyin "to" + fe’l keladi.
+2 | She sings very ___. | beautifully | beautiful | beauty | more beautiful | Fe’lni ravish izohlaydi: beautifully.
+2 | He is good ___ maths. | at | in | on | for | Good at – biror narsaga usta.
+2 | I’m interested ___ history. | in | on | at | about | Interested in – qiziqmoq.
+2 | While I ___ dinner, the light went out. | was cooking | cooked | cook | am cooking | O‘tmishda davom etayotgan ish – Past Continuous.
+2 | Whose book is this? – It’s ___. | mine | my | me | I | Otsiz "mine" – meniki.
+2 | Turn ___ the light, please. It’s dark. | on | off | up | out | Turn on – yoqmoq.
+2 | What does "borrow" mean? | to take something and give it back later | to buy something | to break something | to give a present | Borrow – qarzga olib turmoq.
+2 | A person who doesn’t tell the truth is ___. | dishonest | honest | generous | brave | Dishonest – rostgo‘y emas.
+2 | Which sentence is correct? | She doesn’t have a car. | She doesn’t has a car. | She don’t has a car. | She not have a car. | "Doesn’t" dan keyin "have" asosiy shaklda keladi.
+2 | I was tired, ___ I went to bed early. | so | because | but | although | "So" natijani bildiradi.
+3 | If it ___ tomorrow, we will stay at home. | rains | will rain | rained | would rain | First Conditional: if + Present Simple, will + fe’l.
+3 | If I ___ rich, I would travel the world. | were | am | will be | have been | Second Conditional: if + o‘tgan zamon, would + fe’l.
+3 | If she had studied, she ___ the exam. | would have passed | will pass | would pass | passed | Third Conditional: would have + V3.
+3 | The letter ___ yesterday. | was sent | sent | is sent | has sent | Passive, o‘tgan zamon: was + V3.
+3 | English ___ in many countries. | is spoken | speaks | is speaking | spoke | Passive, hozirgi zamon: is + V3.
+3 | The new school will ___ next year. | be opened | open by | been opened | be open up | Passive kelasi zamon: will be + V3.
+3 | He said that he ___ tired. | was | is | will be | has | O‘zlashtirma gapda zamon bir pog‘ona ortga suriladi.
+3 | She asked me where ___. | I lived | did I live | do I live | I am live | Bilvosita savolda darak gap tartibi saqlanadi.
+3 | By the time we arrived, the film ___. | had started | has started | starts | was start | Undan oldin bo‘lgan ish – Past Perfect.
+3 | I’m used to ___ up early. | getting | get | got | gets | "Be used to" dan keyin -ing shakli keladi.
+3 | He used to ___ in a village. | live | living | lived | lives | "Used to" dan keyin fe’lning asosiy shakli keladi.
+3 | This is the man ___ car was stolen. | whose | who | which | whom | Egalik – whose.
+3 | The city ___ I was born is small. | where | which | who | what | Joy haqida – where.
+3 | ___ the rain, we went for a walk. | Despite | Although | Because | However | "Despite" dan keyin ot keladi.
+3 | ___ it was raining, we went for a walk. | Although | Despite | In spite of | Because of | "Although" dan keyin ega va kesim keladi.
+3 | You have finished, ___? | haven’t you | don’t you | didn’t you | aren’t you | Tag question: have – haven’t.
+3 | She can’t swim, ___? | can she | can’t she | does she | is she | Inkor gapdan keyin tasdiq shakli keladi.
+3 | He must ___ at home. The lights are on. | be | is | to be | being | Kuchli taxmin: must + asosiy fe’l.
+3 | I had my hair ___ yesterday. | cut | cutting | to cut | cuts | Have something done: ishni boshqa odam bajaradi.
+3 | I look forward to ___ from you. | hearing | hear | heard | have heard | "Look forward to" dan keyin -ing shakli keladi.
+3 | They ___ off the match because of the snow. | called | took | gave | turned | Call off – bekor qilmoq.
+3 | I can’t put ___ with this noise. | up | on | off | in | Put up with – chidamoq.
+3 | What does "reliable" mean? | that you can trust | that is very new | that costs a lot | that is easy to break | Reliable – ishonchli.
+3 | Choose the word closest in meaning to "huge". | enormous | tiny | narrow | quiet | Huge va enormous – ulkan.
+3 | I wish I ___ more time. | had | have | will have | am having | Hozirgi holatdan afsus: wish + o‘tgan zamon.
+3 | Neither Laylo nor her sister ___ here now. | is | are | were | be | "Neither ... nor" da fe’l yaqin turgan egaga moslashadi.
+3 | It’s ___ interesting book that I read it twice. | such an | so | such | so an | Such + a/an + sifat + ot.
+3 | By next June I ___ here for ten years. | will have worked | will work | have worked | am working | Kelajakdagi muddatgacha tugaydigan ish – Future Perfect.
+3 | You ___ have told me! I was worried. | should | must | can | will | Should have + V3 – qilish kerak edi, lekin qilinmagan.
+3 | She made me ___ the room. | clean | to clean | cleaning | cleaned | Make somebody do something: "to" ishlatilmaydi.
