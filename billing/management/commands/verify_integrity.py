@@ -6,10 +6,11 @@ from collections import defaultdict
 
 from django.apps import apps
 from django.core.management.base import BaseCommand, CommandError
-from django.db import connection, transaction
+from django.db import transaction
 from django.db.models import F, Sum
 from django.db.models.functions import Coalesce
 
+from cloudflare.compat import repeatable_read
 from billing.models import Allocation, AllocationReversal, Invoice, InvoiceAdjustment, Payment, Refund
 from gamification.models import CoinEntry, CoinWallet, Redemption
 from reporting.models import PayrollLine, PayrollPosition
@@ -97,10 +98,7 @@ class Command(BaseCommand):
         if snapshot and not re.fullmatch(r'[0-9A-Fa-f-]+', snapshot):
             raise CommandError('Invalid PostgreSQL snapshot ID.')
         with transaction.atomic():
-            with connection.cursor() as cursor:
-                cursor.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
-                if snapshot:
-                    cursor.execute(f"SET TRANSACTION SNAPSHOT '{snapshot}'")
+            repeatable_read(read_only=True, snapshot=snapshot)
             result = inspect()
         self.stdout.write(json.dumps(result, sort_keys=True) if options['json'] else
             f"Ledger integrity PASS; {len(result['tables'])} table fingerprints checked.")

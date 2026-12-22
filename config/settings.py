@@ -17,7 +17,7 @@ CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in
     os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if origin.strip()]
 INSTALLED_APPS = [
     'django.contrib.auth', 'django.contrib.contenttypes', 'django.contrib.sessions',
-    'django.contrib.messages', 'django.contrib.staticfiles', 'django.contrib.postgres', 'accounts', 'academics', 'billing', 'gamification', 'portal', 'reporting',
+    'django.contrib.messages', 'django.contrib.staticfiles', 'django.contrib.postgres', 'cloudflare', 'accounts', 'academics', 'billing', 'gamification', 'portal', 'reporting',
 ]
 MIDDLEWARE = [
     'config.observability.RequestTelemetryMiddleware',
@@ -44,6 +44,9 @@ TEMPLATES = [{
     ], 'builtins': ['accounts.templatetags.money', 'accounts.templatetags.paging']},
 }]
 WSGI_APPLICATION = 'config.wsgi.application'
+# 'durable' runs on Cloudflare; 'sqlite' is the same schema for tests and local work (D48).
+CLOUDFLARE = os.environ.get('SARHAD_DB') == 'durable'
+SQLITE = CLOUDFLARE or os.environ.get('SARHAD_DB') == 'sqlite'
 DATABASES = {'default': {
     'ENGINE': 'django.db.backends.postgresql',
     'NAME': os.environ.get('PGDATABASE', 'sarhad'),
@@ -54,7 +57,20 @@ DATABASES = {'default': {
     'CONN_MAX_AGE': 0 if DEBUG else 60,
     'CONN_HEALTH_CHECKS': True,
 }}
-if sslmode := os.environ.get('PGSSLMODE'):
+if SQLITE:
+    INSTALLED_APPS.remove('django.contrib.postgres')
+    MIGRATION_MODULES = {app: f'cloudflare.migrations.{app}' for app in
+        ('accounts', 'academics', 'billing', 'gamification', 'portal', 'reporting')}
+    DATABASES = {'default': {'ENGINE': 'cloudflare.backends.local',
+        'NAME': os.environ.get('SARHAD_SQLITE_PATH', BASE_DIR / '.local' / 'sarhad.sqlite3'),
+        # Writers queue one after another, as they do inside one Durable Object.
+        'OPTIONS': {'transaction_mode': 'IMMEDIATE', 'timeout': 20},
+        'TEST': {'NAME': os.environ.get('SARHAD_SQLITE_TEST_PATH')}}}
+    if CLOUDFLARE:
+        DATABASES = {'default': {'ENGINE': 'cloudflare.backends.durable', 'NAME': 'durable-object'}}
+        MIDDLEWARE.remove('whitenoise.middleware.WhiteNoiseMiddleware')  # static files never reach Django
+    SILENCED_SYSTEM_CHECKS = ['models.W047']  # cloudflare/guards.py creates that unique index.
+elif sslmode := os.environ.get('PGSSLMODE'):
     if sslmode not in ('disable', 'allow', 'prefer', 'require', 'verify-ca', 'verify-full'):
         raise ImproperlyConfigured('PGSSLMODE qiymati noto‘g‘ri.')
     DATABASES['default']['OPTIONS'] = {'sslmode': sslmode}
@@ -96,6 +112,7 @@ STATICFILES_DIRS = [BASE_DIR / 'static', BASE_DIR / 'assets']
 STATIC_ROOT = Path(os.environ.get('DJANGO_STATIC_ROOT', BASE_DIR / 'staticfiles'))
 STORAGES = {'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
     'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage' if DEBUG
+        else 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage' if CLOUDFLARE
         else 'whitenoise.storage.CompressedManifestStaticFilesStorage'}}
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = 'login'

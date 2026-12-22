@@ -12,6 +12,7 @@ from django.db import connection, transaction
 from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
 
+from cloudflare.compat import repeatable_read
 from academics.models import AuditEvent, Enrollment, Group, LessonSession, SessionRoster
 from gamification.models import CoinWallet
 
@@ -85,8 +86,7 @@ class Command(BaseCommand):
         if day > now.date():
             raise CommandError('The report date must be today or earlier in Asia/Tashkent.')
         with transaction.atomic():
-            with connection.cursor() as cursor:
-                cursor.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
+            repeatable_read(read_only=True)
             group = Group.objects.filter(pk=options['group']).first()
             if group is None:
                 raise CommandError('The selected group is missing.')

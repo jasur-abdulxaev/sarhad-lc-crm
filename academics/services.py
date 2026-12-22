@@ -1,10 +1,11 @@
 from datetime import date, timedelta
 
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import connection, transaction
+from django.db import transaction
 from django.db.models import Exists, F, OuterRef, Q
 from django.utils import timezone
 
+from cloudflare.compat import advisory_lock
 from accounts.models import User
 from accounts.policies import is_management
 from .models import AuditEvent, Course, Enrollment, Group, LessonSession, Room, SessionRoster, Student, TeacherProfile, TeachingAssignment
@@ -71,9 +72,10 @@ def next_student_code():
     """Next SLC-00001 style code. A transaction-level advisory lock serialises concurrent creates."""
     from django.db.models import IntegerField, Max
     from django.db.models.functions import Cast, Substr
-    with connection.cursor() as cursor:
-        cursor.execute('SELECT pg_advisory_xact_lock(%s)', [STUDENT_CODE_LOCK])
-    last = Student.objects.filter(internal_code__regex=r'^SLC-[0-9]+$').annotate(
+
+    from cloudflare.compat import numbered
+    advisory_lock(STUDENT_CODE_LOCK)
+    last = numbered(Student.objects.all(), 'internal_code', STUDENT_CODE_PREFIX).annotate(
         number=Cast(Substr('internal_code', len(STUDENT_CODE_PREFIX) + 1), IntegerField())).aggregate(m=Max('number'))['m'] or 0
     return f'{STUDENT_CODE_PREFIX}{last + 1:05d}'
 
@@ -235,8 +237,7 @@ def _reassign_lessons(actor, group, teacher, start, end):
 def add_assignment(*, actor, group_id, teacher, start_date, end_date=None):
     actor = _actor(actor)
     # Same lock as lesson creation: teacher collision checks see a stable schedule.
-    with connection.cursor() as cursor:
-        cursor.execute('SELECT pg_advisory_xact_lock(73420301)')
+    advisory_lock(73420301)
     group = Group.objects.select_for_update().get(pk=group_id)
     teacher = User.objects.select_for_update().get(pk=teacher.pk)
     if not teacher.is_active or teacher.role != User.Role.TEACHER or group.status not in ('draft', 'active'):
@@ -256,8 +257,7 @@ def add_assignment(*, actor, group_id, teacher, start_date, end_date=None):
 def add_enrollment(*, actor, group_id, student, join_date, leave_date=None, price_override=None):
     actor = _actor(actor)
     # Same lock as lesson creation (taken before the group lock there too): student clash checks see a stable timetable.
-    with connection.cursor() as cursor:
-        cursor.execute('SELECT pg_advisory_xact_lock(73420301)')
+    advisory_lock(73420301)
     group = Group.objects.select_for_update().get(pk=group_id)
     student = Student.objects.select_for_update().get(pk=student.pk)
     if not student.parent_contact_complete:

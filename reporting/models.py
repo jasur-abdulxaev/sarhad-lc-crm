@@ -1,13 +1,12 @@
 import uuid
 
 from django.conf import settings
-from django.contrib.postgres.constraints import ExclusionConstraint
-from django.contrib.postgres.fields import RangeOperators
 from django.db import models
 from django.db.models import F, Q
 
-from academics.models import Record, date_span
+from academics.models import Record
 from billing.models import Allocation
+from cloudflare.compat import no_overlap
 
 
 class SalaryAgreement(Record):
@@ -22,8 +21,7 @@ class SalaryAgreement(Record):
         constraints = [
             models.CheckConstraint(condition=Q(percentage__gte=0, percentage__lte=100), name='salary_percentage_valid'),
             models.CheckConstraint(condition=Q(end_date__isnull=True) | Q(end_date__gte=F('start_date')), name='salary_dates_valid'),
-            ExclusionConstraint(name='salary_no_overlap', expressions=[('teacher', RangeOperators.EQUAL),
-                (date_span('start_date', 'end_date'), RangeOperators.OVERLAPS)]),
+            no_overlap('salary_no_overlap', ['teacher'], 'start_date', 'end_date'),
         ]
 
 

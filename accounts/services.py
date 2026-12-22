@@ -158,6 +158,9 @@ def reset_password(*, actor, target_id, password):
 
 def square_photo(upload, size=256):
     """Decode, crop to a centred square, re-encode as JPEG. Strips EXIF (incl. GPS) and anything non-image."""
+    if settings.CLOUDFLARE:
+        from cloudflare.images import square_photo as cloudflare_photo
+        return cloudflare_photo(upload, size)
     from io import BytesIO
 
     from PIL import Image, ImageOps

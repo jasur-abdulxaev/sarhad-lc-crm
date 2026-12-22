@@ -1,23 +1,17 @@
 import uuid
 
 from django.conf import settings
-from django.contrib.postgres.constraints import ExclusionConstraint
-from django.contrib.postgres.fields import ArrayField, DateRangeField, RangeOperators
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator
 from django.db import models
 from django.utils import timezone
-from django.db.models import F, Func, Q, Value
+from django.db.models import F, Q
 from django.db.models.functions import Lower
 
+from cloudflare.compat import no_overlap, weekdays_constraints, weekdays_field
 from .contacts import valid_contact_phone, validate_contact_name, validate_contact_phone
 
 
 WEEKDAYS = ('Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba')
-
-
-def date_span(start, end):
-    return Func(F(start), F(end), Value('[]'), function='DATERANGE', output_field=DateRangeField())
 
 
 class Record(models.Model):
@@ -73,8 +67,7 @@ class Group(Record):
     start_date = models.DateField('Boshlanish sanasi')
     end_date = models.DateField('Oxirgi sana', null=True, blank=True)
     monthly_price = models.PositiveBigIntegerField('Oylik tarif (so‘m)', default=0)
-    planned_weekdays = ArrayField(models.PositiveSmallIntegerField(validators=[MaxValueValidator(6)]),
-                                  size=7, default=list, blank=True)
+    planned_weekdays = weekdays_field()
     status = models.CharField('Holat', choices=Status.choices, max_length=12, default=Status.DRAFT)
 
     class Meta:
@@ -84,8 +77,7 @@ class Group(Record):
             models.CheckConstraint(condition=Q(capacity__gt=0), name='group_capacity_positive'),
             models.CheckConstraint(condition=Q(end_date__isnull=True) | Q(end_date__gte=F('start_date')), name='group_valid_dates'),
             models.CheckConstraint(condition=Q(status__in=['draft', 'active', 'completed', 'archived']), name='group_valid_status'),
-            models.CheckConstraint(condition=Q(planned_weekdays__contained_by=list(range(7))),
-                                   name='group_valid_planned_weekdays'),
+            *weekdays_constraints('group_valid_planned_weekdays'),
         ]
 
     def __str__(self):
@@ -152,9 +144,7 @@ class TeachingAssignment(Record):
         ordering = ['-start_date', 'created_at']
         constraints = [
             models.CheckConstraint(condition=Q(end_date__isnull=True) | Q(end_date__gte=F('start_date')), name='assignment_valid_dates'),
-            ExclusionConstraint(name='assignment_no_overlap', expressions=[
-                ('group', RangeOperators.EQUAL), (date_span('start_date', 'end_date'), RangeOperators.OVERLAPS),
-            ]),
+            no_overlap('assignment_no_overlap', ['group'], 'start_date', 'end_date'),
         ]
 
 
@@ -169,10 +159,7 @@ class Enrollment(Record):
         ordering = ['-join_date', 'created_at']
         constraints = [
             models.CheckConstraint(condition=Q(leave_date__isnull=True) | Q(leave_date__gte=F('join_date')), name='enrollment_valid_dates'),
-            ExclusionConstraint(name='enrollment_no_overlap', expressions=[
-                ('group', RangeOperators.EQUAL), ('student', RangeOperators.EQUAL),
-                (date_span('join_date', 'leave_date'), RangeOperators.OVERLAPS),
-            ]),
+            no_overlap('enrollment_no_overlap', ['group', 'student'], 'join_date', 'leave_date'),
         ]
 
 

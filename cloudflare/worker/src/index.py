@@ -1,0 +1,95 @@
+"""Worker entry point. One Durable Object holds the whole centre: Django plus its SQLite."""
+import asyncio
+import io
+import os
+import sys
+from urllib.parse import unquote, urlsplit
+
+from workers import DurableObject, Response, WorkerEntrypoint
+
+MAX_BODY = 12 * 1024 * 1024
+SETTINGS = ('DJANGO_SECRET_KEY', 'DJANGO_ALLOWED_HOSTS', 'DJANGO_CSRF_TRUSTED_ORIGINS', 'DJANGO_DEBUG',
+            'SARHAD_OWNER_MFA_KEYS', 'TELEGRAM_BOT_TOKEN')
+
+
+class SarhadObject(DurableObject):
+    def __init__(self, ctx, env):
+        super().__init__(ctx, env)
+        self.app = None
+        self.lock = asyncio.Lock()  # one request at a time: this replaces PostgreSQL row locks
+
+    def start(self):
+        if self.app:
+            return
+        from cloudflare import runtime
+        runtime.state, runtime.env = self.ctx, self.env
+        for name in SETTINGS:
+            value = getattr(self.env, name, None)
+            if value is not None:
+                os.environ[name] = str(value)
+        os.environ.update(SARHAD_DB='durable', DJANGO_SETTINGS_MODULE='config.settings', DJANGO_ALLOW_ASYNC_UNSAFE='1')
+        import django
+        from django.core.management import call_command
+        django.setup()
+        from django.core.wsgi import get_wsgi_application
+        from django.db import connection
+        from django.db.migrations.executor import MigrationExecutor
+        executor = MigrationExecutor(connection)
+        if executor.migration_plan(executor.loader.graph.leaf_nodes()):
+            call_command('migrate', interactive=False, verbosity=0)
+        self.app = get_wsgi_application()
+
+    async def fetch(self, request):
+        body = await request.bytes() if request.body else b''
+        if len(body) > MAX_BODY:
+            return Response('Fayl juda katta.', status=413)
+        async with self.lock:
+            self.start()
+            return self.answer(request, body)
+
+    def answer(self, request, body):
+        url = urlsplit(request.url)
+        method = request.method
+        environ = {
+            'REQUEST_METHOD': str(getattr(method, 'value', method)), 'SCRIPT_NAME': '',
+            'PATH_INFO': unquote(url.path or '/').encode().decode('latin-1'), 'QUERY_STRING': url.query,
+            'SERVER_NAME': url.hostname, 'SERVER_PORT': str(url.port or (443 if url.scheme == 'https' else 80)),
+            'SERVER_PROTOCOL': 'HTTP/1.1', 'wsgi.version': (1, 0), 'wsgi.url_scheme': url.scheme,
+            'wsgi.input': io.BytesIO(body), 'wsgi.errors': sys.stderr,
+            'wsgi.multithread': False, 'wsgi.multiprocess': False, 'wsgi.run_once': False,
+        }
+        for key, value in request.headers.items():
+            name = key.upper().replace('-', '_')
+            if name != 'CONTENT_LENGTH':
+                environ[name if name == 'CONTENT_TYPE' else 'HTTP_' + name] = value
+        environ['CONTENT_LENGTH'] = str(len(body))
+        environ['REMOTE_ADDR'] = environ.get('HTTP_CF_CONNECTING_IP', '127.0.0.1')  # set by Cloudflare, not the visitor
+        head = {}
+
+        def start_response(status, headers, exc_info=None):
+            head.update(status=int(status.split()[0]), headers=headers)
+
+        result = self.app(environ, start_response)
+        try:
+            content = b''.join(result)
+        finally:
+            result.close()
+        empty = head['status'] in (204, 304)
+        return Response(None if empty else content, status=head['status'], headers=head['headers'])
+
+    async def nightly(self):
+        async with self.lock:
+            self.start()
+            from django.core.management import call_command
+            call_command('expire_frozen_coins')
+
+
+class Default(WorkerEntrypoint):
+    def object(self):
+        return self.env.SARHAD.get(self.env.SARHAD.idFromName('centre'))
+
+    async def fetch(self, request):
+        return await self.object().fetch(request)
+
+    async def scheduled(self, controller, env, ctx):
+        await self.object().nightly()

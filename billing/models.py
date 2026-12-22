@@ -1,12 +1,11 @@
 import uuid
 
 from django.conf import settings
-from django.contrib.postgres.constraints import ExclusionConstraint
-from django.contrib.postgres.fields import RangeOperators
 from django.db import models
 from django.db.models import F, Q
 
-from academics.models import Enrollment, Record, Student, date_span
+from academics.models import Enrollment, Record, Student
+from cloudflare.compat import no_overlap
 
 
 class IdempotencyRecord(models.Model):
@@ -137,9 +136,7 @@ class BillingTerms(Record):
 
     class Meta:
         constraints = [
-            ExclusionConstraint(name='billing_terms_no_overlap', expressions=[
-                ('enrollment', RangeOperators.EQUAL), (date_span('start_month', 'end_month'), RangeOperators.OVERLAPS),
-            ], condition=Q(is_active=True)),
+            no_overlap('billing_terms_no_overlap', ['enrollment'], 'start_month', 'end_month', Q(is_active=True)),
             models.CheckConstraint(condition=Q(end_month__gte=F('start_month')), name='terms_valid_months'),
             models.CheckConstraint(condition=Q(start_month__day=1, end_month__day=1), name='terms_month_first'),
             models.CheckConstraint(condition=Q(discount_value__gte=0), name='terms_discount_nonnegative'),
@@ -160,7 +157,5 @@ class EnrollmentFreeze(Record):
     class Meta:
         constraints = [
             models.CheckConstraint(condition=Q(end_date__gte=F('start_date')), name='freeze_valid_dates'),
-            ExclusionConstraint(name='freeze_no_overlap', expressions=[
-                ('enrollment', RangeOperators.EQUAL), (date_span('start_date', 'end_date'), RangeOperators.OVERLAPS),
-            ], condition=Q(is_active=True)),
+            no_overlap('freeze_no_overlap', ['enrollment'], 'start_date', 'end_date', Q(is_active=True)),
         ]
