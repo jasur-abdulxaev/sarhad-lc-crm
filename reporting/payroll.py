@@ -247,7 +247,8 @@ def record_cash(*, actor, kind, amount, paid_at, category, reason, key, teacher_
         if not User.objects.filter(pk=teacher_id, role='TEACHER').exists():
             raise ValidationError('Teacher kerak.')
         sync_locked(actor)
-        if amount > payable(teacher_id, paid_at):
+        # Also as of now: an earlier date must not hide a payout that was already made after it.
+        if amount > min(payable(teacher_id, paid_at), payable(teacher_id, timezone.now())):
             raise ValidationError('Hisoblangan, hali to‘lanmagan maosh yetarli emas.')
     entry = CashEntry.objects.create(kind=kind, teacher_id=teacher_id, amount=amount, paid_at=paid_at,
         category=category, reason=reason, actor=actor)
