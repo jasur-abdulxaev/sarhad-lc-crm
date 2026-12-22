@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D46 — Mini App liquid glass uslubida, 2026-12-22
+
+Egasi so‘radi: oq kartalar, ayniqsa kunduzi, yomon ko‘rinardi. Endi kartalar, menyu va tugmalar tog‘ surati ustidagi shaffof shisha, matn ikki rejimda ham oq. Kun va tun surat va shisha rangini almashtiradi. Fon harakati faqat ochilishda bir marta, chunki doimiy harakat shishani har kadrda qayta chizdirib, arzon telefonlarni sekinlashtiradi.
+
 ## D45 — Mini App reytingi: guruh va o‘z fani, 2026-12-22
 
 Egasi qarori: fanlar aralashmaydi, ingliz tili o‘quvchisi faqat ingliz tili o‘quvchilari bilan solishtiriladi.
