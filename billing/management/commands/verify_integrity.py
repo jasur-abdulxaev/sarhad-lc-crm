@@ -20,6 +20,11 @@ def _totals(model, field):
     return dict(model.objects.order_by().values(field).annotate(total=Sum('amount')).values_list(field, 'total'))
 
 
+def _plain(value):
+    # str() of a photo is a memory address, different on every run.
+    return bytes(value).hex() if isinstance(value, (bytes, memoryview)) else str(value)
+
+
 def inspect():
     errors = []
     early_refunds = Refund.objects.filter(paid_at__lt=F('payment__received_at'))
@@ -78,7 +83,7 @@ def inspect():
         digest = hashlib.sha256()
         count = 0
         for row in model.objects.order_by(model._meta.pk.name).values().iterator(chunk_size=500):
-            digest.update(json.dumps(row, sort_keys=True, default=str, separators=(',', ':')).encode())
+            digest.update(json.dumps(row, sort_keys=True, default=_plain, separators=(',', ':')).encode())
             digest.update(b'\n')
             count += 1
         tables[model._meta.label_lower] = {'rows': count, 'sha256': digest.hexdigest()}
