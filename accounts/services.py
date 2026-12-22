@@ -163,7 +163,8 @@ def square_photo(upload, size=256):
     from PIL import Image, ImageOps
 
     try:
-        with Image.open(upload) as img:
+        # Only what phones and browsers produce: fewer decoders reachable from an upload (D44).
+        with Image.open(upload, formats=('JPEG', 'PNG', 'WEBP')) as img:
             if img.width * img.height > 40_000_000:
                 raise ValidationError('Rasm o‘lchami juda katta.')
             img = ImageOps.exif_transpose(img).convert('RGB')

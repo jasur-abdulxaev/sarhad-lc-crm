@@ -1,5 +1,12 @@
 # Qarorlar va ochiq savollar
 
+## D44 — Pillow CVE-2026-137940 uchun vaqtinchalik istisno, 2026-12-22
+
+Egasi tasdiqladi. Pillow 13.0.0 ning ImageMath qismida xato topilgan, tuzatilgan versiyasi hali yo‘q. Ilova ImageMath’ni ishlatmaydi. Istisno faqat shu CVE uchun, boshqa zaifliklar tekshirilaveradi.
+
+- **Himoya:** `accounts.tests` rasm qayta ishlanganda ImageMath yuklanmasligini tekshiradi. Yuklashda faqat JPEG, PNG va WebP qabul qilinadi, xatoga sabab bo‘ladigan TIFF rad etiladi.
+- **Tugashi:** PyPI’da yangi Pillow chiqishi bilan CI qizaradi. Shunda `requirements.txt` yangilanadi va istisno olib tashlanadi.
+
 ## D43 — Sayt va baza Cloudflare orqali, 2026-12-22
 
 Egasi yo‘nalishi: Contabo o‘rniga sayt ham, baza ham Cloudflare orqali yuritiladi, agent CLI orqali joylaydi. Texnik variant:
