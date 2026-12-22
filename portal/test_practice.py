@@ -137,9 +137,30 @@ class PracticeTests(PortalMixin, TestCase):
         self.assertEqual(self.client.post(edit, {**data, 'option_2': 'Toshkent'}).status_code, 400)
         self.assertRedirects(self.client.post(edit, data), f"{reverse('portal:questions')}?course={self.course.pk}")
         rows[0].refresh_from_db()
-        self.assertEqual((rows[0].status, rows[0].approved_by), ('draft', None))  # changed text is reviewed again
+        self.assertEqual((rows[0].status, rows[0].approved_by), ('approved', self.teacher))
+        Question.objects.filter(pk=rows[0].pk).update(status='archived', approved_by=None)
+        self.client.post(edit, data)
+        rows[0].refresh_from_db()
+        self.assertEqual(rows[0].status, 'archived')  # editing does not bring it back
+
+    def test_management_only_reads_questions(self):
+        Course.objects.create(name='Matematika', monthly_price=1)
+        row = self.questions(1, status='draft')[0]
         self.login_as(self.admin)
-        self.assertContains(self.client.get(reverse('portal:questions')), 'Matematika')
+        url = reverse('portal:questions')
+        page = self.client.get(url, {'course': self.course.pk})
+        self.assertContains(page, row.text)
+        self.assertContains(page, 'Matematika')
+        self.assertCountEqual(page.context['teachers'], [self.teacher, self.other])  # both teach this subject
+        self.assertFalse(self.client.get(url, {'course': Course.objects.get(name='Matematika').pk}).context['teachers'])
+        self.assertNotContains(page, reverse('portal:question-create'))
+        self.assertNotContains(page, reverse('portal:question-decide'))
+        self.assertEqual(self.client.get(reverse('portal:question-create')).status_code, 403)
+        self.assertEqual(self.client.post(reverse('portal:question-edit', args=[row.pk])).status_code, 403)
+        self.assertEqual(self.client.post(reverse('portal:question-decide'),
+            {'course': self.course.pk, 'ids': [row.pk], 'action': 'approve'}).status_code, 403)
+        row.refresh_from_db()
+        self.assertEqual(row.status, 'draft')
 
     def test_ready_banks(self):
         for path in BANK.glob('*.txt'):

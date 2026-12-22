@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D51 — Savollarni o‘qituvchi yozadi, 2026-12-22
+
+Owner qarori: savolni administrator emas, shu fan o‘qituvchisi qo‘shadi, tahrirlaydi va tasdiqlaydi, chunki administrator fanni bilmaydi. Administrator va egasi savollarni va fan o‘qituvchilarini faqat ko‘radi. O‘qituvchi saqlagan savol darrov tasdiqlangan hisoblanadi; tasdiqlash qadami tayyor qoralamalar uchun. Kontestni ochish va coin berish boshqaruvda qoladi. Bu D49 dagi «administrator tasdiqlaydi» va «matn o‘zgarsa, qoralamaga qaytadi» qoidalarini almashtiradi.
+
 ## D50 — Mini App: kontest va guruhlar ligasi, 2026-12-22
 
 - Kontestni administrator ochadi: bitta fan, 1–14 kun, 10 ta savol, 10 daqiqa, bitta urinish. Ball teng bo‘lsa, tezroq topshirgan yuqori turadi. Savollar ochilganda belgilanadi va kontest tugaguncha kunlik savollarda chiqmaydi. To‘g‘ri javoblar faqat kontest tugagach ko‘rinadi.

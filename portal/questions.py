@@ -1,4 +1,4 @@
-"""Question bank: teachers and administrators write and approve questions for the Mini App (D49)."""
+"""Question bank (D49, D51): the subject's teacher writes and approves questions, management only reads."""
 import random
 
 from django.contrib import messages
@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from academics.lessons import tashkent_today
-from academics.models import AuditEvent, Course
+from academics.models import AuditEvent, Course, TeachingAssignment
 from accounts.models import User
 from accounts.policies import is_management
 from .forms import QuestionForm
@@ -21,15 +21,20 @@ from .models import Question
 PAGE = 20
 
 
-def courses_for(user):
-    """Management works with every open course, a teacher with the courses taught now."""
-    if is_management(user):
-        return Course.objects.filter(is_active=True)
+def taught_courses(user):
+    """The subjects this teacher teaches now. Management does not know every subject, so it cannot write here."""
     if not user.is_authenticated or not user.is_active or user.role != User.Role.TEACHER:
         raise PermissionDenied
     today = tashkent_today()
     return Course.objects.filter(group__status='active', group__assignments__in=user.teaching_assignments.filter(
         start_date__lte=today).filter(Q(end_date__isnull=True) | Q(end_date__gte=today))).distinct()
+
+
+def teachers_of(course):
+    today = tashkent_today()
+    return User.objects.filter(is_active=True, role=User.Role.TEACHER, teaching_assignments__in=TeachingAssignment.objects.filter(
+        group__course=course, group__status='active', start_date__lte=today).filter(
+        Q(end_date__isnull=True) | Q(end_date__gte=today))).distinct().order_by('last_name', 'first_name')
 
 
 def read_bank(lines):
@@ -55,7 +60,9 @@ def read_bank(lines):
 @login_required
 @require_GET
 def index(request):
-    courses = list(courses_for(request.user).order_by('name'))
+    can_edit = not is_management(request.user)
+    courses = taught_courses(request.user) if can_edit else Course.objects.filter(is_active=True)
+    courses = list(courses.order_by('name'))
     chosen = next((course for course in courses if str(course.pk) == request.GET.get('course')), None)
     if chosen is None and courses:
         waiting = set(Question.objects.filter(course__in=courses, status='draft').values_list('course_id', flat=True))
@@ -66,25 +73,27 @@ def index(request):
     rows = Question.objects.filter(course=chosen)
     counts = rows.aggregate(**{value: Count('pk', filter=Q(status=value)) for value in Question.Status.values})
     return render(request, 'portal/questions.html', {'courses': courses, 'chosen': chosen, 'state': state, 'counts': counts,
+        'can_edit': can_edit, 'teachers': [] if can_edit or not chosen else teachers_of(chosen),
         'page': Paginator(rows.filter(status=state), PAGE).get_page(request.GET.get('page'))})
 
 
 @login_required
 @require_http_methods(['GET', 'POST'])
 def edit(request, pk=None):
-    courses = courses_for(request.user)
+    courses = taught_courses(request.user)
     question = get_object_or_404(Question, pk=pk, course__in=courses) if pk else None
     initial = {'course': request.GET.get('course')} if not pk else None
     form = QuestionForm(request.POST or None, instance=question, courses=courses, initial=initial)
     if request.method == 'POST' and form.is_valid():
         with transaction.atomic():
             row = form.save(commit=False)
-            # Changed text is read again by someone before pupils see it.
-            row.status, row.approved_by = Question.Status.DRAFT, None
+            # The teacher of the subject is the reviewer, so saving is the approval. An archived question stays hidden.
+            if row.status != Question.Status.ARCHIVED:
+                row.status, row.approved_by = Question.Status.APPROVED, request.user
             row.version += 1 if pk else 0
             row.save()
             _log(request.user, 'question.changed' if pk else 'question.created', row)
-        messages.success(request, 'Savol saqlandi. Tasdiqlangandan keyin o‘quvchilarga chiqadi.')
+        messages.success(request, 'Savol saqlandi.' + (' O‘quvchilarga chiqadi.' if row.status == 'approved' else ' U arxivda turibdi.'))
         return redirect(f"{reverse('portal:questions')}?course={row.course_id}")
     back = f"{reverse('portal:questions')}?course={question.course_id}" if question else reverse('portal:questions')
     return render(request, 'academics/form.html', {'form': form, 'title': 'Savolni tahrirlash' if pk else 'Yangi savol',
@@ -97,7 +106,7 @@ def edit(request, pk=None):
 def decide(request):
     """Approve or archive the ticked questions of one page."""
     status = {'approve': Question.Status.APPROVED, 'archive': Question.Status.ARCHIVED}.get(request.POST.get('action'))
-    course = get_object_or_404(courses_for(request.user), pk=request.POST.get('course'))
+    course = get_object_or_404(taught_courses(request.user), pk=request.POST.get('course'))
     if status is None:
         raise PermissionDenied
     with transaction.atomic():
