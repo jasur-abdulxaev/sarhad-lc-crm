@@ -1,9 +1,8 @@
 /* Student Mini App (D42): phone first, Sarhad red, light and dark. */
 :root{--red:#b32c35;--bg:#f5f6f9;--card:#fff;--ink:#222b3b;--muted:#5c6577;--line:#e5e8ee;--gold:#f2b632;--ok:#1b7a43;--soft:#fbeef0;--link:#a32832;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14171d;--card:#1e232c;--ink:#eceff4;--muted:#a3acba;--line:#303744;--ok:#6fd79b;--soft:#3a2328;--link:#ff9aa1;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#14171d;--card:#1e232c;--ink:#eceff4;--muted:#a3acba;--line:#303744;--ok:#6fd79b;--soft:#3a2328;--link:#ff9aa1;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+body{margin:0;background:#0d2a40;color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
 main{max-width:640px;margin:auto;padding:16px 16px 112px}
 a{color:var(--link)}h1{font-size:23px;line-height:1.25;margin:8px 0 4px;overflow-wrap:anywhere}h2{font-size:17px;margin:26px 0 8px}
 small{display:block;color:var(--muted);font-size:13px}.lead{color:var(--muted);margin:0 0 16px}
@@ -36,3 +35,16 @@ button:active{background:#94242d}button.quiet{background:none;color:var(--muted)
 .tabs{position:fixed;inset:auto 0 0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 16px calc(6px + env(safe-area-inset-bottom))}
 .tabs a{flex:1;max-width:220px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600}.tabs svg{width:24px;height:24px}.tabs [aria-current]{color:var(--link)}
 @media(min-width:520px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Sarhad = the summit: a real peak at sunrise by day and under the Milky Way at night. */
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#0d2a40}
+.scene i{position:absolute;inset:0;background:center/cover no-repeat;transition:opacity 1.1s ease;animation:rise 28s ease-in-out infinite alternate}
+.scene .day{background-image:url(miniapp/peak-day.webp)}.scene .night{background-image:url(miniapp/peak-night.webp);opacity:0}
+[data-theme=dark] .scene .day{opacity:0}[data-theme=dark] .scene .night{opacity:1}
+.scene::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,28,46,.38),rgba(6,28,46,.12) 34%,rgba(6,28,46,.6) 72%)}
+@keyframes rise{from{transform:scale(1.02)}to{transform:scale(1.1) translateY(-1.500%)}}
+@media(prefers-reduced-motion:reduce){.scene i{animation:none;transition:none}}
+.actions{display:flex;gap:8px;align-items:center}
+.theme{display:grid;place-items:center;width:44px;min-height:44px;margin:0;padding:0;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--ink)}.theme:active{background:var(--bg)}.theme svg{width:22px;height:22px}
+.sun,[data-theme=dark] .moon{display:none}.moon,[data-theme=dark] .sun{display:block}
+.logo,main>h1,main>h2,.hero h1,.hero .lead,main>.lead,.back,.empty,.pages a,button.quiet,.hero a{color:#fff;text-shadow:0 1px 10px rgba(4,20,34,.75)}
+.hero{display:flex;flex-direction:column;min-height:min(44vh,360px)}.hero h1{font-size:28px}

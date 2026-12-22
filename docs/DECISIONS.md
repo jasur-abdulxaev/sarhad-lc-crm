@@ -23,6 +23,7 @@ Texnik talqin:
 - “Ketgan” — holati «Ketgan» yoki «Arxivlangan» bo‘lgan o‘quvchi. «Tanaffusda» coinni yo‘qotmaydi, lekin almashtirib ham bo‘lmaydi.
 - Buyurtmada coin va qoldiq darhol kamayadi. Administrator topshirganini belgilaydi yoki bekor qiladi, bekor qilinsa coin qaytadi.
 - `expire_frozen_coins` buyrug‘i har kuni bir marta ishga tushirilishi kerak. Coin tarixi o‘chirilmaydi, «Muddati tugagan» yozuvi qo‘shiladi.
+- Ko‘rinish: kun/tun tugmasi, orqa fonda haqiqiy tog‘ cho‘qqisi (sarhad — cho‘qqi). Sovg‘aga tayyor surat tanlanadi yoki o‘z rasmi yuklanadi. Manbalar: `static/gifts/CREDITS.md`.
 - Parol faqat yaratilganda bir marta ko‘rinadi, bazada xeshi saqlanadi. Voyaga yetmaganlar uchun avval ota-ona roziligi olinadi.
 
 ## D41 — Domen Cloudflare orqali, `.com` zonasidan, 2026-12-21

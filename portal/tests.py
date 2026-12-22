@@ -171,6 +171,10 @@ class PortalTests(PortalMixin, TestCase):
             'stock': 2, 'is_active': 'on', 'reason': 'Yangi', 'photo': SimpleUploadedFile('k.png', data.getvalue(), 'image/png')})
         self.assertEqual(response.status_code, 302)
         photo = RewardPhoto.objects.get()
+        ready = self.client.post(reverse('coins:reward-new'), {'key': uuid.uuid4(), 'name': 'Termos', 'coin_price': 10,
+            'stock': 2, 'is_active': 'on', 'reason': 'Yangi', 'ready_photo': 'termos'})
+        self.assertEqual(ready.status_code, 302)
+        self.assertEqual(RewardPhoto.objects.count(), 2)
         self.client.logout()
         response = self.client.get(reverse('portal:photo', args=[photo.pk]))
         self.assertEqual(Image.open(BytesIO(response.content)).size, (480, 480))
