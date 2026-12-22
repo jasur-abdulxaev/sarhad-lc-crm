@@ -83,7 +83,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .notice{background:#eaf5ef;color:#28784e}
 .info-panel{background:#f2f5fa;color:#53657e}
 .form-alert{background:#fbeef0;color:var(--red)}
-.table-wrap{overflow:auto;margin-top:18px;padding:8px 20px}
+.table-wrap{position:relative;overflow:auto;margin-top:18px;padding:8px 20px}
 table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}
 th,td{padding:16px 12px;border-bottom:1px solid #edf0f4}
 th{color:#687386;font-weight:600;font-size:11px}
@@ -801,3 +801,4 @@ html[data-theme=dark] .register-earned.is-minus,html[data-theme=dark] .register-
 .question-list li>div{flex:1;min-width:0;overflow-wrap:anywhere}.question-list input{flex:none;width:20px;height:20px;min-height:0;margin:2px 0 0}.question-list label{margin:0;font-size:16px;font-weight:600}
 .question-list p{font-size:15px;display:flex;flex-wrap:wrap;gap:4px 18px;margin:4px 0}.question-list .is-answer{font-weight:700}
 .subject-tabs{width:fit-content;max-width:100%;margin-bottom:12px;overflow-x:auto}.subject-tabs a{flex:none;white-space:nowrap}
+.contest-form{margin-top:18px}

@@ -22,6 +22,10 @@ def coins_changed(student_id, amount, balance):
     _queue(student_id, f'{text}\nHamyoningizda: {max(balance, 0)} coin.')
 
 
+def contest_won(student_id, course, place, prize, balance):
+    _queue(student_id, f'🏆 {course} kontestida {place}-o‘rin! +{prize} coin.\nHamyoningizda: {max(balance, 0)} coin.')
+
+
 def order_delivered(redemption):
     _queue(redemption.entry.wallet_id, f'🎁 «{redemption.reward_name}» sizga topshirildi. Muborak bo‘lsin!')
 
