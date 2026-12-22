@@ -247,6 +247,16 @@ class ReportingTests(ReportingMixin, TestCase):
         with self.assertRaises(IntegrityError), transaction.atomic():
             ReportSnapshot.objects.filter(pk=first.pk).update(reason='Yashirin tahrir')
 
+    def test_earlier_dated_payout_cannot_use_money_already_paid(self):
+        self.setup_payment()
+        now = timezone.now()
+        payroll.sync_payroll(actor=self.admin)
+        self.cash(kind='payout', teacher_id=self.teacher.pk, amount=60000, paid_at=now)
+        # The same minute, or two people paying at once: the second one may carry the earlier time.
+        with self.assertRaises(ValidationError):
+            self.cash(kind='payout', teacher_id=self.teacher.pk, amount=60000, paid_at=now - timedelta(milliseconds=1))
+        self.assertEqual(payroll.payable(self.teacher.pk, timezone.now()), 0)
+
     def test_cash_idempotency_reversal_and_history_guard(self):
         key, at = uuid.uuid4(), timezone.now()
         entry = self.cash(key=key, paid_at=at)
