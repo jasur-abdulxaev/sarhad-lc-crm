@@ -1,5 +1,17 @@
 # Qarorlar va ochiq savollar
 
+## D48 — Worker + Durable Object + D1, 2026-12-22
+
+Egasi qarori: sayt to‘liq Cloudflare’da, alohida PostgreSQL serverisiz ishlaydi. D43’dagi PlanetScale kerak emas.
+
+- **Asosiy baza — bitta Durable Object ichidagi SQLite**, Django ham o‘sha yerda ishlaydi. D1 asosiy baza emas: unda ichida shart tekshiriladigan tranzaksiya yo‘q, coin va to‘lov uchun xavfli.
+- **Tranzaksiya:** har `atomic()` bloki bitta `storage.transaction()`; ichma-ich rollback ishlaydi (workerd’da sinalgan). So‘rovlar navbat bilan bajariladi, bu PostgreSQL qulflari o‘rnini bosadi.
+- **Himoyalar:** tarixni o‘zgartirmaslik, sanalar kesishmasligi va hafta kunlari SQLite triggerlarida (`cloudflare/guards.py`), har `migrate`dan keyin qayta quriladi.
+- **D1:** har kecha 01:00 da to‘liq nusxa, 30 kun saqlanadi. Durable Object’ning o‘zida ham 30 kunlik ortga qaytish bor.
+- **Rasmlar:** Cloudflare Images ochadi va kesadi. Python Workers’dagi Pillow eski, u bundle’ga kirmaydi (D44).
+- **PostgreSQL rejimi saqlanadi** (`SARHAD_DB` berilmasa). Model o‘zgarsa ikkala migratsiya ham yaratiladi: oddiy va `SARHAD_DB=sqlite` bilan; CI ikkalasini tekshiradi.
+- **Ma’lum cheklovlar:** uzoq bo‘sh turgandan keyingi birinchi ochilish sekin (lokalda ~12 s), shuning uchun 06:00–23:00 da har daqiqa uyg‘otiladi; qidiruv kirill harflarining katta-kichigini farqlaydi. Workers Paid shart: bepul tarifdagi 10 ms CPU parol tekshirishga yetmaydi.
+
 ## D47 — Kurs = fan, 2026-12-22
 
 Egasi qarori: kurslar faqat fan nomi bilan, 4–5 ta. Daraja, narx, o‘qituvchi va jadval guruhda. Sabab: Mini App markaz reytingi kurs bo‘yicha, daraja alohida kurs bo‘lsa, fan reytingi bo‘linib ketadi.

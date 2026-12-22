@@ -7,6 +7,7 @@ from urllib.parse import unquote, urlsplit
 
 from workers import DurableObject, Response, WorkerEntrypoint
 
+NIGHTLY = '0 20 * * *'  # same text as in wrangler.jsonc
 MAX_BODY = 12 * 1024 * 1024
 SETTINGS = ('DJANGO_SECRET_KEY', 'DJANGO_ALLOWED_HOSTS', 'DJANGO_CSRF_TRUSTED_ORIGINS', 'DJANGO_DEBUG',
             'SARHAD_OWNER_MFA_KEYS', 'TELEGRAM_BOT_TOKEN')
@@ -77,11 +78,20 @@ class SarhadObject(DurableObject):
         empty = head['status'] in (204, 304)
         return Response(None if empty else content, status=head['status'], headers=head['headers'])
 
+    async def warm(self):
+        async with self.lock:
+            self.start()
+
     async def nightly(self):
         async with self.lock:
             self.start()
             from django.core.management import call_command
+            from django.utils import timezone
+
+            from cloudflare import backup
             call_command('expire_frozen_coins')
+            day, texts = timezone.localdate(), list(backup.parts(backup.export_rows()))
+        await backup.save(self.env.BACKUP, day, texts)
 
 
 class Default(WorkerEntrypoint):
@@ -92,4 +102,7 @@ class Default(WorkerEntrypoint):
         return await self.object().fetch(request)
 
     async def scheduled(self, controller, env, ctx):
-        await self.object().nightly()
+        if controller.cron == NIGHTLY:
+            await self.object().nightly()
+        else:
+            await self.object().warm()

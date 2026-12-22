@@ -1,16 +1,29 @@
+import json
+import tempfile
 from datetime import date, timedelta
+from pathlib import Path
 from unittest import skipIf
 
+from django.core.management import call_command
 from django.db import IntegrityError, connection, transaction
 from django.test import SimpleTestCase, TestCase
 
+from accounts.models import User
 from academics.models import Course, Enrollment, Group, Student
 from academics.services import next_student_code
 from cloudflare.backends.common import prepare
+from cloudflare.backup import parts
 from cloudflare.images import is_photo
+from cloudflare.transfer import load
 
 
 class PrepareTests(SimpleTestCase):
+    def test_backup_parts_stay_small_and_lose_nothing(self):
+        rows = [json.dumps({'n': number, 'text': 'o‘' * 20}, ensure_ascii=False) for number in range(50)]
+        texts = list(parts(rows, limit=500))
+        self.assertTrue(all(len(text.encode()) <= 502 for text in texts))
+        self.assertEqual([row for text in texts for row in json.loads(text)], [json.loads(row) for row in rows])
+
     def test_long_lists_become_one_parameter_and_percent_survives(self):
         sql, params = prepare("SELECT '%%' WHERE x IN (" + ', '.join(['%s'] * 150) + ')', ["a'b"] + list(range(149)))
         self.assertEqual(len(params), 1)
@@ -66,6 +79,22 @@ class SQLiteRulesTests(TestCase):
         Student.objects.bulk_create([Student(internal_code=f'N{i}', full_name=f'N {i}') for i in range(250)])
         ids = list(Student.objects.values_list('pk', flat=True))
         self.assertEqual(Student.objects.filter(pk__in=ids).count(), 251)
+
+    def test_export_keeps_exact_times_and_load_refuses_a_used_database(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'export.json'
+            call_command('export_data', str(path), verbosity=0, stdout=open(Path(folder) / 'out', 'w'))
+            records = json.loads(path.read_text(encoding='utf-8'))
+        saved = {record['pk']: record['fields'] for record in records}
+        self.assertEqual(saved[str(self.student.pk)]['created_at'], self.student.created_at.isoformat())
+        Group.objects.all().delete()
+        Course.objects.all().delete()
+        Student.objects.all().delete()
+        self.assertEqual(load(records)['academics.group'], 1)
+        self.assertEqual(Student.objects.get().created_at, self.student.created_at)
+        User.objects.create(username='x', role='ADMIN')
+        with self.assertRaises(ValueError):
+            load(records)
 
     def test_null_allocation_is_still_unique(self):
         with connection.cursor() as cursor:

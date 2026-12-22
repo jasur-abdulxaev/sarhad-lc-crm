@@ -12,6 +12,7 @@ from django.db.backends.sqlite3 import base
 from django.db.backends.sqlite3.schema import DatabaseSchemaEditor as SQLiteSchemaEditor
 
 from cloudflare import runtime
+from cloudflare.runtime import as_bytes
 
 from ..common import DatabaseFeatures as CommonFeatures
 from ..common import DatabaseOperations, prepare
@@ -64,7 +65,7 @@ def _from_js(value):
         return None
     if isinstance(value, (int, float, str)):
         return value
-    return value.to_bytes()
+    return as_bytes(value)
 
 
 class Cursor:

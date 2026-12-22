@@ -11,7 +11,10 @@
   "assets": {"directory": "./public", "binding": "ASSETS"},
   "images": {"binding": "IMAGES"},
   "durable_objects": {"bindings": [{"name": "SARHAD", "class_name": "SarhadObject"}]},
+  "d1_databases": [{"binding": "BACKUP", "database_name": "sarhad-backup", "database_id": "00000000-0000-0000-0000-000000000000"}],
   "migrations": [{"tag": "v1", "new_sqlite_classes": ["SarhadObject"]}],
-  "triggers": {"crons": ["0 20 * * *"]}, // 01:00 in Tashkent
+  // UTC. Nightly copy at 01:00 in Tashkent; every minute from 06:00 to 23:00 the object is kept
+  // awake, because a sleeping one needs several seconds to load Django for the next visitor.
+  "triggers": {"crons": ["0 20 * * *", "* 1-17 * * *"]},
   "observability": {"enabled": true}
 }

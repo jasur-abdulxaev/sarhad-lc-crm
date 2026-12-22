@@ -28,7 +28,7 @@ def square_photo(upload, size):
         image = runtime.env.IMAGES.input(Response.new(to_js(data)).body).transform(
             _object(width=size, height=size, fit='cover'))
         output = run_sync(image.output(_object(format='image/jpeg', quality=85)))
-        return run_sync(output.response().arrayBuffer()).to_bytes()
+        return bytes(run_sync(output.response().bytes()))
     except JsException as exc:
         raise ValidationError(UNREADABLE) from exc
 

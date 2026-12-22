@@ -1,5 +1,6 @@
 """Local check only, never deployed: runs the real app code inside workerd and reports as JSON."""
 import json
+import os
 import time
 import traceback
 
@@ -26,7 +27,54 @@ class SarhadObject(SiteObject):
                     report[name + '_seconds'] = round(time.time() - begin, 2)
             except Exception as exc:
                 report['start'] = 'FAIL ' + ''.join(traceback.format_exception(exc))[-2500:]
+            from cloudflare import backup
+            from django.utils import timezone
+            before = list(backup.export_rows())
+            day = timezone.localdate()
+            await backup.save(self.env.BACKUP, day, list(backup.parts(before)))
+            report['d1_copy_equal'] = await backup.read(self.env.BACKUP, day) == [json.loads(row) for row in before]
+            report['records'] = len(before)
             return Response(json.dumps(report, indent=1, default=str))
+
+    def check_0_load(self):
+        from accounts.models import User
+        from cloudflare.transfer import load
+        if User.objects.exists():
+            return 'already loaded'
+        with open(os.path.join(os.path.dirname(__file__), 'dump.json'), encoding='utf-8') as source:
+            return sum(load(json.load(source)).values())
+
+    def check_d_integrity(self):
+        from billing.management.commands.verify_integrity import inspect
+        return {name: row['sha256'] for name, row in inspect()['tables'].items()}
+
+    def check_e_photo(self):
+        import base64
+        from io import BytesIO
+
+        from accounts.services import square_photo
+        from django.core.exceptions import ValidationError
+        png = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')
+        try:
+            square_photo(BytesIO(b'<svg></svg>'))
+            return 'svg allowed'
+        except ValidationError:
+            return square_photo(BytesIO(png))[:3].hex()
+
+    def check_f_race(self):
+        import uuid
+
+        from academics.models import Student
+        from accounts.models import User
+        from gamification.models import CoinWallet, Reward
+        from portal import services
+        owner = User.objects.filter(role='SUPERADMIN', is_active=True).first() or User.objects.get(username='local-admin')
+        wallet = CoinWallet.objects.filter(student__status='active').order_by('-balance').first()
+        reward = Reward.objects.create(name='poyga ' + uuid.uuid4().hex[:6], coin_price=wallet.balance // 2 + 1, stock=9)
+        Student.objects.filter(pk=wallet.pk).update(internal_code='CHECK-1')
+        student, password = services.give_access(actor=owner, student_id=wallet.pk)
+        return {'code': student.internal_code, 'password': password, 'reward': str(reward.pk), 'balance': wallet.balance,
+                'price': reward.coin_price, 'active': Student.objects.filter(status='active').count()}
 
     def check_a_password(self):
         from accounts.models import User
