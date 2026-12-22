@@ -1,4 +1,4 @@
-# daraja | savol | to‘g‘ri javob | xato | xato | xato | izoh
+# daraja (1 oson, 2 o‘rta, 3 o‘rta+, 4 qiyin, 5 juda qiyin) | savol | to‘g‘ri javob | xato | xato | xato | izoh
 1 | O‘zbek tilida nechta unli tovush bor? | 6 ta | 5 ta | 8 ta | 10 ta | Unlilar: a, e, i, o, u, o‘.
 1 | Ot qanday so‘roqlarga javob bo‘ladi? | Kim? Nima? | Qanday? Qanaqa? | Nima qildi? | Nechta? Qancha? | Ot shaxs, narsa va joy nomini bildiradi.
 1 | Qaysi so‘z sifat? | baland | kitob | yugurdi | beshta | Baland – qanday? so‘rog‘iga javob bo‘ladi.
@@ -13,6 +13,12 @@
 1 | O‘quvchilar o‘qiydigan joy nomi qaysi qatorda to‘g‘ri yozilgan? | maktab | maktap | mahtab | maktob | To‘g‘ri yozilishi: maktab.
 1 | Atoqli ot qaysi? | Samarqand | shahar | daryo | bola | Atoqli ot bitta narsaning maxsus nomi, bosh harf bilan yoziladi.
 1 | "Men" qaysi so‘z turkumiga kiradi? | olmosh | ot | sifat | ravish | Men, sen, u – kishilik olmoshlari.
+1 | "Kitob" so‘zida nechta harf bor? | 5 | 4 | 6 | 3 | k-i-t-o-b.
+1 | Qaysi so‘z doim bosh harf bilan yozilishi kerak? | buxoro | daftar | bahor | kitob | Buxoro – shahar nomi.
+1 | "Tez" so‘zining antonimi qaysi? | sekin | chaqqon | katta | past | Tez – sekin qarama-qarshi ma’noli.
+1 | Darak gap oxiriga odatda qaysi belgi qo‘yiladi? | nuqta | so‘roq belgisi | vergul | ikki nuqta | Darak gap nuqta bilan tugaydi.
+1 | Fe’l qanday so‘roqqa javob bo‘ladi? | Nima qildi? | Kim? | Qanday? | Qancha? | Fe’l ish-harakatni bildiradi.
+1 | "Olti" so‘zi qaysi so‘z turkumiga kiradi? | son | ot | fe’l | sifat | Olti miqdorni bildiradi.
 2 | Gapning bosh bo‘laklari qaysilar? | ega va kesim | aniqlovchi va hol | to‘ldiruvchi va hol | ega va aniqlovchi | Ega va kesim gapning asosini tashkil qiladi.
 2 | "Laylo kitob o‘qidi" gapida ega qaysi? | Laylo | kitob | o‘qidi | kitob o‘qidi | Kim o‘qidi? – Laylo.
 2 | "Laylo kitob o‘qidi" gapida kesim qaysi? | o‘qidi | Laylo | kitob | Laylo kitob | Nima qildi? – o‘qidi.
@@ -29,15 +35,67 @@
 2 | Qaysi so‘z ravish? | tez | qizil | olma | sakkiz | "Tez yugurdi" – qanday yugurdi? Ravish harakat belgisini bildiradi.
 2 | "Qo‘l uchida" iborasining ma’nosi qaysi? | sifatsiz, e’tiborsiz | juda tez | mehr bilan | yashirincha | Qo‘l uchida qilmoq – chala, e’tiborsiz bajarmoq.
 2 | "Og‘zi qulog‘ida" iborasi nimani bildiradi? | juda xursand | juda charchagan | juda xafa | juda och | Og‘zi qulog‘ida – sevinchi ichiga sig‘maydi.
+2 | "Kitobni" so‘zi qaysi kelishikda? | tushum kelishigi | qaratqich kelishigi | jo‘nalish kelishigi | bosh kelishik | Tushum kelishigi qo‘shimchasi – -ni.
+2 | "Maktabda" so‘zi qaysi kelishikda? | o‘rin-payt kelishigi | chiqish kelishigi | jo‘nalish kelishigi | tushum kelishigi | O‘rin-payt kelishigi qo‘shimchasi – -da.
+2 | "Boramiz" fe’li qaysi shaxs va sonda? | birinchi shaxs, ko‘plik | birinchi shaxs, birlik | ikkinchi shaxs, ko‘plik | uchinchi shaxs, ko‘plik | Biz boramiz.
+2 | "Do‘st" so‘zining sinonimi qaysi? | o‘rtoq | dushman | qo‘shni | mehmon | Do‘st va o‘rtoq – ma’nosi yaqin so‘zlar.
 3 | Undalma nima? | nutq qaratilgan shaxs yoki narsani bildiruvchi so‘z | gapning kesimi | ikki gapni bog‘lovchi so‘z | harakat belgisini bildiruvchi so‘z | Undalma tinglovchining e’tiborini jalb qiladi va vergul bilan ajratiladi.
 3 | Qaysi gapda tinish belgisi to‘g‘ri qo‘yilgan? | Ibrohim, darsingni qildingmi? | Ibrohim darsingni, qildingmi? | Ibrohim darsingni qildingmi, | Ibrohim. darsingni qildingmi? | Undalma gapning boshida kelsa, undan keyin vergul qo‘yiladi.
 3 | Qaysi gap qo‘shma gap? | Quyosh chiqdi va qor eridi. | Qor sekin eridi. | Bolalar maktabga ketishdi. | Bahor keldi. | Unda ikkita kesim va ikkita ega bor.
-3 | "Olma, anor va uzum pishdi" gapida qanday bo‘laklar uyushgan? | egalar | kesimlar | hollar | aniqlovchilar | Nimalar pishdi? – olma, anor, uzum.
 3 | "Qizil olma pishdi" gapida "qizil" qaysi gap bo‘lagi? | aniqlovchi | hol | to‘ldiruvchi | kesim | Qanday olma? – qizil.
-3 | "U kecha keldi" gapida "kecha" qaysi gap bo‘lagi? | hol | ega | aniqlovchi | to‘ldiruvchi | Qachon keldi? – kecha, payt holi.
-3 | "Men do‘stimga xat yozdim" gapida "do‘stimga" qaysi gap bo‘lagi? | to‘ldiruvchi | ega | aniqlovchi | kesim | Kimga? so‘rog‘iga javob bo‘ladi.
-3 | Qaysi qatorda faqat shakldosh so‘z (omonim) berilgan? | ot, yoz, uch | katta, kichik, o‘rta | go‘zal, chiroyli, ko‘rkam | kitob, daftar, qalam | Ot – hayvon va harakat; yoz – fasl va harakat; uch – son va harakat.
-3 | "Kuchli his, ta’sir" ma’nosidagi so‘z qaysi qatorda to‘g‘ri yozilgan? | taassurot | tasurot | taasurot | tassurot | To‘g‘ri yozilishi: taassurot.
-3 | "Erkin, hech kimga qaram bo‘lmagan" ma’nosidagi so‘z qaysi qatorda to‘g‘ri yozilgan? | mustaqil | mustakil | mustaqill | mustahkil | To‘g‘ri yozilishi: mustaqil.
 3 | Bog‘lovchi qaysi qatorda berilgan? | va, ammo, lekin | bilan, uchun, kabi | men, sen, u | tez, sekin, asta | Bilan, uchun, kabi – ko‘makchilar.
 3 | Ko‘chirma gap qaysi tinish belgisi ichiga olinadi? | qo‘shtirnoq | qavs | tire | ko‘p nuqta | Ko‘chirma gap qo‘shtirnoq ichida yoziladi.
+3 | "Qo‘li ochiq" iborasi nimani bildiradi? | saxiy | ziqna | dangasa | kuchli | Qo‘li ochiq – saxiy odam.
+3 | "Kapalagi uchib ketdi" iborasi nimani bildiradi? | juda qo‘rqib ketdi | juda xursand bo‘ldi | jahli chiqdi | uxlab qoldi | Kapalagi uchmoq – qattiq qo‘rqmoq.
+3 | "Boshi ko‘kka yetdi" iborasi nimani bildiradi? | juda xursand bo‘ldi | qo‘rqib ketdi | adashib qoldi | charchadi | Boshi ko‘kka yetmoq – cheksiz xursand bo‘lmoq.
+3 | "Laylo chiroyli yozadi" gapida "chiroyli" qaysi gap bo‘lagi? | hol | aniqlovchi | to‘ldiruvchi | ega | Qanday yozadi? – chiroyli.
+3 | Qaysi so‘z qo‘shma ot? | toshbaqa | terimchi | gulzor | ishchi | Tosh + baqa.
+3 | Qaysi so‘z juft so‘z? | ota-ona | atirgul | qip-qizil | belbog‘ | Ota-ona – ikki teng so‘zdan tuzilgan.
+3 | Qaysi so‘z takroriy so‘z? | tez-tez | aka-uka | qop-qora | oshqozon | Bir so‘z ikki marta takrorlangan.
+3 | "Bu, shu, o‘sha" qanday olmoshlar? | ko‘rsatish olmoshlari | kishilik olmoshlari | so‘roq olmoshlari | bo‘lishsizlik olmoshlari | Ular narsani ko‘rsatadi.
+3 | "Men, sen, u" qanday olmoshlar? | kishilik olmoshlari | ko‘rsatish olmoshlari | so‘roq olmoshlari | belgilash olmoshlari | Ular shaxsni bildiradi.
+3 | "Beshinchi" qanday son? | tartib son | sanoq son | jamlovchi son | taqsim son | -inchi qo‘shimchasi tartib sonni yasaydi.
+3 | "Uchovi" qanday son? | jamlovchi son | tartib son | taqsim son | sanoq son | -ov, -ovlon qo‘shimchalari jamlovchi sonni yasaydi.
+3 | "O‘qisa" fe’li qaysi maylda? | shart mayli | buyruq-istak mayli | aniqlik mayli | maqsad mayli | -sa qo‘shimchasi shart maylini yasaydi.
+3 | Qaysi gapda uyushiq kesim bor? | Bolalar kuldi va o‘ynadi. | Bolalar va kattalar kuldi. | Bolalar baland kuldi. | Quvnoq bolalar kuldi. | Kuldi va o‘ynadi – ikkala kesim bir egaga tegishli.
+3 | "Qip-qizil" sifatning qaysi darajasida? | orttirma daraja | oddiy daraja | qiyosiy daraja | ozaytirma daraja | Belgi juda kuchli ekanini bildiradi.
+4 | "Olma, anor va uzum pishdi" gapida qanday bo‘laklar uyushgan? | egalar | kesimlar | hollar | aniqlovchilar | Nimalar pishdi? – olma, anor, uzum.
+4 | "U kecha keldi" gapida "kecha" qaysi gap bo‘lagi? | hol | ega | aniqlovchi | to‘ldiruvchi | Qachon keldi? – kecha, payt holi.
+4 | "Men do‘stimga xat yozdim" gapida "do‘stimga" qaysi gap bo‘lagi? | to‘ldiruvchi | ega | aniqlovchi | kesim | Kimga? so‘rog‘iga javob bo‘ladi.
+4 | Qaysi qatorda faqat shakldosh so‘z (omonim) berilgan? | ot, yoz, uch | katta, kichik, o‘rta | go‘zal, chiroyli, ko‘rkam | kitob, daftar, qalam | Ot – hayvon va harakat; yoz – fasl va harakat; uch – son va harakat.
+4 | "Kuchli his, ta’sir" ma’nosidagi so‘z qaysi qatorda to‘g‘ri yozilgan? | taassurot | tasurot | taasurot | tassurot | To‘g‘ri yozilishi: taassurot.
+4 | "Erkin, hech kimga qaram bo‘lmagan" ma’nosidagi so‘z qaysi qatorda to‘g‘ri yozilgan? | mustaqil | mustakil | mustaqill | mustahkil | To‘g‘ri yozilishi: mustaqil.
+4 | Qaysi qatorda faqat jarangsiz undoshlar berilgan? | p, t, k, s | b, d, g, z | p, b, t, d | m, n, l, r | Jarangsizlar faqat shovqindan hosil bo‘ladi.
+4 | "Kelgan bola" birikmasida "kelgan" fe’lning qaysi shakli? | sifatdosh | ravishdosh | harakat nomi | buyruq shakli | Qaysi bola? – kelgan.
+4 | "Kulib gapirdi" birikmasida "kulib" fe’lning qaysi shakli? | ravishdosh | sifatdosh | harakat nomi | buyruq shakli | Qanday gapirdi? – kulib.
+4 | "Kitob o‘qish foydali" gapida "o‘qish" fe’lning qaysi shakli? | harakat nomi | sifatdosh | ravishdosh | buyruq shakli | -ish qo‘shimchasi harakat nomini yasaydi.
+4 | "Xat yozildi" gapida fe’l qaysi nisbatda? | majhul nisbat | aniq nisbat | orttirma nisbat | birgalik nisbati | Kim yozgani aytilmagan.
+4 | "Yozdirdi" fe’li qaysi nisbatda? | orttirma nisbat | majhul nisbat | birgalik nisbati | o‘zlik nisbati | Ishni boshqa odam bajaradi.
+4 | "Yuvindi" fe’li qaysi nisbatda? | o‘zlik nisbati | majhul nisbat | orttirma nisbat | birgalik nisbati | Ish bajaruvchining o‘ziga qaratilgan.
+4 | Qaysi gap ergash gapli qo‘shma gap? | Agar yomg‘ir yog‘sa, uyda qolamiz. | Yomg‘ir yog‘di va havo sovidi. | Yomg‘ir yog‘di, lekin bolalar ketmadi. | Bugun kuchli yomg‘ir yog‘di. | "Agar yomg‘ir yog‘sa" – shart ergash gap.
+4 | Qaysi gapda kirish so‘z bor? | Baxtimizga, havo ochildi. | Islom, eshikni och. | Olma, nok va uzum oldik. | Havo ochildi, bolalar chiqdi. | "Baxtimizga" so‘zlovchining munosabatini bildiradi.
+4 | Muallif gapidan keyin ko‘chirma gap kelsa, orasiga qaysi belgi qo‘yiladi? | ikki nuqta | vergul | qavs | nuqtali vergul | Laylo dedi: "Men tayyorman".
+4 | Faqat ega va kesimdan iborat gap qanday nomlanadi? | yig‘iq gap | yoyiq gap | qo‘shma gap | undov gap | Ikkinchi darajali bo‘laklari yo‘q.
+4 | Qaysi juftlik paronim? | abzal – afzal | katta – ulkan | oq – qora | tez – chaqqon | Talaffuzi yaqin, ma’nosi boshqa so‘zlar.
+4 | "Kamtarga kamol, manmanga zavol" – bu nima? | maqol | topishmoq | ertak | doston | Xalq hikmatini qisqa ifodalaydi.
+4 | "Daftarim" so‘zidagi -im qanday qo‘shimcha? | egalik qo‘shimchasi | kelishik qo‘shimchasi | ko‘plik qo‘shimchasi | so‘z yasovchi qo‘shimcha | Daftar menga tegishli ekanini bildiradi.
+5 | "Devonu lug‘otit turk" asarining muallifi kim? | Mahmud Koshg‘ariy | Yusuf Xos Hojib | Ahmad Yugnakiy | Alisher Navoiy | XI asrda yozilgan turkiy so‘zlar lug‘ati.
+5 | "Qutadg‘u bilig" asarining muallifi kim? | Yusuf Xos Hojib | Mahmud Koshg‘ariy | Ahmad Yugnakiy | Lutfiy | Saodatga eltuvchi bilim, XI asr.
+5 | "Hibat ul-haqoyiq" asarining muallifi kim? | Ahmad Yugnakiy | Yusuf Xos Hojib | Mahmud Koshg‘ariy | Atoiy | Asar nomi "Haqiqatlar tuhfasi" degani.
+5 | Alisher Navoiy "Muhokamat ul-lug‘atayn"da qaysi tillarni qiyoslaydi? | turkiy va forsiy | arab va forsiy | turkiy va arab | hind va forsiy | Asar turkiy tilning boyligini isbotlaydi.
+5 | Alisher Navoiyning "Xamsa"si nechta dostondan iborat? | 5 | 4 | 6 | 7 | Xamsa – beshlik.
+5 | "O‘tkan kunlar" romanining muallifi kim? | Abdulla Qodiriy | Cho‘lpon | Oybek | G‘afur G‘ulom | O‘zbek adabiyotidagi birinchi roman.
+5 | "Kecha va kunduz" romanining muallifi kim? | Cho‘lpon | Abdulla Qodiriy | Oybek | Fitrat | Abdulhamid Cho‘lpon asari.
+5 | "Shum bola" qissasining muallifi kim? | G‘afur G‘ulom | Xudoyberdi To‘xtaboyev | Oybek | Abdulla Qahhor | G‘afur G‘ulom asari.
+5 | "Navoiy" romanining muallifi kim? | Oybek | Abdulla Qodiriy | Cho‘lpon | O‘tkir Hoshimov | Muso Toshmuhammad o‘g‘li Oybek asari.
+5 | "Men Navoiyni o‘qidim" gapida ma’no ko‘chishining qaysi turi bor? | metonimiya | metafora | sinekdoxa | kinoya | Muallif nomi asari o‘rnida ishlatilgan.
+5 | "Tog‘ etagi" birikmasida "etak" so‘zi ma’no ko‘chishining qaysi turiga misol? | metafora | metonimiya | sinekdoxa | kinoya | O‘xshashlik asosida ko‘chgan.
+5 | "Besh tirnog‘i bor" gapida "tirnoq" – farzand. Bu ma’no ko‘chishining qaysi turi? | sinekdoxa | metafora | metonimiya | kinoya | Qism orqali butun aytilgan.
+5 | Bir narsani boshqasiga o‘xshatish san’ati qanday nomlanadi? | tashbeh | tazod | tajnis | mubolag‘a | Oydek go‘zal – tashbeh.
+5 | Zid ma’noli tushunchalarni yonma-yon qo‘llash san’ati qaysi? | tazod | tashbeh | tajnis | talmeh | Oq va qora, kun va tun kabi.
+5 | Shakldosh so‘zlardan foydalanish san’ati qaysi? | tajnis | tazod | tashbeh | mubolag‘a | Tuyuqlar tajnisga quriladi.
+5 | Ruboiy necha misradan iborat bo‘ladi? | 4 | 2 | 5 | 8 | Ruboiy – to‘rtlik.
+5 | "Alpomish" qaysi janrdagi asar? | doston | ertak | roman | qissa | Xalq qahramonlik dostoni.
+5 | "Kim ko‘p o‘qisa, o‘sha ko‘p biladi" gapida ergash gapning qaysi turi bor? | ega ergash gap | kesim ergash gap | to‘ldiruvchi ergash gap | aniqlovchi ergash gap | Ergash gap "o‘sha" egasini izohlaydi.
+5 | "Singil" so‘ziga -im qo‘shilib "singlim" bo‘lganda qanday o‘zgarish yuz beradi? | tovush tushadi | tovush ortadi | tovush almashadi | o‘zgarish bo‘lmaydi | Ikkinchi bo‘g‘indagi "i" tushib qoladi.
+5 | "Yurak" so‘ziga -im qo‘shilib "yuragim" bo‘lganda qanday o‘zgarish yuz beradi? | tovush almashadi | tovush tushadi | tovush ortadi | o‘zgarish bo‘lmaydi | k tovushi g ga almashadi.

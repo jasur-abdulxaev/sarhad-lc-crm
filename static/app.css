@@ -802,3 +802,7 @@ html[data-theme=dark] .register-earned.is-minus,html[data-theme=dark] .register-
 .question-list p{font-size:15px;display:flex;flex-wrap:wrap;gap:4px 18px;margin:4px 0}.question-list .is-answer{font-weight:700}
 .subject-tabs{width:fit-content;max-width:100%;margin-bottom:12px;overflow-x:auto}.subject-tabs a{flex:none;white-space:nowrap}
 .contest-form{margin-top:18px}
+
+/* Levels of groups for newcomers (D53). */
+.guide-list form{flex:1;margin:0}.guide-fields input{width:100%;height:auto;min-height:44px;margin:0}.guide-fields{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr)) minmax(180px,2fr) auto;gap:12px;align-items:end;margin-top:10px}.guide-fields label{margin:0}
+@media(max-width:760px){.guide-fields{grid-template-columns:1fr 1fr}.guide-fields label:nth-child(3),.guide-fields button{grid-column:1/-1}}

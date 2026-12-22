@@ -27,7 +27,12 @@ class Command(BaseCommand):
         except ValidationError as exc:
             raise CommandError(' '.join(exc.messages)) from None
         with transaction.atomic():
-            known = set(Question.objects.filter(course=target).values_list('text', flat=True))
+            known = {row.text: row for row in Question.objects.filter(course=target)}
+            for row in rows:  # questions loaded before the five steps existed
+                old = known.get(row['text'])
+                if old and old.grade is None:
+                    old.set_grade(row['grade'])
+                    old.save(update_fields=['grade', 'level', 'updated_at'])
             new = [Question(course=target, **row) for row in rows if row['text'] not in known]
             Question.objects.bulk_create(new)
         self.stdout.write(f'added={len(new)} already_there={len(rows) - len(new)}')

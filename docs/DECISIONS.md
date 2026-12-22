@@ -1,5 +1,20 @@
 # Qarorlar va ochiq savollar
 
+## D53 — Mini App hammaga ochiq: mehmonlar, jonlar, daraja testi, 2026-12-23
+
+Egasi qarori: ilovadan hamma foydalanadi, maqsad yangi o‘quvchi jalb qilish. «Premium» sotilmaydi: u Sarhad o‘quvchisi bo‘lishdir.
+
+- **Mehmon** `Player` jadvalida turadi, `Student` yoki `User` emas. CRM, coin, guruh va kontest unga yopiq. O‘quvchining ham `Player` yozuvi bor, u faqat mashq uchun.
+- **Birinchi kirish** bir marta so‘raydi: ism, yosh, jins, telefon va rozilik. 15 yoshgacha ota-onaning raqami so‘raladi. Telegram orqali qaytgan mehmon imzolangan `initData` bilan o‘zi kiradi; brauzerda imzolangan cookie bir yil saqlanadi. Bir IP’dan yangi hisoblar soni cheklangan.
+- **Savol darajasi** beshta: oson, o‘rta, o‘rta+, qiyin, juda qiyin (`Question.grade`). Eski `level` (1–3) kontestlar uchun qoladi va `set_grade()` ikkalasini birga yozadi.
+- **Jon:** mehmonda 5 ta, xato javob bittasini oladi, har 2 soatda bittasi qaytadi. Faol o‘quvchida cheklov yo‘q. Boshlangan mashqni jonsiz ham tugatish mumkin.
+- **XP:** to‘g‘ri javob +2, mashqni tugatish +5, daraja testi +10, mashq va testdan kuniga ko‘pi bilan 100. Mashq uchun coin berilmaydi.
+- **Daraja testi:** 10 ta moslashuvchan savol, fan bo‘yicha kuniga bir marta, jon olmaydi, test paytida «xato» deyilmaydi. Natija dalda beradi, lekin haqiqiy darajani aytadi.
+- **Guruh tavsiyasi** faqat haqiqiy guruhdan: faol, bo‘sh joyi bor va o‘qituvchi yoki administrator darajasini belgilagan (`GroupGuide`). Mos guruh bo‘lmasa, administrator topib berishi aytiladi.
+- **Umumiy reyting** haftalik XP bo‘yicha, mehmon va o‘quvchilar birga, TOP-100; ro‘yxatdan tashqaridagi o‘z o‘rnini pastda ko‘radi. Boshqalarga o‘quvchining ismi va familiyasining bosh harfi ko‘rinadi. Guruh va markaz reytingi faqat o‘quvchilarga.
+- **Qiziqqanlar** sahifasida administrator sinov darsiga yozilganlarga qo‘ng‘iroq qilib, holatini belgilaydi va nomaqbul ismni reytingdan yashiradi.
+- Ochiq savol: mehmon telefon raqamini saqlash va ota-ona roziligi ishga tushirishdan oldin huquqiy tekshiriladi.
+
 ## D52 — Mini App: Profil va reyting tuzilishi, 2026-12-23
 
 - Owner: pastki menyuda «Coinlarim» o‘rniga «Profil»; coin tarixi yuqoridagi coin belgisidan ochiladi. Reyting faqat «Guruhim» va «Markaz» (o‘quvchi fanidagi hamma). Bir nechta guruh yoki fan bo‘lsa, tagida ikkinchi tanlov chiqadi. Guruhlar ligasi Profil ichida.

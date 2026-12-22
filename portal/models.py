@@ -4,7 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
-from academics.models import Course, Record, Student
+from academics.models import Course, Group, Record, Student
 from gamification.models import Redemption, Reward
 
 
@@ -50,9 +50,14 @@ class Question(Record):
         ARCHIVED = 'archived', 'Arxivda'
 
     LEVELS = ((1, 'Oson'), (2, 'O‘rta'), (3, 'Qiyin'))
+    # Five steps (D53). `level` stays as the coarse group that contests use; both are kept in step by set_grade().
+    GRADES = ((1, 'Oson'), (2, 'O‘rta'), (3, 'O‘rta+'), (4, 'Qiyin'), (5, 'Juda qiyin'))
+    LEVEL_OF_GRADE = {1: 1, 2: 2, 3: 2, 4: 3, 5: 3}
+    GRADE_OF_LEVEL = {1: 1, 2: 2, 3: 4}
 
     course = models.ForeignKey(Course, on_delete=models.PROTECT, verbose_name='Kurs (fan)', related_name='questions')
     level = models.PositiveSmallIntegerField('Daraja', choices=LEVELS, default=1)
+    grade = models.PositiveSmallIntegerField('Daraja', choices=GRADES, null=True)
     text = models.CharField('Savol', max_length=400)
     option_1 = models.CharField('A', max_length=200)
     option_2 = models.CharField('B', max_length=200)
@@ -71,6 +76,17 @@ class Question(Record):
             models.CheckConstraint(condition=Q(level__in=[1, 2, 3]), name='question_valid_level'),
             models.CheckConstraint(condition=~Q(status='approved') | Q(approved_by__isnull=False), name='question_approver_known'),
         ]
+
+    @property
+    def step(self):
+        return self.grade or self.GRADE_OF_LEVEL[self.level]
+
+    @property
+    def step_name(self):
+        return dict(self.GRADES)[self.step]
+
+    def set_grade(self, grade):
+        self.grade, self.level = grade, self.LEVEL_OF_GRADE[grade]
 
     @property
     def options(self):
@@ -166,3 +182,70 @@ class Feedback(models.Model):
 
     class Meta:
         ordering = ['-created_at', '-pk']
+
+
+class Player(Record):
+    """Someone who plays in the Mini App (D53): a guest from outside, or a pupil's playing side.
+
+    A guest is never a Student: nothing here opens the CRM, coins or groups.
+    """
+    AGES = ((1, '7–9'), (2, '10–12'), (3, '13–15'), (4, '16–18'), (5, '19+'))
+    CHILD = 3  # up to this age group the phone number is a parent's
+    GENDERS = (('m', 'O‘g‘il'), ('f', 'Qiz'))
+
+    student = models.OneToOneField(Student, on_delete=models.PROTECT, null=True, blank=True, related_name='player')
+    name = models.CharField(max_length=180)
+    phone = models.CharField(max_length=20, blank=True)
+    age = models.PositiveSmallIntegerField(choices=AGES, null=True)
+    gender = models.CharField(max_length=1, choices=GENDERS, blank=True)
+    agreed_at = models.DateTimeField(null=True)
+    telegram_id = models.BigIntegerField(null=True, unique=True)
+    session_key = models.UUIDField(default=uuid.uuid4)
+    # Lives left at lives_at; one comes back every play.REFILL since then.
+    lives = models.PositiveSmallIntegerField(default=5)
+    lives_at = models.DateTimeField(null=True)
+    reminders_off_at = models.DateTimeField(null=True)
+    # Management hides a rude name from the open rating.
+    hidden_at = models.DateTimeField(null=True)
+
+
+class Round(Record):
+    """One practice round or one level test."""
+    KINDS = (('practice', 'Mashq'), ('level', 'Daraja testi'))
+    player = models.ForeignKey(Player, on_delete=models.PROTECT, related_name='rounds')
+    course = models.ForeignKey(Course, on_delete=models.PROTECT, related_name='+')
+    kind = models.CharField(max_length=8, choices=KINDS)
+    day = models.DateField(db_index=True)
+    questions = models.JSONField(default=list)
+    answers = models.JSONField(default=list)  # [choice, right, step] in the order of questions
+    right = models.PositiveSmallIntegerField(default=0)
+    xp = models.PositiveSmallIntegerField(default=0)
+    grade = models.PositiveSmallIntegerField(choices=Question.GRADES, null=True)  # result of a level test
+    finished_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+
+class GroupGuide(models.Model):
+    """What the teacher tells newcomers about a group: for which level it is and what it studies now."""
+    group = models.OneToOneField(Group, primary_key=True, on_delete=models.CASCADE, related_name='guide')
+    grade_from = models.PositiveSmallIntegerField(choices=Question.GRADES)
+    grade_to = models.PositiveSmallIntegerField(choices=Question.GRADES)
+    topic = models.CharField(max_length=120, blank=True)
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class TrialRequest(Record):
+    """A guest wants a free trial lesson. Management calls back."""
+    STATUSES = (('new', 'Yangi'), ('called', 'Bog‘lanildi'), ('joined', 'O‘quvchi bo‘ldi'), ('declined', 'Kelmadi'))
+    player = models.ForeignKey(Player, on_delete=models.PROTECT, related_name='trials')
+    course = models.ForeignKey(Course, on_delete=models.PROTECT, related_name='+')
+    group = models.ForeignKey(Group, on_delete=models.PROTECT, null=True, related_name='+')
+    grade = models.PositiveSmallIntegerField(choices=Question.GRADES, null=True)
+    status = models.CharField(max_length=8, choices=STATUSES, default='new')
+    handled_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name='+')
+
+    class Meta:
+        ordering = ['-created_at']

@@ -50,6 +50,18 @@ def student_required(view):
     return wrapped
 
 
+def guest_page(name):
+    """The same address shows a guest the guest's own page (D53)."""
+    def decorate(view):
+        @wraps(view)
+        def wrapped(request, *args, **kwargs):
+            from . import play_views
+            guest = None if current_student(request) else play_views.current_guest(request)
+            return never_cache(getattr(play_views, name))(request, guest) if guest else view(request, *args, **kwargs)
+        return wrapped
+    return decorate
+
+
 def _balance(student):
     return max(CoinWallet.objects.filter(pk=student.pk).values_list('balance', flat=True).first() or 0, 0)
 
@@ -65,7 +77,9 @@ def _context(student, **extra):
 def home(request):
     student = current_student(request)
     if student is None:
-        return render(request, 'portal/home.html', _context(None, tab='home'))
+        from .play_views import current_guest, guest_home
+        guest = current_guest(request)
+        return guest_home(request, guest) if guest else render(request, 'portal/home.html', _context(None, tab='home'))
     quiz = practice.today_quiz(student)
     earned = practice.badges(student)
     group = next(iter(ratings.scopes(student, 'group')), None)
@@ -111,7 +125,8 @@ def badges(request):
 @require_GET
 def shop(request):
     student = current_student(request)
-    context = _context(student, tab='shop')
+    from .play_views import current_guest
+    context = _context(student, tab='shop', guest=None if student else current_guest(request))
     rewards = list(Reward.objects.filter(is_active=True).order_by('coin_price', 'name').values(
         'id', 'name', 'coin_price', 'stock', 'photo__updated_at'))
     for reward in rewards:
@@ -167,10 +182,15 @@ def _choice(request, by):
     return scopes, next((scope for scope in scopes if str(scope[0]) == request.GET.get('id')), scopes[0] if scopes else None)
 
 
-@student_required
 @require_GET
+@guest_page('guest_rating')
+@student_required
 def rating(request):
-    by = 'course' if request.GET.get('by') == 'course' else 'group'
+    by = request.GET.get('by') if request.GET.get('by') in ('course', 'all') else 'group'
+    if by == 'all':
+        from .play_views import current_player
+        return render(request, 'portal/rating.html', _context(request.student, tab='rating', by=by,
+            rating=ratings.overall(current_player(request)), open_top=ratings.OPEN_TOP))
     scopes, chosen = _choice(request, by)
     return render(request, 'portal/rating.html', _context(request.student, tab='rating', by=by, scopes=scopes, chosen=chosen,
         month=tashkent_today(), rating=ratings.rating(request.student, by, chosen[0]) if chosen else None))
@@ -186,8 +206,9 @@ def league(request):
         smallest=ratings.LEAGUE_MIN, winners=[row['name'] for row in last if row['rank'] == 1 and row['score'] > 0]))
 
 
-@student_required
 @require_GET
+@guest_page('guest_profile')
+@student_required
 def profile(request):
     student = request.student
     earned = practice.badges(student)
@@ -196,16 +217,18 @@ def profile(request):
         badges_done=sum(row['done'] for row in earned), badges_all=len(earned), access=student.access))
 
 
-@student_required
 @require_GET
+@guest_page('guest_streak')
+@student_required
 def streak(request):
     rewards = [{'days': days, 'xp': xp} for days, xp in practice.STREAK_XP.items()]
     return render(request, 'portal/streak.html', _context(request.student, tab='profile', streak=practice.streak(request.student),
         rewards=rewards, size=practice.SIZE, correct=practice.XP_CORRECT, finish=practice.XP_FINISH))
 
 
-@student_required
 @require_POST
+@guest_page('guest_reminders')
+@student_required
 def reminders(request):
     StudentAccess.objects.filter(pk=request.student.pk).update(
         reminders_off_at=None if request.POST.get('on') == '1' else timezone.now())
@@ -304,7 +327,7 @@ def webhook(request):
         return JsonResponse({})
     # Telegram accepts the reply as the webhook response, so no extra request is needed.
     return JsonResponse({'method': 'sendMessage', 'chat_id': chat.get('id'),
-        'text': 'Assalomu alaykum! Bu Sarhad LC ilovasi.\n\nHar kuni 5 ta savol yeching, coinlaringizni sovg‘aga almashtiring. Kirish uchun '
-                'markaz bergan ID va paroldan foydalaning.',
+        'text': 'Assalomu alaykum! Bu Sarhad LC ilovasi.\n\nDarajangizni bepul aniqlang, savol yeching va umumiy reytingda '
+                'ko‘tariling. Sarhad o‘quvchilari coin yig‘ib, sovg‘a oladi.',
         'reply_markup': {'inline_keyboard': [[{'text': '🏔 Ilovani ochish',
             'web_app': {'url': request.build_absolute_uri(reverse('portal:home'))}}]]}})

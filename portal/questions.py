@@ -45,14 +45,15 @@ def read_bank(lines):
         if not line or line.startswith('#'):
             continue
         parts = [part.strip() for part in line.split(' | ')]
-        if len(parts) != 7 or parts[0] not in ('1', '2', '3') or not all(parts[:6]) or len(set(parts[2:6])) != 4:
+        if len(parts) != 7 or parts[0] not in ('1', '2', '3', '4', '5') or not all(parts[:6]) or len(set(parts[2:6])) != 4:
             raise ValidationError(f'{number}-qator noto‘g‘ri yozilgan.')
         if not places:
             places = random.sample([1, 2, 3, 4], 4)
         answer = places.pop()
         options = parts[3:6]
         options.insert(answer - 1, parts[2])
-        rows.append({'level': int(parts[0]), 'text': parts[1], 'answer': answer, 'explanation': parts[6],
+        grade = int(parts[0])
+        rows.append({'grade': grade, 'level': Question.LEVEL_OF_GRADE[grade], 'text': parts[1], 'answer': answer, 'explanation': parts[6],
             **{f'option_{place}': option for place, option in enumerate(options, 1)}})
     return rows
 
@@ -87,6 +88,7 @@ def edit(request, pk=None):
     if request.method == 'POST' and form.is_valid():
         with transaction.atomic():
             row = form.save(commit=False)
+            row.set_grade(row.grade)
             # The teacher of the subject is the reviewer, so saving is the approval. An archived question stays hidden.
             if row.status != Question.Status.ARCHIVED:
                 row.status, row.approved_by = Question.Status.APPROVED, request.user
