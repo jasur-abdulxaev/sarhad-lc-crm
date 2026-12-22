@@ -4,6 +4,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from cloudflare.compat import advisory_lock
 from accounts.models import User
 
 
@@ -18,9 +19,7 @@ class Command(BaseCommand):
         try:
             with transaction.atomic():
                 # Serialize even the first-ever bootstrap, before any User row exists.
-                from django.db import connection
-                with connection.cursor() as cursor:
-                    cursor.execute('SELECT pg_advisory_xact_lock(73140211)')
+                advisory_lock(73140211)
                 if User.objects.filter(role=User.Role.SUPERADMIN).exists():
                     raise CommandError('Superadmin allaqachon bor.')
                 user = User(username=username, role=User.Role.SUPERADMIN, must_change_password=False)

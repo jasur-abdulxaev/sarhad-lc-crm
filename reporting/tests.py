@@ -5,10 +5,11 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone as dt_timezone
 from decimal import Decimal
 from threading import Barrier, Event
+from unittest import skipUnless
 from unittest.mock import patch
 
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import IntegrityError, close_old_connections, transaction
+from django.db import IntegrityError, close_old_connections, connection, transaction
 from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
@@ -313,6 +314,7 @@ class ParallelReportingTests(ReportingMixin, TransactionTestCase):
         self.fixture()
         self.setup_payment()
 
+    @skipUnless(connection.vendor == 'postgresql', 'Row locks exist only on PostgreSQL; one Durable Object runs one request at a time.')
     def test_report_read_does_not_wait_for_account_write_lock(self):
         from accounts.models import User
         done = Event()
@@ -358,6 +360,7 @@ class ParallelReportingTests(ReportingMixin, TransactionTestCase):
         self.assertEqual(billing.total(PayrollLine.objects.all()), 60000)
         self.assertEqual(billing.total(CashEntry.objects.filter(kind='payout')), 60000)
 
+    @skipUnless(connection.vendor == 'postgresql', 'Row locks exist only on PostgreSQL; one Durable Object runs one request at a time.')
     def test_teacher_coin_award_can_overlap_payroll_sync_without_fk_deadlock(self):
         from gamification import services as coins
         ready, teacher_locked = Event(), Event()

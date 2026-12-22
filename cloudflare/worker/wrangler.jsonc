@@ -1,0 +1,20 @@
+{
+  // Sarhad on Cloudflare: the Worker answers static files and passes everything else to one
+  // Durable Object, which runs Django next to its own SQLite. D1 receives a nightly copy.
+  "name": "sarhad-staging",
+  "main": "src/index.py",
+  "compatibility_date": "2026-03-08",
+  "compatibility_flags": ["python_workers"],
+  "workers_dev": true,
+  "rules": [{"type": "Data", "globs": ["**/*.html", "**/staticfiles.json", "**/*.gz"], "fallthrough": true}],
+  "python_modules": {"exclude": ["**/*.pyc", "**/__pycache__", "**/*.po", "**/*.css", "**/*.js", "**/*.svg", "**/*.png"]},
+  "assets": {"directory": "./public", "binding": "ASSETS"},
+  "images": {"binding": "IMAGES"},
+  "durable_objects": {"bindings": [{"name": "SARHAD", "class_name": "SarhadObject"}]},
+  "d1_databases": [{"binding": "BACKUP", "database_name": "sarhad-backup", "database_id": "00000000-0000-0000-0000-000000000000"}],
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["SarhadObject"]}],
+  // UTC. Nightly copy at 01:00 in Tashkent; every minute from 06:00 to 23:00 the object is kept
+  // awake, because a sleeping one needs several seconds to load Django for the next visitor.
+  "triggers": {"crons": ["0 20 * * *", "* 1-17 * * *"]},
+  "observability": {"enabled": true}
+}

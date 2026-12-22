@@ -4,6 +4,7 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth.forms import PasswordChangeForm
 from .models import User
+from .photo_field import PhotoField
 
 
 class LoginForm(forms.Form):
@@ -53,7 +54,7 @@ class ProfileForm(forms.Form):
     last_name = forms.CharField(label='Familiya', max_length=150, required=False)
     phone = forms.CharField(label='Telefon raqami', max_length=20, required=False,
         widget=forms.TextInput(attrs={'inputmode': 'tel', 'autocomplete': 'tel', 'placeholder': '+998 90 123 45 67'}))
-    photo = forms.ImageField(label='Profil rasmi', required=False,
+    photo = PhotoField(label='Profil rasmi', required=False,
         widget=forms.FileInput(attrs={'accept': 'image/jpeg,image/png,image/webp', 'data-avatar-input': ''}),
         help_text='JPG, PNG yoki WEBP, 5 MB gacha. Rasm kvadrat qilib kesiladi.')
     remove_photo = forms.BooleanField(label='Rasmni olib tashlash', required=False)

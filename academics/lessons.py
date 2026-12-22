@@ -3,13 +3,14 @@ from datetime import timedelta
 from zoneinfo import ZoneInfo
 
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import connection, transaction
+from django.db import transaction
 from django.db.models import Q
 from django.http import Http404
 from django.utils import timezone
 
 from accounts.models import User
 from accounts.policies import is_management
+from cloudflare.compat import advisory_lock
 from .selectors import visible_sessions
 from .models import AuditEvent, Enrollment, Group, LessonSchedule, LessonSession, Room, SessionRoster
 from .services import _actor, _version, clash_message
@@ -22,8 +23,7 @@ def create_schedules(*, actor, weekdays, replace_id=None, expected_version=None,
         raise ValidationError('Kamida bitta to‘g‘ri hafta kunini tanlang.')
     if replace_id and len(set(weekdays)) != 1:
         raise ValidationError('Almashtirishda faqat bitta hafta kuni tanlanadi.')
-    with connection.cursor() as cursor:
-        cursor.execute('SELECT pg_advisory_xact_lock(73420301)')
+    advisory_lock(73420301)
     result = []
     for index, day in enumerate(sorted(set(weekdays))):
         result.append(create_schedule(actor=actor, weekday=day,
@@ -36,8 +36,7 @@ def create_schedules(*, actor, weekdays, replace_id=None, expected_version=None,
 def create_schedule(*, actor, group_id, room_id, weekday, start_date, end_date, starts_at, ends_at,
                     replace_id=None, expected_version=None, reason=''):
     actor = _actor(actor)
-    with connection.cursor() as cursor:
-        cursor.execute('SELECT pg_advisory_xact_lock(73420301)')
+    advisory_lock(73420301)
     if (start_date < tashkent_today() or end_date < start_date or (end_date - start_date).days > 366
             or weekday not in range(7)):
         raise ValidationError('Jadval bugundan boshlab ko‘pi bilan 366 kun oralig‘ida bo‘lsin.')
@@ -80,8 +79,7 @@ def create_session(*, actor, group_id, room_id, local_date, starts_at, ends_at, 
     actor = _actor(actor)
     # A single transaction lock serializes room/teacher/group collision checks,
     # including requests from different administrators and empty schedules.
-    with connection.cursor() as cursor:
-        cursor.execute('SELECT pg_advisory_xact_lock(73420301)')
+    advisory_lock(73420301)
     group = Group.objects.select_for_update().get(pk=group_id)
     room = Room.objects.select_for_update().get(pk=room_id)
     if local_date < tashkent_today():

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Collect only what the Worker needs into $1 (default: ./build). Run from the repository root.
+set -eu
+out=${1:-build}
+rm -rf "$out"; mkdir -p "$out/src" "$out/public"
+cp cloudflare/worker/pyproject.toml cloudflare/worker/package.json cloudflare/worker/wrangler.jsonc "$out/"
+cp cloudflare/worker/src/index.py "$out/src/"
+for app in accounts academics billing cloudflare config gamification portal reporting templates; do cp -r "$app" "$out/src/"; done
+rm -rf "$out/src/cloudflare/worker" "$out/src/cloudflare/backends/local"
+for app in accounts academics billing gamification portal reporting; do rm -rf "$out/src/$app/migrations"; done
+find "$out/src" \( -name 'test*.py' -o -name '__pycache__' \) -prune -exec rm -rf {} +
+SARHAD_DB=durable DJANGO_DEBUG=0 DJANGO_SECRET_KEY=build-only DJANGO_STATIC_ROOT="$(cd "$out" && pwd)/public/static" \
+  python manage.py collectstatic --noinput -v0
+cp "$out/public/static/staticfiles.json" "$out/src/config/staticfiles.json"

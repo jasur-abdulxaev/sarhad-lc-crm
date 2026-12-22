@@ -4,8 +4,10 @@ import subprocess
 import sys
 import textwrap
 from types import SimpleNamespace
+from unittest import skipUnless
 from unittest.mock import patch
 
+from django.db import connection
 from django.test import TestCase
 
 from gamification.models import CoinCategory, Reward
@@ -13,6 +15,7 @@ from scripts import benchmark_core
 from .models import Room
 
 
+@skipUnless(connection.vendor == 'postgresql', 'The benchmark script is only for PostgreSQL.')
 class CoreBenchmarkSafetyTests(TestCase):
     def benchmark_environment(self):
         return patch.object(benchmark_core, 'settings', SimpleNamespace(

@@ -6,10 +6,11 @@ from collections import defaultdict
 
 from django.apps import apps
 from django.core.management.base import BaseCommand, CommandError
-from django.db import connection, transaction
+from django.db import transaction
 from django.db.models import F, Sum
 from django.db.models.functions import Coalesce
 
+from cloudflare.compat import repeatable_read
 from billing.models import Allocation, AllocationReversal, Invoice, InvoiceAdjustment, Payment, Refund
 from gamification.models import CoinEntry, CoinWallet, Redemption
 from reporting.models import PayrollLine, PayrollPosition
@@ -17,6 +18,11 @@ from reporting.models import PayrollLine, PayrollPosition
 
 def _totals(model, field):
     return dict(model.objects.order_by().values(field).annotate(total=Sum('amount')).values_list(field, 'total'))
+
+
+def _plain(value):
+    # str() of a photo is a memory address, different on every run.
+    return bytes(value).hex() if isinstance(value, (bytes, memoryview)) else str(value)
 
 
 def inspect():
@@ -77,7 +83,7 @@ def inspect():
         digest = hashlib.sha256()
         count = 0
         for row in model.objects.order_by(model._meta.pk.name).values().iterator(chunk_size=500):
-            digest.update(json.dumps(row, sort_keys=True, default=str, separators=(',', ':')).encode())
+            digest.update(json.dumps(row, sort_keys=True, default=_plain, separators=(',', ':')).encode())
             digest.update(b'\n')
             count += 1
         tables[model._meta.label_lower] = {'rows': count, 'sha256': digest.hexdigest()}
@@ -97,10 +103,7 @@ class Command(BaseCommand):
         if snapshot and not re.fullmatch(r'[0-9A-Fa-f-]+', snapshot):
             raise CommandError('Invalid PostgreSQL snapshot ID.')
         with transaction.atomic():
-            with connection.cursor() as cursor:
-                cursor.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
-                if snapshot:
-                    cursor.execute(f"SET TRANSACTION SNAPSHOT '{snapshot}'")
+            repeatable_read(read_only=True, snapshot=snapshot)
             result = inspect()
         self.stdout.write(json.dumps(result, sort_keys=True) if options['json'] else
             f"Ledger integrity PASS; {len(result['tables'])} table fingerprints checked.")

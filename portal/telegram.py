@@ -52,6 +52,21 @@ def _send(chat_id, text):
         logger.warning('telegram_message_failed')
 
 
+async def _send_from_worker(chat_id, text):
+    from workers import fetch
+    try:
+        response = await fetch(f'https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/sendMessage', method='POST',
+            headers={'Content-Type': 'application/json'}, body=json.dumps({'chat_id': chat_id, 'text': text}))
+        if not response.ok:
+            logger.warning('telegram_message_failed')
+    except Exception:
+        logger.warning('telegram_message_failed')
+
+
 def send(chat_id, text):
     # In the background: a teacher marking coins must not wait for Telegram.
+    if settings.CLOUDFLARE:
+        from cloudflare import runtime
+        runtime.background(_send_from_worker(chat_id, text))
+        return
     threading.Thread(target=_send, args=(chat_id, text), daemon=True).start()

@@ -3,6 +3,7 @@ import uuid
 from django import forms
 from django.conf import settings
 
+from accounts.photo_field import PhotoField
 from accounts.services import square_photo
 from .models import CoinCategory, Reward
 from .services import MAX_AWARD, MAX_COIN
@@ -70,7 +71,7 @@ READY_PHOTOS = {name: name.capitalize() for name in
 class RewardForm(RequestForm, forms.ModelForm):
     ready_photo = forms.ChoiceField(label='Tayyor rasm', required=False,
         choices=[('', 'Tanlanmagan'), *READY_PHOTOS.items()], help_text='O‘z rasmingiz bo‘lsa, uni pastda yuklang.')
-    photo = forms.ImageField(label='O‘z rasmingiz', required=False, help_text='O‘quvchilar do‘konida ko‘rinadi. JPG, PNG yoki WebP, 4 MB gacha.')
+    photo = PhotoField(label='O‘z rasmingiz', required=False, help_text='O‘quvchilar do‘konida ko‘rinadi. JPG, PNG yoki WebP, 4 MB gacha.')
     reason = forms.CharField(label='O‘zgarish/qoldiq sababi', max_length=300)
     expected_version = forms.IntegerField(widget=forms.HiddenInput, required=False)
 

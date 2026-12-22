@@ -1,11 +1,12 @@
 from collections import defaultdict
 from contextvars import ContextVar
 from decimal import Decimal
+from cloudflare.compat import advisory_lock
 from fractions import Fraction
 from uuid import uuid5
 
 from django.core.exceptions import ValidationError
-from django.db import connection, transaction
+from django.db import transaction
 from django.db.models import Max, Q, Sum
 from django.utils import timezone
 
@@ -22,8 +23,7 @@ _batch_lookup = ContextVar('payroll_batch_lookup', default=None)
 
 def lock_reporting(actor):
     actor = _actor(actor)
-    with connection.cursor() as cursor:
-        cursor.execute('SELECT pg_advisory_xact_lock(73420601)')
+    advisory_lock(73420601)
     return actor
 
 

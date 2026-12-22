@@ -1,6 +1,7 @@
 import csv
 from collections import defaultdict
 from datetime import date, datetime, time
+from cloudflare.compat import repeatable_read
 from io import StringIO
 from zoneinfo import ZoneInfo
 
@@ -151,8 +152,7 @@ def month_report(*, actor, month):
         authorize()
         return collect(month)
     with transaction.atomic():
-        with connection.cursor() as cursor:
-            cursor.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')
+        repeatable_read()
         authorize()
         return collect(month)
 
