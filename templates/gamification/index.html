@@ -3,7 +3,7 @@
   <div><h1>Coin va mukofotlar</h1><p class="page-description">Coin — rag‘bat bali. To‘lov va qarzga bog‘liq emas.</p></div>
   {% if management %}<div class="actions"><a class="button" href="{% url 'coins:redeem' %}">Sovg‘a topshirish</a></div>{% endif %}
 </div>
-<nav class="report-links" aria-label="Coin bo‘limlari"><a href="{% url 'coins:history' %}">Coin tarixi</a>{% if management %}<a href="{% url 'coins:redemptions' %}">Sovg‘a topshirish tarixi</a>{% endif %}</nav>
+<nav class="report-links" aria-label="Coin bo‘limlari"><a href="{% url 'coins:history' %}">Coin tarixi</a>{% if management %}<a href="{% url 'coins:redemptions' %}">Sovg‘a buyurtmalari va tarixi{% if pending_orders %} <span class="count-pill">{{ pending_orders }}</span>{% endif %}</a>{% endif %}</nav>
 {% if management %}<div class="kpi-grid coin-kpis">
   <div class="card kpi"><span class="kpi-label">Bu oy berilgan</span><strong>{{ month_earn }}<em> coin</em></strong><small>{{ today|date:'F' }} oyi</small></div>
   <div class="card kpi"><span class="kpi-label">Sovg‘aga sarflangan</span><strong>{{ month_redeem }}<em> coin</em></strong><small>{{ today|date:'F' }} oyi</small></div>

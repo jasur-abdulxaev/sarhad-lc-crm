@@ -187,7 +187,13 @@ def record_detail(request, kind, pk):
         from django.http import HttpResponseNotAllowed
         return HttpResponseNotAllowed(['GET'])
     if model == Student:
+        from gamification.models import CoinWallet
+        from portal.models import StudentAccess
+        from portal.services import freeze_ends
         context['enrollments'] = obj.enrollments.select_related('group')
+        context['coin_balance'] = CoinWallet.objects.filter(pk=obj.pk).values_list('balance', flat=True).first() or 0
+        context['freeze_ends'] = freeze_ends(obj)
+        context['access'] = StudentAccess.objects.filter(pk=obj.pk).first()
     return render(request, 'academics/detail.html', context)
 
 

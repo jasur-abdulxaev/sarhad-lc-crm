@@ -17,7 +17,7 @@ CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in
     os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if origin.strip()]
 INSTALLED_APPS = [
     'django.contrib.auth', 'django.contrib.contenttypes', 'django.contrib.sessions',
-    'django.contrib.messages', 'django.contrib.staticfiles', 'django.contrib.postgres', 'accounts', 'academics', 'billing', 'gamification', 'reporting',
+    'django.contrib.messages', 'django.contrib.staticfiles', 'django.contrib.postgres', 'accounts', 'academics', 'billing', 'gamification', 'portal', 'reporting',
 ]
 MIDDLEWARE = [
     'config.observability.RequestTelemetryMiddleware',
@@ -78,6 +78,8 @@ if not isinstance(OWNER_MFA_KEYS, dict) or any(
 if isolated_kind and (isolated_kind not in ('training', 'bench') or not re.fullmatch(
         r'[A-Za-z_][A-Za-z0-9_]*_' + isolated_kind + r'_[0-9a-f]{12}', DATABASES['default']['NAME'])):
     raise ImproperlyConfigured('Isolated validation database required; configured source database refused.')
+# Student bot and Mini App (D42). Without a token the Mini App still works; only Telegram messages are off.
+TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip()
 AUTH_USER_MODEL = 'accounts.User'
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},

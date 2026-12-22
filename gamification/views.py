@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
@@ -11,6 +11,8 @@ from accounts.policies import is_management, management_required
 from academics.models import Student
 from academics.services import Conflict
 from academics.form_errors import add_form_errors
+from portal.models import RewardPhoto
+from portal.services import pending_orders
 from . import forms, selectors, services
 from .models import CoinCategory, CoinEntry, Redemption, Reward
 
@@ -45,6 +47,7 @@ def index(request):
         totals = month.aggregate(earn=Sum('amount', filter=Q(kind='earn')), redeem=Sum('amount', filter=Q(kind='redeem')))
         context['month_earn'] = totals['earn'] or 0
         context['month_redeem'] = abs(totals['redeem'] or 0)
+        context['pending_orders'] = pending_orders().count()
         context['in_stock'] = Reward.objects.filter(is_active=True, stock__gt=0).count()
         # Top recent awards are a review signal, never a hidden daily limit.
         context['largest'] = CoinEntry.objects.filter(kind='earn').order_by('-amount', '-created_at').values(
@@ -118,15 +121,19 @@ def _form(request, form, title, status=200, hint=''):
 def catalog_edit(request, kind, pk=None):
     model, form_class = (Reward, forms.RewardForm) if kind == 'rewards' else (CoinCategory, forms.CategoryForm)
     obj = get_object_or_404(model, pk=pk) if pk else None
-    form = form_class(request.POST if request.method == 'POST' else None, instance=obj,
+    form = form_class(request.POST if request.method == 'POST' else None, request.FILES or None, instance=obj,
         initial={'expected_version': obj.version if obj else None})
     status = 200
     if request.method == 'POST' and form.is_valid():
         data = form.cleaned_data.copy()
         key, reason, expected = data.pop('key'), data.pop('reason'), data.pop('expected_version')
+        photo = data.pop('photo', None)
         try:
-            services.save_catalog(actor=request.user, model=model, data=data, key=key,
-                pk=pk, expected_version=expected, reason=reason)
+            with transaction.atomic():
+                saved = services.save_catalog(actor=request.user, model=model, data=data, key=key,
+                    pk=pk, expected_version=expected, reason=reason)
+                if photo:
+                    RewardPhoto.objects.update_or_create(reward=saved, defaults={'image': photo})
         except (ValidationError, IntegrityError, Conflict) as exc:
             status = add_form_errors(form, exc)
         else:
@@ -159,8 +166,9 @@ def redeem(request):
 @management_required
 @require_GET
 def redemptions(request):
-    rows = Redemption.objects.select_related('entry__wallet__student').order_by('-created_at')
-    return render(request, 'gamification/redemptions.html', {'page': Paginator(rows, 25).get_page(request.GET.get('page'))})
+    rows = Redemption.objects.select_related('entry__wallet__student', 'entry__reversal', 'order').order_by('-created_at')
+    return render(request, 'gamification/redemptions.html', {'page': Paginator(rows, 25).get_page(request.GET.get('page')),
+        'orders': pending_orders().select_related('redemption__entry__wallet__student').order_by('redemption__created_at')})
 
 
 @management_required

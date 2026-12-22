@@ -1,7 +1,9 @@
 import uuid
 
 from django import forms
+from django.conf import settings
 
+from accounts.services import square_photo
 from .models import CoinCategory, Reward
 from .services import MAX_AWARD, MAX_COIN
 
@@ -61,10 +63,33 @@ class CategoryForm(RequestForm, forms.ModelForm):
         fields = ['name', 'suggested_amount', 'is_active']
 
 
+READY_PHOTOS = {name: name.capitalize() for name in
+    ('daftar', 'ruchka', 'kitob', 'ryukzak', 'koptok', 'termos', 'quloqchin', 'shokolad')}
+
+
 class RewardForm(RequestForm, forms.ModelForm):
+    ready_photo = forms.ChoiceField(label='Tayyor rasm', required=False,
+        choices=[('', 'Tanlanmagan'), *READY_PHOTOS.items()], help_text='O‘z rasmingiz bo‘lsa, uni pastda yuklang.')
+    photo = forms.ImageField(label='O‘z rasmingiz', required=False, help_text='O‘quvchilar do‘konida ko‘rinadi. JPG, PNG yoki WebP, 4 MB gacha.')
     reason = forms.CharField(label='O‘zgarish/qoldiq sababi', max_length=300)
     expected_version = forms.IntegerField(widget=forms.HiddenInput, required=False)
 
     class Meta:
         model = Reward
         fields = ['name', 'coin_price', 'stock', 'is_active']
+
+    def clean_photo(self):
+        upload = self.cleaned_data['photo']
+        if not upload:
+            return None
+        if upload.size > 4 * 1024 * 1024:
+            raise forms.ValidationError('Rasm 4 MB dan kichik bo‘lsin.')
+        upload.seek(0)
+        return square_photo(upload, size=480)
+
+    def clean(self):
+        data = super().clean()
+        ready = data.pop('ready_photo', '')
+        if ready and not data.get('photo'):
+            data['photo'] = (settings.BASE_DIR / 'static' / 'gifts' / f'{ready}.jpg').read_bytes()
+        return data

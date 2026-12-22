@@ -1,0 +1,1 @@
+{% if photo %}<img class="gift" src="{% url 'portal:photo' id %}?v={{ photo|date:'U' }}" alt="" loading="lazy" width="480" height="480">{% else %}<span class="gift gift-empty" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7S10.500 3 8 3a2 2 0 0 0 0 4zM12 7s1.500-4 4-4a2 2 0 0 1 0 4z"/></svg></span>{% endif %}

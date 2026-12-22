@@ -1,5 +1,38 @@
 # Qarorlar va ochiq savollar
 
+## D44 — Pillow CVE-2026-137940 uchun vaqtinchalik istisno, 2026-12-22
+
+Egasi tasdiqladi. Pillow 13.0.0 ning ImageMath qismida xato topilgan, tuzatilgan versiyasi hali yo‘q. Ilova ImageMath’ni ishlatmaydi. Istisno faqat shu CVE uchun, boshqa zaifliklar tekshirilaveradi.
+
+- **Himoya:** `accounts.tests` rasm qayta ishlanganda ImageMath yuklanmasligini tekshiradi. Yuklashda faqat JPEG, PNG va WebP qabul qilinadi, xatoga sabab bo‘ladigan TIFF rad etiladi.
+- **Tugashi:** PyPI’da yangi Pillow chiqishi bilan CI qizaradi. Shunda `requirements.txt` yangilanadi va istisno olib tashlanadi.
+
+## D43 — Sayt va baza Cloudflare orqali, 2026-12-22
+
+Egasi yo‘nalishi: Contabo o‘rniga sayt ham, baza ham Cloudflare orqali yuritiladi, agent CLI orqali joylaydi. Texnik variant:
+
+- **Sayt:** Cloudflare Containers, mavjud Docker image. Konteyner diski vaqtinchalik, shuning uchun unda ma’lumot saqlanmaydi.
+- **Baza:** Cloudflare panelidan yaratiladigan va u orqali to‘lanadigan PlanetScale PostgreSQL 18. `btree_gist` va alohida rollar qo‘llanadi. Server Cloudflare’da emas, PlanetScale’da turadi.
+- **Hali tekshirilmagan:** konteynerdan bazaga TLS ulanishi, qayta ishga tushish vaqti va migratsiya tartibi sinov muhitida isbotlanadi. Shungacha Contabo yo‘riqnomasi zaxira variant bo‘lib qoladi.
+- **Egasi bajaradi:** Cloudflare hisobi, to‘lov va CLI kirishini brauzerda tasdiqlash. Shaxsiy ma’lumotlarni chet elda saqlash bo‘yicha huquqiy savol ochiq.
+
+## D42 — O‘quvchi Mini App’i, coin almashtirish va muzlatish, 2026-12-22
+
+Egasi qarorlari:
+
+- **Kirish:** do‘kon Telegram botdan loginsiz ochiladi. Coinlarni ko‘rish va sovg‘aga almashtirish uchun login va parol kerak. Login — o‘quvchi ID’si (`SLC-00001`), parolni CRM yaratadi. Shu juftlik botda ham, saytdagi o‘quvchi sahifasida ham bir xil.
+- **Coin o‘tkazish yo‘q:** o‘quvchilar coinni bir-biriga bera olmaydi, faqat sovg‘aga almashtiradi.
+- **Ketgan o‘quvchi:** coinlari 1 oy muzlaydi. Qaytmasa yopiladi, tarix saqlanadi.
+
+Texnik talqin:
+
+- Uch rol o‘zgarmaydi: o‘quvchi `User` emas. Uning alohida imzolangan cookie’si faqat `/app/` da ishlaydi va CRM’da hech narsa ochmaydi.
+- “Ketgan” — holati «Ketgan» yoki «Arxivlangan» bo‘lgan o‘quvchi. «Tanaffusda» coinni yo‘qotmaydi, lekin almashtirib ham bo‘lmaydi.
+- Buyurtmada coin va qoldiq darhol kamayadi. Administrator topshirganini belgilaydi yoki bekor qiladi, bekor qilinsa coin qaytadi.
+- `expire_frozen_coins` buyrug‘i har kuni bir marta ishga tushirilishi kerak. Coin tarixi o‘chirilmaydi, «Muddati tugagan» yozuvi qo‘shiladi.
+- Ko‘rinish: kun/tun tugmasi, orqa fonda haqiqiy tog‘ cho‘qqisi (sarhad — cho‘qqi). Sovg‘aga tayyor surat tanlanadi yoki o‘z rasmi yuklanadi. Manbalar: `static/gifts/CREDITS.md`.
+- Parol faqat yaratilganda bir marta ko‘rinadi, bazada xeshi saqlanadi. Voyaga yetmaganlar uchun avval ota-ona roziligi olinadi.
+
 ## D41 — Domen Cloudflare orqali, `.com` zonasidan, 2026-12-21
 
 Egasi qarori: domen Cloudflare Registrar orqali olinadi, nom `.com` zonasidan qidiriladi. Aniq nom hali tanlanmagan.

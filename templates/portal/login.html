@@ -1,0 +1,4 @@
+{% extends 'portal/base.html' %}{% block title %}Kirish{% endblock %}{% block content %}
+<h1>Hisobingizga kiring</h1><p class="lead">ID va parolni markaz administratoridan olasiz.</p>
+<form method="post" class="panel">{% csrf_token %}{{ form.init_data }}{% if form.non_field_errors %}<p class="note note-bad" role="alert">{{ form.non_field_errors.0 }}</p>{% endif %}
+{% for field in form.visible_fields %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<p class="field-bad" role="alert">{{ field.errors.0 }}</p>{% endif %}{% endfor %}<button>Kirish</button></form>{% endblock %}

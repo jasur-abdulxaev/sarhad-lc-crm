@@ -1,0 +1,187 @@
+import json
+from functools import wraps
+from hmac import compare_digest
+
+from django.conf import settings
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
+from django.core.signing import BadSignature
+from django.http import Http404, HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.cache import cache_control, never_cache
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
+from accounts.policies import management_required
+from academics.models import Student
+from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
+from . import services, telegram
+from .forms import OrderForm, SignInForm
+from .models import RewardPhoto, StudentAccess
+
+# A signed cookie of its own: a pupil is never request.user, and staff sessions stay separate.
+COOKIE = 'sarhad_student'
+COOKIE_AGE = 30 * 24 * 60 * 60
+
+
+def current_student(request):
+    try:
+        pk, key = request.get_signed_cookie(COOKIE, salt='portal', max_age=COOKIE_AGE).split(':')
+        access = StudentAccess.objects.select_related('student').get(pk=pk, session_key=key)
+    except (KeyError, BadSignature, ValueError, ValidationError, StudentAccess.DoesNotExist):
+        return None
+    return access.student
+
+
+def student_required(view):
+    @wraps(view)
+    @never_cache
+    def wrapped(request, *args, **kwargs):
+        request.student = current_student(request)
+        if request.student is None:
+            return redirect('portal:login')
+        return view(request, *args, **kwargs)
+    return wrapped
+
+
+def _balance(student):
+    return max(CoinWallet.objects.filter(pk=student.pk).values_list('balance', flat=True).first() or 0, 0)
+
+
+def _context(student, **extra):
+    if student is None:
+        return {'student': None, **extra}
+    return {'student': student, 'balance': _balance(student), 'freeze_ends': services.freeze_ends(student), **extra}
+
+
+@never_cache
+@require_GET
+def shop(request):
+    student = current_student(request)
+    context = _context(student, tab='shop')
+    rewards = list(Reward.objects.filter(is_active=True).order_by('coin_price', 'name').values(
+        'id', 'name', 'coin_price', 'stock', 'photo__updated_at'))
+    for reward in rewards:
+        reward['missing'] = max(reward['coin_price'] - context['balance'], 0) if student else None
+        reward['percent'] = min(context['balance'] * 100 // reward['coin_price'], 100) if student else 0
+    return render(request, 'portal/shop.html', {**context, 'rewards': rewards})
+
+
+@never_cache
+@require_http_methods(['GET', 'POST'])
+def sign_in(request):
+    form = SignInForm(request.POST or None)
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        data = form.cleaned_data
+        access, throttled = services.sign_in(code=data['code'], password=data['password'],
+            ip=request.META.get('REMOTE_ADDR', 'unknown'), telegram_id=telegram.verified_user_id(data['init_data']))
+        if access:
+            response = redirect('portal:shop')
+            response.set_signed_cookie(COOKIE, f'{access.pk}:{access.session_key}', salt='portal', max_age=COOKIE_AGE,
+                path='/app/', httponly=True, secure=settings.SESSION_COOKIE_SECURE, samesite='Lax')
+            return response
+        status = 429 if throttled else 200
+        form.add_error(None, 'Juda ko‘p urinish bo‘ldi. 15 daqiqadan keyin qayta urinib ko‘ring.' if throttled
+            else 'ID yoki parol noto‘g‘ri.')
+    return render(request, 'portal/login.html', {'form': form, 'student': None, 'tab': 'coins'}, status=status)
+
+
+@require_POST
+def sign_out(request):
+    student = current_student(request)
+    if student:
+        StudentAccess.objects.filter(pk=student.pk).update(telegram_id=None)  # no more messages to this phone
+    response = redirect('portal:shop')
+    response.delete_cookie(COOKIE, path='/app/', samesite='Lax')
+    return response
+
+
+@student_required
+@require_GET
+def coins(request):
+    entries = CoinEntry.objects.filter(wallet_id=request.student.pk).values(
+        'amount', 'kind', 'created_at', 'group__name', 'category_name', 'redemption__reward_name')
+    orders = Redemption.objects.filter(entry__wallet_id=request.student.pk).order_by('-created_at').values(
+        'reward_name', 'unit_price', 'quantity', 'created_at', 'order__pk', 'order__delivered_at', 'entry__reversal__pk')[:20]
+    return render(request, 'portal/coins.html', _context(request.student, tab='coins', orders=orders,
+        page=Paginator(entries, 30).get_page(request.GET.get('page'))))
+
+
+@student_required
+@require_http_methods(['GET', 'POST'])
+def order(request, pk):
+    reward = get_object_or_404(Reward.objects.filter(is_active=True), pk=pk)
+    form = OrderForm(request.POST if request.method == 'POST' else None)
+    error, status = '', 200
+    if request.method == 'POST':
+        status = 400
+        error = 'Sahifani yangilab, qayta urinib ko‘ring.'
+        if form.is_valid():
+            try:
+                services.order_reward(student_id=request.student.pk, reward_id=pk, key=form.cleaned_data['key'])
+            except ValidationError as exc:
+                error = ' '.join(exc.messages)
+            else:
+                return redirect(reverse('portal:coins') + '?ordered=1')
+        form = OrderForm()
+    context = _context(request.student, tab='shop')
+    left = context['balance'] - reward.coin_price
+    return render(request, 'portal/order.html', {**context, 'reward': reward, 'form': form, 'error': error,
+        'left': left, 'missing': -left, 'photo': RewardPhoto.objects.filter(pk=pk).values_list('updated_at', flat=True).first(),
+        'can_order': left >= 0 and reward.stock > 0 and request.student.status == Student.Status.ACTIVE}, status=status)
+
+
+@cache_control(public=True, max_age=86400)
+@require_GET
+def photo(request, pk):
+    row = get_object_or_404(RewardPhoto.objects.filter(reward__is_active=True), pk=pk)
+    return HttpResponse(bytes(row.image), content_type='image/jpeg')
+
+
+@management_required
+@require_POST
+def give_access(request, pk):
+    get_object_or_404(Student, pk=pk)
+    try:
+        student, password = services.give_access(actor=request.user, student_id=pk)
+    except ValidationError as exc:
+        messages.error(request, ' '.join(exc.messages))
+        return redirect('academics:detail', kind='students', pk=pk)
+    return render(request, 'portal/access.html', {'student': student, 'password': password})
+
+
+@management_required
+@require_POST
+def deliver(request, pk):
+    get_object_or_404(Redemption, pk=pk, order__isnull=False)
+    try:
+        services.deliver(actor=request.user, order_id=pk)
+    except ValidationError as exc:
+        messages.error(request, ' '.join(exc.messages))
+    else:
+        messages.success(request, 'Sovg‘a topshirildi deb belgilandi.')
+    return redirect('coins:redemptions')
+
+
+@csrf_exempt
+@require_POST
+def webhook(request):
+    given = request.headers.get('X-Telegram-Bot-Api-Secret-Token', '')
+    if not settings.TELEGRAM_BOT_TOKEN or not compare_digest(given.encode(), telegram.webhook_secret().encode()):
+        raise Http404
+    try:
+        message = json.loads(request.body).get('message') or {}
+        chat = message['chat']
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return JsonResponse({})
+    if chat.get('type') != 'private':
+        return JsonResponse({})
+    # Telegram accepts the reply as the webhook response, so no extra request is needed.
+    return JsonResponse({'method': 'sendMessage', 'chat_id': chat.get('id'),
+        'text': 'Assalomu alaykum! Bu Sarhad LC sovg‘alar do‘koni.\n\nCoinlaringizni ko‘rish va sovg‘aga almashtirish uchun '
+                'markaz bergan ID va parol bilan kiring.',
+        'reply_markup': {'inline_keyboard': [[{'text': '🎁 Do‘konni ochish',
+            'web_app': {'url': request.build_absolute_uri(reverse('portal:shop'))}}]]}})

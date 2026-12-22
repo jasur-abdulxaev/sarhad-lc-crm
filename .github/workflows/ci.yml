@@ -76,6 +76,15 @@ jobs:
         uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266 # v1.1.0
         with:
           inputs: requirements-server.txt requirements-browser.txt
+          # D44: ImageMath only, which the app never loads (accounts.tests). No fixed release on 2026-12-22.
+          ignore-vulns: CVE-2026-137940
+      - name: Fail once the Pillow exception can be removed
+        run: |
+          latest=$(curl --silent --show-error --fail --retry 5 https://pypi.org/pypi/pillow/json | python -c "import json, sys; print(json.load(sys.stdin)['info']['version'])")
+          if ! grep -qx "pillow==$latest" requirements.txt; then
+            echo "::error::Pillow $latest is out. Update the pin and remove the CVE-2026-137940 exception above (D44)."
+            exit 1
+          fi
       - name: Build deployable container
         run: docker build --tag sarhad-ci:local .
       - name: Verify build-only packaging tools are absent

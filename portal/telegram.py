@@ -1,0 +1,57 @@
+"""Small Telegram Bot API client on the standard library."""
+import hashlib
+import hmac
+import json
+import logging
+import threading
+import time
+from urllib.parse import parse_qsl
+from urllib.request import Request, urlopen
+
+from django.conf import settings
+from django.utils.crypto import salted_hmac
+
+logger = logging.getLogger(__name__)
+LOGIN_AGE = 24 * 60 * 60
+
+
+def verified_user_id(init_data):
+    """Telegram user ID from Mini App initData, or None when Telegram did not sign it."""
+    if not settings.TELEGRAM_BOT_TOKEN or not init_data:
+        return None
+    try:
+        fields = dict(parse_qsl(init_data, strict_parsing=True))
+        given = fields.pop('hash')
+        text = '\n'.join(f'{key}={fields[key]}' for key in sorted(fields))
+        secret = hmac.new(b'WebAppData', settings.TELEGRAM_BOT_TOKEN.encode(), hashlib.sha256).digest()
+        expected = hmac.new(secret, text.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expected.encode(), given.encode()):
+            return None
+        if time.time() - int(fields['auth_date']) > LOGIN_AGE:
+            return None
+        return int(json.loads(fields['user'])['id'])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def webhook_secret():
+    return salted_hmac('telegram-webhook', settings.TELEGRAM_BOT_TOKEN).hexdigest()
+
+
+def call(method, payload):
+    request = Request(f'https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/{method}',
+        data=json.dumps(payload).encode(), headers={'Content-Type': 'application/json'})
+    with urlopen(request, timeout=10) as response:
+        return json.load(response)
+
+
+def _send(chat_id, text):
+    try:
+        call('sendMessage', {'chat_id': chat_id, 'text': text})
+    except Exception:  # a blocked bot or Telegram outage must not affect the CRM; the URL holds the token, so log nothing else
+        logger.warning('telegram_message_failed')
+
+
+def send(chat_id, text):
+    # In the background: a teacher marking coins must not wait for Telegram.
+    threading.Thread(target=_send, args=(chat_id, text), daemon=True).start()

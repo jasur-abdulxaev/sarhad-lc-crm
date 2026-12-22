@@ -1,5 +1,16 @@
 # Joriy holat
 
+## 2026-12-22 — O‘quvchi Mini App’i (D42) va Cloudflare yo‘nalishi (D43)
+
+- **Mini App:** `/app/` da sovg‘alar do‘koni, coinlar va almashtirish. O‘quvchi ID va CRM yaratgan parol bilan kiradi, CRM’ga kira olmaydi.
+- **Administrator:** o‘quvchi sahifasida parol yaratadi, sovg‘aga rasm qo‘yadi, buyurtmani topshiradi yoki bekor qiladi.
+- **Ketgan o‘quvchi:** coin 1 oy muzlaydi, keyin `expire_frozen_coins` yopadi.
+- **Telegram bot:** kod va testlar tayyor. Haqiqiy bot tokeni va HTTPS domen bilan hali sinalmagan.
+- **Kunlik ish:** `expire_frozen_coins` ni har kuni yurituvchi jadval hosting bilan birga sozlanadi, hozir yo‘q.
+- **Avvalgi PR’lar (#98–#104):** kurs va xona jadvallari, CI bir marta ishlashi, bitta formada guruh, o‘qituvchi va jadval, nom takrorlanganda tushunarli xabar, ishorali bugungi coin, dars vaqti to‘qnashuvi himoyasi, boshidan oxirigacha sinov.
+- **Testlar:** PostgreSQL 239/239, Ruff toza.
+- **Keyingi qadam:** Cloudflare sinov muhiti, keyin bot tokeni bilan sinov.
+
 ## 2026-12-21 — Admin ishini soddalashtirish va bog‘langan formalar
 
 Egasi so‘rovlari bo‘yicha (PR #90–#96):

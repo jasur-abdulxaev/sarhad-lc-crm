@@ -124,6 +124,21 @@ class AccountsTests(TestCase):
         self.assertEqual(self.client.get(url).status_code, 404)
         self.assertEqual(Client().get(url).status_code, 302)
 
+    def test_photo_code_stays_clear_of_imagemath(self):
+        # D44: CI ignores CVE-2026-137940 only because crafted TIFFs and ImageMath are out of reach.
+        import sys
+        from io import BytesIO
+
+        from PIL import Image
+        for fmt in ('JPEG', 'PNG', 'WEBP'):
+            self.assertTrue(services.square_photo(self.image_file(fmt=fmt)))
+        self.assertNotIn('PIL.ImageMath', sys.modules)
+        tiff = BytesIO()
+        Image.new('I', (1, 1), -2147483648).save(tiff, 'TIFF')
+        tiff.seek(0)
+        with self.assertRaises(ValidationError):
+            services.square_photo(tiff)
+
     def test_profile_photo_rejects_non_images(self):
         from django.core.files.uploadedfile import SimpleUploadedFile
         self.sign_in(self.teacher)

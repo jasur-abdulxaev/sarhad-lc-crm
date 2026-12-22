@@ -133,6 +133,8 @@ def _change_group_coins(*, actor, group_id, student_id, amount, key, reason, ded
     entry, changes = post(wallet, actor=actor, amount=-amount if deduction else amount,
         kind=CoinEntry.Kind.DEDUCTION if deduction else CoinEntry.Kind.EARN, reason=reason,
         group_id=group.pk, category=category)
+    from portal import notify
+    notify.coins_changed(student.pk, entry.amount, wallet.balance)
     return finish(actor, operation, key, fingerprint, entry, changes, reason)
 
 
@@ -179,6 +181,8 @@ def redeem(*, actor, student_id, reward_id, quantity, reason, key):
     amount_check(quantity)
     reason_check(reason)
     wallet = wallet_for(student_id)
+    if Student.objects.get(pk=student_id).has_left:
+        raise ValidationError('O‘quvchi ketgan: coinlari muzlatilgan. Avval holatini «Faol» qiling.')
     reward = Reward.objects.select_for_update().get(pk=reward_id)
     cost = reward.coin_price * quantity
     if not reward.is_active or reward.stock < quantity or wallet.balance < cost:
@@ -210,6 +214,8 @@ def cancel_redemption(*, actor, redemption_id, reason, key):
     reward.save(update_fields=['stock', 'version', 'updated_at'])
     entry, changes = post(wallet, actor=actor, amount=-redemption.entry.amount, kind='reversal',
         reason=reason, reversal_of=redemption.entry)
+    from portal import notify
+    notify.order_cancelled(redemption, wallet.balance)
     return finish(actor, 'cancel', key, fingerprint, entry, {**changes, 'stock_after': reward.stock}, reason)
 
 
