@@ -1,12 +1,13 @@
 from django.urls import path
 
-from . import questions, views
+from . import contest_views, questions, views
 
 app_name = 'portal'
 urlpatterns = [
     path('', views.home, name='home'),
     path('shop/', views.shop, name='shop'),
     path('quiz/', views.quiz, name='quiz'),
+    path('contest/<uuid:pk>/', contest_views.play, name='contest'),
     path('badges/', views.badges, name='badges'),
     path('login/', views.sign_in, name='login'),
     path('logout/', views.sign_out, name='logout'),
@@ -15,6 +16,8 @@ urlpatterns = [
     path('rewards/<uuid:pk>/', views.order, name='order'),
     path('rewards/<uuid:pk>/photo/', views.photo, name='photo'),
     # Staff side
+    path('contests/', contest_views.manage, name='contests'),
+    path('contests/<uuid:pk>/<str:action>/', contest_views.decide, name='contest-decide'),
     path('questions/', questions.index, name='questions'),
     path('questions/new/', questions.edit, name='question-create'),
     path('questions/decide/', questions.decide, name='question-decide'),

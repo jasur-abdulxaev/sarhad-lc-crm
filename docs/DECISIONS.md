@@ -1,5 +1,11 @@
 # Qarorlar va ochiq savollar
 
+## D50 — Mini App: kontest va guruhlar ligasi, 2026-12-22
+
+- Kontestni administrator ochadi: bitta fan, 1–14 kun, 10 ta savol, 10 daqiqa, bitta urinish. Ball teng bo‘lsa, tezroq topshirgan yuqori turadi. Savollar ochilganda belgilanadi va kontest tugaguncha kunlik savollarda chiqmaydi. To‘g‘ri javoblar faqat kontest tugagach ko‘rinadi.
+- Coin faqat boshqaruv natijani tasdiqlaganda beriladi: standart 50/30/20, bitta mukofot 100 dan oshmaydi, bir oyda tugaydigan barcha kontestlar uchun jami 1000 coin (`contests.MONTHLY_PRIZES`). Kamida 5 ta to‘g‘ri javob kerak. Bu coin oylik dars reytingiga qo‘shilmaydi.
+- Liga: bir fandagi guruhlar, dushanbadan yakshanbagacha. Ball bitta o‘quvchiga to‘g‘ri keladigan to‘g‘ri kunlik javob, shuning uchun katta guruh ustun bo‘lmaydi. 3 tadan kam o‘quvchili guruh qatnashmaydi. Ligaga coin berilmaydi.
+
 ## D49 — Mini App: kunlik savollar, XP va fanlar, 2026-12-22
 
 - Har bir kurs alohida fan. Savol kursga bog‘lanadi, o‘quvchi faqat o‘z faol guruhlari fanidan savol oladi; bir nechta fan bo‘lsa, ular kunma-kun almashadi. Streak va XP umumiy. Yangi fan uchun kod o‘zgarmaydi: kurs ochiladi va kamida 5 ta savol tasdiqlanadi.

@@ -12,6 +12,26 @@
   });
 
   document.addEventListener('DOMContentLoaded', function () {
+    var timer = document.querySelector('[data-seconds]'), paper = document.querySelector('[data-contest]');
+    if (timer && paper) {
+      var end = Date.now() + timer.dataset.seconds * 1000, out = timer.querySelector('strong'), sent = false;
+      paper.addEventListener('submit', function () { sent = true; });
+      // One attempt only: a reload must not lose the choices.
+      var place = 'sarhad-contest:' + location.pathname, kept = {};
+      try { kept = JSON.parse(sessionStorage.getItem(place)) || {}; } catch (e) { /* storage may be blocked */ }
+      paper.querySelectorAll('input[type=radio]').forEach(function (input) { if (kept[input.name] === input.value) input.checked = true; });
+      paper.addEventListener('change', function (event) {
+        kept[event.target.name] = event.target.value;
+        try { sessionStorage.setItem(place, JSON.stringify(kept)); } catch (e) { /* the choice stays on this page */ }
+      });
+      var tick = function () {
+        var left = Math.max(0, Math.round((end - Date.now()) / 1000));
+        out.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+        if (!left && !sent) { sent = true; paper.submit(); }
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
     var tg = window.Telegram && window.Telegram.WebApp;
     if (!tg || !tg.initData) return;
     tg.ready();

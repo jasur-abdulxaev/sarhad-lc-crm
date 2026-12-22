@@ -1,4 +1,6 @@
 """Monthly rating for pupils: inside one group, or inside one course across the centre (D45)."""
+from datetime import timedelta
+
 from django.db.models import F, Q, Sum, Value
 from django.db.models.functions import Coalesce
 
@@ -6,8 +8,10 @@ from academics.lessons import tashkent_today
 from academics.models import Enrollment
 from gamification.models import CoinEntry
 from gamification.selectors import add_ranks, month_range
+from .models import DailyQuiz
 
 TOP = 20
+LEAGUE_MIN = 3  # a group of one or two pupils would win by one good day
 
 
 def _current(today):
@@ -42,3 +46,20 @@ def rating(student, by, scope_id):
     rows = add_ranks(sorted(rows, key=lambda row: (-row['score'], row['name'])))
     mine = next((row for row in rows if row['me']), None)
     return {'rows': rows[:TOP], 'mine': mine, 'total': len(rows), 'outside': mine is not None and mine not in rows[:TOP]}
+
+
+def league(student, course_id, last_week=False):
+    """Groups of one subject this week: right daily answers per pupil, so a big group has no advantage (D50)."""
+    today = tashkent_today()
+    start = today - timedelta(days=today.weekday() + (7 if last_week else 0))
+    members, names = {}, {}
+    for group, name, pupil in _current(today).filter(group__course=course_id).values_list(
+            'group_id', 'group__name', 'student_id').distinct():
+        names[group] = name
+        members.setdefault(group, set()).add(pupil)
+    # Every subject of the pupil counts: subjects alternate by day, and nobody should lose for having two.
+    right = dict(DailyQuiz.objects.filter(student__in=set().union(*members.values()), day__gte=start,
+        day__lt=start + timedelta(days=7)).order_by().values('student').annotate(total=Sum('right')).values_list('student', 'total'))
+    rows = [{'name': names[group], 'score': round(sum(right.get(pupil, 0) for pupil in pupils) / len(pupils), 1),
+        'pupils': len(pupils), 'me': student.pk in pupils} for group, pupils in members.items() if len(pupils) >= LEAGUE_MIN]
+    return add_ranks(sorted(rows, key=lambda row: (-row['score'], row['name'])))

@@ -105,3 +105,52 @@ class QuizAnswer(models.Model):
             models.CheckConstraint(name='quiz_answer_complete', condition=Q(choice__isnull=True, correct__isnull=True)
                 | Q(choice__in=[1, 2, 3, 4], correct__isnull=False)),
         ]
+
+
+class Contest(Record):
+    """A contest in one subject (D50). Opened, closed and paid by management; coins are real gifts."""
+    course = models.ForeignKey(Course, on_delete=models.PROTECT, verbose_name='Fan', related_name='contests')
+    level = models.PositiveSmallIntegerField('Eng qiyin savol darajasi', choices=Question.LEVELS, default=2)
+    starts_on = models.DateField('Boshlanish kuni')
+    ends_on = models.DateField('Oxirgi kun')
+    prize_1 = models.PositiveSmallIntegerField('1-o‘rin, coin', default=50)
+    prize_2 = models.PositiveSmallIntegerField('2-o‘rin, coin', default=30)
+    prize_3 = models.PositiveSmallIntegerField('3-o‘rin, coin', default=20)
+    # Fixed when the contest is opened, so everybody answers the same questions.
+    questions = models.JSONField(default=list, editable=False)
+    cancelled_at = models.DateTimeField(null=True, blank=True, editable=False)
+    awarded_at = models.DateTimeField(null=True, blank=True, editable=False)
+    awarded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True,
+        related_name='+', editable=False)
+
+    class Meta:
+        ordering = ['-ends_on', '-created_at']
+        constraints = [
+            models.CheckConstraint(condition=Q(ends_on__gte=models.F('starts_on')), name='contest_valid_days'),
+            models.CheckConstraint(condition=Q(prize_1__lte=100, prize_2__lte=100, prize_3__lte=100), name='contest_prize_at_most_100'),
+            models.CheckConstraint(condition=Q(awarded_at__isnull=True, awarded_by__isnull=True)
+                | Q(awarded_at__isnull=False, awarded_by__isnull=False, cancelled_at__isnull=True), name='contest_award_complete'),
+        ]
+
+    @property
+    def prizes(self):
+        return self.prize_1, self.prize_2, self.prize_3
+
+
+class ContestEntry(models.Model):
+    """One attempt of one pupil."""
+    contest = models.ForeignKey(Contest, on_delete=models.PROTECT, related_name='entries')
+    student = models.ForeignKey(Student, on_delete=models.PROTECT, related_name='contest_entries')
+    started_at = models.DateTimeField()
+    finished_at = models.DateTimeField(null=True, blank=True)
+    seconds = models.PositiveIntegerField(default=0)
+    right = models.PositiveSmallIntegerField(default=0)
+    answers = models.JSONField(default=dict)
+    place = models.PositiveSmallIntegerField(null=True, blank=True)
+    prize = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['contest', 'student'], name='contest_one_attempt'),
+            models.UniqueConstraint(fields=['contest', 'place'], name='contest_unique_place'),
+        ]

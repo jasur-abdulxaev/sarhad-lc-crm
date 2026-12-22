@@ -37,7 +37,11 @@ def level_in(student, course):
 
 
 def _pick(student, course):
+    from .contests import reserved_questions
     approved = Question.objects.filter(course=course, status='approved')
+    free = approved.exclude(pk__in=reserved_questions(course))
+    if free.count() >= SIZE:
+        approved = free
     unlocked = approved.filter(level__lte=level_in(student, course))
     pool = dict((unlocked if unlocked.count() >= SIZE else approved).values_list('pk', 'level'))
     seen = dict(QuizAnswer.objects.filter(quiz__student=student, question__in=pool).order_by().values('question').annotate(

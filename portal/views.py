@@ -18,7 +18,7 @@ from accounts.policies import management_required
 from academics.lessons import tashkent_today
 from academics.models import Student
 from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
-from . import practice, rating as ratings, services, telegram
+from . import contests, practice, rating as ratings, services, telegram
 from .forms import OrderForm, SignInForm
 from .models import RewardPhoto, StudentAccess
 
@@ -69,7 +69,7 @@ def home(request):
     board = ratings.rating(student, 'group', group[0]) if group else None
     return render(request, 'portal/home.html', _context(student, tab='home', quiz=quiz, streak=practice.streak(student),
         answered=quiz.answers.filter(choice__isnull=False).count() if quiz else 0, size=practice.SIZE,
-        xp=practice.total_xp(student),
+        xp=practice.total_xp(student), contests=contests.current(student),
         lesson=practice.next_lesson(student), today=tashkent_today(), badges_done=sum(row['done'] for row in earned),
         badges_all=len(earned), group=group, top=[row for row in board['rows'][:3] if row['score'] > 0] if board else []))
 
@@ -151,7 +151,7 @@ def sign_out(request):
 @require_GET
 def coins(request):
     entries = CoinEntry.objects.filter(wallet_id=request.student.pk).values(
-        'amount', 'kind', 'created_at', 'group__name', 'category_name', 'redemption__reward_name')
+        'amount', 'kind', 'created_at', 'group__name', 'category_name', 'redemption__reward_name', 'reason')
     orders = Redemption.objects.filter(entry__wallet_id=request.student.pk).order_by('-created_at').values(
         'reward_name', 'unit_price', 'quantity', 'created_at', 'order__pk', 'order__delivered_at', 'entry__reversal__pk')[:20]
     return render(request, 'portal/coins.html', _context(request.student, tab='coins', orders=orders,
@@ -161,10 +161,15 @@ def coins(request):
 @student_required
 @require_GET
 def rating(request):
-    by = 'course' if request.GET.get('by') == 'course' else 'group'
-    scopes = ratings.scopes(request.student, by)
+    by = request.GET.get('by') if request.GET.get('by') in ('course', 'league') else 'group'
+    scopes = ratings.scopes(request.student, 'group' if by == 'group' else 'course')
     # Only the pupil's own groups and courses; anything else falls back to the first one.
     chosen = next((scope for scope in scopes if str(scope[0]) == request.GET.get('id')), scopes[0] if scopes else None)
+    if by == 'league':
+        last = ratings.league(request.student, chosen[0], last_week=True) if chosen else []
+        return render(request, 'portal/league.html', _context(request.student, tab='rating', by=by, scopes=scopes, chosen=chosen,
+            rows=ratings.league(request.student, chosen[0]) if chosen else [], smallest=ratings.LEAGUE_MIN,
+            winners=[row['name'] for row in last if row['rank'] == 1 and row['score'] > 0]))
     return render(request, 'portal/rating.html', _context(request.student, tab='rating', by=by, scopes=scopes, chosen=chosen,
         month=tashkent_today(), rating=ratings.rating(request.student, by, chosen[0]) if chosen else None))
 

@@ -1,0 +1,1 @@
+{% if rows.2.score > 0 and rows.2.rank == 3 %}<ol class="podium" aria-hidden="true">{% for row in rows %}<li class="step-{{ row.rank }}{% if row.me %} is-me{% endif %}"><i class="medal-{{ row.rank }}">{{ row.rank }}</i><strong>{{ row.name }}</strong><span>{{ row.score }}</span></li>{% endfor %}</ol>{% endif %}

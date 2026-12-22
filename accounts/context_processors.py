@@ -72,7 +72,7 @@ def workspace(request):
         ]), ('Markaz', [
             ('O‘qituvchilar', 'academics:teachers', None, 'teacher', ['/center/teachers/', '/staff/']),
             ('Sozlamalar', 'settings-hub', None, 'settings', ['/settings/', '/center/courses/', '/center/rooms/',
-                                                              '/coins/', '/reports/', '/center/audit/', '/app/questions/']),
+                                                              '/coins/', '/reports/', '/center/audit/', '/app/questions/', '/app/contests/']),
         ])]
     else:
         sections[0][1].insert(1, ('Mening guruhlarim', 'academics:teaching-groups', None, 'groups', ['/center/teaching/']))

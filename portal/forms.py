@@ -2,7 +2,7 @@ import uuid
 
 from django import forms
 
-from .models import Question
+from .models import Contest, Question
 
 
 class SignInForm(forms.Form):
@@ -33,3 +33,10 @@ class QuestionForm(forms.ModelForm):
         if all(options) and len(set(options)) != 4:
             self.add_error(None, 'To‘rtta javob bir-biridan farq qilsin.')
         return data
+
+
+class ContestForm(forms.ModelForm):
+    class Meta:
+        model = Contest
+        fields = ['course', 'level', 'starts_on', 'ends_on', 'prize_1', 'prize_2', 'prize_3']
+        widgets = {name: forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d') for name in ('starts_on', 'ends_on')}
