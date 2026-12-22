@@ -1,0 +1,9 @@
+{% extends 'portal/base.html' %}{% block title %}{{ row.get_kind_display }}{% endblock %}{% block content %}
+<a class="back" href="{% url 'portal:practice' %}">← Mashqlar</a>{% if row.kind == 'practice' %}{% include 'portal/hearts.html' %}{% endif %}
+{% if error %}<p class="note note-bad" role="alert">{{ error }}</p>{% endif %}
+<ol class="steps" aria-label="{{ number }}-savol, jami {{ total }} ta">{% for mark in steps %}<li class="{{ mark }}"></li>{% endfor %}</ol>
+<section class="panel"><small>{{ row.course.name }} · {{ number }}/{{ total }}</small><h1 class="ask">{{ question.text }}</h1>
+{% if judged %}<p class="verdict {% if judged.1 %}ok{% else %}minus{% endif %}" role="status">{% if judged.1 %}To‘g‘ri! +{{ xp_right }} XP{% else %}Bu safar emas. To‘g‘ri javob belgilandi.{% endif %}</p>
+<ul class="options">{% for number, letter, text in question.options %}<li class="option{% if number == question.answer %} is-right{% elif number == judged.0 %} is-wrong{% endif %}"><i>{{ letter }}</i><span>{{ text }}</span>{% if number == judged.0 %}<small>Sizning javobingiz</small>{% endif %}</li>{% endfor %}</ul>
+{% if question.explanation %}<p class="why">{{ question.explanation }}</p>{% endif %}<a class="cta" href="{% url 'portal:round' row.pk %}">{% if last %}Natijani ko‘rish{% else %}Keyingi savol{% endif %}</a>
+{% else %}<form method="post" class="options">{% csrf_token %}<input type="hidden" name="position" value="{{ position }}">{% for number, letter, text in question.options %}<button class="option" name="choice" value="{{ number }}"><i>{{ letter }}</i><span>{{ text }}</span></button>{% endfor %}</form>{% if row.kind == 'level' %}<p class="hint">Bilmasangiz ham mayli, taxmin qiling. Savollar sizga moslashib boradi.</p>{% endif %}{% endif %}</section>{% endblock %}

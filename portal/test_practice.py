@@ -131,7 +131,7 @@ class PracticeTests(PortalMixin, TestCase):
         hidden.refresh_from_db()
         self.assertEqual((rows[0].status, rows[0].approved_by, hidden.status), ('approved', self.teacher, 'draft'))
         self.assertEqual(AuditEvent.objects.filter(action='question.approved').count(), 1)
-        data = {'course': self.course.pk, 'level': 1, 'text': 'To‘g‘ri yozilganini toping', 'answer': 1,
+        data = {'course': self.course.pk, 'grade': 1, 'text': 'To‘g‘ri yozilganini toping', 'answer': 1,
             'option_1': 'Toshkent', 'option_2': 'toshkent', 'option_3': 'Toshkend', 'option_4': 'Tashkent'}
         edit = reverse('portal:question-edit', args=[rows[0].pk])
         self.assertEqual(self.client.post(edit, {**data, 'option_2': 'Toshkent'}).status_code, 400)
@@ -167,14 +167,14 @@ class PracticeTests(PortalMixin, TestCase):
             with self.subTest(path.stem):
                 source = [line.split(' | ') for line in path.read_text(encoding='utf-8').splitlines() if line and line[0] != '#']
                 rows = read_bank(path.read_text(encoding='utf-8').splitlines())
-                self.assertGreaterEqual(len(rows), 40)
+                self.assertTrue(all(sum(row['grade'] == grade for row in rows) >= 20 for grade in range(1, 6)))
                 self.assertEqual(len({row['text'] for row in rows}), len(rows))
                 for given, row in zip(source, rows, strict=True):
                     self.assertEqual(row[f"option_{row['answer']}"], given[2])
                     self.assertLessEqual(max(len(row['text']), len(row['explanation'])), 400)
                 places = [sum(row['answer'] == place for row in rows) for place in (1, 2, 3, 4)]
                 self.assertLessEqual(max(places) - min(places), 1)
-        for expected in ('added=40 already_there=0', 'added=0 already_there=40'):
+        for expected in ('added=101 already_there=0', 'added=0 already_there=101'):
             out = StringIO()
             call_command('load_questions', 'tarix', course=self.course.name, stdout=out)
             self.assertIn(expected, out.getvalue())

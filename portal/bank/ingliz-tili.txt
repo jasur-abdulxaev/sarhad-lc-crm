@@ -1,4 +1,4 @@
-# daraja | savol | to‘g‘ri javob | xato | xato | xato | izoh
+# daraja (1 oson, 2 o‘rta, 3 o‘rta+, 4 qiyin, 5 juda qiyin) | savol | to‘g‘ri javob | xato | xato | xato | izoh
 1 | She ___ a teacher. | is | are | am | be | He, she, it bilan "is" ishlatiladi.
 1 | They ___ from Tashkent. | are | is | am | be | We, you, they bilan "are" ishlatiladi.
 1 | I ___ twelve years old. | am | is | are | have | Ingliz tilida yosh "to be" bilan aytiladi.
@@ -70,32 +70,63 @@
 2 | Which sentence is correct? | She doesn’t have a car. | She doesn’t has a car. | She don’t has a car. | She not have a car. | "Doesn’t" dan keyin "have" asosiy shaklda keladi.
 2 | I was tired, ___ I went to bed early. | so | because | but | although | "So" natijani bildiradi.
 3 | If it ___ tomorrow, we will stay at home. | rains | will rain | rained | would rain | First Conditional: if + Present Simple, will + fe’l.
-3 | If I ___ rich, I would travel the world. | were | am | will be | have been | Second Conditional: if + o‘tgan zamon, would + fe’l.
-3 | If she had studied, she ___ the exam. | would have passed | will pass | would pass | passed | Third Conditional: would have + V3.
 3 | The letter ___ yesterday. | was sent | sent | is sent | has sent | Passive, o‘tgan zamon: was + V3.
 3 | English ___ in many countries. | is spoken | speaks | is speaking | spoke | Passive, hozirgi zamon: is + V3.
-3 | The new school will ___ next year. | be opened | open by | been opened | be open up | Passive kelasi zamon: will be + V3.
 3 | He said that he ___ tired. | was | is | will be | has | O‘zlashtirma gapda zamon bir pog‘ona ortga suriladi.
-3 | She asked me where ___. | I lived | did I live | do I live | I am live | Bilvosita savolda darak gap tartibi saqlanadi.
-3 | By the time we arrived, the film ___. | had started | has started | starts | was start | Undan oldin bo‘lgan ish – Past Perfect.
 3 | I’m used to ___ up early. | getting | get | got | gets | "Be used to" dan keyin -ing shakli keladi.
 3 | He used to ___ in a village. | live | living | lived | lives | "Used to" dan keyin fe’lning asosiy shakli keladi.
 3 | This is the man ___ car was stolen. | whose | who | which | whom | Egalik – whose.
 3 | The city ___ I was born is small. | where | which | who | what | Joy haqida – where.
-3 | ___ the rain, we went for a walk. | Despite | Although | Because | However | "Despite" dan keyin ot keladi.
-3 | ___ it was raining, we went for a walk. | Although | Despite | In spite of | Because of | "Although" dan keyin ega va kesim keladi.
 3 | You have finished, ___? | haven’t you | don’t you | didn’t you | aren’t you | Tag question: have – haven’t.
 3 | She can’t swim, ___? | can she | can’t she | does she | is she | Inkor gapdan keyin tasdiq shakli keladi.
-3 | He must ___ at home. The lights are on. | be | is | to be | being | Kuchli taxmin: must + asosiy fe’l.
-3 | I had my hair ___ yesterday. | cut | cutting | to cut | cuts | Have something done: ishni boshqa odam bajaradi.
 3 | I look forward to ___ from you. | hearing | hear | heard | have heard | "Look forward to" dan keyin -ing shakli keladi.
-3 | They ___ off the match because of the snow. | called | took | gave | turned | Call off – bekor qilmoq.
-3 | I can’t put ___ with this noise. | up | on | off | in | Put up with – chidamoq.
 3 | What does "reliable" mean? | that you can trust | that is very new | that costs a lot | that is easy to break | Reliable – ishonchli.
 3 | Choose the word closest in meaning to "huge". | enormous | tiny | narrow | quiet | Huge va enormous – ulkan.
-3 | I wish I ___ more time. | had | have | will have | am having | Hozirgi holatdan afsus: wish + o‘tgan zamon.
-3 | Neither Laylo nor her sister ___ here now. | is | are | were | be | "Neither ... nor" da fe’l yaqin turgan egaga moslashadi.
-3 | It’s ___ interesting book that I read it twice. | such an | so | such | so an | Such + a/an + sifat + ot.
-3 | By next June I ___ here for ten years. | will have worked | will work | have worked | am working | Kelajakdagi muddatgacha tugaydigan ish – Future Perfect.
 3 | You ___ have told me! I was worried. | should | must | can | will | Should have + V3 – qilish kerak edi, lekin qilinmagan.
 3 | She made me ___ the room. | clean | to clean | cleaning | cleaned | Make somebody do something: "to" ishlatilmaydi.
+3 | I ___ TV when you called me. | was watching | watched | have watched | am watching | Qo‘ng‘iroq paytida davom etayotgan ish: Past Continuous.
+3 | She has ___ finished her project. (hozirgina) | just | yet | ago | still | "Just" – hozirgina, have/has va fe’l orasida turadi.
+3 | The news ___ good today. | is | are | were | have been | "News" birlikda ishlatiladi.
+3 | If you heat ice, it ___. | melts | melt | would melt | melted | Doim to‘g‘ri bo‘ladigan holat: if + Present Simple, Present Simple.
+3 | We don’t have ___ money to buy a car. | enough | many | too | few | Enough – yetarli.
+4 | If I ___ rich, I would travel the world. | were | am | will be | have been | Second Conditional: if + o‘tgan zamon, would + fe’l.
+4 | If she had studied, she ___ the exam. | would have passed | will pass | would pass | passed | Third Conditional: would have + V3.
+4 | The new school will ___ next year. | be opened | open by | been opened | be open up | Passive kelasi zamon: will be + V3.
+4 | She asked me where ___. | I lived | did I live | do I live | I am live | Bilvosita savolda darak gap tartibi saqlanadi.
+4 | By the time we arrived, the film ___. | had started | has started | starts | was start | Undan oldin bo‘lgan ish – Past Perfect.
+4 | ___ the rain, we went for a walk. | Despite | Although | Because | However | "Despite" dan keyin ot keladi.
+4 | ___ it was raining, we went for a walk. | Although | Despite | In spite of | Because of | "Although" dan keyin ega va kesim keladi.
+4 | He must ___ at home. The lights are on. | be | is | to be | being | Kuchli taxmin: must + asosiy fe’l.
+4 | I had my hair ___ yesterday. | cut | cutting | to cut | cuts | Have something done: ishni boshqa odam bajaradi.
+4 | They ___ off the match because of the snow. | called | took | gave | turned | Call off – bekor qilmoq.
+4 | I can’t put ___ with this noise. | up | on | off | in | Put up with – chidamoq.
+4 | I wish I ___ more time. | had | have | will have | am having | Hozirgi holatdan afsus: wish + o‘tgan zamon.
+4 | Neither Laylo nor her sister ___ here now. | is | are | were | be | "Neither ... nor" da fe’l yaqin turgan egaga moslashadi.
+4 | It’s ___ interesting book that I read it twice. | such an | so | such | so an | Such + a/an + sifat + ot.
+4 | By next June I ___ here for ten years. | will have worked | will work | have worked | am working | Kelajakdagi muddatgacha tugaydigan ish – Future Perfect.
+4 | I’d rather ___ at home tonight. | stay | to stay | staying | stayed | Would rather dan keyin fe’lning asosiy shakli keladi.
+4 | She suggested ___ to the museum. | going | to go | go | gone | Suggest dan keyin -ing shakli keladi.
+4 | It’s high time we ___ home. | went | go | have gone | will go | It’s high time + Past Simple.
+4 | He denied ___ the window. | breaking | to break | break | broke | Deny dan keyin -ing shakli keladi.
+4 | The more you practise, ___ you become. | the better | better | the best | the good | The more ..., the better ... – qancha ko‘p, shuncha yaxshi.
+5 | Hardly ___ the house when it started to rain. | had I left | I had left | did I leave | I left | Hardly gap boshida kelsa, so‘z tartibi o‘zgaradi: had I left.
+5 | Not only ___ English, but he also teaches it. | does he speak | he speaks | he does speak | speaks he | Not only gap boshida kelsa, savol tartibi ishlatiladi.
+5 | Had I known about the test, I ___ harder. | would have studied | would study | had studied | will have studied | Had I known = If I had known: uchinchi shart gap.
+5 | If I had slept well last night, I ___ tired now. | wouldn’t be | wouldn’t have been | won’t be | hadn’t been | Aralash shart gap: sabab o‘tmishda, natija hozir.
+5 | No sooner had we sat down ___ the bell rang. | than | when | that | then | No sooner ... than ...
+5 | Under no circumstances ___ this door. | should you open | you should open | you open | you must open | Inkor ibora gap boshida kelsa, savol tartibi ishlatiladi.
+5 | She talks as if she ___ everything, but she doesn’t. | knew | know | has known | knowing | As if + Past Simple – haqiqatga zid holat.
+5 | It was ___ a difficult exam that only two pupils passed. | such | so | too | very | Such + a + sifat + ot.
+5 | He is said ___ in Paris in the 1990s. | to have lived | to live | living | having lived | Oldingi ish uchun: to have + V3.
+5 | By the time you get home, I ___ the cooking. | will have finished | will finish | have finished | finished | Kelajakdagi vaqtgacha tugaydigan ish: Future Perfect.
+5 | What does "to call it a day" mean? | to stop working | to start early | to phone someone | to choose a date | To call it a day – ishni shu bilan tugatmoq.
+5 | What does "once in a blue moon" mean? | very rarely | every month | at night | very often | Juda kamdan-kam.
+5 | Choose the word closest in meaning to "reluctant". | unwilling | careful | unusual | unlucky | Reluctant – istar-istamas.
+5 | Choose the opposite of "scarce". | plentiful | dangerous | expensive | tiny | Scarce – kam topiladigan, plentiful – mo‘l.
+5 | He turned ___ to be the best player in the team. | out | up | off | down | Turn out – bo‘lib chiqmoq.
+5 | I can’t make ___ what he is saying. | out | up | off | over | Make out – anglab olmoq.
+5 | She came ___ with a great idea. | up | down | over | on | Come up with – o‘ylab topmoq.
+5 | Little ___ that his life was about to change. | did he know | he knew | he did know | knew he | Little gap boshida kelsa, savol tartibi ishlatiladi.
+5 | The bridge is thought ___ in the 12th century. | to have been built | to be building | having built | to have built | Ko‘prik qurilgan: majhul nisbat, oldingi ish.
+5 | You needn’t ___ so early; the shop was still closed. | have come | came | come | to come | Needn’t have + V3 – keraksiz qilingan ish.
+5 | Which sentence with "neither" is correct? | Neither of the answers is correct. | Neither of the answer is correct. | Neither answers is correct. | Neither of answers are correct. | Neither of the + ko‘plikdagi ot + birlikdagi fe’l.

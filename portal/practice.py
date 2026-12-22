@@ -11,7 +11,7 @@ from django.utils import timezone
 from academics.lessons import tashkent_today
 from academics.models import Course, LessonSession, SessionRoster
 from gamification.models import CoinEntry
-from .models import DailyQuiz, Question, QuizAnswer, StudentAccess
+from .models import DailyQuiz, Player, Question, QuizAnswer, Round, StudentAccess
 from .rating import scopes
 
 SIZE = 5
@@ -19,7 +19,7 @@ KEEP_DAYS = 60  # older answer details are dropped, so the table and the nightly
 XP_CORRECT = 2
 XP_FINISH = 5
 STREAK_XP = {7: 50, 30: 150, 100: 500}
-UNLOCK = {2: 20, 3: 60}  # correct answers in the course that open the next level
+UNLOCK = {2: 15, 3: 40, 4: 80, 5: 150}  # correct answers in the course that open the next level
 DAY_NAMES = ('Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya')
 
 
@@ -36,14 +36,20 @@ def level_in(student, course):
     return max([1, *(level for level, needed in UNLOCK.items() if correct >= needed)])
 
 
+def steps(questions):
+    return {pk: grade or Question.GRADE_OF_LEVEL[level] for pk, grade, level in questions.values_list('pk', 'grade', 'level')}
+
+
 def _pick(student, course):
     from .contests import reserved_questions
     approved = Question.objects.filter(course=course, status='approved')
     free = approved.exclude(pk__in=reserved_questions(course))
     if free.count() >= SIZE:
         approved = free
-    unlocked = approved.filter(level__lte=level_in(student, course))
-    pool = dict((unlocked if unlocked.count() >= SIZE else approved).values_list('pk', 'level'))
+    pool = steps(approved)
+    top = level_in(student, course)
+    unlocked = {pk: step for pk, step in pool.items() if step <= top}
+    pool = unlocked if len(unlocked) >= SIZE else pool
     seen = dict(QuizAnswer.objects.filter(quiz__student=student, question__in=pool).order_by().values('question').annotate(
         last=Max('quiz__day')).values_list('question', 'last'))
     fresh = [pk for pk in pool if pk not in seen]
@@ -96,15 +102,20 @@ def answer(*, student, answer_id, choice):
 
 
 def total_xp(student):
-    return DailyQuiz.objects.filter(student=student).aggregate(total=Sum('xp'))['total'] or 0
+    daily = DailyQuiz.objects.filter(student=student).aggregate(total=Sum('xp'))['total'] or 0
+    return daily + (Round.objects.filter(player__student=student).aggregate(total=Sum('xp'))['total'] or 0)
 
 
 def streak(student, including=None):
     """Days in a row. Today is not lost until midnight, so a streak may end yesterday."""
-    today = tashkent_today()
     days = set(DailyQuiz.objects.filter(student=student, finished_at__isnull=False).values_list('day', flat=True))
     if including:
         days.add(including)
+    return streak_of(days)
+
+
+def streak_of(days):
+    today = tashkent_today()
     best = run = 0
     previous = None
     for day in sorted(days):
@@ -174,4 +185,10 @@ def reminders():
             for row in current(student) if row['open'] and not row['days_left'] and not row['entry']]
         if lines:
             messages.append((access.telegram_id, '\n'.join([f'{student.full_name}!', *lines])))
+    from . import play
+    played = Round.objects.filter(day=today, finished_at__isnull=False).values('player')
+    for player in Player.objects.filter(telegram_id__isnull=False, student__isnull=True, reminders_off_at__isnull=True).exclude(pk__in=played):
+        days = play.streak(player)['current']
+        messages.append((player.telegram_id, f'{player.name}!\n' + (f'🔥 {days} kunlik olovingiz o‘chmasin: bitta mashq yetadi.'
+            if days else '❤️ Jonlaringiz to‘la. Bugun bitta mashq qilib, reytingda ko‘tariling.')))
     return messages

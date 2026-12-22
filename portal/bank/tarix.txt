@@ -1,4 +1,4 @@
-# daraja | savol | to‘g‘ri javob | xato | xato | xato | izoh
+# daraja (1 oson, 2 o‘rta, 3 o‘rta+, 4 qiyin, 5 juda qiyin) | savol | to‘g‘ri javob | xato | xato | xato | izoh
 1 | O‘zbekiston mustaqilligi qaysi yilda e’lon qilingan? | 1991-yil | 1990-yil | 1992-yil | 1989-yil | Mustaqillik 1991-yil 31-avgustda e’lon qilingan.
 1 | O‘zbekistonda Mustaqillik kuni qachon nishonlanadi? | 1-sentabr | 31-avgust | 8-dekabr | 21-mart | 1-sentabr – Mustaqillik kuni.
 1 | O‘zbekiston Konstitutsiyasi qachon qabul qilingan? | 1992-yil 8-dekabr | 1991-yil 31-avgust | 1993-yil 8-dekabr | 1992-yil 2-iyul | 8-dekabr – Konstitutsiya kuni.
@@ -13,6 +13,12 @@
 1 | 1441-yil qaysi asrga kiradi? | XV asr | XIV asr | XVI asr | XIII asr | 1401–1500-yillar – XV asr.
 1 | "Boburnoma" asarining muallifi kim? | Zahiriddin Muhammad Bobur | Alisher Navoiy | Mirzo Ulug‘bek | Abulg‘ozi Bahodirxon | Bobur asarda o‘z hayoti va davrini yozgan.
 1 | Buyuk ipak yo‘li nimalarni bog‘lagan? | Sharq va G‘arb mamlakatlarini | Afrika va Amerikani | Avstraliya va Osiyoni | Faqat O‘rta Osiyo shaharlarini | Yo‘l Xitoydan O‘rta yer dengizigacha cho‘zilgan.
+1 | O‘zbekistonning poytaxti qaysi shahar? | Toshkent | Samarqand | Buxoro | Andijon | Toshkent 1930-yildan beri poytaxt.
+1 | O‘zbekistonda nechta viloyat bor? | 12 | 14 | 13 | 10 | 12 viloyat, Qoraqalpog‘iston Respublikasi va Toshkent shahri.
+1 | Navro‘z bayrami qachon nishonlanadi? | 21-mart | 1-sentabr | 8-mart | 9-may | Navro‘z – bahorgi teng kunlik bayrami.
+1 | Kolizey qaysi shaharda joylashgan? | Rim | Afina | Parij | Qohira | Kolizey – qadimgi Rim amfiteatri.
+1 | Qadimgi odamlar dastlab qurollarini nimadan yasagan? | toshdan | temirdan | oltindan | misdan | Shuning uchun bu davr tosh davri deyiladi.
+1 | Imom al-Buxoriy nima bilan mashhur? | hadislar to‘plami bilan | rasadxona qurgani bilan | tibbiyot kitobi bilan | dostonlari bilan | Uning "Al-jome’ as-sahih" asari mashhur.
 2 | Amir Temur qaysi yilda hokimiyatga kelgan? | 1370-yil | 1336-yil | 1380-yil | 1405-yil | 1370-yilda Balxda hukmdor deb tan olingan.
 2 | Amir Temur 1402-yilda Anqara jangida kimni yenggan? | Boyazid I | To‘xtamish | Chingizxon | Shohrux | Usmonli sultoni Boyazid I Yildirim yengilgan.
 2 | Jaloliddin Manguberdi kimlarga qarshi kurashgan? | mo‘g‘ullarga | arablarga | yunonlarga | ruslarga | U Chingizxon bosqiniga qarshi kurashgan.
@@ -27,15 +33,70 @@
 2 | Ikkinchi jahon urushi qaysi yilda tugagan? | 1945-yil | 1941-yil | 1944-yil | 1939-yil | Urush 1945-yil sentabrda tugagan.
 2 | Xristofor Kolumb Amerikaga qaysi yilda yetib borgan? | 1492-yil | 1498-yil | 1519-yil | 1453-yil | Kolumb 1492-yil oktabrda yetib borgan.
 2 | Qadimgi Olimpiya o‘yinlari qaysi mamlakatda paydo bo‘lgan? | Yunonistonda | Rimda | Misrda | Eronda | O‘yinlar Olimpiya shahrida o‘tkazilgan.
+2 | Amir Temur qaysi yilda vafot etgan? | 1405-yil | 1370-yil | 1395-yil | 1449-yil | Xitoy yurishi paytida O‘trorda vafot etgan.
+2 | Alisher Navoiy qaysi shaharda tug‘ilgan? | Hirot | Samarqand | Buxoro | Toshkent | 1441-yil 9-fevralda Hirotda tug‘ilgan.
+2 | Mirzo Ulug‘bek kimning nabirasi bo‘lgan? | Amir Temurning | Boburning | Chingizxonning | Shayboniyxonning | Ulug‘bek – Shohruhning o‘g‘li, Temurning nabirasi.
+2 | Bobur Panipat jangida qaysi yilda g‘alaba qozongan? | 1526-yil | 1483-yil | 1504-yil | 1530-yil | Shundan keyin Hindistonda boburiylar davlati tashkil topgan.
+2 | Ikkinchi jahon urushi qaysi yilda boshlangan? | 1939-yil | 1941-yil | 1937-yil | 1914-yil | 1939-yil 1-sentabrda boshlangan.
+2 | Toj Mahalni kim qurdirgan? | Shoh Jahon | Akbar | Bobur | Avrangzeb | Rafiqasi Mumtoz Mahal xotirasiga qurdirgan.
 3 | Usmonlilar Konstantinopolni qaysi yilda egallagan? | 1453-yil | 1402-yil | 1492-yil | 1526-yil | Shaharni Sulton Mehmed II egallagan.
-3 | Buxoro amirligini boshqargan sulola qaysi? | mang‘itlar | qo‘ng‘irotlar | minglar | shayboniylar | Qo‘ng‘irotlar Xivani, minglar Qo‘qonni boshqargan.
-3 | Qo‘qon xonligi qaysi yilda tugatilgan? | 1876-yil | 1865-yil | 1868-yil | 1873-yil | 1876-yilda xonlik o‘rnida Farg‘ona viloyati tuzilgan.
-3 | Rossiya imperiyasi qo‘shinlari Toshkentni qaysi yilda egallagan? | 1865-yil | 1868-yil | 1873-yil | 1876-yil | Shaharni general Chernyayev qo‘shini egallagan.
-3 | "Padarkush" dramasining muallifi kim? | Mahmudxo‘ja Behbudiy | Abdulla Avloniy | Munavvarqori | Fitrat | Behbudiy – jadidchilik harakati yetakchisi.
 3 | Jadidlarning asosiy maqsadi nima edi? | maorif va jamiyatni yangilash | xonlikni kengaytirish | savdoni to‘xtatish | eski maktabni saqlash | Jadidlar yangi usul maktablari, gazeta va teatr ochgan.
-3 | Turkiston Muxtoriyati qaysi yilda e’lon qilingan? | 1917-yil | 1916-yil | 1920-yil | 1924-yil | 1917-yil noyabrda Qo‘qonda e’lon qilingan.
 3 | O‘zbekiston SSR qaysi yilda tashkil topgan? | 1924-yil | 1917-yil | 1920-yil | 1936-yil | Milliy-hududiy chegaralanish natijasida 1924-yilda tuzilgan.
 3 | Somoniylar davlatining poytaxti qaysi shahar bo‘lgan? | Buxoro | Samarqand | Marv | Urganch | Ismoil Somoniy davrida Buxoro poytaxt bo‘lgan.
 3 | O‘zbekiston BMTga qaysi yilda a’zo bo‘lgan? | 1992-yil | 1991-yil | 1993-yil | 1995-yil | 1992-yil 2-martda a’zo bo‘lgan.
-3 | Buyuk fransuz inqilobi qaysi yilda boshlangan? | 1789-yil | 1776-yil | 1804-yil | 1815-yil | 1789-yil 14-iyulda Bastiliya egallangan.
 3 | AQSH mustaqillik deklaratsiyasi qaysi yilda qabul qilingan? | 1776-yil | 1789-yil | 1783-yil | 1812-yil | 1776-yil 4-iyulda qabul qilingan.
+3 | VIII asr boshida Movarounnahrni bosib olgan arab lashkarboshisi kim? | Qutayba ibn Muslim | Xolid ibn Valid | Horun ar-Rashid | Abu Muslim | U 712-yilda Samarqandni egallagan.
+3 | Somoniylar davlatini mustahkamlagan mashhur hukmdor kim? | Ismoil Somoniy | Mahmud G‘aznaviy | Alp Arslon | Muhammad Xorazmshoh | Uning maqbarasi Buxoroda saqlangan.
+3 | Abu Rayhon Beruniy qaysi sultonning saroyida yashagan? | Mahmud G‘aznaviy | Amir Temur | Husayn Boyqaro | Ulug‘bek | Beruniy G‘aznaga olib ketilgan.
+3 | Movarounnahrda shayboniylar hokimiyatini kim o‘rnatgan? | Muhammad Shayboniyxon | Abdullaxon II | Ubaydullaxon | Abulxayrxon | XVI asr boshida temuriylar o‘rnini egallagan.
+3 | Zahiriddin Muhammad Bobur qaysi shaharda tug‘ilgan? | Andijon | Samarqand | Qobul | Hirot | 1483-yil 14-fevralda Andijonda tug‘ilgan.
+3 | Kushon podsholigining eng mashhur hukmdori kim? | Kanishka | Spitamen | Doro I | Selevk | Uning davrida davlat eng kuchaygan.
+3 | Zardushtiylikning muqaddas kitobi qaysi? | Avesto | Vedalar | Injil | Tavrot | Avesto – O‘rta Osiyo tarixining ham muhim manbasi.
+3 | Toshkentda kuchli zilzila qaysi yilda bo‘lgan? | 1966-yil | 1956-yil | 1976-yil | 1948-yil | 1966-yil 26-aprelda bo‘lgan.
+3 | So‘m qaysi yilda O‘zbekistonning milliy valyutasi bo‘ldi? | 1994-yil | 1991-yil | 1992-yil | 1996-yil | 1994-yil 1-iyuldan muomalaga kiritilgan.
+3 | O‘zbek tiliga davlat tili maqomi qaysi yilda berilgan? | 1989-yil | 1991-yil | 1992-yil | 1995-yil | 1989-yil 21-oktabrda.
+3 | Yevropada Uyg‘onish davri qaysi mamlakatda boshlangan? | Italiyada | Fransiyada | Angliyada | Ispaniyada | Florensiya uning markazlaridan bo‘lgan.
+3 | Yevropada kitob bosish dastgohini kim yaratgan? | Iogann Gutenberg | Leonardo da Vinchi | Isaak Nyuton | Jeyms Uatt | XV asr o‘rtalarida Germaniyada.
+3 | Koinotga birinchi bo‘lib uchgan inson kim? | Yuriy Gagarin | Nil Armstrong | Jon Glenn | German Titov | 1961-yil 12-aprelda uchgan.
+3 | Oyga birinchi bo‘lib qadam qo‘ygan inson kim? | Nil Armstrong | Yuriy Gagarin | Bazz Oldrin | Aleksey Leonov | 1969-yil iyulida, "Apollon-11" parvozida.
+4 | Buxoro amirligini boshqargan sulola qaysi? | mang‘itlar | qo‘ng‘irotlar | minglar | shayboniylar | Qo‘ng‘irotlar Xivani, minglar Qo‘qonni boshqargan.
+4 | Qo‘qon xonligi qaysi yilda tugatilgan? | 1876-yil | 1865-yil | 1868-yil | 1873-yil | 1876-yilda xonlik o‘rnida Farg‘ona viloyati tuzilgan.
+4 | Rossiya imperiyasi qo‘shinlari Toshkentni qaysi yilda egallagan? | 1865-yil | 1868-yil | 1873-yil | 1876-yil | Shaharni general Chernyayev qo‘shini egallagan.
+4 | "Padarkush" dramasining muallifi kim? | Mahmudxo‘ja Behbudiy | Abdulla Avloniy | Munavvarqori | Fitrat | Behbudiy – jadidchilik harakati yetakchisi.
+4 | Turkiston Muxtoriyati qaysi yilda e’lon qilingan? | 1917-yil | 1916-yil | 1920-yil | 1924-yil | 1917-yil noyabrda Qo‘qonda e’lon qilingan.
+4 | Buyuk fransuz inqilobi qaysi yilda boshlangan? | 1789-yil | 1776-yil | 1804-yil | 1815-yil | 1789-yil 14-iyulda Bastiliya egallangan.
+4 | Xorazm Ma’mun akademiyasi qaysi shaharda faoliyat yuritgan? | Gurganj | Marv | Buxoro | Termiz | XI asr boshida Beruniy va Ibn Sino shu yerda ishlagan.
+4 | "Qadimgi xalqlardan qolgan yodgorliklar" asarining muallifi kim? | Abu Rayhon Beruniy | Ibn Sino | Al-Farg‘oniy | Al-Farobiy | Beruniy uni taxminan 1000-yilda yozgan.
+4 | Yulduzlar jadvali "Ziji jadidi Ko‘ragoniy" muallifi kim? | Mirzo Ulug‘bek | Al-Xorazmiy | Al-Farg‘oniy | Umar Xayyom | Unda 1018 ta yulduz o‘rni berilgan.
+4 | Amir Temur To‘xtamishxonni Terek bo‘yida qaysi yilda yenggan? | 1395-yil | 1370-yil | 1402-yil | 1380-yil | Oltin O‘rda shundan keyin kuchsizlangan.
+4 | Buxoro Xalq Sovet Respublikasi qaysi yilda tashkil topgan? | 1920-yil | 1917-yil | 1924-yil | 1918-yil | Amirlik ag‘darilgach tashkil topgan.
+4 | Xiva xonligi qaysi yilda Rossiyaga qaram bo‘lib qolgan? | 1873-yil | 1865-yil | 1868-yil | 1885-yil | 1873-yilgi Gandimiyon shartnomasi bilan.
+4 | Dukchi eshon boshchiligidagi Andijon qo‘zg‘oloni qaysi yilda bo‘lgan? | 1898-yil | 1892-yil | 1916-yil | 1905-yil | 1898-yil may oyida bo‘lgan.
+4 | Turkistonda mardikorlikka olishga qarshi qo‘zg‘olon qaysi yilda bo‘lgan? | 1916-yil | 1914-yil | 1918-yil | 1898-yil | Podsho farmoniga qarshi ko‘tarilgan.
+4 | O‘ttiz yillik urushni tugatgan Vestfaliya sulhi qaysi yilda tuzilgan? | 1648-yil | 1618-yil | 1688-yil | 1701-yil | Urush 1618–1648-yillarda bo‘lgan.
+4 | Napoleon Vaterloo jangida qaysi yilda yengilgan? | 1815-yil | 1812-yil | 1805-yil | 1821-yil | Shundan keyin Muqaddas Yelena oroliga surgun qilingan.
+4 | Rossiyada krepostnoylik huquqi qaysi yilda bekor qilingan? | 1861-yil | 1825-yil | 1905-yil | 1881-yil | Aleksandr II davrida.
+4 | Berlin devori qaysi yilda qulagan? | 1989-yil | 1991-yil | 1985-yil | 1961-yil | 1989-yil 9-noyabrda.
+4 | Birlashgan Millatlar Tashkiloti qaysi yilda tuzilgan? | 1945-yil | 1939-yil | 1948-yil | 1919-yil | Ustavi 1945-yil 24-oktabrda kuchga kirgan.
+4 | "Shajarayi turk" asarini yozgan Xiva xoni kim? | Abulg‘oziy Bahodirxon | Muhammad Rahimxon II | Elbarsxon | Olloqulixon | U ham xon, ham tarixchi bo‘lgan.
+5 | Kesh shahrining hozirgi nomi qaysi? | Shahrisabz | Qarshi | Termiz | Kattaqo‘rg‘on | Amir Temur Kesh yaqinidagi Xo‘ja Ilg‘or qishlog‘ida tug‘ilgan.
+5 | Yunon-Baqtriya podsholigiga kim asos solgan? | Diodot | Yevtidem | Demetriy | Selevk | Miloddan avvalgi III asr o‘rtalarida.
+5 | Turk xoqonligi qaysi yilda tashkil topgan? | 552-yil | 480-yil | 651-yil | 745-yil | Bumin xoqon jujanlarni yengib asos solgan.
+5 | Turk xoqonligiga kim asos solgan? | Bumin xoqon | Istami yabg‘u | Kultegin | Bilga xoqon | Istami – uning ukasi.
+5 | Arablar va Xitoy qo‘shinlari to‘qnashgan Talos jangi qaysi yilda bo‘lgan? | 751-yil | 712-yil | 776-yil | 819-yil | Xitoy qo‘shini yengilgan.
+5 | Sulton Sanjar Qatvon jangida qaysi yilda yengilgan? | 1141-yil | 1040-yil | 1156-yil | 1219-yil | G‘olib – qoraxitoylar.
+5 | Mirzo Ulug‘bek qaysi yilda o‘ldirilgan? | 1449-yil | 1409-yil | 1447-yil | 1469-yil | O‘g‘li Abdullatif buyrug‘i bilan.
+5 | Alisher Navoiy qaysi temuriy hukmdor saroyida vazir bo‘lgan? | Husayn Boyqaro | Shohruh | Abu Said | Boysung‘ur | Ular yoshlikdan do‘st bo‘lgan.
+5 | Shayboniyxon Marv yaqinida qaysi yilda halok bo‘lgan? | 1510-yil | 1500-yil | 1512-yil | 1526-yil | Eron shohi Ismoil I bilan jangda.
+5 | Qo‘qon xonligini qaysi sulola boshqargan? | minglar | mang‘itlar | qo‘ng‘irotlar | ashtarxoniylar | Mang‘itlar Buxoroni, qo‘ng‘irotlar Xivani boshqargan.
+5 | Turkiston general-gubernatorligi qaysi yilda tuzilgan? | 1867-yil | 1865-yil | 1876-yil | 1886-yil | Markazi Toshkent bo‘lgan.
+5 | Turkistonning birinchi general-gubernatori kim bo‘lgan? | K. P. fon Kaufman | M. G. Chernyayev | M. D. Skobelev | A. N. Kuropatkin | 1867–1882-yillarda boshqargan.
+5 | Buxoro amirligi Rossiya bilan qaramlik shartnomasini qaysi yilda imzolagan? | 1868-yil | 1865-yil | 1873-yil | 1876-yil | Zirabuloq jangidan keyin.
+5 | Angliyada "Buyuk erkinlik xartiyasi" qaysi yilda imzolangan? | 1215-yil | 1066-yil | 1265-yil | 1337-yil | Qirol Ioann Yersiz imzolagan.
+5 | "Qora o‘lim" (o‘lat) Yevropaga qaysi asrda tarqalgan? | XIV asr | XII asr | XVI asr | XVII asr | 1347–1351-yillarda aholining katta qismi nobud bo‘lgan.
+5 | Buyuk Karl qaysi yilda imperator deb e’lon qilingan? | 800-yil | 732-yil | 843-yil | 962-yil | Rimda papa Lev III toj kiydirgan.
+5 | G‘arbiy Rim imperiyasi qaysi yilda qulagan? | 476-yil | 395-yil | 410-yil | 565-yil | So‘nggi imperator Romul Avgustul taxtdan tushirilgan.
+5 | Avstriya-Vengriya taxt vorisi Frans Ferdinand qaysi shaharda o‘ldirilgan? | Sarayevo | Vena | Belgrad | Budapesht | 1914-yil 28-iyunda. Bu urushga bahona bo‘lgan.
+5 | "Marshall rejasi" nimaga qaratilgan edi? | urushdan keyin Yevropani iqtisodiy tiklashga | Germaniyani bo‘lib tashlashga | Oyga uchishga | Yaponiyani bosib olishga | AQSH 1948–1951-yillarda yordam bergan.
+5 | Karib inqirozi qaysi yilda bo‘lgan? | 1962-yil | 1953-yil | 1968-yil | 1979-yil | Kubadagi sovet raketalari sabab bo‘lgan.
+5 | Behistun qoyatosh bitigi qaysi podshoh nomi bilan bog‘liq? | Doro I | Kir II | Kserks I | Aleksandr Makedonskiy | Unda qo‘zg‘olonlar bostirilgani yozilgan.

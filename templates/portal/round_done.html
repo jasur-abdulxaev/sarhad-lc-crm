@@ -1,0 +1,5 @@
+{% extends 'portal/base.html' %}{% block title %}Mashq natijasi{% endblock %}{% block content %}
+<a class="back" href="{% url 'portal:home' %}">← Bosh sahifa</a><section class="panel total"><p>{{ row.course.name }}</p><strong>{{ row.right }}/{{ answers|length }}</strong><p>+{{ row.xp }} XP · jami {{ xp }} XP</p>
+{% if board.mine.rank %}<p>Umumiy reytingda {{ board.mine.rank }}-o‘rin{% if board.gap %}, keyingisiga yana {{ board.gap }} XP{% endif %}</p>{% endif %}{% include 'portal/hearts.html' %}
+{% if not hearts or hearts.count %}<form method="post" action="{% url 'portal:begin' row.course.pk 'practice' %}">{% csrf_token %}<button>Yana bitta mashq</button></form>{% else %}<a class="cta" href="{% url 'portal:premium' %}">Yangi jon {{ hearts.wait }} daqiqada</a>{% endif %}<a class="more" href="{% url 'portal:rating' %}?by=all">Umumiy reyting</a></section>
+<h2>Javoblar</h2><ul class="rows">{% for item in answers %}<li><span><strong>{{ item.question.text }}</strong><small>Javob: {{ item.text }}</small></span><span class="tag{% if item.right %} tag-ok{% endif %}">{% if item.right %}To‘g‘ri{% else %}Takrorlang{% endif %}</span></li>{% endfor %}</ul>{% endblock %}

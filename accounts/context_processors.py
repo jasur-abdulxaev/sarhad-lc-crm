@@ -66,6 +66,7 @@ def workspace(request):
             ('Darslar va davomat', 'academics:lessons', None, 'calendar', ['/center/lessons/', '/center/schedules/']),
             ('Guruhlar', 'academics:list', ['groups'], 'groups', ['/center/groups/', '/center/periods/']),
             ('O‘quvchilar', 'academics:list', ['students'], 'users', ['/center/students/']),
+            ('Qiziqqanlar', 'portal:leads', None, 'plus', ['/app/leads/', '/app/levels/']),
         ]), ('Pul', [
             ('To‘lovlar', 'billing:index', None, 'wallet', ['/billing/']),
             ('Qarzdorlar', 'billing:debtors', None, 'alert', ['/billing/debtors/']),
@@ -76,7 +77,7 @@ def workspace(request):
         ])]
     else:
         sections[0][1].insert(1, ('Mening guruhlarim', 'academics:teaching-groups', None, 'groups', ['/center/teaching/']))
-        sections[0][1].append(('Savollar', 'portal:questions', None, 'book', ['/app/questions/']))
+        sections[0][1].append(('Savollar', 'portal:questions', None, 'book', ['/app/questions/', '/app/levels/']))
         sections.append(('Hisob', [('Mening profilim', 'profile', None, 'teacher', ['/profile/'])]))
     navigation, current = [], 'Sarhad LC'
     for heading, items in sections:

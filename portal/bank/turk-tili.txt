@@ -1,4 +1,4 @@
-# daraja | savol | to‘g‘ri javob | xato | xato | xato | izoh
+# daraja (1 oson, 2 o‘rta, 3 o‘rta+, 4 qiyin, 5 juda qiyin) | savol | to‘g‘ri javob | xato | xato | xato | izoh
 1 | "Merhaba" nimani bildiradi? | Salom | Xayr | Rahmat | Kechirasiz | Merhaba – salom.
 1 | "Teşekkür ederim" nimani bildiradi? | Rahmat | Marhamat | Xayr | Yaxshi | Teşekkür ederim – rahmat.
 1 | "Günaydın" qachon aytiladi? | ertalab | kechqurun | tunda | xayrlashganda | Günaydın – xayrli tong.
@@ -14,6 +14,11 @@
 1 | "Su" nimani bildiradi? | suv | non | sut | choy | Su – suv.
 1 | "Pazartesi" qaysi kun? | dushanba | seshanba | yakshanba | shanba | Pazartesi – dushanba, pazar – yakshanba.
 1 | "Nasılsın?" savoliga mos javob qaysi? | İyiyim, teşekkürler. | Adım İslom. | Saat beş. | Evet, var. | Nasılsın? – Qalaysan? İyiyim – Yaxshiman.
+1 | "Baba" kim? | ota | ona | aka | bobo | Baba – ota.
+1 | "Hoşça kal" qachon aytiladi? | xayrlashganda | salomlashganda | ovqat paytida | ertalab | Hoşça kal – xayr, yaxshi qol.
+1 | "Okul" nimani bildiradi? | maktab | uy | do‘kon | bog‘ | Okul – maktab.
+1 | "Üç" qaysi son? | 3 | 5 | 6 | 13 | Üç – uch.
+1 | "Elma" qaysi meva? | olma | nok | uzum | o‘rik | Elma – olma.
 2 | Ben her gün okula ___. | gidiyorum | gidiyorsun | gidiyor | gidiyoruz | Ben – -um: gidiyorum.
 2 | Sen ne ___? | yapıyorsun | yapıyorum | yapıyorlar | yapıyoruz | Sen – -sun: yapıyorsun.
 2 | Dün sinemaya ___. (biz) | gittik | gidiyoruz | gideceğiz | gittim | Dün – kecha; biz bilan o‘tgan zamon: gittik.
@@ -29,15 +34,69 @@
 2 | "Saat kaç?" nimani so‘raydi? | vaqtni | yoshni | narxni | ismni | Saat kaç? – Soat necha?
 2 | "Kaç yaşındasın?" savoliga mos javob qaysi? | On iki yaşındayım. | Saat on iki. | On iki lira. | İki kardeşim var. | Savol yosh haqida.
 2 | Benim iki kardeşim ___. | var | yok mu | değil | varım | "Bor" – var.
-3 | Yağmur yağarsa evde ___. (biz) | kalırız | kaldık | kalıyorduk | kalmışız | Shart gapda natija keng zamonda: kalırız.
+2 | Ben öğretmen___. | im | sin | iz | ler | Ben öğretmenim – men o‘qituvchiman.
+2 | Bugün hava çok ___. (sovuq) | soğuk | sıcak | güzel | uzun | Soğuk – sovuq.
+2 | Sen nereye ___? | gidiyorsun | gidiyor | gidiyorum | gidiyoruz | Sen + -sun: gidiyorsun.
+2 | "Uzun" so‘zining antonimi qaysi? | kısa | geniş | yüksek | ince | Uzun – kısa.
+2 | "Kedi" qaysi hayvon? | mushuk | it | qush | ot | Kedi – mushuk, köpek – it.
 3 | "Gelmek" fe’lining inkor buyruq shakli (sen) qaysi? | gelme | gelmez | gelmedi | gelmiyor | Buyruq inkori: gel + -me.
-3 | Doniyor çok yorgun olduğu ___ erken yattı. | için | gibi | kadar | rağmen | Olduğu için – bo‘lgani uchun.
-3 | Hava soğuk olmasına ___ dışarı çıktık. | rağmen | için | göre | kadar | -masına rağmen – bo‘lishiga qaramay.
 3 | "Okuyabilirim" nimani bildiradi? | o‘qiy olaman | o‘qishim kerak | o‘qidim | o‘qimoqchi emasman | -abil/-ebil – qila olish.
 3 | "Gitmeliyim" nimani bildiradi? | borishim kerak | bora olaman | bordim | bormayman | -malı/-meli – kerak, lozim.
-3 | Mektup dün ___. (yozildi) | yazıldı | yazdı | yazıyor | yazdırdı | Majhul nisbat: yaz-ıl-dı.
 3 | "Kitap" so‘ziga -ı qo‘shilsa, qaysi shakl to‘g‘ri? | kitabı | kitapı | kitapi | kitabi | Unli qo‘shilganda p – b ga o‘zgaradi.
 3 | "Ağaç" so‘ziga -ı qo‘shilsa, qaysi shakl to‘g‘ri? | ağacı | ağaçı | ağaci | ağaçi | Unli qo‘shilganda ç – c ga o‘zgaradi.
-3 | "Göz atmak" iborasi nimani bildiradi? | tez ko‘z yugurtirmoq | yig‘lamoq | uxlamoq | qidirmoq | Göz atmak – qisqa ko‘rib chiqmoq.
 3 | Türkiye’nin başkenti neresidir? | Ankara | İstanbul | İzmir | Antalya | Turkiya poytaxti – Anqara.
-3 | O, kitap ___ müzik dinler. (o‘qib turib) | okurken | okuyunca | okumadan | okuduktan | -(r)ken – biror ish davomida.
+3 | Ben kahve ___. (umuman ichmayman) | içmem | içmez | içmesin | içmedim | Geniş zaman, inkor, ben: içmem.
+3 | O her sabah süt ___. | içer | içerim | içersin | içeriz | Geniş zaman, o: içer.
+3 | Bu ev o evden ___ büyük. | daha | en | hiç | pek | Qiyoslashda "daha" ishlatiladi.
+3 | Sınıfın ___ çalışkan öğrencisi Islom. | en | daha | çok | hiç | "En" – eng.
+3 | Dün akşam televizyon ___. (ben) | izledim | izledi | izledin | izledik | O‘tgan zamon, ben: izledim.
+3 | Ankara’ya tren___ gittik. | le | de | den | e | Trenle – poyezdda (vosita).
+3 | Arkadaşım___ sinemaya gittim. (birga) | la | da | dan | a | Arkadaşımla – do‘stim bilan.
+3 | Yemekten ___ ellerini yıka. (oldin) | önce | sonra | beri | kadar | Önce – oldin.
+3 | Sabahtan ___ çalışıyorum. (beri) | beri | kadar | önce | için | -dan beri – ...dan beri.
+3 | Akşama ___ bekledim. (gacha) | kadar | beri | önce | sonra | -a kadar – ...gacha.
+3 | "Başım ağrıyor" nimani bildiradi? | boshim og‘riyapti | qornim ochdi | charchadim | uyqum keldi | Baş – bosh, ağrımak – og‘rimoq.
+3 | "Acıktım" nimani bildiradi? | qornim ochdi | chanqadim | charchadim | uyqum keldi | Acıkmak – qorni ochmoq.
+3 | "Geçmiş olsun" kimga aytiladi? | kasal odamga | tug‘ilgan kun egasiga | ovqatlanayotgan odamga | yo‘lga chiqqan odamga | Geçmiş olsun – tuzalib keting.
+3 | "Afiyet olsun" qachon aytiladi? | ovqat paytida | kasal bo‘lganda | xayrlashganda | ertalab | Afiyet olsun – yoqimli ishtaha.
+4 | Yağmur yağarsa evde ___. (biz) | kalırız | kaldık | kalıyorduk | kalmışız | Shart gapda natija keng zamonda: kalırız.
+4 | Doniyor çok yorgun olduğu ___ erken yattı. | için | gibi | kadar | rağmen | Olduğu için – bo‘lgani uchun.
+4 | Hava soğuk olmasına ___ dışarı çıktık. | rağmen | için | göre | kadar | -masına rağmen – bo‘lishiga qaramay.
+4 | Mektup dün ___. (yozildi) | yazıldı | yazdı | yazıyor | yazdırdı | Majhul nisbat: yaz-ıl-dı.
+4 | "Göz atmak" iborasi nimani bildiradi? | tez ko‘z yugurtirmoq | yig‘lamoq | uxlamoq | qidirmoq | Göz atmak – qisqa ko‘rib chiqmoq.
+4 | O, kitap ___ müzik dinler. (o‘qib turib) | okurken | okuyunca | okumadan | okuduktan | -(r)ken – biror ish davomida.
+4 | Kitabı ___ sonra uyudu. | okuduktan | okuyan | okumak | okuyunca | -dıktan sonra – ...gandan keyin.
+4 | Eve ___ önce markete uğradım. | gitmeden | gidince | giderken | gittikten | -madan önce – ...ishdan oldin.
+4 | Zil ___ herkes sınıfa girdi. (chalinganda) | çalınca | çalan | çalmak | çalmış | -ınca – ...ganda.
+4 | "Yasak" nimani bildiradi? | taqiqlangan | ruxsat etilgan | majburiy | bepul | Girmek yasaktır – kirish taqiqlanadi.
+4 | Orada ___ adam benim amcam. (turgan) | duran | durup | durarak | durmak | -an – turgan (sifatdosh).
+4 | ___ kitap çok güzeldi. (sen o‘qigan) | Okuduğun | Okuyan | Okuyup | Okumak | -duğun – sen ...gan.
+4 | Ona gerçeği ___ gerekiyor. (men) | söylemem | söylediğim | söyleyen | söyleyip | -mem gerekiyor – ...ishim kerak.
+4 | "Geliyormuş" nimani bildiradi? | kelayotgan ekan | kelyapman | kelishi kerak | kelmaydi | -mış eshitilgan xabarni bildiradi.
+4 | Keşke daha çok ___. (men, afsus) | çalışsaydım | çalışırım | çalışacağım | çalışıyorum | Keşke ... -saydım – qani endi ...gan bo‘lsam.
+4 | Anne bebeğe mama ___. (yedirdi) | yedirdi | yedi | yenildi | yiyor | -dir orttirma nisbatni yasaydi.
+4 | Kapı rüzgârdan ___. (ochildi) | açıldı | açtı | açtırdı | açacak | -ıl majhul va o‘zlik ma’nosini beradi.
+4 | "Renk" so‘ziga -i qo‘shilsa, qaysi shakl to‘g‘ri? | rengi | renki | renği | rengı | nk dan keyin unli kelsa, k → g.
+4 | "Burun" so‘ziga -um qo‘shilsa, qaysi shakl to‘g‘ri? | burnum | burunum | burnım | burunım | Ikkinchi bo‘g‘indagi u tushadi.
+4 | "Ağzı var dili yok" qanday odam? | juda kamgap | juda gapdon | juda jahldor | juda dangasa | Jim, sokin odam haqida aytiladi.
+4 | "Kulak misafiri olmak" nimani bildiradi? | tasodifan eshitib qolmoq | mehmonga bormoq | qulog‘i og‘rimoq | baland gapirmoq | Boshqalar gapini bilmasdan eshitish.
+5 | Ne kadar ___ da başaramadım. (men) | çalıştıysam | çalışınca | çalışarak | çalışmak | Ne kadar ... -dıysam da – qancha ... bo‘lsam ham.
+5 | Güneş batmak ___, acele edelim. | üzere | gibi | rağmen | göre | -mak üzere – ...ay deb qolmoq.
+5 | Onu görür ___ tanıdım. | görmez | görürken | görmeden | gördükçe | Görür görmez – ko‘rishim bilanoq.
+5 | Zaman ___ her şeyi daha iyi anlıyorum. (o‘tgani sari) | geçtikçe | geçeli | geçmez | geçip | -dıkça – ...gan sari.
+5 | Buraya ___ iki yıl oldu. | taşınalı | taşınınca | taşınırken | taşınıp | -alı – ...ganiga (qancha vaqt bo‘ldi).
+5 | Ders çalışmak ___ oyun oynuyor. (o‘rniga) | yerine | üzere | için | kadar | -mak yerine – ...ish o‘rniga.
+5 | Hasta olduğu ___ okula geldi. (bo‘lsa ham) | hâlde | için | zaman | kadar | -duğu hâlde – ...ganiga qaramay.
+5 | Beni hiç ___ gibi davrandı. | tanımıyormuş | tanıyıp | tanıdı | tanıyacak | -mıyormuş gibi – ...maydigandek.
+5 | Yarın bu saatte uçakta ___. (men) | oturuyor olacağım | oturdum | oturmuştum | oturuyordum | Kelajakda davom etayotgan ish.
+5 | Ben geldiğimde film çoktan ___. | başlamıştı | başlayacak | başlar | başlasın | -mıştı – o‘tmishdagi ishdan oldin bo‘lgan ish.
+5 | "İğneyle kuyu kazmak" iborasi nimani bildiradi? | juda sabr bilan qiyin ish qilmoq | tez ishlamoq | igna yo‘qotmoq | bekor o‘tirmoq | Igna bilan quduq qazimoq.
+5 | "Etekleri zil çalmak" iborasi nimani bildiradi? | juda xursand bo‘lmoq | qo‘rqmoq | kechikmoq | jahli chiqmoq | Qattiq quvonmoq.
+5 | "Pabucu dama atılmak" iborasi nimani bildiradi? | e’tibordan qolmoq | boyib ketmoq | uydan chiqmoq | mashhur bo‘lmoq | O‘rnini boshqa odam egallaydi.
+5 | "Damlaya damlaya göl olur" maqolining ma’nosi qaysi? | oz-ozdan yig‘ilib ko‘p bo‘ladi | yomg‘ir ko‘p yog‘adi | shoshgan adashadi | do‘st kulfatda bilinadi | Toma-toma ko‘l bo‘lur.
+5 | "Küplere binmek" iborasi nimani bildiradi? | qattiq jahli chiqmoq | juda xursand bo‘lmoq | sayohatga chiqmoq | uxlab qolmoq | Juda jahli chiqqan odam haqida.
+5 | "Kılı kırk yarmak" iborasi nimani bildiradi? | juda sinchkov bo‘lmoq | sochini oldirmoq | shoshilmoq | janjallashmoq | Har mayda narsani tekshirmoq.
+5 | "Dut yemiş bülbüle dönmek" iborasi nimani bildiradi? | jim bo‘lib qolmoq | ko‘p gapirmoq | chiroyli kuylamoq | och qolmoq | Gapdon odam birdan jim bo‘lib qoladi.
+5 | "Olanak" so‘zining sinonimi qaysi? | imkân | engel | sorun | karar | Olanak = imkân – imkoniyat.
+5 | "Cömert" so‘zining antonimi qaysi? | cimri | zengin | nazik | cesur | Cömert – saxiy, cimri – ziqna.
+5 | "Soyut" so‘zining antonimi qaysi? | somut | soğuk | sonsuz | sade | Soyut – mavhum, somut – aniq.

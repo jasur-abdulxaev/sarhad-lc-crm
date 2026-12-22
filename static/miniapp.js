@@ -11,6 +11,43 @@
     try { localStorage.setItem(KEY, saved); } catch (e) { /* the choice lasts for this page */ }
   });
 
+  // The four questions of the first launch, one at a time. Without JavaScript they are one plain form.
+  function steps(form) {
+    var parts = Array.prototype.slice.call(form.querySelectorAll('fieldset')), dots = form.querySelectorAll('.steps li');
+    var bad = form.querySelector('.field-bad'), now = bad ? parts.indexOf(bad.closest('fieldset')) : 0;
+    var label = form.querySelector('[data-phone-label]'), own = label.textContent;
+    function show(index, focus) {
+      now = index;
+      parts.forEach(function (part, number) { part.hidden = number !== now; });
+      dots.forEach(function (dot, number) { dot.className = number < now ? 'is-right' : number === now ? 'is-now' : ''; });
+      // A ring around the first card would look like a ready answer, so the whole question takes the focus.
+      if (focus) { parts[now].tabIndex = -1; (parts[now].querySelector('input:not([type=radio])') || parts[now]).focus({preventScroll: true}); }
+    }
+    function ready() {
+      return Array.prototype.every.call(parts[now].querySelectorAll('input'), function (field) { return field.reportValidity(); });
+    }
+    function next() { if (now < parts.length - 1 && ready()) show(now + 1, true); }
+    function phone() {
+      var age = form.querySelector('[name=age]:checked');
+      label.textContent = age && Number(age.value) <= Number(form.dataset.child) ? label.dataset.childText : own;
+    }
+    form.classList.add('is-live');
+    form.querySelectorAll('[data-next],[data-back]').forEach(function (button) {
+      button.hidden = false;
+      button.addEventListener('click', function () { if (button.hasAttribute('data-next')) next(); else show(now - 1, true); });
+    });
+    // A tap on a card is the answer; arrow keys only move, so the keyboard confirms with Enter.
+    form.querySelectorAll('.picks input').forEach(function (input) {
+      input.addEventListener('change', phone);
+      input.addEventListener('click', function (event) { if (event.detail) setTimeout(next, 220); });
+    });
+    form.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' && event.target.matches('input') && now < parts.length - 1) { event.preventDefault(); next(); }
+    });
+    phone();
+    show(Math.max(now, 0), false);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var timer = document.querySelector('[data-seconds]'), paper = document.querySelector('[data-contest]');
     if (timer && paper) {
@@ -32,11 +69,18 @@
       tick();
       setInterval(tick, 1000);
     }
+    var form = document.querySelector('[data-steps]');
+    if (form) steps(form);
     var tg = window.Telegram && window.Telegram.WebApp;
     if (!tg || !tg.initData) return;
     tg.ready();
     tg.expand();
     if (!saved) root.dataset.theme = tg.colorScheme;
     document.querySelectorAll('[data-init-data]').forEach(function (input) { input.value = tg.initData; });
+    var name = document.querySelector('[data-tg-name]'), user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (name && !name.value && user && user.first_name) name.value = user.first_name;
+    // First screen inside Telegram: a known guest goes straight in, a new one gets the four questions.
+    var enter = document.querySelector('[data-tg-enter]');
+    if (enter) enter.submit();
   });
 })();

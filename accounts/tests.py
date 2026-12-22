@@ -52,7 +52,7 @@ class AccountsTests(TestCase):
                                         'O‘qituvchilar', 'Xodimlar', 'Amallar tarixi'])
         _, admin_labels = labels(self.admin)
         # Owner 2026-12-21: the admin menu is daily work only; setup pages sit on Sozlamalar.
-        self.assertEqual(admin_labels, ['Bosh sahifa', 'Darslar va davomat', 'Guruhlar', 'O‘quvchilar', 'To‘lovlar',
+        self.assertEqual(admin_labels, ['Bosh sahifa', 'Darslar va davomat', 'Guruhlar', 'O‘quvchilar', 'Qiziqqanlar', 'To‘lovlar',
                                         'Qarzdorlar', 'O‘qituvchilar', 'Sozlamalar'])
         admin = self.sign_in(self.admin, self.client_class())
         hub = admin.get(reverse('settings-hub'))

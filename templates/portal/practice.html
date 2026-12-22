@@ -1,0 +1,8 @@
+{% extends 'portal/base.html' %}{% block title %}Mashq{% endblock %}{% block content %}
+<a class="back" href="{% url 'portal:home' %}">← Bosh sahifa</a><h1>{% if first %}Qaysi fandan boshlaymiz?{% else %}Mashq{% endif %}</h1>
+<p class="lead">{% if first %}Avval darajangizni bilib oling, keyin savollar o‘zingizga mos chiqadi.{% else %}Bir mashq – {{ size }} ta savol. Kuniga {{ day_limit }} XP gacha.{% endif %}</p>
+{% if error %}<p class="note note-bad" role="alert">{{ error }}</p>{% endif %}{% include 'portal/hearts.html' %}
+{% for row in rows %}<section class="panel subject"><h2>{{ row.course.name }}</h2><p>{% if row.level %}Hozirgi darajangiz: <strong>{{ row.level }}</strong>{% else %}Daraja testi: {{ test_size }} ta savol{% endif %}</p><div class="pair">
+<form method="post" action="{% url 'portal:begin' row.course.pk 'level' %}">{% csrf_token %}<button{% if not first %} class="soft"{% endif %}>{% if row.test.finished_at %}Test natijasi{% elif row.test %}Testni davom ettirish{% else %}Darajani bilish{% endif %}</button></form>
+<form method="post" action="{% url 'portal:begin' row.course.pk 'practice' %}">{% csrf_token %}<button{% if first %} class="soft"{% endif %}>Mashq</button></form></div></section>
+{% empty %}<p class="empty">Savollar tayyorlanmoqda. Tez orada shu yerda chiqadi.</p>{% endfor %}{% endblock %}

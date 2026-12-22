@@ -1,0 +1,2 @@
+{% extends 'portal/base.html' %}{% block title %}Yozildingiz{% endblock %}{% block content %}
+<section class="panel total"><svg class="tick" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><path d="M15 25l6 6 12-14"/></svg><h1>Yozildingiz!</h1><p>{{ asked.course.name }}{% if asked.group %} · {{ asked.group.name }}{% endif %}</p><p>Administratorimiz {{ guest.phone }} raqamiga qo‘ng‘iroq qilib, kun va vaqtni kelishadi.</p><a class="cta" href="{% url 'portal:practice' %}">Kutguncha mashq qilaman</a></section>{% endblock %}
