@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D47 — Kurs = fan, 2026-12-22
+
+Egasi qarori: kurslar faqat fan nomi bilan, 4–5 ta. Daraja, narx, o‘qituvchi va jadval guruhda. Sabab: Mini App markaz reytingi kurs bo‘yicha, daraja alohida kurs bo‘lsa, fan reytingi bo‘linib ketadi.
+
 ## D46 — Mini App liquid glass uslubida, 2026-12-22
 
 Egasi so‘radi: oq kartalar, ayniqsa kunduzi, yomon ko‘rinardi. Endi kartalar, menyu va tugmalar tog‘ surati ustidagi shaffof shisha, matn ikki rejimda ham oq. Kun va tun surat va shisha rangini almashtiradi. Fon harakati faqat ochilishda bir marta, chunki doimiy harakat shishani har kadrda qayta chizdirib, arzon telefonlarni sekinlashtiradi.

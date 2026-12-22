@@ -2,7 +2,11 @@
 
 ## 2026-12-22 — O‘quvchi Mini App’i
 
-Natija: `portal` ilovasi, coin muzlatish va Telegram bot kodi (`feat/telegram-mini-app`). Sabab: D42. Tekshiruv: 239/239 test, Ruff, lokal brauzerda kirish, almashtirish va administrator sahifalari. To‘siq: bot tokeni, domen va Cloudflare hisobi egasida. Keyingi qadam: D43 sinov muhiti.
+- **Natija:** `portal` ilovasi, coin muzlatish va bot kodi (PR #105), guruh va fan reytingi (PR #106), liquid glass dizayni (PR #107).
+- **Sabab:** D42, D45, D46. Pillow istisnosi D44, kurs tartibi D47.
+- **Tekshiruv:** 244/244 test, Ruff, CI, lokal brauzerda telefon o‘lchami. Haqiqiy telefon va Telegram ichida sinalmagan.
+- **To‘siq:** Cloudflare Workers Paid va PlanetScale bazasi olinmagan, bot tokeni va domen yo‘q. Wrangler kirishi ishlaydi.
+- **Keyingi qadam:** tarif olingach D43 sinov muhiti, keyin bot sinovi va kunlik `expire_frozen_coins`.
 
 ## 2026-12-21 — Admin menyusi, o‘quvchi ID’si, bog‘langan formalar
 
