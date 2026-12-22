@@ -6,7 +6,7 @@
   "compatibility_date": "2026-03-08",
   "compatibility_flags": ["python_workers"],
   "workers_dev": true,
-  "rules": [{"type": "Data", "globs": ["**/*.html", "**/staticfiles.json", "**/*.gz"], "fallthrough": true}],
+  "rules": [{"type": "Data", "globs": ["**/*.html", "**/staticfiles.json", "**/*.gz", "**/gifts/*.jpg", "**/bank/*.txt"], "fallthrough": true}],
   "python_modules": {"exclude": ["**/*.pyc", "**/__pycache__", "**/*.po", "**/*.css", "**/*.js", "**/*.svg", "**/*.png"]},
   "assets": {"directory": "./public", "binding": "ASSETS"},
   "images": {"binding": "IMAGES"},

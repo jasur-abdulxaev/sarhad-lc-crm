@@ -4,7 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
-from academics.models import Student
+from academics.models import Course, Record, Student
 from gamification.models import Redemption, Reward
 
 
@@ -38,3 +38,70 @@ class RewardPhoto(models.Model):
     reward = models.OneToOneField(Reward, primary_key=True, on_delete=models.CASCADE, related_name='photo')
     image = models.BinaryField()
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class Question(Record):
+    """One multiple-choice question. Pupils see it only after a teacher or administrator approves it (D49)."""
+    class Status(models.TextChoices):
+        DRAFT = 'draft', 'Qoralama'
+        APPROVED = 'approved', 'Tasdiqlangan'
+        ARCHIVED = 'archived', 'Arxivda'
+
+    LEVELS = ((1, 'Oson'), (2, 'O‘rta'), (3, 'Qiyin'))
+
+    course = models.ForeignKey(Course, on_delete=models.PROTECT, verbose_name='Kurs (fan)', related_name='questions')
+    level = models.PositiveSmallIntegerField('Daraja', choices=LEVELS, default=1)
+    text = models.CharField('Savol', max_length=400)
+    option_1 = models.CharField('A', max_length=200)
+    option_2 = models.CharField('B', max_length=200)
+    option_3 = models.CharField('C', max_length=200)
+    option_4 = models.CharField('D', max_length=200)
+    answer = models.PositiveSmallIntegerField('To‘g‘ri javob', choices=((1, 'A'), (2, 'B'), (3, 'C'), (4, 'D')))
+    explanation = models.CharField('Izoh', max_length=400, blank=True)
+    status = models.CharField('Holat', max_length=10, choices=Status.choices, default=Status.DRAFT)
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name='+')
+
+    class Meta:
+        ordering = ['level', 'created_at', 'id']
+        constraints = [
+            models.UniqueConstraint(fields=['course', 'text'], name='question_unique_text'),
+            models.CheckConstraint(condition=Q(answer__in=[1, 2, 3, 4]), name='question_valid_answer'),
+            models.CheckConstraint(condition=Q(level__in=[1, 2, 3]), name='question_valid_level'),
+            models.CheckConstraint(condition=~Q(status='approved') | Q(approved_by__isnull=False), name='question_approver_known'),
+        ]
+
+    @property
+    def options(self):
+        return [(number, letter, getattr(self, f'option_{number}')) for number, letter in enumerate('ABCD', 1)]
+
+
+class DailyQuiz(models.Model):
+    """The five questions of one pupil for one day. Finishing it keeps the streak."""
+    student = models.ForeignKey(Student, on_delete=models.PROTECT, related_name='quizzes')
+    course = models.ForeignKey(Course, on_delete=models.PROTECT)
+    day = models.DateField()
+    right = models.PositiveSmallIntegerField(default=0)
+    xp = models.PositiveIntegerField(default=0)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['student', 'day'], name='quiz_once_a_day')]
+
+
+class QuizAnswer(models.Model):
+    """Details of recent days only; the lasting result is on DailyQuiz (practice.KEEP_DAYS)."""
+    quiz = models.ForeignKey(DailyQuiz, on_delete=models.PROTECT, related_name='answers')
+    question = models.ForeignKey(Question, on_delete=models.PROTECT)
+    position = models.PositiveSmallIntegerField()
+    choice = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Kept as it was judged that day, even if the question is corrected later.
+    correct = models.BooleanField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['position']
+        constraints = [
+            models.UniqueConstraint(fields=['quiz', 'position'], name='quiz_unique_position'),
+            models.UniqueConstraint(fields=['quiz', 'question'], name='quiz_unique_question'),
+            models.CheckConstraint(name='quiz_answer_complete', condition=Q(choice__isnull=True, correct__isnull=True)
+                | Q(choice__in=[1, 2, 3, 4], correct__isnull=False)),
+        ]

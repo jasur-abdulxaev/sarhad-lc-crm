@@ -1,0 +1,160 @@
+from datetime import timedelta
+from io import StringIO
+from pathlib import Path
+from unittest.mock import patch
+
+from django.core.exceptions import ValidationError
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from academics.models import AuditEvent, Course, Enrollment, Group
+from gamification.models import CoinEntry
+from . import practice
+from .models import DailyQuiz, Question, QuizAnswer
+from .questions import read_bank
+from .tests import PortalMixin
+
+BANK = Path(__file__).parent / 'bank'
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class PracticeTests(PortalMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.course = self.group.course
+        self.sign_in()
+
+    def questions(self, count=8, course=None, level=1, status='approved'):
+        return Question.objects.bulk_create([Question(course=course or self.course, level=level, answer=2, status=status,
+            text=f'Savol {level}-{number}', option_1='a', option_2='b', option_3='c', option_4='d',
+            approved_by=self.admin if status == 'approved' else None) for number in range(count)])
+
+    def play(self, day, wrong=0):
+        with patch('portal.practice.tashkent_today', return_value=day):
+            quiz = practice.start(self.student)
+            for number, row in enumerate(quiz.answers.all()):
+                practice.answer(student=self.student, answer_id=row.pk, choice=1 if number < wrong else 2)
+        quiz.refresh_from_db()
+        return quiz
+
+    def test_whole_day_in_the_browser(self):
+        self.questions()
+        url = reverse('portal:quiz')
+        coins = CoinEntry.objects.count()
+        self.assertContains(self.client.get(reverse('portal:home')), 'Bugungi 5 savolni yechish')
+        for number in range(5):
+            row = self.client.get(url).context['row']
+            page = self.client.post(url, {'answer': row.pk, 'choice': 1 if number == 0 else 2})
+            self.assertContains(page, 'Noto‘g‘ri' if number == 0 else 'To‘g‘ri!')
+            self.client.post(url, {'answer': row.pk, 'choice': 2})  # a second tap changes nothing
+        quiz = DailyQuiz.objects.get()
+        self.assertEqual((quiz.right, quiz.xp), (4, 4 * 2 + 5))
+        self.assertContains(self.client.get(url), '4/5')
+        self.assertContains(self.client.get(reverse('portal:home')), 'Bugun 4/5')
+        self.assertContains(self.client.get(reverse('portal:badges')), 'Birinchi qadam')
+        self.assertEqual(CoinEntry.objects.count(), coins)  # XP never becomes coins
+
+    def test_answer_is_not_shown_before_choosing(self):
+        self.questions()
+        page = self.client.get(reverse('portal:quiz'))
+        self.assertNotContains(page, 'is-right')
+        self.assertNotContains(page, 'Izoh')
+
+    def test_only_approved_questions_and_own_answers(self):
+        self.questions(4)
+        self.questions(9, level=2, status='draft')
+        self.assertIsNone(practice.start(self.student))
+        self.assertContains(self.client.get(reverse('portal:quiz')), 'tayyorlanmoqda')
+        self.questions(5, level=3)
+        quiz = practice.start(self.student)
+        self.assertFalse(quiz.answers.exclude(question__status='approved').exists())
+        row = quiz.answers.first()
+        for student, choice in ((self.foreign, 2), (self.student, 7)):
+            with self.assertRaises(ValidationError):
+                practice.answer(student=student, answer_id=row.pk, choice=choice)
+        self.assertEqual(self.client.post(reverse('portal:quiz'), {'answer': 'x', 'choice': '2'}).status_code, 400)
+
+    def test_two_subjects_take_turns(self):
+        second = Course.objects.create(name='Tarix', monthly_price=1)
+        group = Group.objects.create(course=second, name='Tarix 1', status='active', start_date=self.start,
+            monthly_price=1, capacity=10)
+        Enrollment.objects.create(group=group, student=self.student, join_date=self.start)
+        Course.objects.create(name='Matematika', monthly_price=1)  # not this pupil's subject
+        self.questions()
+        self.questions(course=second)
+        days = [self.play(self.today + timedelta(days=number)).course_id for number in range(4)]
+        self.assertEqual(days[:2], days[2:])
+        self.assertEqual(set(days), {self.course.pk, second.pk})
+        self.assertFalse(QuizAnswer.objects.exclude(question__course_id__in=days).exists())
+
+    def test_streak_bonus_gap_and_old_details(self):
+        self.questions()
+        for number in range(7):
+            quiz = self.play(self.today + timedelta(days=number))
+        self.assertEqual(quiz.xp, 5 * 2 + 5 + 50)
+        with patch('portal.practice.tashkent_today', return_value=self.today + timedelta(days=7)):
+            self.assertEqual(practice.streak(self.student)['current'], 7)  # today is still open
+        with patch('portal.practice.tashkent_today', return_value=self.today + timedelta(days=8)):
+            result = practice.streak(self.student)
+            self.assertEqual((result['current'], result['best']), (0, 7))
+        before = practice.total_xp(self.student)
+        self.play(self.today + timedelta(days=practice.KEEP_DAYS + 20))
+        self.assertEqual(QuizAnswer.objects.count(), 5)
+        self.assertEqual(DailyQuiz.objects.count(), 8)
+        self.assertGreater(practice.total_xp(self.student), before)
+
+    def test_new_questions_first_and_levels_open(self):
+        self.questions(10)
+        self.questions(10, level=2)
+        first, second = self.play(self.today), self.play(self.today + timedelta(days=1))
+        used = set(first.answers.values_list('question', flat=True))
+        self.assertFalse(used & set(second.answers.values_list('question', flat=True)))
+        self.assertEqual(practice.level_in(self.student, self.course), 1)
+        DailyQuiz.objects.filter(pk=first.pk).update(right=20)
+        self.assertEqual(practice.level_in(self.student, self.course), 2)
+
+    def test_staff_bank_scope_and_review(self):
+        rows = self.questions(2, status='draft')
+        other = Course.objects.create(name='Matematika', monthly_price=1)
+        hidden = self.questions(1, course=other, status='draft')[0]
+        self.assertEqual(self.client.get(reverse('portal:questions')).status_code, 302)  # a pupil is not staff
+        self.login_as(self.teacher)
+        page = self.client.get(reverse('portal:questions'))
+        self.assertContains(page, rows[0].text)
+        self.assertNotContains(page, 'Matematika')
+        self.assertEqual(self.client.get(reverse('portal:question-edit', args=[hidden.pk])).status_code, 404)
+        decide = reverse('portal:question-decide')
+        self.assertEqual(self.client.post(decide, {'course': other.pk, 'ids': [hidden.pk], 'action': 'approve'}).status_code, 404)
+        self.client.post(decide, {'course': self.course.pk, 'ids': [rows[0].pk, hidden.pk], 'action': 'approve'})
+        rows[0].refresh_from_db()
+        hidden.refresh_from_db()
+        self.assertEqual((rows[0].status, rows[0].approved_by, hidden.status), ('approved', self.teacher, 'draft'))
+        self.assertEqual(AuditEvent.objects.filter(action='question.approved').count(), 1)
+        data = {'course': self.course.pk, 'level': 1, 'text': 'To‘g‘ri yozilganini toping', 'answer': 1,
+            'option_1': 'Toshkent', 'option_2': 'toshkent', 'option_3': 'Toshkend', 'option_4': 'Tashkent'}
+        edit = reverse('portal:question-edit', args=[rows[0].pk])
+        self.assertEqual(self.client.post(edit, {**data, 'option_2': 'Toshkent'}).status_code, 400)
+        self.assertRedirects(self.client.post(edit, data), f"{reverse('portal:questions')}?course={self.course.pk}")
+        rows[0].refresh_from_db()
+        self.assertEqual((rows[0].status, rows[0].approved_by), ('draft', None))  # changed text is reviewed again
+        self.login_as(self.admin)
+        self.assertContains(self.client.get(reverse('portal:questions')), 'Matematika')
+
+    def test_ready_banks(self):
+        for path in BANK.glob('*.txt'):
+            with self.subTest(path.stem):
+                source = [line.split(' | ') for line in path.read_text(encoding='utf-8').splitlines() if line and line[0] != '#']
+                rows = read_bank(path.read_text(encoding='utf-8').splitlines())
+                self.assertGreaterEqual(len(rows), 40)
+                self.assertEqual(len({row['text'] for row in rows}), len(rows))
+                for given, row in zip(source, rows, strict=True):
+                    self.assertEqual(row[f"option_{row['answer']}"], given[2])
+                    self.assertLessEqual(max(len(row['text']), len(row['explanation'])), 400)
+                places = [sum(row['answer'] == place for row in rows) for place in (1, 2, 3, 4)]
+                self.assertLessEqual(max(places) - min(places), 1)
+        for expected in ('added=40 already_there=0', 'added=0 already_there=40'):
+            out = StringIO()
+            call_command('load_questions', 'tarix', course=self.course.name, stdout=out)
+            self.assertIn(expected, out.getvalue())
+        self.assertFalse(Question.objects.exclude(status='draft').exists())

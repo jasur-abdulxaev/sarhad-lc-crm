@@ -68,7 +68,7 @@ class PortalTests(PortalMixin, TestCase):
         self.assertFalse(RewardOrder.objects.exists())
 
     def test_pupil_orders_and_admin_delivers(self):
-        self.assertRedirects(self.sign_in(), reverse('portal:shop'))
+        self.assertRedirects(self.sign_in(), reverse('portal:home'))
         self.assertContains(self.client.get(reverse('portal:order', args=[self.reward.pk])), '20 coin')
         key = uuid.uuid4()
         for _ in range(2):  # a double tap spends once

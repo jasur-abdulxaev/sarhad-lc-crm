@@ -1,5 +1,14 @@
 # Qarorlar va ochiq savollar
 
+## D49 — Mini App: kunlik savollar, XP va fanlar, 2026-12-22
+
+- Har bir kurs alohida fan. Savol kursga bog‘lanadi, o‘quvchi faqat o‘z faol guruhlari fanidan savol oladi; bir nechta fan bo‘lsa, ular kunma-kun almashadi. Streak va XP umumiy. Yangi fan uchun kod o‘zgarmaydi: kurs ochiladi va kamida 5 ta savol tasdiqlanadi.
+- Kuniga 5 ta savol. To‘g‘ri javob +2 XP, tugatish +5 XP, 7/30/100 kun ketma-ketlik +50/+150/+500 XP. XP sarflanmaydi va coinga aylanmaydi, chunki coin haqiqiy sovg‘aga ketadi.
+- O‘quvchiga faqat o‘qituvchi yoki administrator tasdiqlagan savol chiqadi. Matn o‘zgarsa, savol qoralamaga qaytadi. O‘qituvchi faqat o‘zi dars beradigan fanlarni ko‘radi.
+- Kunlik natija doim saqlanadi, javob tafsilotlari 60 kundan keyin o‘chadi: jadval va kechalik D1 nusxasi cheksiz o‘smaydi.
+- Nishonlar davomat, imtihon, coin va savol yozuvlaridan hisoblanadi, alohida saqlanmaydi.
+- Keyinga qoldirildi (owner, 2026-12-22), hozir ilovada yo‘q: 1 vs 1 bellashuv avval bot bilan bo‘ladi. Raqib bot ekani ochiq yoziladi, XP kunlik chegarali, coin berilmaydi. Odam bilan duel o‘quvchilar ko‘payganda qo‘shiladi. Daraja tanlanmaydi, har bir fanda o‘zi moslashadi: osondan boshlanadi, ketma-ket 2 g‘alaba bir daraja ko‘taradi, 1 mag‘lubiyat bir daraja tushiradi.
+
 ## D48 — Worker + Durable Object + D1, 2026-12-22
 
 Egasi qarori: sayt to‘liq Cloudflare’da, alohida PostgreSQL serverisiz ishlaydi. D43’dagi PlanetScale kerak emas.

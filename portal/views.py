@@ -18,7 +18,7 @@ from accounts.policies import management_required
 from academics.lessons import tashkent_today
 from academics.models import Student
 from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
-from . import rating as ratings, services, telegram
+from . import practice, rating as ratings, services, telegram
 from .forms import OrderForm, SignInForm
 from .models import RewardPhoto, StudentAccess
 
@@ -59,6 +59,53 @@ def _context(student, **extra):
 
 @never_cache
 @require_GET
+def home(request):
+    student = current_student(request)
+    if student is None:
+        return render(request, 'portal/home.html', _context(None, tab='home'))
+    quiz = practice.today_quiz(student)
+    earned = practice.badges(student)
+    group = next(iter(ratings.scopes(student, 'group')), None)
+    board = ratings.rating(student, 'group', group[0]) if group else None
+    return render(request, 'portal/home.html', _context(student, tab='home', quiz=quiz, streak=practice.streak(student),
+        answered=quiz.answers.filter(choice__isnull=False).count() if quiz else 0, size=practice.SIZE,
+        xp=practice.total_xp(student),
+        lesson=practice.next_lesson(student), today=tashkent_today(), badges_done=sum(row['done'] for row in earned),
+        badges_all=len(earned), group=group, top=[row for row in board['rows'][:3] if row['score'] > 0] if board else []))
+
+
+@student_required
+@require_http_methods(['GET', 'POST'])
+def quiz(request):
+    error, judged, status = '', None, 200
+    if request.method == 'POST':
+        try:
+            judged = practice.answer(student=request.student, answer_id=int(request.POST.get('answer', '')),
+                choice=int(request.POST.get('choice', '0')))
+        except ValueError:
+            error, status = 'Javoblardan birini tanlang.', 400
+        except ValidationError as exc:
+            error, status = ' '.join(exc.messages), 400
+    current = practice.start(request.student)
+    rows = list(current.answers.select_related('question')) if current else []
+    row = judged or next((row for row in rows if row.choice is None), None)
+    context = _context(request.student, tab='home', quiz=current, rows=rows, row=row, judged=judged, error=error,
+        last=judged and all(item.choice is not None for item in rows))
+    if current and row is None:
+        context.update(streak=practice.streak(request.student), xp=practice.total_xp(request.student))
+    return render(request, 'portal/quiz.html', context, status=status)
+
+
+@student_required
+@require_GET
+def badges(request):
+    rows = practice.badges(request.student)
+    return render(request, 'portal/badges.html', _context(request.student, tab='home', badges=rows,
+        done=sum(row['done'] for row in rows)))
+
+
+@never_cache
+@require_GET
 def shop(request):
     student = current_student(request)
     context = _context(student, tab='shop')
@@ -80,7 +127,7 @@ def sign_in(request):
         access, throttled = services.sign_in(code=data['code'], password=data['password'],
             ip=request.META.get('REMOTE_ADDR', 'unknown'), telegram_id=telegram.verified_user_id(data['init_data']))
         if access:
-            response = redirect('portal:shop')
+            response = redirect('portal:home')
             response.set_signed_cookie(COOKIE, f'{access.pk}:{access.session_key}', salt='portal', max_age=COOKIE_AGE,
                 path='/app/', httponly=True, secure=settings.SESSION_COOKIE_SECURE, samesite='Lax')
             return response
@@ -95,7 +142,7 @@ def sign_out(request):
     student = current_student(request)
     if student:
         StudentAccess.objects.filter(pk=student.pk).update(telegram_id=None)  # no more messages to this phone
-    response = redirect('portal:shop')
+    response = redirect('portal:home')
     response.delete_cookie(COOKIE, path='/app/', samesite='Lax')
     return response
 
@@ -193,7 +240,7 @@ def webhook(request):
         return JsonResponse({})
     # Telegram accepts the reply as the webhook response, so no extra request is needed.
     return JsonResponse({'method': 'sendMessage', 'chat_id': chat.get('id'),
-        'text': 'Assalomu alaykum! Bu Sarhad LC sovg‘alar do‘koni.\n\nCoinlaringizni ko‘rish va sovg‘aga almashtirish uchun '
-                'markaz bergan ID va parol bilan kiring.',
-        'reply_markup': {'inline_keyboard': [[{'text': '🎁 Do‘konni ochish',
-            'web_app': {'url': request.build_absolute_uri(reverse('portal:shop'))}}]]}})
+        'text': 'Assalomu alaykum! Bu Sarhad LC ilovasi.\n\nHar kuni 5 ta savol yeching, coinlaringizni sovg‘aga almashtiring. Kirish uchun '
+                'markaz bergan ID va paroldan foydalaning.',
+        'reply_markup': {'inline_keyboard': [[{'text': '🏔 Ilovani ochish',
+            'web_app': {'url': request.build_absolute_uri(reverse('portal:home'))}}]]}})

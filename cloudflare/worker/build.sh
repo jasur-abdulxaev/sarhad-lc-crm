@@ -6,6 +6,7 @@ rm -rf "$out"; mkdir -p "$out/src" "$out/public"
 cp cloudflare/worker/pyproject.toml cloudflare/worker/package.json cloudflare/worker/wrangler.jsonc "$out/"
 cp cloudflare/worker/src/index.py "$out/src/"
 for app in accounts academics billing cloudflare config gamification portal reporting templates; do cp -r "$app" "$out/src/"; done
+mkdir -p "$out/src/static"; cp -r static/gifts "$out/src/static/"  # read by RewardForm
 rm -rf "$out/src/cloudflare/worker" "$out/src/cloudflare/backends/local"
 for app in accounts academics billing gamification portal reporting; do rm -rf "$out/src/$app/migrations"; done
 find "$out/src" \( -name 'test*.py' -o -name '__pycache__' \) -prune -exec rm -rf {} +

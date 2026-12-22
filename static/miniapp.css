@@ -77,3 +77,21 @@ button.quiet{background:none;font-weight:500}
 .board i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-style:normal;font-weight:700;color:var(--muted)}
 .medal-1{background:#f7c04a}.medal-2{background:#d5dbe4}.medal-3{background:#e2a26d}.board .medal{color:#2b1c05;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
 .board .is-me{background:rgba(255,255,255,.17)}
+
+/* Daily practice (D49). */
+.hero-low{min-height:min(24vh,190px)}
+.cta,.more{display:grid;place-items:center;min-height:52px;border-radius:26px;color:#fff;text-decoration:none;font-weight:600;text-align:center}
+.cta{margin-top:18px;padding:0 16px;background:linear-gradient(170deg,rgba(255,255,255,.2),transparent 55%),rgba(179,44,53,.92);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px -6px rgba(60,4,10,.6)}.more{margin-top:6px;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.stats p{margin:0}.stats strong{display:block;font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums}
+.week{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);margin:18px 0 0;padding:0;text-align:center}.week i{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;background:var(--well)}.week svg{width:20px;stroke:#2b1c05;stroke-width:2.6}
+.week .is-done i{background:var(--gold)}.week .is-today i{box-shadow:0 0 0 2px #fff}.week .is-today small{color:var(--ink);font-weight:700}
+.done{margin:18px 0 0;text-align:center}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;color:var(--ink);text-decoration:none}.line span{min-width:0;overflow-wrap:anywhere}.line b{flex:none}
+.steps{list-style:none;display:flex;gap:6px;margin:4px 0 14px;padding:0}.steps li{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.4)}.steps .is-now{background:#fff}.steps .is-right{background:#5fd894}.steps .is-wrong{background:#ff8d95}
+.ask{font-size:21px;margin:6px 0 16px;text-wrap:pretty}.options{list-style:none;display:grid;gap:10px;margin:0;padding:0}
+main .options .option{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin:0;padding:10px 14px;border-radius:18px;background:var(--well);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);color:var(--ink);text-align:left;font-weight:500}
+.option i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);font-style:normal;font-weight:700}.option span{flex:1;min-width:0;overflow-wrap:anywhere}
+main .options .option.is-right{box-shadow:inset 0 0 0 2px #5fd894}main .options .option.is-wrong{box-shadow:inset 0 0 0 2px #ff8d95}
+.verdict{margin:0 0 12px;font-weight:700}.why{margin:14px 0 0}
+.badges .badge{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 12px;text-align:center}.badge i{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--well)}.badge i svg{width:32px}.badge progress{width:100%;margin-top:auto}
+.badge.is-done i{background:var(--gold);color:#2b1c05}

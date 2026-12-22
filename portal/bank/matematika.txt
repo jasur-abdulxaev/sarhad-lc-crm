@@ -1,0 +1,45 @@
+# daraja | savol | to‘g‘ri javob | xato | xato | xato | izoh
+1 | 48 + 37 nechaga teng? | 85 | 75 | 84 | 95 | 48 + 37 = 85.
+1 | 9 · 7 nechaga teng? | 63 | 56 | 72 | 54 | 9 · 7 = 63.
+1 | 144 : 12 nechaga teng? | 12 | 14 | 11 | 13 | 12 · 12 = 144.
+1 | 5 + 3 · 4 nechaga teng? | 17 | 32 | 23 | 12 | Avval ko‘paytirish: 3 · 4 = 12, keyin 5 + 12 = 17.
+1 | Tomoni 6 cm bo‘lgan kvadratning perimetri necha cm? | 24 | 36 | 12 | 18 | P = 4 · 6 = 24.
+1 | Tomonlari 5 cm va 8 cm bo‘lgan to‘g‘ri to‘rtburchakning yuzi necha cm²? | 40 | 26 | 13 | 45 | S = 5 · 8 = 40.
+1 | Imronada 24 ta konfet bor edi, u 9 tasini Layloga berdi. Imronada nechta konfet qoldi? | 15 | 16 | 14 | 13 | 24 − 9 = 15.
+1 | 1/2 + 1/4 nechaga teng? | 3/4 | 2/6 | 1/6 | 2/4 | 1/2 = 2/4, 2/4 + 1/4 = 3/4.
+1 | 3 soat necha minut? | 180 | 150 | 120 | 300 | 3 · 60 = 180.
+1 | Qaysi son tub son? | 17 | 15 | 21 | 27 | 17 faqat 1 ga va o‘ziga bo‘linadi.
+1 | Qaysi son 3 ga qoldiqsiz bo‘linadi? | 51 | 52 | 50 | 49 | Raqamlar yig‘indisi 5 + 1 = 6, u 3 ga bo‘linadi.
+1 | x + 15 = 40 bo‘lsa, x nechaga teng? | 25 | 55 | 35 | 24 | x = 40 − 15 = 25.
+1 | 0,5 ni oddiy kasr ko‘rinishida yozing. | 1/2 | 1/5 | 5/100 | 2/5 | 0,5 = 5/10 = 1/2.
+1 | Islom kuniga 12 bet kitob o‘qiydi. U 5 kunda necha bet o‘qiydi? | 60 | 50 | 17 | 72 | 12 · 5 = 60.
+2 | 200 ning 15 foizi nechaga teng? | 30 | 15 | 20 | 35 | 200 · 0,15 = 30.
+2 | −7 + 12 nechaga teng? | 5 | −5 | 19 | −19 | 12 − 7 = 5.
+2 | (−3) · (−8) nechaga teng? | 24 | −24 | 11 | −11 | Ikki manfiy son ko‘paytmasi musbat bo‘ladi.
+2 | 3x − 7 = 14 bo‘lsa, x nechaga teng? | 7 | 3 | 21 | 9 | 3x = 21, x = 7.
+2 | 2³ + 3² nechaga teng? | 17 | 13 | 12 | 15 | 8 + 9 = 17.
+2 | √169 nechaga teng? | 13 | 14 | 12 | 17 | 13 · 13 = 169.
+2 | 12 va 18 ning EKUBi nechaga teng? | 6 | 3 | 36 | 2 | 12 va 18 ni bo‘ladigan eng katta son – 6.
+2 | 6 va 8 ning EKUKi nechaga teng? | 24 | 48 | 14 | 2 | 6 ga ham, 8 ga ham bo‘linadigan eng kichik son – 24.
+2 | Uchburchakning ikki burchagi 50° va 60°. Uchinchi burchagi necha gradus? | 70 | 80 | 110 | 60 | 180 − 50 − 60 = 70.
+2 | |−9| + |4| nechaga teng? | 13 | −5 | 5 | −13 | |−9| = 9, 9 + 4 = 13.
+2 | 2/3 · 9/4 nechaga teng? | 3/2 | 11/7 | 8/27 | 2/3 | 18/12 = 3/2.
+2 | 3/5 : 3/10 nechaga teng? | 2 | 1/2 | 9/50 | 6 | 3/5 · 10/3 = 2.
+2 | Narxi 80 000 so‘m bo‘lgan sumka 25% arzonlashdi. Yangi narxi necha so‘m? | 60 000 | 55 000 | 20 000 | 65 000 | 80 000 · 0,75 = 60 000.
+2 | Doniyor 180 km yo‘lni 3 soatda bosib o‘tdi. Uning tezligi soatiga necha km? | 60 | 90 | 54 | 45 | 180 : 3 = 60.
+2 | 4, 7, 10, 13, ... ketma-ketlikning keyingi hadi nechaga teng? | 16 | 15 | 17 | 14 | Har bir had 3 ga ortadi.
+2 | 6, 8, 10 va 12 sonlarining o‘rta arifmetigi nechaga teng? | 9 | 8 | 10 | 36 | (6 + 8 + 10 + 12) : 4 = 9.
+3 | x² = 49 tenglamaning ildizlarini toping. | −7 va 7 | faqat 7 | faqat −7 | 0 va 7 | Musbat va manfiy sonning kvadrati teng: ±7.
+3 | x² − 5x + 6 = 0 tenglamaning ildizlarini toping. | 2 va 3 | −2 va −3 | 1 va 6 | −1 va 6 | Yig‘indisi 5, ko‘paytmasi 6 bo‘lgan sonlar: 2 va 3.
+3 | Katetlari 6 va 8 bo‘lgan to‘g‘ri burchakli uchburchakning gipotenuzasi nechaga teng? | 10 | 14 | 12 | 100 | √(36 + 64) = √100 = 10.
+3 | (a + b)² ifodani yoying. | a² + 2ab + b² | a² + b² | a² + ab + b² | 2a + 2b | Yig‘indining kvadrati formulasi.
+3 | a² − b² ifodani ko‘paytuvchilarga ajrating. | (a − b)(a + b) | (a − b)² | (a + b)² | a(a − b) | Kvadratlar ayirmasi formulasi.
+3 | 2x + 3 > 11 tengsizlikni yeching. | x > 4 | x < 4 | x > 7 | x > 8 | 2x > 8, x > 4.
+3 | f(x) = 3x − 4 bo‘lsa, f(5) nechaga teng? | 11 | 19 | 15 | 4 | 3 · 5 − 4 = 11.
+3 | Birinchi hadi 3, ayirmasi 4 bo‘lgan arifmetik progressiyaning 10-hadi nechaga teng? | 39 | 43 | 40 | 36 | 3 + 9 · 4 = 39.
+3 | sin 30° nechaga teng? | 1/2 | √3/2 | 1 | √2/2 | sin 30° = 1/2.
+3 | 5⁶ : 5⁴ nechaga teng? | 25 | 5 | 125 | 10 | Daraja ko‘rsatkichlari ayiriladi: 5² = 25.
+3 | x + y = 10 va x − y = 4 bo‘lsa, x nechaga teng? | 7 | 3 | 6 | 14 | Qo‘shsak, 2x = 14, x = 7.
+3 | Radiusi 5 cm bo‘lgan doiraning yuzi necha cm²? | 25π | 10π | 5π | 50π | S = πr² = 25π.
+3 | Laylo ishni 6 kunda, Marxamat 3 kunda bajaradi. Birga ishlasalar, necha kunda bajarishadi? | 2 | 4,5 | 9 | 3 | 1/6 + 1/3 = 1/2, demak 2 kun.
+3 | Kub 27 cm³ hajmga ega. Uning qirrasi necha cm? | 3 | 9 | 6 | 27 | 3³ = 27.
