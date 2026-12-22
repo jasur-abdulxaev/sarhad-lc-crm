@@ -16,7 +16,8 @@ class StudentAccess(models.Model):
     session_key = models.UUIDField(default=uuid.uuid4)
     # Siblings may share one phone, so this is not unique.
     telegram_id = models.BigIntegerField(null=True, blank=True)
-    reminders = models.BooleanField(default=True)
+    # Empty = the pupil gets evening reminders. Nullable, so the previous release can still write rows.
+    reminders_off_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

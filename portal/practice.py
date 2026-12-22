@@ -162,7 +162,7 @@ def reminders():
     from .contests import current
     today, messages = tashkent_today(), []
     done = DailyQuiz.objects.filter(day=today, finished_at__isnull=False).values('student')
-    for access in StudentAccess.objects.filter(telegram_id__isnull=False, reminders=True, student__status='active').exclude(
+    for access in StudentAccess.objects.filter(telegram_id__isnull=False, reminders_off_at__isnull=True, student__status='active').exclude(
             student__in=done).select_related('student'):
         student = access.student
         lines = []

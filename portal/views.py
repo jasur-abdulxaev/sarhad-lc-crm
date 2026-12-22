@@ -207,7 +207,8 @@ def streak(request):
 @student_required
 @require_POST
 def reminders(request):
-    StudentAccess.objects.filter(pk=request.student.pk).update(reminders=request.POST.get('on') == '1')
+    StudentAccess.objects.filter(pk=request.student.pk).update(
+        reminders_off_at=None if request.POST.get('on') == '1' else timezone.now())
     return redirect('portal:profile')
 
 
