@@ -4,7 +4,7 @@
   <a class="card settings-tile" href="{% url 'academics:list' 'courses' %}"><svg aria-hidden="true"><use href="#i-book"></use></svg><strong>Kurslar</strong><span>Kurs nomi, davomiyligi va narxi</span></a>
   <a class="card settings-tile" href="{% url 'academics:list' 'rooms' %}"><svg aria-hidden="true"><use href="#i-room"></use></svg><strong>Xonalar</strong><span>Xona nomi va sig‘imi</span></a>
   <a class="card settings-tile" href="{% url 'coins:index' %}"><svg aria-hidden="true"><use href="#i-coin"></use></svg><strong>Coin va sovg‘alar</strong><span>Sovg‘alar, coin sabablari, sovg‘a topshirish</span></a>
-  <a class="card settings-tile" href="{% url 'portal:questions' %}"><svg aria-hidden="true"><use href="#i-book"></use></svg><strong>Savollar</strong><span>O‘quvchilar ilovasi uchun kunlik savollar</span></a>
+  <a class="card settings-tile" href="{% url 'portal:questions' %}"><svg aria-hidden="true"><use href="#i-book"></use></svg><strong>Savollar</strong><span>Fanlar bo‘yicha savollar holati, o‘qituvchi yozadi</span></a>
   <a class="card settings-tile" href="{% url 'portal:contests' %}"><svg aria-hidden="true"><use href="#i-coin"></use></svg><strong>Kontestlar</strong><span>Fan bo‘yicha bellashuv va coin mukofoti</span></a>
   <a class="card settings-tile" href="{% url 'reports:index' %}"><svg aria-hidden="true"><use href="#i-chart"></use></svg><strong>Hisobot va maosh</strong><span>Oylik hisobot, xarajat va maosh to‘lovi</span></a>
   {% if user.role == 'SUPERADMIN' %}<a class="card settings-tile" href="{% url 'staff-list' %}"><svg aria-hidden="true"><use href="#i-shield"></use></svg><strong>Xodimlar</strong><span>Administrator va o‘qituvchilar</span></a>{% endif %}
