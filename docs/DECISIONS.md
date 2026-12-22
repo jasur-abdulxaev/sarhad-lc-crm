@@ -1,5 +1,12 @@
 # Qarorlar va ochiq savollar
 
+## D52 — Mini App: Profil va reyting tuzilishi, 2026-12-23
+
+- Owner: pastki menyuda «Coinlarim» o‘rniga «Profil»; coin tarixi yuqoridagi coin belgisidan ochiladi. Reyting faqat «Guruhim» va «Markaz» (o‘quvchi fanidagi hamma). Bir nechta guruh yoki fan bo‘lsa, tagida ikkinchi tanlov chiqadi. Guruhlar ligasi Profil ichida.
+- Tugmalar qizil emas, fon (osmon) rangida; qizil logotipda qoladi.
+- Eslatma: `send_reminders` har kuni 19:00 da bugungi savolni yechmagan, Telegram orqali kirgan va eslatmani o‘chirmagan o‘quvchiga yozadi. Fikr: kuniga 3 tagacha xabar, administrator ko‘radi.
+- Do‘stni taklif qilish 3-bosqichda, sayt internetga chiqqach. Pullik tarif va o‘quvchi tuzadigan test qo‘shilmaydi.
+
 ## D51 — Savollarni o‘qituvchi yozadi, 2026-12-22
 
 Owner qarori: savolni administrator emas, shu fan o‘qituvchisi qo‘shadi, tahrirlaydi va tasdiqlaydi, chunki administrator fanni bilmaydi. Administrator va egasi savollarni va fan o‘qituvchilarini faqat ko‘radi. O‘qituvchi saqlagan savol darrov tasdiqlangan hisoblanadi; tasdiqlash qadami tayyor qoralamalar uchun. Kontestni ochish va coin berish boshqaruvda qoladi. Bu D49 dagi «administrator tasdiqlaydi» va «matn o‘zgarsa, qoralamaga qaytadi» qoidalarini almashtiradi.

@@ -63,6 +63,14 @@ async def _send_from_worker(chat_id, text):
         logger.warning('telegram_message_failed')
 
 
+def send_and_wait(chat_id, text):
+    """For commands: a background thread would die with the process. A Worker keeps its background tasks."""
+    if settings.CLOUDFLARE:
+        send(chat_id, text)
+    else:
+        _send(chat_id, text)
+
+
 def send(chat_id, text):
     # In the background: a teacher marking coins must not wait for Telegram.
     if settings.CLOUDFLARE:

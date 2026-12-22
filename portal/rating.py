@@ -45,7 +45,10 @@ def rating(student, by, scope_id):
         'me': pk == student.pk} for pk, name in pupils.items()]
     rows = add_ranks(sorted(rows, key=lambda row: (-row['score'], row['name'])))
     mine = next((row for row in rows if row['me']), None)
-    return {'rows': rows[:TOP], 'mine': mine, 'total': len(rows), 'outside': mine is not None and mine not in rows[:TOP]}
+    above = [row['score'] for row in rows if mine and row['score'] > mine['score']]
+    return {'podium': [row for row in rows[:3] if row['score'] > 0], 'rest': [row for index, row in enumerate(rows[:TOP])
+        if index > 2 or row['score'] <= 0], 'gap': min(above) - mine['score'] + 1 if above else 0,
+        'rows': rows[:TOP], 'mine': mine, 'total': len(rows), 'outside': mine is not None and mine not in rows[:TOP]}
 
 
 def league(student, course_id, last_week=False):

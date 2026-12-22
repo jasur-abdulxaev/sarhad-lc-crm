@@ -6,6 +6,7 @@
   <a class="card settings-tile" href="{% url 'coins:index' %}"><svg aria-hidden="true"><use href="#i-coin"></use></svg><strong>Coin va sovg‘alar</strong><span>Sovg‘alar, coin sabablari, sovg‘a topshirish</span></a>
   <a class="card settings-tile" href="{% url 'portal:questions' %}"><svg aria-hidden="true"><use href="#i-book"></use></svg><strong>Savollar</strong><span>Fanlar bo‘yicha savollar holati, o‘qituvchi yozadi</span></a>
   <a class="card settings-tile" href="{% url 'portal:contests' %}"><svg aria-hidden="true"><use href="#i-coin"></use></svg><strong>Kontestlar</strong><span>Fan bo‘yicha bellashuv va coin mukofoti</span></a>
+  <a class="card settings-tile" href="{% url 'portal:messages' %}"><svg aria-hidden="true"><use href="#i-users"></use></svg><strong>O‘quvchilar fikri</strong><span>Ilovadan yozilgan xabarlar</span></a>
   <a class="card settings-tile" href="{% url 'reports:index' %}"><svg aria-hidden="true"><use href="#i-chart"></use></svg><strong>Hisobot va maosh</strong><span>Oylik hisobot, xarajat va maosh to‘lovi</span></a>
   {% if user.role == 'SUPERADMIN' %}<a class="card settings-tile" href="{% url 'staff-list' %}"><svg aria-hidden="true"><use href="#i-shield"></use></svg><strong>Xodimlar</strong><span>Administrator va o‘qituvchilar</span></a>{% endif %}
   <a class="card settings-tile" href="{% url 'academics:audit' %}"><svg aria-hidden="true"><use href="#i-history"></use></svg><strong>Amallar tarixi</strong><span>Kim, qachon, nima o‘zgartirdi</span></a>

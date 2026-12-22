@@ -12,6 +12,11 @@ class SignInForm(forms.Form):
     init_data = forms.CharField(required=False, max_length=4096, widget=forms.HiddenInput(attrs={'data-init-data': ''}))
 
 
+class FeedbackForm(forms.Form):
+    text = forms.CharField(label='Fikringiz', max_length=500, widget=forms.Textarea(attrs={'rows': 5,
+        'placeholder': 'Ilovada yoki darsda nimani yaxshilaylik?'}))
+
+
 class OrderForm(forms.Form):
     key = forms.UUIDField(widget=forms.HiddenInput, initial=uuid.uuid4)
 

@@ -1,7 +1,7 @@
 {% extends 'portal/base.html' %}{% block title %}Guruhlar ligasi{% endblock %}{% block content %}
-<h1>Guruhlar ligasi</h1><p class="lead">Shu hafta bitta o‘quvchiga to‘g‘ri kelgan to‘g‘ri javoblar.</p>{% include 'portal/rating_tabs.html' %}
-{% if scopes|length > 1 %}<nav class="chips" aria-label="Fanlar">{% for id, name in scopes %}<a href="?by=league&amp;id={{ id }}"{% if id == chosen.0 %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>{% endif %}
+<a class="back" href="{% url 'portal:profile' %}">← Profil</a><h1>Guruhlar ligasi</h1><p class="lead">Shu hafta bitta o‘quvchiga to‘g‘ri kelgan to‘g‘ri javoblar.</p>
+{% if chosen %}{% include 'portal/choice.html' with label='' %}{% endif %}
 {% if winners %}<p class="note note-good">O‘tgan hafta g‘olibi: {{ winners|join:', ' }}</p>{% endif %}
-{% if rows %}{% include 'portal/podium.html' with rows=rows|slice:':3' %}<ol class="rows board">{% for row in rows %}<li{% if row.me %} class="is-me"{% endif %}><i class="{% if row.score > 0 and row.rank <= 3 %}medal medal-{{ row.rank }}{% endif %}">{% if row.score > 0 %}{{ row.rank }}{% else %}–{% endif %}</i><span><strong>{{ row.name }}</strong><small>{{ row.pupils }} o‘quvchi{% if row.me %} · sizning guruhingiz{% endif %}</small></span><b>{{ row.score }}</b></li>{% endfor %}</ol>
-<p class="note">Har kuni 5 savolni yechsangiz, guruhingiz ko‘tariladi. Har dushanba yangidan boshlanadi.</p>
+{% if rows %}<ol class="rows board">{% for row in rows %}<li{% if row.me %} class="is-me"{% endif %}><i class="{% if row.score > 0 and row.rank <= 3 %}medal medal-{{ row.rank }}{% endif %}">{% if row.score > 0 %}{{ row.rank }}{% else %}–{% endif %}</i><span><strong>{{ row.name }}</strong><small>{{ row.pupils }} o‘quvchi{% if row.me %} · sizning guruhingiz{% endif %}</small></span><b>{{ row.score }}</b></li>{% endfor %}</ol>
+<p class="note note-after">Har kuni 5 savolni yechsangiz, guruhingiz ko‘tariladi. Har dushanba yangidan boshlanadi.</p>
 {% else %}<p class="empty">Ligada kamida {{ smallest }} o‘quvchisi bor guruhlar qatnashadi. Hozircha bunday guruh yo‘q.</p>{% endif %}{% endblock %}

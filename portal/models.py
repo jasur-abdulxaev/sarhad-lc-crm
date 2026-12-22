@@ -16,6 +16,7 @@ class StudentAccess(models.Model):
     session_key = models.UUIDField(default=uuid.uuid4)
     # Siblings may share one phone, so this is not unique.
     telegram_id = models.BigIntegerField(null=True, blank=True)
+    reminders = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -154,3 +155,13 @@ class ContestEntry(models.Model):
             models.UniqueConstraint(fields=['contest', 'student'], name='contest_one_attempt'),
             models.UniqueConstraint(fields=['contest', 'place'], name='contest_unique_place'),
         ]
+
+
+class Feedback(models.Model):
+    """A pupil's message to the centre, read by management."""
+    student = models.ForeignKey(Student, on_delete=models.PROTECT, related_name='+')
+    text = models.CharField(max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
