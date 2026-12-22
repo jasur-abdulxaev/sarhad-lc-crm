@@ -165,4 +165,4 @@ class ContestTests(PortalMixin, TestCase):
         self.assertNotIn('Kichik', rows)
         self.assertEqual((rows['Katta']['score'], rows['Katta']['rank'], rows['Katta']['me']), (2.0, 1, True))
         self.assertEqual(rating.league(pupils[0], self.course.pk, last_week=True)[0]['score'], 0)
-        self.assertContains(self.client.get(reverse('portal:rating'), {'by': 'league'}), 'Katta')
+        self.assertContains(self.client.get(reverse('portal:league')), 'Katta')

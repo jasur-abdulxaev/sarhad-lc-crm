@@ -1,0 +1,4 @@
+{% extends 'portal/base.html' %}{% block title %}Fikr qoldirish{% endblock %}{% block content %}
+<a class="back" href="{% url 'portal:profile' %}">← Profil</a><h1>Fikr qoldirish</h1><p class="lead">Xabaringizni markaz administratori ismingiz bilan ko‘radi.</p>
+{% if request.GET.sent and not form.errors %}<p class="note note-good" role="status">Rahmat! Xabaringiz yuborildi.</p>{% endif %}
+<section class="panel"><form method="post">{% csrf_token %}{% for error in form.non_field_errors %}<p class="note note-bad" role="alert">{{ error }}</p>{% endfor %}<label for="{{ form.text.id_for_label }}">{{ form.text.label }}</label>{{ form.text }}{% for error in form.text.errors %}<p class="field-bad" role="alert">{{ error }}</p>{% endfor %}<button>Yuborish</button></form></section>{% endblock %}

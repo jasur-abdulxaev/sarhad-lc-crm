@@ -1,4 +1,5 @@
 import json
+from datetime import timedelta
 from functools import wraps
 from hmac import compare_digest
 
@@ -10,6 +11,7 @@ from django.core.signing import BadSignature
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.cache import cache_control, never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -19,12 +21,13 @@ from academics.lessons import tashkent_today
 from academics.models import Student
 from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
 from . import contests, practice, rating as ratings, services, telegram
-from .forms import OrderForm, SignInForm
-from .models import RewardPhoto, StudentAccess
+from .forms import FeedbackForm, OrderForm, SignInForm
+from .models import Feedback, RewardPhoto, StudentAccess
 
 # A signed cookie of its own: a pupil is never request.user, and staff sessions stay separate.
 COOKIE = 'sarhad_student'
 COOKIE_AGE = 30 * 24 * 60 * 60
+DAILY_FEEDBACK = 3
 
 
 def current_student(request):
@@ -154,24 +157,80 @@ def coins(request):
         'amount', 'kind', 'created_at', 'group__name', 'category_name', 'redemption__reward_name', 'reason')
     orders = Redemption.objects.filter(entry__wallet_id=request.student.pk).order_by('-created_at').values(
         'reward_name', 'unit_price', 'quantity', 'created_at', 'order__pk', 'order__delivered_at', 'entry__reversal__pk')[:20]
-    return render(request, 'portal/coins.html', _context(request.student, tab='coins', orders=orders,
+    return render(request, 'portal/coins.html', _context(request.student, orders=orders,
         page=Paginator(entries, 30).get_page(request.GET.get('page'))))
+
+
+def _choice(request, by):
+    """The pupil's own groups or subjects, and the one to show; anything else falls back to the first."""
+    scopes = ratings.scopes(request.student, by)
+    return scopes, next((scope for scope in scopes if str(scope[0]) == request.GET.get('id')), scopes[0] if scopes else None)
 
 
 @student_required
 @require_GET
 def rating(request):
-    by = request.GET.get('by') if request.GET.get('by') in ('course', 'league') else 'group'
-    scopes = ratings.scopes(request.student, 'group' if by == 'group' else 'course')
-    # Only the pupil's own groups and courses; anything else falls back to the first one.
-    chosen = next((scope for scope in scopes if str(scope[0]) == request.GET.get('id')), scopes[0] if scopes else None)
-    if by == 'league':
-        last = ratings.league(request.student, chosen[0], last_week=True) if chosen else []
-        return render(request, 'portal/league.html', _context(request.student, tab='rating', by=by, scopes=scopes, chosen=chosen,
-            rows=ratings.league(request.student, chosen[0]) if chosen else [], smallest=ratings.LEAGUE_MIN,
-            winners=[row['name'] for row in last if row['rank'] == 1 and row['score'] > 0]))
+    by = 'course' if request.GET.get('by') == 'course' else 'group'
+    scopes, chosen = _choice(request, by)
     return render(request, 'portal/rating.html', _context(request.student, tab='rating', by=by, scopes=scopes, chosen=chosen,
         month=tashkent_today(), rating=ratings.rating(request.student, by, chosen[0]) if chosen else None))
+
+
+@student_required
+@require_GET
+def league(request):
+    scopes, chosen = _choice(request, 'course')
+    rows = ratings.league(request.student, chosen[0]) if chosen else []
+    last = ratings.league(request.student, chosen[0], last_week=True) if chosen else []
+    return render(request, 'portal/league.html', _context(request.student, tab='profile', scopes=scopes, chosen=chosen, rows=rows,
+        smallest=ratings.LEAGUE_MIN, winners=[row['name'] for row in last if row['rank'] == 1 and row['score'] > 0]))
+
+
+@student_required
+@require_GET
+def profile(request):
+    student = request.student
+    earned = practice.badges(student)
+    return render(request, 'portal/profile.html', _context(student, tab='profile', groups=ratings.scopes(student, 'group'),
+        courses=ratings.scopes(student, 'course'), xp=practice.total_xp(student), streak=practice.streak(student),
+        badges_done=sum(row['done'] for row in earned), badges_all=len(earned), access=student.access))
+
+
+@student_required
+@require_GET
+def streak(request):
+    rewards = [{'days': days, 'xp': xp} for days, xp in practice.STREAK_XP.items()]
+    return render(request, 'portal/streak.html', _context(request.student, tab='profile', streak=practice.streak(request.student),
+        rewards=rewards, size=practice.SIZE, correct=practice.XP_CORRECT, finish=practice.XP_FINISH))
+
+
+@student_required
+@require_POST
+def reminders(request):
+    StudentAccess.objects.filter(pk=request.student.pk).update(
+        reminders_off_at=None if request.POST.get('on') == '1' else timezone.now())
+    return redirect('portal:profile')
+
+
+@student_required
+@require_http_methods(['GET', 'POST'])
+def feedback(request):
+    form = FeedbackForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        if Feedback.objects.filter(student=request.student, created_at__gte=timezone.now() - timedelta(days=1)).count() >= DAILY_FEEDBACK:
+            form.add_error(None, 'Bugun yetarlicha yozdingiz. Ertaga yana yozishingiz mumkin.')
+        else:
+            Feedback.objects.create(student=request.student, text=form.cleaned_data['text'])
+            return redirect(f"{reverse('portal:feedback')}?sent=1")
+    return render(request, 'portal/feedback.html', _context(request.student, tab='profile', form=form),
+        status=400 if form.errors else 200)
+
+
+@management_required
+@require_GET
+def feedback_list(request):
+    return render(request, 'portal/messages.html', {'page': Paginator(
+        Feedback.objects.select_related('student'), 30).get_page(request.GET.get('page'))})
 
 
 @student_required

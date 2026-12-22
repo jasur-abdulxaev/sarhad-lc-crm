@@ -15,6 +15,6 @@
   "migrations": [{"tag": "v1", "new_sqlite_classes": ["SarhadObject"]}],
   // UTC. Nightly copy at 01:00 in Tashkent; every minute from 06:00 to 23:00 the object is kept
   // awake, because a sleeping one needs several seconds to load Django for the next visitor.
-  "triggers": {"crons": ["0 20 * * *", "* 1-17 * * *"]},
+  "triggers": {"crons": ["0 20 * * *", "0 14 * * *", "* 1-17 * * *"]},
   "observability": {"enabled": true}
 }

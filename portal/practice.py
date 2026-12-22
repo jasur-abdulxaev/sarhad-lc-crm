@@ -155,3 +155,23 @@ def badges(student):
     ]
     return [{'icon': icon, 'name': name, 'about': about, 'have': min(have, goal), 'goal': goal, 'done': have >= goal}
         for icon, name, about, have, goal in rows]
+
+
+def reminders():
+    """(chat, text) for pupils who have not finished today's questions and did not turn reminders off."""
+    from .contests import current
+    today, messages = tashkent_today(), []
+    done = DailyQuiz.objects.filter(day=today, finished_at__isnull=False).values('student')
+    for access in StudentAccess.objects.filter(telegram_id__isnull=False, reminders_off_at__isnull=True, student__status='active').exclude(
+            student__in=done).select_related('student'):
+        student = access.student
+        lines = []
+        if _course_for(student, today):
+            days = streak(student)['current']
+            lines.append(f'🔥 {days} kunlik olovingiz o‘chmasin: bugungi 5 ta savol kutyapti.' if days
+                else '📚 Bugungi 5 ta savol sizni kutyapti.')
+        lines += [f'🏆 {row["contest"].course.name} kontesti bugun tugaydi. Hali qatnashmadingiz.'
+            for row in current(student) if row['open'] and not row['days_left'] and not row['entry']]
+        if lines:
+            messages.append((access.telegram_id, '\n'.join([f'{student.full_name}!', *lines])))
+    return messages
