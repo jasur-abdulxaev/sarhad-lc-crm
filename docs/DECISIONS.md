@@ -1,5 +1,14 @@
 # Qarorlar va ochiq savollar
 
+## D45 — Mini App reytingi: guruh va o‘z fani, 2026-12-22
+
+Egasi qarori: fanlar aralashmaydi, ingliz tili o‘quvchisi faqat ingliz tili o‘quvchilari bilan solishtiriladi.
+
+- **Guruhim:** o‘quvchining o‘z guruhi. **Markaz:** shu kursdagi barcha guruhlar.
+- **Ikki fan:** har fanda alohida o‘rin, faqat shu fan darsida olingan coinlar bilan.
+- **Hisob:** CRM reytingi kabi, shu oyda berilgan coinlar, qaytarilganlari ayirilgan. Sovg‘aga sarflash o‘rinni tushirmaydi.
+- **Maxfiylik:** kirish shart, begona guruh yoki kurs ochilmaydi. Markaz reytingida boshqalar «Karimov A.» ko‘rinishida.
+
 ## D44 — Pillow CVE-2026-137940 uchun vaqtinchalik istisno, 2026-12-22
 
 Egasi tasdiqladi. Pillow 13.0.0 ning ImageMath qismida xato topilgan, tuzatilgan versiyasi hali yo‘q. Ilova ImageMath’ni ishlatmaydi. Istisno faqat shu CVE uchun, boshqa zaifliklar tekshirilaveradi.

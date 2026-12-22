@@ -8,7 +8,8 @@
 - **Telegram bot:** kod va testlar tayyor. Haqiqiy bot tokeni va HTTPS domen bilan hali sinalmagan.
 - **Kunlik ish:** `expire_frozen_coins` ni har kuni yurituvchi jadval hosting bilan birga sozlanadi, hozir yo‘q.
 - **Avvalgi PR’lar (#98–#104):** kurs va xona jadvallari, CI bir marta ishlashi, bitta formada guruh, o‘qituvchi va jadval, nom takrorlanganda tushunarli xabar, ishorali bugungi coin, dars vaqti to‘qnashuvi himoyasi, boshidan oxirigacha sinov.
-- **Testlar:** PostgreSQL 239/239, Ruff toza.
+- **Reyting (D45):** Mini App’da guruh va o‘z fani bo‘yicha oylik reyting.
+- **Testlar:** PostgreSQL 244/244, Ruff toza.
 - **Keyingi qadam:** Cloudflare sinov muhiti, keyin bot tokeni bilan sinov.
 
 ## 2026-12-21 — Admin ishini soddalashtirish va bog‘langan formalar

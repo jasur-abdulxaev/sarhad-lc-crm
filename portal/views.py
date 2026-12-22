@@ -15,9 +15,10 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.policies import management_required
+from academics.lessons import tashkent_today
 from academics.models import Student
 from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
-from . import services, telegram
+from . import rating as ratings, services, telegram
 from .forms import OrderForm, SignInForm
 from .models import RewardPhoto, StudentAccess
 
@@ -108,6 +109,17 @@ def coins(request):
         'reward_name', 'unit_price', 'quantity', 'created_at', 'order__pk', 'order__delivered_at', 'entry__reversal__pk')[:20]
     return render(request, 'portal/coins.html', _context(request.student, tab='coins', orders=orders,
         page=Paginator(entries, 30).get_page(request.GET.get('page'))))
+
+
+@student_required
+@require_GET
+def rating(request):
+    by = 'course' if request.GET.get('by') == 'course' else 'group'
+    scopes = ratings.scopes(request.student, by)
+    # Only the pupil's own groups and courses; anything else falls back to the first one.
+    chosen = next((scope for scope in scopes if str(scope[0]) == request.GET.get('id')), scopes[0] if scopes else None)
+    return render(request, 'portal/rating.html', _context(request.student, tab='rating', by=by, scopes=scopes, chosen=chosen,
+        month=tashkent_today(), rating=ratings.rating(request.student, by, chosen[0]) if chosen else None))
 
 
 @student_required
