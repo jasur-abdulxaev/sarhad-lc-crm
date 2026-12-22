@@ -26,6 +26,11 @@ class Migration(migrations.Migration):
                 ('course', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='academics.course')),
                 ('student', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='quizzes', to='academics.student')),
             ],
+            options={
+                'constraints': [
+                    models.UniqueConstraint(fields=('student', 'day'), name='quiz_once_a_day'),
+                ],
+            },
         ),
         migrations.CreateModel(
             name='Question',
@@ -48,6 +53,12 @@ class Migration(migrations.Migration):
             ],
             options={
                 'ordering': ['level', 'created_at', 'id'],
+                'constraints': [
+                    models.UniqueConstraint(fields=('course', 'text'), name='question_unique_text'),
+                    models.CheckConstraint(condition=models.Q(('answer__in', [1, 2, 3, 4])), name='question_valid_answer'),
+                    models.CheckConstraint(condition=models.Q(('level__in', [1, 2, 3])), name='question_valid_level'),
+                    models.CheckConstraint(condition=models.Q(models.Q(('status', 'approved'), _negated=True), ('approved_by__isnull', False), _connector='OR'), name='question_approver_known'),
+                ],
             },
         ),
         migrations.CreateModel(
@@ -62,38 +73,11 @@ class Migration(migrations.Migration):
             ],
             options={
                 'ordering': ['position'],
+                'constraints': [
+                    models.UniqueConstraint(fields=('quiz', 'position'), name='quiz_unique_position'),
+                    models.UniqueConstraint(fields=('quiz', 'question'), name='quiz_unique_question'),
+                    models.CheckConstraint(condition=models.Q(models.Q(('choice__isnull', True), ('correct__isnull', True)), models.Q(('choice__in', [1, 2, 3, 4]), ('correct__isnull', False)), _connector='OR'), name='quiz_answer_complete'),
+                ],
             },
-        ),
-        migrations.AddConstraint(
-            model_name='dailyquiz',
-            constraint=models.UniqueConstraint(fields=('student', 'day'), name='quiz_once_a_day'),
-        ),
-        migrations.AddConstraint(
-            model_name='question',
-            constraint=models.UniqueConstraint(fields=('course', 'text'), name='question_unique_text'),
-        ),
-        migrations.AddConstraint(
-            model_name='question',
-            constraint=models.CheckConstraint(condition=models.Q(('answer__in', [1, 2, 3, 4])), name='question_valid_answer'),
-        ),
-        migrations.AddConstraint(
-            model_name='question',
-            constraint=models.CheckConstraint(condition=models.Q(('level__in', [1, 2, 3])), name='question_valid_level'),
-        ),
-        migrations.AddConstraint(
-            model_name='question',
-            constraint=models.CheckConstraint(condition=models.Q(models.Q(('status', 'approved'), _negated=True), ('approved_by__isnull', False), _connector='OR'), name='question_approver_known'),
-        ),
-        migrations.AddConstraint(
-            model_name='quizanswer',
-            constraint=models.UniqueConstraint(fields=('quiz', 'position'), name='quiz_unique_position'),
-        ),
-        migrations.AddConstraint(
-            model_name='quizanswer',
-            constraint=models.UniqueConstraint(fields=('quiz', 'question'), name='quiz_unique_question'),
-        ),
-        migrations.AddConstraint(
-            model_name='quizanswer',
-            constraint=models.CheckConstraint(condition=models.Q(models.Q(('choice__isnull', True), ('correct__isnull', True)), models.Q(('choice__in', [1, 2, 3, 4]), ('correct__isnull', False)), _connector='OR'), name='quiz_answer_complete'),
         ),
     ]
