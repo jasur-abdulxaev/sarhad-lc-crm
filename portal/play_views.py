@@ -14,7 +14,7 @@ from academics.lessons import tashkent_today
 from academics.models import Course
 from accounts.services import throttled_attempt
 from gamification.models import Reward
-from . import play, rating as ratings, telegram
+from . import play, quests, rating as ratings, telegram
 from .forms import JoinForm
 from .models import Player, Question, Round, TrialRequest
 from .views import _context, current_student
@@ -113,7 +113,8 @@ def enter(request):
 def guest_home(request, player):
     board = ratings.overall(player)
     return render(request, 'portal/guest_home.html', context(player, tab='home', streak=play.streak(player), xp=play.total_xp(player),
-        board=board, subjects=play.subjects(), tested=Round.objects.filter(player=player, kind='level', finished_at__isnull=False).exists(),
+        quests=quests.today(player), board=board, subjects=play.subjects(),
+        tested=Round.objects.filter(player=player, kind='level', finished_at__isnull=False).exists(),
         rewards=Reward.objects.filter(is_active=True, stock__gt=0).order_by('coin_price')[:2]))
 
 
@@ -194,11 +195,15 @@ def trial(request, pk):
 @require_GET
 def premium(request):
     asked = TrialRequest.objects.filter(player=request.player, status__in=['new', 'called']).select_related('course')
-    return render(request, 'portal/premium.html', context(request.player, tab='profile', subjects=play.subjects(), asked=asked))
+    return render(request, 'portal/premium.html', context(request.player, tab='profile', subjects=play.subjects(), asked=asked,
+        right=quests.today(request.player)['right']))
 
 
 def guest_rating(request, player):
     by = request.GET.get('by')
+    if by == 'games':
+        from .game_views import rating_page
+        return rating_page(request, player, context(player))
     return render(request, 'portal/rating.html', context(player, tab='rating', by=by if by in ('group', 'course') else 'all',
         locked=by in ('group', 'course'), rating=ratings.overall(player), open_top=ratings.OPEN_TOP))
 

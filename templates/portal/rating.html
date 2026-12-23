@@ -1,6 +1,6 @@
 {% extends 'portal/base.html' %}{% block title %}Reyting{% endblock %}{% block content %}
 <h1>Reyting</h1><p class="lead">{% if by == 'all' %}Hamma o‘yinchilar, shu haftadagi XP bo‘yicha. Dushanba kuni yangidan boshlanadi.{% elif locked %}Bu reyting Sarhad o‘quvchilariga ochiq.{% else %}{{ month|date:'F' }} oyida darsda olingan coinlar bo‘yicha.{% endif %}</p>
-<nav class="switch" aria-label="Reyting turi"><a href="?by=all"{% if by == 'all' %} aria-current="page"{% endif %}>Umumiy</a><a href="?by=group"{% if by == 'group' %} aria-current="page"{% endif %}>Guruhim</a><a href="?by=course"{% if by == 'course' %} aria-current="page"{% endif %}>Markaz</a></nav>
+{% include 'portal/rating_switch.html' %}
 {% if by == 'all' %}<a class="panel line battle-link" href="{% url 'portal:battle' %}"><span><strong>Maktablar jangi</strong><small>Qaysi maktab ko‘p ball yig‘di?</small></span><b>Ko‘rish</b></a>{% endif %}
 {% if locked %}<section class="panel total"><svg class="tick" viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="21" width="26" height="20" rx="5"/><path d="M16 21v-5a8 8 0 0 1 16 0v5M24 29v5"/></svg><h2>{% if by == 'group' %}Guruh{% else %}Markaz{% endif %} reytingi qulflangan</h2><p>Sarhad o‘quvchisi bo‘lsangiz ochiladi. Umumiy reyting esa hammaga ochiq.</p><a class="cta" href="{% url 'portal:premium' %}">Qanday ochiladi?</a></section>
 {% elif chosen or by == 'all' %}{% if chosen %}{% include 'portal/choice.html' with label=by %}{% elif not rating.rows %}<p class="panel">Bu hafta hali hech kim o‘ynamadi. Birinchi bo‘ling.</p>{% endif %}

@@ -20,7 +20,7 @@ from accounts.policies import management_required
 from academics.lessons import tashkent_today
 from academics.models import Student
 from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
-from . import contests, practice, rating as ratings, services, telegram
+from . import contests, practice, quests, rating as ratings, services, telegram
 from .forms import FeedbackForm, OrderForm, SignInForm
 from .models import Feedback, RewardPhoto, StudentAccess
 
@@ -75,16 +75,17 @@ def _context(student, **extra):
 @never_cache
 @require_GET
 def home(request):
+    from .play_views import current_guest, current_player, guest_home
     student = current_student(request)
     if student is None:
-        from .play_views import current_guest, guest_home
         guest = current_guest(request)
         return guest_home(request, guest) if guest else render(request, 'portal/home.html', _context(None, tab='home'))
     quiz = practice.today_quiz(student)
     earned = practice.badges(student)
     group = next(iter(ratings.scopes(student, 'group')), None)
     board = ratings.rating(student, 'group', group[0]) if group else None
-    return render(request, 'portal/home.html', _context(student, tab='home', quiz=quiz, streak=practice.streak(student),
+    return render(request, 'portal/home.html', _context(student, tab='home', quests=quests.today(current_player(request)), quiz=quiz,
+        streak=practice.streak(student),
         answered=quiz.answers.filter(choice__isnull=False).count() if quiz else 0, size=practice.SIZE,
         xp=practice.total_xp(student), contests=contests.current(student),
         lesson=practice.next_lesson(student), today=tashkent_today(), badges_done=sum(row['done'] for row in earned),
@@ -187,8 +188,11 @@ def _choice(request, by):
 @student_required
 def rating(request):
     by = request.GET.get('by') if request.GET.get('by') in ('course', 'all') else 'group'
+    from .play_views import current_player
+    if request.GET.get('by') == 'games':
+        from .game_views import rating_page
+        return rating_page(request, current_player(request), _context(request.student))
     if by == 'all':
-        from .play_views import current_player
         return render(request, 'portal/rating.html', _context(request.student, tab='rating', by=by,
             rating=ratings.overall(current_player(request)), open_top=ratings.OPEN_TOP))
     scopes, chosen = _choice(request, by)
