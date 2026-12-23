@@ -48,6 +48,20 @@
     show(Math.max(now, 0), false);
   }
 
+  // Invite schoolmates: the phone's own share sheet, or the link is copied.
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-share]');
+    if (!button) return;
+    var link = button.dataset.share, text = button.dataset.shareText, done = document.querySelector('[data-share-done]');
+    function copy() {
+      var said = function () { done.textContent = 'Havola nusxalandi. Uni do‘stlaringizga yuboring.'; };
+      var show = function () { done.textContent = link; };
+      if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + link).then(said, show); else show();
+    }
+    if (navigator.share) navigator.share({text: text, url: link}).catch(function (error) { if (error.name !== 'AbortError') copy(); });
+    else copy();
+  });
+
   document.addEventListener('DOMContentLoaded', function () {
     var timer = document.querySelector('[data-seconds]'), paper = document.querySelector('[data-contest]');
     if (timer && paper) {

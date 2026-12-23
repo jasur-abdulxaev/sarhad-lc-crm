@@ -1,0 +1,7 @@
+{% extends 'portal/base.html' %}{% block title %}Maktabim{% endblock %}{% block content %}
+<a class="back" href="{% url 'portal:battle' %}">← Maktablar jangi</a><h1>Qaysi maktabda o‘qiysiz?</h1>
+{% if error %}<p class="note note-bad" role="alert">{{ error }}</p>{% endif %}
+{% if until %}<section class="panel"><p>Hozirgi maktabingiz: <strong>{{ school.name }}</strong></p><p>Uni {{ until|date:'j F' }} kunidan almashtirish mumkin.</p></section>
+{% else %}<section class="panel"><form method="post">{% csrf_token %}<label for="number">Maktab raqami</label><input id="number" name="number" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" required placeholder="Masalan: 12" autocomplete="off"><button>Shu maktabdanman</button></form></section>
+{% if named %}<h2>Litsey yoki xususiy maktab</h2><section class="panel"><form method="post">{% csrf_token %}<label for="school">Ro‘yxatdan tanlang</label><select id="school" name="school" required><option value="">Tanlang</option>{% for row in named %}<option value="{{ row.pk }}">{{ row.name }}</option>{% endfor %}</select><button>Tanlash</button></form></section>{% endif %}
+<p class="aside">Diqqat bilan tanlang: keyin {{ days }} kun almashtirib bo‘lmaydi.</p>{% endif %}{% endblock %}

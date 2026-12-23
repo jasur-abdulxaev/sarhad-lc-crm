@@ -184,6 +184,19 @@ class Feedback(models.Model):
         ordering = ['-created_at', '-pk']
 
 
+class School(Record):
+    """A school in the weekly battle (D54). Players add a school only by its number; other names come from management."""
+    name = models.CharField('Maktab', max_length=80)
+    key = models.CharField(max_length=80, unique=True)  # one school, however it is typed
+    hidden_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
 class Player(Record):
     """Someone who plays in the Mini App (D53): a guest from outside, or a pupil's playing side.
 
@@ -205,6 +218,8 @@ class Player(Record):
     lives = models.PositiveSmallIntegerField(default=5)
     lives_at = models.DateTimeField(null=True)
     reminders_off_at = models.DateTimeField(null=True)
+    school = models.ForeignKey(School, on_delete=models.PROTECT, null=True, related_name='players')
+    school_since = models.DateField(null=True)  # XP counts for the school from this day
     # Management hides a rude name from the open rating.
     hidden_at = models.DateTimeField(null=True)
 
