@@ -145,3 +145,8 @@ button.soft:not(.quiet):not(.theme){background:var(--well);box-shadow:inset 0 0 
 .game-miss{min-height:1.4em;margin:10px 0 6px;font-size:14px;color:var(--muted)}.options.match-grid{grid-template-columns:1fr 1fr;gap:10px}
 main .options .option.word{justify-content:center;min-height:60px;margin:0;padding:8px;text-align:center;line-height:1.2;overflow-wrap:anywhere}main .options .option.word.is-picked{box-shadow:inset 0 0 0 2px var(--gold);background:rgba(255,200,80,.18)}.word:disabled{opacity:.45}
 .subject .pair p{grid-column:1/-1}.subject .pair form:last-child:nth-child(odd){grid-column:1/-1}
+
+/* Five sections in the bottom menu; the page fades out behind it. */
+body::after{content:"";position:fixed;z-index:4;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom));pointer-events:none;background:linear-gradient(transparent,rgba(18,48,78,.94) 62%)}[data-theme=dark] body::after{background:linear-gradient(transparent,rgba(7,12,28,.95) 62%)}
+.tabs a{min-width:0;font-size:12.5px}@media(max-width:350px){.tabs a{font-size:11.5px}}
+.cta.soft{margin:0;padding:0 8px;background:var(--well);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}.subject .pair a:last-child:nth-child(odd){grid-column:1/-1}
