@@ -1,5 +1,14 @@
 # Qarorlar va ochiq savollar
 
+## D55 — Mini App: kichik o‘yinlar, 2026-12-23
+
+- **60 soniya:** bitta fandan ketma-ket savollar, osondan qiyinga. 3 ta xato o‘yinni tugatadi, shuning uchun taxminan bosish foyda bermaydi.
+- **So‘z juftlash:** 10 ta so‘z, 90 soniya. Ingliz va turk tilida. Faqat birinchi urinishda topilgan juft XP beradi. So‘zlar `portal/words.py` da: ingliz tilida 120 ta, turk tilida 60 ta. Boshqa fanda so‘z ro‘yxati yo‘q, shuning uchun o‘yin ko‘rinmaydi.
+- **XP:** to‘g‘ri javob 1 XP, o‘yinlardan kuniga ko‘pi bilan 30, umumiy kunlik 100 chegarasi ichida. Coin berilmaydi. XP umumiy reyting, maktablar jangi va ketma-ket kunlarga qo‘shiladi.
+- **Jon** ketmaydi: joni tugagan mehmon ham ilovada qoladi.
+- Vaqt va javoblarni server hisoblaydi, sahifaga to‘g‘ri javob yuborilmaydi.
+- O‘yin `Round` jadvalida alohida `kind` bilan turadi, yangi jadval kerak bo‘lmadi.
+
 ## D54 — Mini App: Maktablar jangi, 2026-12-23
 
 Egasi tasdiqlagan keyingi qism: har hafta qaysi maktab ko‘p ball yig‘adi. Maqsad o‘yinchi maktabdoshlarini olib kelishi.

@@ -1,0 +1,3 @@
+{% extends 'portal/base.html' %}{% block title %}O‘yinlar{% endblock %}{% block content %}
+<a class="back" href="{% url 'portal:home' %}">← Bosh sahifa</a><h1>O‘yinlar</h1><p class="lead">Jon ketmaydi. O‘yinlardan kuniga {{ limit }} XP gacha olasiz.</p>
+{% for row in rows %}<section class="panel subject"><h2>{{ row.name }}</h2><p>{{ row.about }}{% if row.record %} Rekordingiz: <strong>{{ row.record }}</strong>.{% endif %}</p><div class="pair">{% for course in row.subjects %}<form method="post" action="{% url 'portal:game-begin' course.pk row.kind %}">{% csrf_token %}<button class="soft">{{ course.name }}</button></form>{% empty %}<p>Tez orada ochiladi.</p>{% endfor %}</div></section>{% endfor %}{% endblock %}
