@@ -70,8 +70,11 @@ def _by_telegram(init_data):
 @never_cache
 @require_http_methods(['GET', 'POST'])
 def join(request):
+    from .battle import choose
+    from .battle_views import invited_school
     if current_player(request):
-        return redirect('portal:home')
+        return redirect('portal:battle' if request.GET.get('school') else 'portal:home')
+    school = invited_school(request.POST.get('school') or request.GET.get('school'))
     form, status = JoinForm(request.POST or None), 200
     if request.method == 'POST':
         status = 400
@@ -89,11 +92,13 @@ def join(request):
 
             _, throttled = throttled_attempt('join', request.META.get('REMOTE_ADDR', 'unknown'), create, scope='join', limits=JOIN_LIMITS)
             if made:
+                if school:
+                    choose(made[0], school_id=school.pk)
                 return _remember(redirect('portal:practice'), made[0])
             if throttled:
                 status = 429
                 form.add_error(None, 'Hozir juda ko‘p odam qo‘shilyapti. 15 daqiqadan keyin qayta urinib ko‘ring.')
-    return render(request, 'portal/join.html', {'form': form, 'student': None, 'tab': 'home', 'child': Player.CHILD}, status=status)
+    return render(request, 'portal/join.html', {'form': form, 'student': None, 'tab': 'home', 'child': Player.CHILD, 'school': school}, status=status)
 
 
 @require_POST

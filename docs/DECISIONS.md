@@ -1,5 +1,17 @@
 # Qarorlar va ochiq savollar
 
+## D54 — Mini App: Maktablar jangi, 2026-12-23
+
+Egasi tasdiqlagan keyingi qism: har hafta qaysi maktab ko‘p ball yig‘adi. Maqsad o‘yinchi maktabdoshlarini olib kelishi.
+
+- **Hisob:** maktabdagi hamma o‘yinchining (mehmon va Sarhad o‘quvchisi) shu haftadagi XP yig‘indisi. O‘rtacha emas, yig‘indi olinadi: yutish yo‘li yangi odam chaqirish. Dushanba kuni noldan boshlanadi, o‘tgan hafta g‘olibi ko‘rsatiladi.
+- **Jangga kirish:** shu hafta kamida 3 kishi o‘ynagan maktab. Ro‘yxatda ko‘pi bilan 100 maktab chiqadi.
+- **Maktab tanlash:** o‘quvchi faqat raqam yozadi (1–999), shuning uchun nomaqbul nom kirmaydi. Litsey va xususiy maktabni administrator qo‘shadi, kerak bo‘lsa maktabni jangdan oladi.
+- **Almashtirish** 30 kunda bir marta, eski ball yangi maktabga o‘tmaydi. Birinchi tanlovda shu haftadagi ball hisobga kiradi.
+- **Taklif havolasi** yangi odamni ro‘yxatdan o‘tgach shu maktabga qo‘shadi. Taklif uchun mukofot yo‘q: u keyin, do‘st kursga yozilganda beriladi.
+- Coin berilmaydi. Ismlar qisqa ko‘rinishda chiqadi.
+- Cheklov: raqam bir shahar ichida yagona deb olingan. Boshqa tumanlar qo‘shilsa, maktabga tuman kerak bo‘ladi.
+
 ## D53 — Mini App hammaga ochiq: mehmonlar, jonlar, daraja testi, 2026-12-23
 
 Egasi qarori: ilovadan hamma foydalanadi, maqsad yangi o‘quvchi jalb qilish. «Premium» sotilmaydi: u Sarhad o‘quvchisi bo‘lishdir.
