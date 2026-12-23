@@ -1,0 +1,4 @@
+{% extends 'portal/base.html' %}{% load static %}{% block title %}{{ name }}{% endblock %}{% block content %}
+<section class="panel game" data-game data-answer="{% url 'portal:game-answer' row.pk %}" data-done="{% url 'portal:game' row.pk %}">{% csrf_token %}{{ data|json_script:'game-data' }}
+<div class="game-top"><strong data-clock role="timer" aria-label="Qolgan soniya">{{ data.left }}</strong><span>{{ row.course.name }}</span><b><span data-score>{{ row.right }}</span> ta</b></div><div class="game-bar" aria-hidden="true"><i data-bar></i></div>
+<p class="game-miss" data-miss role="status"></p><div data-stage><noscript>O‘yin uchun brauzerda JavaScript yoqilgan bo‘lishi kerak.</noscript></div></section><script src="{% static 'game.js' %}"></script>{% endblock %}

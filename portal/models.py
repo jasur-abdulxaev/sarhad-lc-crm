@@ -225,7 +225,11 @@ class Player(Record):
 
 
 class Round(Record):
-    """One practice round or one level test."""
+    """One practice round, one level test or one small game.
+
+    The kinds of games are in games.NAMES: their questions and answers have another shape, so code that reads
+    those two fields must filter by kind.
+    """
     KINDS = (('practice', 'Mashq'), ('level', 'Daraja testi'))
     player = models.ForeignKey(Player, on_delete=models.PROTECT, related_name='rounds')
     course = models.ForeignKey(Course, on_delete=models.PROTECT, related_name='+')

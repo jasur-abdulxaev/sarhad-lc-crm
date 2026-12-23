@@ -1,0 +1,5 @@
+{% extends 'portal/base.html' %}{% block title %}O‘yin natijasi{% endblock %}{% block content %}
+<a class="back" href="{% url 'portal:games' %}">← O‘yinlar</a><section class="panel total"><p>{{ name }} · {{ row.course.name }}</p><strong>{{ row.right }} ta</strong>
+<p>{% if full %}Hammasini xatosiz topdingiz, {{ seconds }} soniyada!{% elif row.right and row.right >= record %}Bu sizning rekordingiz!{% elif record %}Rekordingiz: {{ record }} ta{% else %}Boshlanishi shu. Yana bir urinib ko‘ring.{% endif %}</p><p>{% if row.xp or not row.right %}+{{ row.xp }} XP · jami {{ xp }} XP{% else %}Bugungi o‘yin XP si to‘ldi, mashqlar davom etadi.{% endif %}</p>
+<form method="post" action="{% url 'portal:game-begin' row.course.pk row.kind %}">{% csrf_token %}<button>Yana o‘ynash</button></form><a class="more" href="{% url 'portal:rating' %}?by=all">Umumiy reyting</a></section>
+{% if review %}<h2>Eslab qoling</h2><ul class="rows">{% for question, right in review %}<li><span><strong>{{ question }}</strong><small>{{ right }}</small></span></li>{% endfor %}</ul>{% endif %}{% endblock %}

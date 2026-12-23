@@ -82,7 +82,7 @@ def skill(player, course):
 
 def _choose(player, course):
     pool, top = _pool(course), skill(player, course)
-    seen = {uuid.UUID(pk) for row in Round.objects.filter(player=player, course=course)[:RECENT] for pk in row.questions}
+    seen = {uuid.UUID(pk) for row in Round.objects.filter(player=player, course=course, kind__in=XP_FINISH)[:RECENT] for pk in row.questions}
     # New questions near the player's own level first, then easier ones, then anything left.
     order = sorted(pool, key=lambda pk: (pk in seen, pool[pk] > top, top - pool[pk] > 1, random.random()))
     return [str(pk) for pk in sorted(order[:SIZE], key=pool.get)]
@@ -90,7 +90,7 @@ def _choose(player, course):
 
 def _nearest(player, course, step, used):
     pool = _pool(course)
-    seen = {pk for row in Round.objects.filter(player=player, course=course)[:RECENT] for pk in row.questions}
+    seen = {pk for row in Round.objects.filter(player=player, course=course, kind__in=XP_FINISH)[:RECENT] for pk in row.questions}
     left = [pk for pk in pool if str(pk) not in used]
     return str(min(left, key=lambda pk: (abs(pool[pk] - step), str(pk) in seen, random.random())))
 
@@ -126,7 +126,7 @@ def answer(*, player, round_id, position, choice):
     if choice not in (1, 2, 3, 4):
         raise ValidationError('Javoblardan birini tanlang.')
     player = _lock(player)
-    row = Round.objects.select_related('course').get(pk=round_id, player=player)
+    row = Round.objects.select_related('course').get(pk=round_id, player=player, kind__in=XP_FINISH)
     if position < len(row.answers):
         return row
     if position != len(row.answers) or row.finished_at:
