@@ -1,5 +1,6 @@
 """Mini App pages of the small games (D55)."""
 import json
+import uuid
 
 from django.core.exceptions import ValidationError
 from django.http import Http404, JsonResponse
@@ -8,12 +9,22 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from academics.models import Course
-from . import games, play
-from .models import Question, Round
+from . import games, play, quests
+from .models import Round
 from .play_views import context, current_player, player_required
 
-ABOUT = {games.SPRINT: 'Bir daqiqada iloji boricha ko‘p savol yeching. 3 ta xato qilsangiz, o‘yin tugaydi.',
-    games.MATCH: 'So‘zni tarjimasi bilan juftlang. Birinchi urinishda topilgan har bir juft 1 XP.'}
+ABOUT = {games.MATH: 'Bir daqiqada nechta misol yechasiz? 3 ta xato o‘yinni tugatadi.',
+    games.SPRINT: 'Bir daqiqada iloji boricha ko‘p savol yeching. 3 ta xato o‘yinni tugatadi.',
+    games.TRUTH: 'Javob to‘g‘rimi? 45 soniyada tez qaror qiling. 3 ta xato o‘yinni tugatadi.',
+    games.MATCH: 'So‘zni tarjimasi bilan juftlang. Birinchi urinishda topilgan juft hisobga o‘tadi.',
+    games.SPELL: 'Aralashgan harflardan so‘zni yig‘ing.'}
+
+
+def _uuid(value):
+    try:
+        return uuid.UUID(value or '')
+    except ValueError:
+        return None
 
 
 @never_cache
@@ -21,9 +32,14 @@ ABOUT = {games.SPRINT: 'Bir daqiqada iloji boricha ko‘p savol yeching. 3 ta xa
 def index(request):
     """Open to anybody; only playing asks for the short first launch."""
     player = current_player(request)
-    rows = [{'kind': kind, 'name': name, 'about': ABOUT[kind], 'subjects': games.subjects(kind),
-        'record': games.record(player, kind) if player else 0} for kind, name in games.NAMES.items()]
-    data = {'tab': 'games', 'rows': rows, 'limit': games.XP_DAY}
+    boards = games.best_of_week()
+    rows = []
+    for kind, name in games.NAMES.items():
+        subjects = [{'course': course, 'mine': next((row for row in boards.get((kind, course.pk), []) if player and row['player'] == player.pk), None)}
+            for course in games.subjects(kind)]
+        if subjects:
+            rows.append({'kind': kind, 'name': name, 'about': ABOUT[kind], 'subjects': subjects})
+    data = {'tab': 'games', 'rows': rows, 'limit': games.XP_DAY, 'quests': quests.today(player) if player else None}
     return render(request, 'portal/games.html', context(player, **data) if player else {'student': None, **data})
 
 
@@ -34,8 +50,8 @@ def begin(request, pk, kind):
         raise Http404
     try:
         row = games.start(request.player, get_object_or_404(Course, pk=pk, is_active=True), kind)
-    except ValidationError:
-        return redirect('portal:games')
+    except ValidationError as exc:
+        return redirect('portal:premium' if getattr(exc, 'code', '') == 'lives' else 'portal:games')
     return redirect('portal:game', pk=row.pk)
 
 
@@ -45,19 +61,28 @@ def game(request, pk):
     get_object_or_404(Round, pk=pk, player=request.player, kind__in=games.NAMES)
     row = games.finish(request.player, pk)
     if row.finished_at:
+        request.player.refresh_from_db()  # the reward of the day fills the lives
         return render(request, 'portal/game_done.html', context(request.player, tab='games', row=row, name=games.NAMES[row.kind],
-            seconds=games.seconds(row), review=games.review(row), xp=play.total_xp(request.player),
-            record=games.record(request.player, row.kind, row.course), full=row.kind == games.MATCH and row.right == games.WORDS))
-    data = {'kind': row.kind, 'left': games.left(row), 'total': games.SECONDS[row.kind], 'right': row.right,
-        'mistakes': games.mistakes(row), 'limit': games.MISTAKES if row.kind == games.SPRINT else 0, 'board': games.BOARD}
-    # The answers stay on the server: the page only gets what the player may see.
-    if row.kind == games.SPRINT:
-        found = {str(item.pk): item for item in Question.objects.filter(pk__in=row.questions)}
-        data.update(position=len(row.answers), questions=[{'text': found[pk].text, 'options': [text for _, _, text in found[pk].options]}
-            for pk in row.questions])
-    else:
-        data.update(words=row.questions, done=[item[:2] for item in row.answers if item[2]])
+            seconds=games.seconds(row), review=games.review(row), xp=play.total_xp(request.player), place=games.progress(request.player, row),
+            quests=quests.today(request.player), full=row.kind in (games.MATCH, games.SPELL) and row.right == games.WORDS))
+    data = {'kind': row.kind, 'left': games.left(row), 'total': games.SECONDS[row.kind], 'mistakes': games.mistakes(row),
+        'limit': games.MISTAKES if row.kind in games.LIMITED else 0, 'board': games.BOARD, **games.shown(row)}
     return render(request, 'portal/game.html', context(request.player, tab='games', row=row, name=games.NAMES[row.kind], data=data))
+
+
+def rating_page(request, player, base):
+    """Tab "O‘yinlar" of the rating: the best result of the week in one game and one subject."""
+    kind = request.GET.get('kind')
+    recent = Round.objects.filter(player=player, kind__in=games.NAMES).order_by('-created_at').values_list('kind', 'course').first()
+    kind = kind if kind in games.NAMES else recent[0] if recent else games.MATH
+    if not games.subjects(kind):
+        kind = games.SPRINT
+    courses = games.subjects(kind)
+    asked = _uuid(request.GET.get('id')) or (recent[1] if recent and recent[0] == kind else None)
+    course = next((row for row in courses if row.pk == asked), courses[0] if courses else None)
+    return render(request, 'portal/game_rating.html', {**base, 'player': player, 'tab': 'rating', 'by': 'games', 'kind': kind, 'course': course,
+        'kinds': [(key, name) for key, name in games.NAMES.items() if key == kind or games.subjects(key)], 'courses': courses,
+        'rating': games.board(player, kind, course) if course else None})
 
 
 @player_required
@@ -70,9 +95,9 @@ def answer(request, pk):
             row = games.finish(request.player, pk, stop=True)
             return JsonResponse({'right': False, 'over': True, 'score': row.right})
         first, second = body['first'], body['second']
-        if type(first) is not int or type(second) is not int:
+        if type(first) is not int:
             raise ValueError
-        row, right = games.answer(request.player, pk, first, second)
+        row, right, correct = games.answer(request.player, pk, first, second)
     except (ValueError, KeyError, TypeError, AttributeError, ValidationError):
         return JsonResponse({'error': 'Sahifani yangilang.'}, status=400)
-    return JsonResponse({'right': right, 'over': row.finished_at is not None, 'score': row.right})
+    return JsonResponse({'right': right, 'over': row.finished_at is not None, 'score': row.right, 'correct': correct})

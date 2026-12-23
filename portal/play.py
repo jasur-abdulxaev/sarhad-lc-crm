@@ -13,12 +13,14 @@ from django.utils import timezone
 
 from academics.lessons import tashkent_today
 from academics.models import Course, Group, LessonSession
-from . import practice
+from . import practice, quests
 from .contests import reserved_questions
 from .models import Player, Question, Round, TrialRequest
 
 LIVES = 5
-REFILL = timedelta(hours=2)
+HALVES = LIVES * 2  # a mistake in practice or one game takes half a life; Player.lives counts halves
+REFILL = timedelta(hours=1)  # one half
+LOW = 4  # from here the result pages invite to a trial lesson
 SIZE = 5
 TEST_SIZE = 10
 XP_RIGHT = 2
@@ -39,20 +41,23 @@ def is_member(player):
 
 
 def hearts(player, now=None):
-    """{'count', 'wait'}: lives now and minutes to the next one. None for a Sarhad pupil: no limit."""
+    """{'count', 'wait'}: half lives now and minutes to the next half. None for a Sarhad pupil: no limit."""
     if is_member(player):
         return None
     now = now or timezone.now()
-    gained = int((now - player.lives_at) / REFILL) if player.lives_at else LIVES
-    count = min(LIVES, player.lives + gained)
-    wait = 0 if count == LIVES else int((player.lives_at + (gained + 1) * REFILL - now).total_seconds() // 60) + 1
-    return {'count': count, 'wait': wait, 'full': LIVES, 'left': range(count), 'lost': range(LIVES - count)}
+    gained = int((now - player.lives_at) / REFILL) if player.lives_at else HALVES
+    count = min(HALVES, player.lives + gained)
+    wait = 0 if count == HALVES else int((player.lives_at + (gained + 1) * REFILL - now).total_seconds() // 60) + 1
+    whole, half = divmod(count, 2)
+    return {'count': count, 'wait': wait, 'full': LIVES, 'left': range(whole), 'half': half, 'lost': range(LIVES - whole - half),
+        'label': f'{whole},5' if half else str(whole), 'low': count <= LOW}
 
 
-def _lose_life(player):
+def spend(player):
+    """Take half a life. The player is locked by the caller."""
     now = timezone.now()
     count = hearts(player, now)['count']
-    if count == LIVES:
+    if count == HALVES:
         player.lives_at = now
     else:
         player.lives_at += int((now - player.lives_at) / REFILL) * REFILL
@@ -137,7 +142,7 @@ def answer(*, player, round_id, position, choice):
     row.right += right
     level = row.kind == 'level'
     if not level and not right and not is_member(player):
-        _lose_life(player)
+        spend(player)
     step = min(max(question.step + (1 if right else -1), 1), 5)
     if len(row.answers) == (TEST_SIZE if level else len(row.questions)):
         if level:
@@ -150,6 +155,8 @@ def answer(*, player, round_id, position, choice):
     elif level:
         row.questions.append(_nearest(player, row.course, step, row.questions))
     row.save()
+    if row.finished_at:
+        quests.reward(player, row.course)
     return row
 
 

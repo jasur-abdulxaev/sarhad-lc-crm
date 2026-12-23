@@ -97,13 +97,17 @@ class PlayTests(PortalMixin, TestCase):
         player = self.guest()
         self.run_round(player, right=lambda number, question: False)
         player.refresh_from_db()
+        half = play.hearts(player)
+        self.assertEqual((half['count'], half['label'], len(half['left']), half['half'], len(half['lost'])), (5, '2,5', 2, 1, 2))
+        self.run_round(player, right=lambda number, question: False)
+        player.refresh_from_db()
         self.assertEqual(play.hearts(player)['count'], 0)
         with self.assertRaises(ValidationError) as caught:
             play.start(player, self.course, 'practice')
         self.assertEqual(caught.exception.code, 'lives')
         later = timezone.now() + play.REFILL
         self.assertEqual(play.hearts(player, later)['count'], 1)
-        self.assertEqual(play.hearts(player, later + 9 * play.REFILL), {**play.hearts(player, later + 9 * play.REFILL), 'count': 5, 'wait': 0})
+        self.assertEqual(play.hearts(player, later + 9 * play.REFILL), {**play.hearts(player, later + 9 * play.REFILL), 'count': 10, 'wait': 0})
         self.assertTrue(play.start(player, self.course, 'level'))  # the level test needs no lives
 
     def test_pupil_has_no_life_limit_and_gets_no_coins_for_play(self):
@@ -129,7 +133,7 @@ class PlayTests(PortalMixin, TestCase):
         with self.assertRaises(Round.DoesNotExist):
             play.answer(player=other, round_id=row.pk, position=1, choice=2)
         player.refresh_from_db()
-        self.assertEqual(play.hearts(player)['count'], 4)
+        self.assertEqual(play.hearts(player)['count'], 9)
 
     def test_level_test_finds_the_level(self):
         for real in range(1, 6):

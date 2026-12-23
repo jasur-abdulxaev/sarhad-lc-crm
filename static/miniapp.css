@@ -150,3 +150,13 @@ main .options .option.word{justify-content:center;min-height:60px;margin:0;paddi
 body::after{content:"";position:fixed;z-index:4;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom));pointer-events:none;background:linear-gradient(transparent,rgba(18,48,78,.94) 62%)}[data-theme=dark] body::after{background:linear-gradient(transparent,rgba(7,12,28,.95) 62%)}
 .tabs a{min-width:0;font-size:12.5px}@media(max-width:350px){.tabs a{font-size:11.5px}}
 .cta.soft{margin:0;padding:0 8px;background:var(--well);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}.subject .pair a:last-child:nth-child(odd){grid-column:1/-1}
+
+/* More games, their rating and the tasks of the day (D56). */
+.switch-four{gap:2px}.switch-four a{font-size:15px}.chips-small a{min-height:40px;padding:0 14px;font-size:14px}
+.ask-big{font-size:38px;text-align:center;margin:18px 0;font-variant-numeric:tabular-nums}.claim{margin:0 0 14px;padding:16px;border-radius:18px;background:var(--well);font-size:20px;font-weight:600;text-align:center;overflow-wrap:anywhere}
+.spelled{margin:16px 0;font-size:30px;font-weight:700;letter-spacing:.08em;text-align:center;overflow-wrap:anywhere}.options.tiles{display:flex;flex-wrap:wrap;justify-content:center}main .options .option.word.tile{width:56px;min-height:56px;font-size:22px;font-weight:700}
+.game-miss.is-hot{color:var(--gold);font-weight:600}.pair button small{display:block;margin-top:2px;font-size:12px;font-weight:500;color:var(--gold)}.climbed b{color:var(--gold)}.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}
+.quests{margin:0 0 14px}.quests-top{display:flex;justify-content:space-between;align-items:center}.quests-top h2{margin:0;font-size:18px}.quests ul{list-style:none;margin:8px 0 0;padding:0}.quests li{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:7px 0}.quests em{font-style:normal;color:var(--muted)}.quests em svg{width:20px;height:20px;color:#5fd894}.quests li i{grid-column:1/-1;height:7px;border-radius:99px;background:var(--well);overflow:hidden}.quests li u{display:block;height:100%;border-radius:inherit;background:var(--gold)}.quests .is-ready u{background:#5fd894}.quests .hint{margin-top:6px}
+@media(max-width:350px){.switch-four a{font-size:13px}}@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+.hearts .half{fill:#ff5f72;stroke:none}.today .hint{margin:10px 0 0;text-align:center}
+.match-grid .option span:only-child{flex:1;text-align:center}

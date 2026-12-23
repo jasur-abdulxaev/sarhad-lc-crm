@@ -1,4 +1,4 @@
-"""Small games (D55)."""
+"""Small games (D55), their rating, the tasks of the day and half lives (D56)."""
 import json
 from datetime import timedelta
 from unittest.mock import patch
@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from academics.models import Course
 
-from . import battle, games, play, rating, words
+from . import battle, games, play, quests, rating, words
 from .models import Player, Question, Round
 from .test_play import ANSWERS
 from .tests import PortalMixin
@@ -44,25 +44,25 @@ class GameTests(PortalMixin, TestCase):
     def sprint(self, right, wrong=3):
         row = games.start(self.player, self.english, 'sprint')
         for number in range(right + wrong):
-            row, _ = games.answer(self.player, row.pk, number, 2 if number < right else 1)
+            row, *_ = games.answer(self.player, row.pk, number, 2 if number < right else 1)
         return row
 
     def pair(self, row, word):
         meaning = words.pairs('Ingliz tili')[row.questions['left'][word]][0]
         return row.questions['right'].index(meaning)
 
-    def test_sprint_ends_at_three_mistakes_and_costs_no_lives(self):
+    def test_sprint_ends_at_three_mistakes_and_takes_half_a_life(self):
         row = self.sprint(7)
         self.assertEqual((row.right, row.xp, row.finished_at is not None), (7, 7, True))
-        self.assertEqual(games.answer(self.player, row.pk, 10, 2), (row, False))
+        self.assertEqual(games.answer(self.player, row.pk, 10, 2), (row, False, None))
         self.player.refresh_from_db()
-        self.assertEqual(play.hearts(self.player)['count'], 5)
-        self.assertEqual((len(games.review(row)), games.record(self.player, 'sprint')), (3, 7))
+        self.assertEqual(play.hearts(self.player)['count'], 9)
+        self.assertEqual(len(games.review(row)), 3)
 
     def test_repeated_tap_counts_once_and_order_is_kept(self):
         row = games.start(self.player, self.english, 'sprint')
         for _ in range(2):
-            row, right = games.answer(self.player, row.pk, 0, 2)
+            row, right, _ = games.answer(self.player, row.pk, 0, 2)
             self.assertTrue(right)
         self.assertEqual(row.right, 1)
         for bad in ((5, 2), (1, 9)):
@@ -75,7 +75,7 @@ class GameTests(PortalMixin, TestCase):
         games.answer(self.player, row.pk, 0, 2)
         self.assertIsNone(games.finish(self.player, row.pk).finished_at)  # too early to close
         with patch('portal.games.timezone.now', return_value=timezone.now() + timedelta(seconds=70)):
-            row, right = games.answer(self.player, row.pk, 1, 2)
+            row, right, _ = games.answer(self.player, row.pk, 1, 2)
             self.assertEqual((right, row.right, row.xp, games.seconds(row)), (False, 1, 1, 60))
             self.assertNotEqual(games.start(self.player, self.english, 'sprint').pk, row.pk)
 
@@ -94,7 +94,7 @@ class GameTests(PortalMixin, TestCase):
         self.assertFalse(games.answer(self.player, row.pk, 0, (first + 1) % 5)[1])
         for word in range(games.WORDS):
             for _ in range(2):
-                row, right = games.answer(self.player, row.pk, word, self.pair(row, word))
+                row, *_ = games.answer(self.player, row.pk, word, self.pair(row, word))
         self.assertEqual((row.right, row.xp, row.finished_at is not None), (9, 9, True))
         self.assertEqual([word for word, _ in games.review(row)], [row.questions['left'][0]])
         other = games.start(self.player, self.english, 'match')
@@ -103,7 +103,7 @@ class GameTests(PortalMixin, TestCase):
 
     def test_daily_limits_and_every_rating(self):
         battle.choose(self.player, number='5')
-        for _ in range(5):
+        for _ in range(6):
             self.sprint(9)
         self.assertEqual(play.total_xp(self.player), games.XP_DAY)
         self.player.refresh_from_db()
@@ -138,7 +138,7 @@ class GameTests(PortalMixin, TestCase):
         self.assertContains(self.client.get(reverse('portal:games')), 'So‘z juftlash')
         page = self.client.post(reverse('portal:game-begin', args=[self.english.pk, 'sprint']), follow=True)
         path = page.request['PATH_INFO']
-        self.assertEqual(set(page.context['data']['questions'][0]), {'text', 'options'})  # no answers in the page
+        self.assertEqual(set(page.context['data']['items'][0]), {'text', 'options'})  # no answers in the page
 
         def post(**body):
             return self.client.post(path + 'answer/', json.dumps(body), 'application/json')
@@ -146,7 +146,7 @@ class GameTests(PortalMixin, TestCase):
         def send(first, second):
             return post(first=first, second=second)
 
-        self.assertEqual(send(0, 2).json(), {'right': True, 'over': False, 'score': 1})
+        self.assertEqual(send(0, 2).json(), {'right': True, 'over': False, 'score': 1, 'correct': 2})
         self.assertEqual([send(*bad).status_code for bad in (('0', 2), (True, 2), (9, 2), (None, None))], [400] * 4)
         self.assertEqual(self.client.post(path + 'answer/', '[]', 'application/json').status_code, 400)
         for number in (1, 2, 3):
@@ -159,3 +159,126 @@ class GameTests(PortalMixin, TestCase):
         self.client.cookies.clear()
         self.client.post(reverse('portal:join'), {**ANSWERS, 'name': 'Islom'})
         self.assertEqual((self.client.get(path).status_code, send(0, 2).status_code), (404, 404))
+
+    def solve(self, kind, course=None, right=None):
+        """Play one game to the end; the first `right` answers are correct (all when None)."""
+        row = games.start(self.player, course or self.english, kind)
+        for place in range(len(row.questions)):
+            good = games._answer_of(row, place)
+            bad = '' if kind == 'spell' else good % (2 if kind == 'truth' else 4) + 1
+            row, *_ = games.answer(self.player, row.pk, place, good if right is None or place < right else bad)
+            if row.finished_at:
+                break
+        return row
+
+    def maths(self):
+        course = Course.objects.filter(name='Matematika').first() or Course.objects.create(name='Matematika', monthly_price=1)
+        for row in Question.objects.filter(course=self.english)[:10]:
+            copy = Question(course=course, text=row.text, option_1='a', option_2='b', option_3='c', option_4='d', answer=2, status='approved',
+                approved_by=self.teacher)
+            copy.set_grade(1)
+            copy.save()
+        return course
+
+    def test_sums_are_right_and_have_one_answer(self):
+        signs = {'−': '-', '×': '*', ':': '/'}
+        for step in range(1, 6):
+            for _ in range(200):
+                text, answer = games._sum(step)
+                if 'foizi' in text:
+                    whole, part = text.replace(' foizi', '').split(' ning ')
+                    text = f'{whole} * {part} / 100'
+                for sign, code in signs.items():
+                    text = text.replace(sign, code)
+                self.assertRegex(text, r'^[0-9+*/() -]+$')
+                self.assertEqual(eval(text), answer, text)  # noqa: S307 - checked just above
+        for _, options, place in games._math(None):
+            self.assertEqual((len(set(options)), place in (1, 2, 3, 4)), (4, True))
+
+    def test_new_games_from_start_to_end(self):
+        row = self.solve('math', self.maths(), right=9)
+        self.assertEqual((row.right, row.xp, len(games.review(row))), (9, 5, 3))
+        row = self.solve('truth', right=4)
+        self.assertEqual((row.right, row.xp, len(games.review(row))), (4, 2, 3))
+        row = self.solve('spell', right=8)
+        self.assertEqual((row.right, row.xp, len(games.review(row))), (8, 8, 2))
+        for word, letters in row.questions:
+            self.assertEqual((sorted(word), word != letters), (sorted(letters), True))
+        for subject in words.WORDS:
+            found = games._spellable(subject)
+            self.assertGreaterEqual(min(sum(item[1] == step for item in found.values()) for step in range(1, 6)), 2, subject)
+
+    def test_pages_do_not_tell_the_answer(self):
+        course = self.maths()
+        for kind, keys in (('math', {'text', 'options'}), ('truth', {'text', 'claim'}), ('spell', {'text', 'letters'})):
+            row = games.start(self.player, course if kind == 'math' else self.english, kind)
+            data = games.shown(row)
+            self.assertEqual((set(data), set(data['items'][0])), ({'items', 'position'}, keys))
+        for given in (True, None, 5, 'x' * 21, ['a']):
+            with self.assertRaises(ValidationError):
+                games.answer(self.player, row.pk, 0, given)
+
+    def test_games_stop_for_a_guest_and_lead_to_the_trial(self):
+        self.client.post(reverse('portal:join'), ANSWERS)
+        self.player = Player.objects.exclude(pk=self.player.pk).get()
+        for _ in range(play.HALVES):
+            row = self.sprint(0)
+        self.player.refresh_from_db()
+        self.assertEqual(play.hearts(self.player)['count'], 0)
+        page = self.client.get(reverse('portal:game', args=[row.pk]))
+        self.assertContains(page, 'Cheksiz davom etish')
+        self.assertNotContains(page, 'Yana o‘ynash')
+        page = self.client.post(reverse('portal:game-begin', args=[self.english.pk, 'sprint']), follow=True)
+        self.assertEqual(page.redirect_chain[0][0], reverse('portal:premium'))
+        self.assertContains(page, reverse('portal:trial', args=[self.english.pk]))
+        self.assertContains(self.client.get(reverse('portal:home')), 'Cheksiz davom etish')
+
+    def test_pupil_plays_without_a_limit(self):
+        self.player = Player.objects.create(name='O‘quvchi', student=self.student)
+        for _ in range(play.HALVES + 2):
+            self.sprint(0)
+        self.assertIsNone(play.hearts(self.player))
+
+    def test_rating_of_games(self):
+        rows = [self.player] + [Player.objects.create(name=name, phone='+998 90 000 00 00', age=3) for name in ('Islom Aliyev', 'Imrona')]
+        for player, right in zip(rows, (5, 7, 3)):
+            self.player = player
+            row = self.sprint(right)
+        self.player = rows[0]
+        board = games.board(rows[0], 'sprint', self.english)
+        self.assertEqual((board['mine']['rank'], board['mine']['score']), (2, 5))
+        row = self.sprint(8)
+        place = games.progress(rows[0], row)
+        self.assertEqual((place['before'], place['rank'], place['passed'], place['record'], place['next']), (2, 1, 1, True, []))
+        self.assertFalse(games.progress(rows[0], self.sprint(1))['record'])
+        Player.objects.filter(pk=rows[1].pk).update(hidden_at=timezone.now())
+        self.assertEqual(len(games.best_of_week(self.english, 'sprint')['sprint', self.english.pk]), 2)
+        Round.objects.update(day=play.tashkent_today() - timedelta(days=7))
+        self.assertEqual(games.best_of_week(), {})
+
+    def test_rating_page_opens_for_everybody(self):
+        self.client.post(reverse('portal:join'), ANSWERS)
+        for query in ('', '&kind=match', '&kind=bad&id=bad', f'&kind=sprint&id={self.english.pk}'):
+            self.assertEqual(self.client.get(reverse('portal:rating') + '?by=games' + query).status_code, 200, query)
+        self.sprint(3)
+        page = self.client.get(reverse('portal:rating') + f'?by=games&kind=sprint&id={self.english.pk}')
+        self.assertContains(page, 'Hali o‘ynamadingiz')
+        self.assertNotContains(page, 'tashqarida')
+        self.sign_in()
+        self.assertContains(self.client.get(reverse('portal:rating') + '?by=games'), 'O‘yinlar')
+        self.assertContains(self.client.get(reverse('portal:home')), 'Bugungi vazifalar')
+        self.assertContains(self.client.get(reverse('portal:games')), 'o‘yinlar cheksiz')
+
+    def test_tasks_of_the_day_reward_once(self):
+        self.sprint(12)
+        self.assertEqual(quests.today(self.player)['done'], 0)
+        self.solve('spell')
+        now = quests.today(self.player)
+        self.assertEqual((now['done'], now['given']), (2, False))
+        self.sprint(6)
+        now = quests.today(self.player)
+        self.assertEqual((now['done'], now['given'], play.total_xp(self.player)), (3, True, 12 + 10 + 6 + quests.XP))
+        self.player.refresh_from_db()
+        self.assertEqual(play.hearts(self.player)['count'], play.HALVES)
+        self.sprint(6)
+        self.assertEqual(Round.objects.filter(kind=quests.QUEST).count(), 1)

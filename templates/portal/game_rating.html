@@ -1,0 +1,10 @@
+{% extends 'portal/base.html' %}{% block title %}O‘yinlar reytingi{% endblock %}{% block content %}
+<h1>Reyting</h1><p class="lead">Shu haftadagi eng yaxshi natijalar. Teng bo‘lsa, tezroq tugatgan oldinda.</p>
+{% include 'portal/rating_switch.html' %}
+<nav class="chips" aria-label="O‘yinlar">{% for key, name in kinds %}<a href="?by=games&amp;kind={{ key }}"{% if key == kind %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>
+{% if courses|length > 1 %}<nav class="chips chips-small" aria-label="Fanlar">{% for row in courses %}<a href="?by=games&amp;kind={{ kind }}&amp;id={{ row.pk }}"{% if row.pk == course.pk %} aria-current="page"{% endif %}>{{ row.name }}</a>{% endfor %}</nav>{% endif %}
+{% if not rating.podium %}<p class="panel">Bu hafta hali hech kim o‘ynamadi. Birinchi bo‘ling.</p>{% endif %}
+{% include 'portal/podium.html' with rows=rating.podium %}
+{% if rating.rest %}<ol class="rows board">{% for row in rating.rest %}<li{% if row.me %} class="is-me"{% endif %}><i>{{ row.rank }}</i><span><strong>{{ row.name }}</strong><small>{{ row.seconds }} soniya{% if row.member %} · Sarhad o‘quvchisi{% endif %}</small></span><b>{{ row.score }}</b></li>{% endfor %}</ol>{% endif %}
+{% if course %}<form method="post" action="{% url 'portal:game-begin' course.pk kind %}">{% csrf_token %}<button>{% if rating.mine.rank %}Rekordni yangilash{% else %}O‘ynash{% endif %}</button></form>
+<section class="panel mine"><i>{{ rating.mine.rank|default:'–' }}</i><span><strong>Siz</strong><small>{% if not rating.mine.rank %}Hali o‘ynamadingiz{% elif rating.mine.rank == 1 %}Siz birinchisiz!{% elif rating.gap %}{% if rating.outside %}Top 100 dan tashqarida. {% endif %}Keyingi o‘ringa yana {{ rating.gap }} ta{% else %}Tezroq tugatsangiz, yuqoriga chiqasiz{% endif %}</small></span><b>{{ rating.mine.score }}</b></section>{% endif %}{% endblock %}

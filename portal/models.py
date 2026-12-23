@@ -214,7 +214,7 @@ class Player(Record):
     agreed_at = models.DateTimeField(null=True)
     telegram_id = models.BigIntegerField(null=True, unique=True)
     session_key = models.UUIDField(default=uuid.uuid4)
-    # Lives left at lives_at; one comes back every play.REFILL since then.
+    # Half lives left at lives_at (play.HALVES is full, also while lives_at is empty); one comes back every play.REFILL.
     lives = models.PositiveSmallIntegerField(default=5)
     lives_at = models.DateTimeField(null=True)
     reminders_off_at = models.DateTimeField(null=True)
