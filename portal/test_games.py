@@ -130,8 +130,11 @@ class GameTests(PortalMixin, TestCase):
             games.start(self.player, Course.objects.get(pk=self.english.pk), 'match')
 
     def test_in_the_browser(self):
-        self.assertRedirects(self.client.get(reverse('portal:games')), reverse('portal:join'))
-        self.client.post(reverse('portal:join'), ANSWERS)
+        page = self.client.get(reverse('portal:games'))  # open before the first launch
+        self.assertContains(page, reverse('portal:join') + '?to=games')
+        self.assertRedirects(self.client.post(reverse('portal:game-begin', args=[self.english.pk, 'sprint'])), reverse('portal:join'))
+        self.assertContains(self.client.get(reverse('portal:join') + '?to=games'), 'name="to"')
+        self.assertRedirects(self.client.post(reverse('portal:join'), {**ANSWERS, 'to': 'games'}), reverse('portal:games'))
         self.assertContains(self.client.get(reverse('portal:games')), 'So‘z juftlash')
         page = self.client.post(reverse('portal:game-begin', args=[self.english.pk, 'sprint']), follow=True)
         path = page.request['PATH_INFO']

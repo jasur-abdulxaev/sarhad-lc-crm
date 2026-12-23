@@ -72,8 +72,9 @@ def _by_telegram(init_data):
 def join(request):
     from .battle import choose
     from .battle_views import invited_school
+    after = 'games' if (request.POST.get('to') or request.GET.get('to')) == 'games' else ''  # where the newcomer was going
     if current_player(request):
-        return redirect('portal:battle' if request.GET.get('school') else 'portal:home')
+        return redirect('portal:battle' if request.GET.get('school') else f'portal:{after or "home"}')
     school = invited_school(request.POST.get('school') or request.GET.get('school'))
     form, status = JoinForm(request.POST or None), 200
     if request.method == 'POST':
@@ -82,7 +83,7 @@ def join(request):
             data = form.cleaned_data
             user, known = _by_telegram(data['init_data'])
             if known:
-                return _remember(redirect('portal:home'), known)
+                return _remember(redirect(f'portal:{after or "home"}'), known)
             made = []
 
             def create(now):
@@ -94,11 +95,12 @@ def join(request):
             if made:
                 if school:
                     choose(made[0], school_id=school.pk)
-                return _remember(redirect('portal:practice'), made[0])
+                return _remember(redirect(f'portal:{after or "practice"}'), made[0])
             if throttled:
                 status = 429
                 form.add_error(None, 'Hozir juda ko‘p odam qo‘shilyapti. 15 daqiqadan keyin qayta urinib ko‘ring.')
-    return render(request, 'portal/join.html', {'form': form, 'student': None, 'tab': 'home', 'child': Player.CHILD, 'school': school}, status=status)
+    return render(request, 'portal/join.html', {'form': form, 'student': None, 'tab': 'home', 'child': Player.CHILD, 'school': school,
+        'after': after}, status=status)
 
 
 @require_POST

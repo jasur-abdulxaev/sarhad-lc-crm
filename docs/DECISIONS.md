@@ -7,6 +7,7 @@
 - **XP:** to‘g‘ri javob 1 XP, o‘yinlardan kuniga ko‘pi bilan 30, umumiy kunlik 100 chegarasi ichida. Coin berilmaydi. XP umumiy reyting, maktablar jangi va ketma-ket kunlarga qo‘shiladi.
 - **Jon** ketmaydi: joni tugagan mehmon ham ilovada qoladi.
 - Vaqt va javoblarni server hisoblaydi, sahifaga to‘g‘ri javob yuborilmaydi.
+- **O‘yinlar** pastki menyuda «Bosh»dan keyingi bo‘lim (egasi, 2026-12-24). Uni ro‘yxatdan o‘tmagan odam ham ko‘radi, o‘ynash uchun bir martalik ro‘yxat so‘raladi va o‘yinlarga qaytaradi.
 - O‘yin `Round` jadvalida alohida `kind` bilan turadi, yangi jadval kerak bo‘lmadi.
 
 ## D54 — Mini App: Maktablar jangi, 2026-12-23

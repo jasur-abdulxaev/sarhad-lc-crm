@@ -4,23 +4,27 @@ import json
 from django.core.exceptions import ValidationError
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from academics.models import Course
 from . import games, play
 from .models import Question, Round
-from .play_views import context, player_required
+from .play_views import context, current_player, player_required
 
 ABOUT = {games.SPRINT: 'Bir daqiqada iloji boricha ko‘p savol yeching. 3 ta xato qilsangiz, o‘yin tugaydi.',
     games.MATCH: 'So‘zni tarjimasi bilan juftlang. Birinchi urinishda topilgan har bir juft 1 XP.'}
 
 
-@player_required
+@never_cache
 @require_GET
 def index(request):
-    rows = [{'kind': kind, 'name': name, 'about': ABOUT[kind], 'subjects': games.subjects(kind), 'record': games.record(request.player, kind)}
-        for kind, name in games.NAMES.items()]
-    return render(request, 'portal/games.html', context(request.player, tab='home', rows=rows, limit=games.XP_DAY))
+    """Open to anybody; only playing asks for the short first launch."""
+    player = current_player(request)
+    rows = [{'kind': kind, 'name': name, 'about': ABOUT[kind], 'subjects': games.subjects(kind),
+        'record': games.record(player, kind) if player else 0} for kind, name in games.NAMES.items()]
+    data = {'tab': 'games', 'rows': rows, 'limit': games.XP_DAY}
+    return render(request, 'portal/games.html', context(player, **data) if player else {'student': None, **data})
 
 
 @player_required
@@ -41,7 +45,7 @@ def game(request, pk):
     get_object_or_404(Round, pk=pk, player=request.player, kind__in=games.NAMES)
     row = games.finish(request.player, pk)
     if row.finished_at:
-        return render(request, 'portal/game_done.html', context(request.player, tab='home', row=row, name=games.NAMES[row.kind],
+        return render(request, 'portal/game_done.html', context(request.player, tab='games', row=row, name=games.NAMES[row.kind],
             seconds=games.seconds(row), review=games.review(row), xp=play.total_xp(request.player),
             record=games.record(request.player, row.kind, row.course), full=row.kind == games.MATCH and row.right == games.WORDS))
     data = {'kind': row.kind, 'left': games.left(row), 'total': games.SECONDS[row.kind], 'right': row.right,
@@ -53,7 +57,7 @@ def game(request, pk):
             for pk in row.questions])
     else:
         data.update(words=row.questions, done=[item[:2] for item in row.answers if item[2]])
-    return render(request, 'portal/game.html', context(request.player, tab='home', row=row, name=games.NAMES[row.kind], data=data))
+    return render(request, 'portal/game.html', context(request.player, tab='games', row=row, name=games.NAMES[row.kind], data=data))
 
 
 @player_required
