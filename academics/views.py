@@ -113,6 +113,11 @@ def record_edit(request, kind, pk=None):
             raise Http404 from None
         course = get_object_or_404(Course, pk=course_id, is_active=True)
         initial = {'course': course, 'monthly_price': course.monthly_price}
+    if kind == 'groups' and not pk and request.method == 'GET' and request.GET.get('starts_at'):
+        from .lesson_views import slot_initial
+        slot = slot_initial(request)
+        day = slot.pop('date', None)
+        initial.update(slot, **({'start_date': day.isoformat(), 'planned_weekdays': [day.weekday()]} if day else {}))
     if return_group:
         initial['group'] = return_group
     guest = None

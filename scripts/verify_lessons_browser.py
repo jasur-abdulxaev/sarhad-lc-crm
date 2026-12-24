@@ -56,7 +56,7 @@ with sync_playwright() as p:
     admin.locator('[name=starts_at]').fill('16:00')
     admin.locator('[name=ends_at]').fill('17:00')
     admin.get_by_role('button', name='Saqlash', exact=True).click()
-    expect(admin.get_by_role('heading', name='Darslar va davomat')).to_be_visible()
+    expect(admin.get_by_role('heading', name='Dars jadvali')).to_be_visible()
     admin.screenshot(path='.local/p3-schedule-desktop.png', full_page=True)
     browser.close()
 print('P3 Edge: admin create -> teacher mobile save -> admin readback -> privacy/403 -> weekly schedule PASS')

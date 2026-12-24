@@ -1,5 +1,13 @@
 # Qarorlar va ochiq savollar
 
+## D64 — Rahbariyatning dars jadvali: kun, hafta, ro‘yxat, 2026-12-25
+
+Egasi so‘rovi: jadval bir qarashda ko‘rinsin, kartochkada fan, guruh nomi va o‘qituvchi bo‘lsin.
+
+- «Darslar» rahbariyatga kunlik jadval bilan ochiladi: ustunlar — shu hafta band xonalar, qatorlar — haftadagi dars boshlanish vaqtlari. Haftalik ko‘rinishda ustunlar — kunlar, xona va o‘qituvchi filtri bor. Avvalgi ro‘yxat uchinchi ko‘rinish bo‘lib qoldi, o‘qituvchi sahifasi o‘zgarmadi.
+- Kartochka rangi guruh to‘laligi: yarmidan kam, yarmidan ko‘p, to‘la. Ranglar brend qizilining uch tusi.
+- Bo‘sh katak yangi dars formasini xona, sana va vaqt bilan ochadi; o‘sha yerdan yangi guruh ham ochiladi. To‘qnashuvni avvalgidek saqlash paytida `lessons.create_session` tekshiradi.
+
 ## D63 — O‘qituvchi foizini administrator bir marta kiritadi, egasi o‘zgartiradi, 2026-12-25
 
 Egasi qarori.
