@@ -26,6 +26,10 @@ def contest_won(student_id, course, place, prize, balance):
     _queue(student_id, f'🏆 {course} kontestida {place}-o‘rin! +{prize} coin.\nHamyoningizda: {max(balance, 0)} coin.')
 
 
+def friend_enrolled(student_id, friend, amount, balance):
+    _queue(student_id, f'🤝 {friend} Sarhad o‘quvchisi bo‘ldi! Taklifingiz uchun +{amount} coin.\nHamyoningizda: {max(balance, 0)} coin.')
+
+
 def order_delivered(redemption):
     _queue(redemption.entry.wallet_id, f'🎁 «{redemption.reward_name}» sizga topshirildi. Muborak bo‘lsin!')
 

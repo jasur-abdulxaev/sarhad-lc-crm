@@ -19,6 +19,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from accounts.policies import management_required
 from academics.lessons import tashkent_today
 from academics.models import Student
+from gamification.gifts import CREDITS
 from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
 from . import contests, practice, quests, rating as ratings, services, telegram
 from .forms import FeedbackForm, OrderForm, SignInForm
@@ -133,7 +134,7 @@ def shop(request):
     for reward in rewards:
         reward['missing'] = max(reward['coin_price'] - context['balance'], 0) if student else None
         reward['percent'] = min(context['balance'] * 100 // reward['coin_price'], 100) if student else 0
-    return render(request, 'portal/shop.html', {**context, 'rewards': rewards})
+    return render(request, 'portal/shop.html', {**context, 'rewards': rewards, 'credits': CREDITS})
 
 
 @never_cache
@@ -216,7 +217,8 @@ def league(request):
 def profile(request):
     student = request.student
     earned = practice.badges(student)
-    return render(request, 'portal/profile.html', _context(student, tab='profile', groups=ratings.scopes(student, 'group'),
+    from . import invites
+    return render(request, 'portal/profile.html', _context(student, tab='profile', invite_amount=invites.amount(), groups=ratings.scopes(student, 'group'),
         courses=ratings.scopes(student, 'course'), xp=practice.total_xp(student), streak=practice.streak(student),
         badges_done=sum(row['done'] for row in earned), badges_all=len(earned), access=student.access))
 

@@ -268,3 +268,26 @@ class TrialRequest(Record):
 
     class Meta:
         ordering = ['-created_at']
+
+
+class InviteOffer(models.Model):
+    """How many coins a pupil gets for a friend who enrols. The newest row is the present promise."""
+    amount = models.PositiveIntegerField()
+    set_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
+
+
+class Invite(Record):
+    """A guest who came by a pupil's link (D57). Management pays once, when the guest studies here."""
+    friend = models.OneToOneField(Player, on_delete=models.PROTECT, related_name='invite')
+    inviter = models.ForeignKey(Student, on_delete=models.PROTECT, related_name='invites')
+    amount = models.PositiveIntegerField()  # promised when the friend came; a later change of the offer does not touch it
+    student = models.OneToOneField(Student, on_delete=models.PROTECT, null=True, related_name='+')  # who the friend became
+    paid_at = models.DateTimeField(null=True)
+    paid_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name='+')
+
+    class Meta:
+        ordering = ['-created_at']
