@@ -2,6 +2,7 @@
 <div class="page-heading"><div><p class="eyebrow">Shaxsiy hisob</p><h1>{{ profile.name }}</h1></div></div>
 {% if user.role == 'TEACHER' %}
 <div class="teacher-home">
+  <div class="teacher-side">
   <section class="card teacher-card">
     <div class="profile-heading">{% if workspace.avatar %}<img class="account-avatar" src="{{ workspace.avatar }}" alt="" width="52" height="52">{% else %}<div class="account-avatar" aria-hidden="true">{{ profile.name|first }}</div>{% endif %}<div><h2>{{ profile.name }}</h2><span class="badge">{{ profile.role }}</span></div></div>
     <dl class="group-facts">
@@ -12,6 +13,8 @@
     </dl>
     <div class="teacher-card-actions"><a class="button" href="{% url 'profile-edit' %}">Profilni tahrirlash</a><a class="button button-secondary" href="{% url 'password-change' %}">Parolni almashtirish</a></div>
   </section>
+    {% if pay %}<a class="card pay-card" href="{% url 'reports:mine' %}"><h2>To‘lovlar va oyligim</h2><span class="pay-card-sums"><span>{{ pay.month|date:'F' }}da sizga hisoblandi<strong>{{ pay.earned|som }} so‘m</strong></span><span>Hamma to‘lasa, yana<strong>{{ pay.more|som }} so‘m</strong></span></span>{% include 'reporting/pay_bar.html' %}<span class="pay-card-open">Kim to‘ladi, kim to‘lamadi →</span></a>{% endif %}
+  </div>
   <section class="teacher-groups" aria-labelledby="my-groups">
     {% if teacher_lessons %}<h2>Bugungi darslar</h2>
     {% for lesson in teacher_lessons %}<div class="card teacher-today-row"><span><strong>{{ lesson.group__name }}</strong><small>{{ lesson.starts_at|time:'H:i' }}–{{ lesson.ends_at|time:'H:i' }} · {{ lesson.room__name }}{% if lesson.status == 'cancelled' %} · Bekor qilingan{% endif %}</small></span><span class="journal-links">{% if lesson.status != 'cancelled' %}<a class="button" href="{% url 'academics:teaching-group' lesson.group_id %}#today">Jurnalni ochish</a>{% endif %}<a class="button button-secondary" href="{% url 'academics:lesson-detail' lesson.id %}">Dars tafsiloti</a></span></div>{% endfor %}{% endif %}
@@ -23,8 +26,6 @@
       <span class="teacher-group-count" title="O‘quvchilar soni">{{ group.member_count }}</span>
     </a>
     {% empty %}<p class="card muted">Sizga hali guruh biriktirilmagan.</p>{% endfor %}
-    {% if pay %}<h2>To‘lovlar va oyligim</h2>
-    <a class="card pay-card" href="{% url 'reports:mine' %}"><span class="pay-card-sums"><span>{{ pay.month|date:'F' }}da sizga hisoblandi<strong>{{ pay.earned|som }} so‘m</strong></span><span>Hamma to‘lasa, yana<strong>{{ pay.more|som }} so‘m</strong></span></span>{% include 'reporting/pay_bar.html' %}<span class="pay-card-open">Kim to‘ladi, kim to‘lamadi →</span></a>{% endif %}
   </section>
   {% if selected %}
   <section class="card teacher-group-panel" aria-label="{{ selected.name }}">

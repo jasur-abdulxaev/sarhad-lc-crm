@@ -98,6 +98,7 @@ class TeacherPayTests(ReportingMixin, TestCase):
             page = self.client.get(url)
             self.assertContains(page, '60\u202f000')
             self.assertNotContains(page, 'Foreign')
+            self.assertContains(page, 'href="/reports/mine/"')  # the menu leads here from every page
         self.assertEqual(self.client.get('/reports/mine/', {'month': '2020-01-01'}).status_code, 200)
         self.login_as(self.other)
         self.assertContains(self.client.get('/reports/mine/'), 'Foreign student')
