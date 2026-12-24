@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import teacher_pay, views
 
 app_name = 'reports'
 urlpatterns = [
@@ -10,4 +10,5 @@ urlpatterns = [
     path('cash/', views.cash_history, name='cash'), path('cash/new/', views.cash_create, name='cash-new'),
     path('cash/<uuid:pk>/reverse/', views.cash_reverse, name='cash-reverse'),
     path('payroll/correct/', views.payroll_correct, name='correct'), path('payroll/', views.payroll_history, name='payroll'),
+    path('mine/', teacher_pay.page, name='mine'),
 ]

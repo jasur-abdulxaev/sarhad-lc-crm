@@ -1,5 +1,15 @@
 # Qarorlar va ochiq savollar
 
+## D60 — O‘qituvchi o‘z o‘quvchilari to‘lovini va o‘z ulushini ko‘radi, 2026-12-25
+
+Egasi qarori. D04 dagi «teacher hech kimning maoshini, shu jumladan o‘zinikini, ko‘rmaydi» qoidasining o‘ziga tegishli qismi bekor. Boshqa o‘qituvchining foizi, maoshi va o‘quvchilari yopiqligicha qoladi: sahifa manzili o‘qituvchi ID sini qabul qilmaydi.
+
+- **Qayerda:** o‘qituvchi bosh sahifasida guruhlar tagida qisqa karta, to‘liq sahifa `/reports/mine/` (oylar bo‘yicha).
+- **Nimalar:** sizga hisoblandi, qolganlar to‘lasa yana qancha, qo‘lga berilgan va qoldiq, to‘lagan / chala / to‘lamagan / hisob yozilmagan soni. Har o‘quvchida oylik narx, chegirma, to‘lashi kerak, to‘ladi, qoldi va o‘qituvchi ulushi.
+- **Hisob** maoshniki bilan bir xil (D08, D09): ulush amalda tushgan va hisobga ajratilgan puldan, chegirmadan keyin, dars sanasidagi foiz bilan. Rahbariyat hali maoshga kiritmagan to‘lovlar ham shu qoida bilan qo‘shiladi, shuning uchun raqam kiritishdan oldin va keyin bir xil.
+- Hisob yozilmagan o‘quvchida taxminiy summa «≈» bilan chiqadi. Foiz kiritilmagan bo‘lsa, sahifa buni aytadi.
+- To‘lov usuli, izohi va markazning umumiy tushumi ko‘rsatilmaydi.
+
 ## D59 — Mehmon o‘quvchi bo‘lsa, natijasi o‘zida qoladi, 2026-12-25
 
 Egasi: ilova va sayt to‘liq bog‘langan bo‘lsin. Ilgari o‘quvchi bo‘lgan mehmon noldan boshlardi.
