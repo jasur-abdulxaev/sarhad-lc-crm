@@ -1,5 +1,17 @@
 # Joriy holat
 
+## 2026-12-25 — Mini App hammaga ochiq, o‘qituvchi ulushi, dars jadvali
+
+Tizim lokal ishlaydi, hali hostingga qo‘yilmagan. Qarorlar D48–D64 da, `docs/DECISIONS.md`.
+
+- **Mini App (D49–D57, D59, D61, D62):** markazda o‘qimaydigan mehmonlarga ham ochiq. Savollar va daraja testi, o‘yinlar, maktablar jangi, reyting, do‘st taklifi uchun mukofot bor. Mehmon o‘quvchi bo‘lsa, yutuqlari saqlanadi. 12 oy kirmagan mehmon o‘chiriladi. Eslatma kuniga bir marta, odamning o‘z vaqtida boradi. Raqamni tasdiqlash va hisobni o‘chirish alohida.
+- **O‘qituvchi (D60, D63):** faqat o‘z guruhlari, to‘lovlari va ulushini ko‘radi («Oyligim»). Foizni administrator hisob ochilganda bir marta kiritadi, keyin faqat egasi o‘zgartiradi.
+- **Dars jadvali (D64):** soatlik to‘r 08:00–20:00, ustunlarda xonalar, har fanga bitta rang. Ko‘rinishlar: Kun, Toq kunlar, Juft kunlar, Hafta (yakshanba bilan), Ro‘yxat. Formalar ish vaqtidan tashqari darsni qabul qilmaydi.
+- **Hosting (D48):** Worker, bitta Durable Object (SQLite) va D1 dagi tungi nusxa. Kod va CI tekshiruvi tayyor, haqiqiy Cloudflare’da sinalmagan.
+- **Sinalmagan:** haqiqiy telefon, haqiqiy Telegram bot (raqam yuborish, eslatmalar), Cloudflare jadvali.
+- **Egasidan kutilmoqda:** Workers Paid, bot tokeni, `.com` domen, bolalar raqami va ota-ona roziligi bo‘yicha huquqiy tekshiruv, o‘qituvchilarning savollarni ko‘rib chiqishi, haqiqiy guruh va narxlar, sovg‘alarning haqiqiy soni.
+- **Repo:** vaqtincha ochiq, 2027-yil yanvarda yana yopiladi.
+
 ## 2026-12-22 — O‘quvchi Mini App’i (D42) va Cloudflare yo‘nalishi (D43)
 
 - **Mini App:** `/app/` da sovg‘alar do‘koni, coinlar va almashtirish. O‘quvchi ID va CRM yaratgan parol bilan kiradi, CRM’ga kira olmaydi.
