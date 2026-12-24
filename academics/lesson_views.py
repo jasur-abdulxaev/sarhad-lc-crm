@@ -8,12 +8,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
 
-from accounts.policies import management_required
+from accounts.policies import is_management, management_required
 from . import lessons
 from .forms import attendance_field
 from .models import WEEKDAYS, Group, LessonSchedule, LessonSession, Room, SessionRoster
 from .form_errors import add_form_errors
 from .services import Conflict
+from .timetable import timetable
 
 
 class LessonForm(forms.Form):
@@ -24,6 +25,20 @@ class LessonForm(forms.Form):
     ends_at = forms.TimeField(label='Tugash', widget=forms.TimeInput(attrs={'type': 'time'}))
     makeup_for = forms.ModelChoiceField(label='O‘rniga o‘tiladigan bekor dars (ixtiyoriy)', required=False,
         queryset=LessonSession.objects.filter(status='cancelled'), label_suffix='')
+
+
+class SlotForm(forms.Form):
+    """The free slot picked in the timetable (D64); a wrong value is simply left empty."""
+    date = forms.DateField(required=False, input_formats=['%Y-%m-%d'])
+    room = forms.ModelChoiceField(Room.objects.filter(is_active=True), required=False)
+    starts_at = forms.TimeField(required=False)
+    ends_at = forms.TimeField(required=False)
+
+
+def slot_initial(request):
+    form = SlotForm(request.GET)
+    form.is_valid()
+    return {key: value for key, value in form.cleaned_data.items() if value is not None}
 
 
 class LessonListFilter(forms.Form):
@@ -108,7 +123,7 @@ def lesson_cancel(request, pk):
         except (ValidationError, Conflict) as exc:
             status = add_form_errors(form, exc)
         else:
-            return redirect('academics:lessons')
+            return redirect(f"{reverse('academics:lessons')}?view=day&date={session.local_date}")
     elif request.method == 'POST':
         status = 400
     return render(request, 'academics/form.html', {'form': form, 'title': 'Darsni bekor qilish',
@@ -118,8 +133,11 @@ def lesson_cancel(request, pk):
 @login_required
 @require_GET
 def lesson_list(request):
-    sessions = lessons.visible_sessions(request.user)
     today = lessons.tashkent_today()
+    view = request.GET.get('view')
+    if is_management(request.user) and (view in ('day', 'week') or not request.GET):
+        return timetable(request, today, view or 'day')
+    sessions = lessons.visible_sessions(request.user)
     filters = LessonListFilter(request.GET)
     valid = filters.is_valid()
     group_id = filters.cleaned_data.get('group')
@@ -156,7 +174,9 @@ def lesson_list(request):
 @management_required
 @require_http_methods(['GET', 'POST'])
 def lesson_create(request):
-    form = LessonForm(request.POST if request.method == 'POST' else None, initial={'group_id': request.GET.get('group')})
+    slot = slot_initial(request)
+    form = LessonForm(request.POST if request.method == 'POST' else None, initial={'group_id': request.GET.get('group'),
+        'local_date': slot['date'].isoformat() if slot.get('date') else None, 'room_id': slot.get('room'), 'starts_at': slot.get('starts_at'), 'ends_at': slot.get('ends_at')})
     status = 200
     if request.method == 'POST' and form.is_valid():
         data = form.cleaned_data.copy()
@@ -170,7 +190,10 @@ def lesson_create(request):
             return redirect('academics:lesson-detail', pk=session.pk)
     elif request.method == 'POST':
         status = 400
-    return render(request, 'academics/form.html', {'form': form, 'title': 'Dars yaratish',
+    new_group = {'extra_action_url': f"{reverse('academics:create', args=['groups'])}?{request.GET.urlencode()}",
+                 'extra_action_label': 'Shu vaqtga yangi guruh ochish',
+                 'extra_action_hint': 'Bitta dars uchun pastda guruhni tanlang. Har hafta takrorlansa, yangi guruh oching.'} if slot.get('starts_at') else {}
+    return render(request, 'academics/form.html', {**new_group, 'form': form, 'title': 'Dars yaratish',
         'back': reverse('academics:lessons')}, status=status)
 
 
@@ -178,7 +201,7 @@ def lesson_create(request):
 @require_http_methods(['GET', 'POST'])
 def lesson_detail(request, pk):
     session = get_object_or_404(lessons.visible_sessions(request.user).values(
-        'id', 'group__name', 'room__name', 'local_date', 'starts_at', 'ends_at', 'status', 'version'), pk=pk)
+        'id', 'group__name', 'room__name', 'local_date', 'starts_at', 'ends_at', 'status', 'version', 'schedule_id'), pk=pk)
     rows = list(SessionRoster.objects.filter(session_id=pk).order_by('student__full_name').values(
         'student_id', 'student__full_name', 'student__internal_code', 'mark'))
     fields = {'expected_version': forms.IntegerField(widget=forms.HiddenInput, initial=session['version']),
@@ -204,8 +227,17 @@ def lesson_detail(request, pk):
             return redirect('academics:lesson-detail', pk=pk)
     elif request.method == 'POST':
         status = 400
-    return render(request, 'academics/form.html', {'form': form, 'title': f"{session['group__name']} · {session['local_date']}",
-        'hint': f"{session['room__name']} · {session['starts_at']}–{session['ends_at']} · {session['status']}",
-        'back': reverse('academics:lessons'), 'read_only': read_only,
+    links, back = [], reverse('academics:lessons')
+    if is_management(request.user):
+        back += f"?view=day&date={session['local_date']}"
+        if session['status'] == 'scheduled':
+            links.append((reverse('academics:lesson-cancel', args=[pk]), 'Darsni bekor qilish'))
+        if session['schedule_id']:
+            links.append((reverse('academics:schedule-replace', args=[session['schedule_id']]), 'Jadvalni almashtirish'))
+    return render(request, 'academics/form.html', {'form': form, 'links': links,
+        'title': f"{session['group__name']} · {session['local_date']:%d.%m.%Y}",
+        'hint': f"{session['room__name']} · {session['starts_at']:%H:%M}–{session['ends_at']:%H:%M} · "
+                f"{dict(LessonSession._meta.get_field('status').choices)[session['status']]}",
+        'back': back, 'read_only': read_only,
         'guidance_title': 'Davomatni belgilash',
         'guidance_text': 'O‘qituvchi davomatni faqat darsning o‘z sanasida, Toshkent vaqti bo‘yicha saqlaydi. Boshqa sanadagi dars faqat ko‘rish uchun ochiladi. Coin berish dars kuniga bog‘liq emas.'}, status=status)

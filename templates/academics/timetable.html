@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Dars jadvali · Sarhad LC{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>Dars jadvali</h1>
+    <p class="page-description">{{ total }} ta dars{% if cancelled %} · {{ cancelled }} ta bekor qilingan{% endif %}{% if missing %} · <a href="?when=past">{{ missing }} ta darsda davomat belgilanmagan</a>{% endif %}</p>
+  </div>
+  <div class="actions">
+    <a class="button button-secondary" href="{% url 'academics:schedule-create' %}">Haftalik jadval tuzish</a>
+    <a class="button" href="{% url 'academics:lesson-create' %}?date={% if day >= today %}{{ day|date:'Y-m-d' }}{% else %}{{ today|date:'Y-m-d' }}{% endif %}">+ Dars yaratish</a>
+  </div>
+</div>
+<div class="lessons-bar">
+  <nav class="segmented" aria-label="Jadval ko‘rinishi">
+    <a href="{% querystring view='day' room=None %}"{% if mode == 'day' %} aria-current="page"{% endif %}>Kun</a>
+    <a href="{% querystring view='week' %}"{% if mode == 'week' %} aria-current="page"{% endif %}>Hafta</a>
+    <a href="?view=list">Ro‘yxat</a>
+  </nav>
+  <nav class="tt-nav" aria-label="Sana">
+    <a class="button button-secondary" href="{% querystring view=mode date=previous|date:'Y-m-d' %}" aria-label="{% if mode == 'day' %}Oldingi kun{% else %}Oldingi hafta{% endif %}">‹</a>
+    <strong>{% if mode == 'day' %}{{ day|date:'j E, l' }}{% else %}{{ week_start|date:'j E' }} – {{ week_end|date:'j E' }}{% endif %}</strong>
+    <a class="button button-secondary" href="{% querystring view=mode date=next|date:'Y-m-d' %}" aria-label="{% if mode == 'day' %}Keyingi kun{% else %}Keyingi hafta{% endif %}">›</a>
+    {% if not is_current %}<a class="tt-today" href="{% querystring view=mode date=None %}">{% if mode == 'day' %}Bugun{% else %}Shu hafta{% endif %}</a>{% endif %}
+  </nav>
+  <form class="lessons-filter" method="get" data-auto-submit aria-label="Jadval filtrlari">
+    <input type="hidden" name="view" value="{{ mode }}"><input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+    <label class="sr-only" for="tt-teacher">O‘qituvchi</label>
+    <select id="tt-teacher" name="teacher"><option value="">Barcha o‘qituvchilar</option>{% for item in teachers %}<option value="{{ item.pk }}"{% if item.pk == teacher.pk %} selected{% endif %}>{{ item.get_full_name|default:item.username }}</option>{% endfor %}</select>
+    {% if mode == 'week' %}<label class="sr-only" for="tt-room">Xona</label>
+    <select id="tt-room" name="room"><option value="">Barcha xonalar</option>{% for pk, name in rooms %}<option value="{{ pk }}"{% if pk == room.pk %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>{% endif %}
+    <noscript><button type="submit">Ko‘rsatish</button></noscript>
+  </form>
+</div>
+{% if mode == 'day' %}<nav class="tt-days" aria-label="Hafta kunlari">{% for item in days %}
+  <a href="{% querystring view='day' date=item.date|date:'Y-m-d' %}" class="{% if item.date == today %}is-today{% endif %}"{% if item.date == day %} aria-current="date"{% endif %} aria-label="{{ item.name }}, {{ item.date|date:'j E' }}: {{ item.count }} ta dars{% if item.missing %}, {{ item.missing }} tasida davomat belgilanmagan{% endif %}"><span>{{ item.short }}</span><strong>{{ item.date|date:'j' }}</strong><small>{% if item.count %}{{ item.count }} ta dars{% else %}—{% endif %}</small>{% if item.missing %}<i class="tt-dot"></i>{% endif %}</a>{% endfor %}
+</nav>{% endif %}
+<section class="card tt-card">
+  {% if grid %}
+  <div class="tt-scroll" tabindex="0" role="region" aria-label="Dars jadvali">
+    <table class="tt tt-{{ mode }}">
+      <thead><tr><th class="tt-time"><span class="sr-only">Vaqt</span></th>{% for column in columns %}<th scope="col"{% if column.today %} class="is-today"{% endif %}>{% if mode == 'day' %}<svg class="icon" aria-hidden="true"><use href="#i-room"/></svg>{{ column.name }}{% else %}<a href="{% querystring view='day' room=None date=column.date|date:'Y-m-d' %}">{{ column.name }}<small>{{ column.date|date:'j E' }}</small></a>{% endif %}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in grid %}<tr><th scope="row" class="tt-time">{{ row.time|time:'H:i' }}</th>{% for cell in row.cells %}{% if cell %}<td{% if cell.span > 1 %} rowspan="{{ cell.span }}"{% endif %}><div class="tt-cell">{% for lesson in cell.lessons %}{% include 'academics/lesson_chip.html' %}{% endfor %}{% if cell.free %}<a class="tt-free" href="{{ cell.free.url }}" aria-label="Bo‘sh vaqt: {{ row.time|time:'H:i' }}–{{ cell.free.until }}, dars qo‘shish">+ <span>Bo‘sh vaqt</span></a>{% endif %}</div></td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <p class="tt-legend"><span><b>4/12</b> — o‘quvchi va joy soni</span><span><i class="chip-low"></i>Joy ko‘p</span><span><i class="chip-half"></i>Yarmidan ko‘pi to‘lgan</span><span><i class="chip-full"></i>Guruh to‘la</span><span><i class="tt-dot"></i>Davomat belgilanmagan</span></p>
+  {% if idle_rooms %}<p class="tt-idle">Bu hafta bo‘sh xonalar: {% for item in idle_rooms %}<a href="{{ item.url }}">{{ item.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  {% else %}
+  <div class="empty-state"><h2>{% if teacher or room %}Filtr bo‘yicha dars topilmadi{% else %}Bu hafta dars yo‘q{% endif %}</h2><p>{% if teacher or room %}Boshqa o‘qituvchi yoki xonani tanlang.{% else %}Guruh oching yoki haftalik jadval tuzing, darslar shu yerda ko‘rinadi.{% endif %}</p></div>
+  {% endif %}
+</section>
+{% endblock %}

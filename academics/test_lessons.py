@@ -104,7 +104,7 @@ class LessonTests(DataMixin, TestCase):
         LessonSession.objects.filter(pk=past.pk).update(local_date=self.today - timedelta(days=3))
         url = reverse('academics:lessons')
         self.login_as(self.admin)
-        response = self.client.get(url)
+        response = self.client.get(url, {'view': 'list'})
         self.assertEqual([row['id'] for row in response.context['page']], [self.session.pk])
         response = self.client.get(url, {'when': 'past'})
         self.assertEqual([row['id'] for row in response.context['page']], [past.pk])

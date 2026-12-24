@@ -9,18 +9,20 @@
   </div>
   {% if user.role != 'TEACHER' %}
   <div class="actions">
-    <a class="button button-secondary" href="{% url 'academics:schedule-create' %}">Haftalik jadval</a>
-    <a class="button" href="{% url 'academics:lesson-create' %}">Dars yaratish</a>
+    <a class="button button-secondary" href="{% url 'academics:schedule-create' %}">Haftalik jadval tuzish</a>
+    <a class="button" href="{% url 'academics:lesson-create' %}">+ Dars yaratish</a>
   </div>
   {% endif %}
 </div>
 <div class="lessons-bar">
+  {% if user.role != 'TEACHER' %}<nav class="segmented" aria-label="Jadval ko‘rinishi"><a href="?view=day">Kun</a><a href="?view=week">Hafta</a><a href="?view=list" aria-current="page">Ro‘yxat</a></nav>{% endif %}
   <nav class="segmented" aria-label="Dars sanasi">
     <a href="{{ lesson_list_url }}{% querystring day='today' date=None when=None page=None %}"{% if selected_date == today %} aria-current="page"{% endif %}>Bugun</a>
     <a href="{{ lesson_list_url }}{% querystring day=None date=None when=None page=None %}"{% if not selected_date and when != 'past' %} aria-current="page"{% endif %}>Kelgusi</a>
     <a href="{{ lesson_list_url }}{% querystring day=None date=None when='past' page=None %}"{% if not selected_date and when == 'past' %} aria-current="page"{% endif %}>O‘tgan</a>
   </nav>
   <form class="lessons-filter" method="get" action="{{ lesson_list_url }}" aria-label="Dars filtrlari">
+    {% if user.role != 'TEACHER' %}<input type="hidden" name="view" value="list">{% endif %}
     {% if group_filter %}<input type="hidden" name="group" value="{{ group_filter }}">{% endif %}
     {% if when == 'past' and not selected_date %}<input type="hidden" name="when" value="past">{% endif %}
     <label class="sr-only" for="lesson-date">Dars sanasi</label>

@@ -11,6 +11,11 @@ document.querySelectorAll('output[data-date-for]').forEach((output) => {
   update();
 });
 
+// Filters without a button: choosing a value shows the result at once.
+document.querySelectorAll('form[data-auto-submit]').forEach((form) => {
+  form.addEventListener('change', () => form.requestSubmit());
+});
+
 // Presets are optional: native checkboxes still work without JavaScript.
 document.querySelectorAll('.schedule-form').forEach((form) => {
   const boxes = [...form.querySelectorAll('input[name="weekdays"]')];
