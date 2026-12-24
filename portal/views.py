@@ -21,7 +21,7 @@ from academics.lessons import tashkent_today
 from academics.models import Student
 from gamification.gifts import CREDITS
 from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
-from . import contests, practice, quests, rating as ratings, services, telegram
+from . import contests, leave, practice, quests, rating as ratings, services, telegram
 from .forms import FeedbackForm, OrderForm, SignInForm
 from .models import Feedback, RewardPhoto, StudentAccess
 
@@ -58,7 +58,7 @@ def guest_page(name):
         def wrapped(request, *args, **kwargs):
             from . import play_views
             guest = None if current_student(request) else play_views.current_guest(request)
-            return never_cache(getattr(play_views, name))(request, guest) if guest else view(request, *args, **kwargs)
+            return play_views.renewed(request, never_cache(getattr(play_views, name))(request, guest)) if guest else view(request, *args, **kwargs)
         return wrapped
     return decorate
 
@@ -76,13 +76,13 @@ def _context(student, **extra):
 @never_cache
 @require_GET
 def home(request):
-    from .play_views import current_guest, current_player, former_guest, guest_home
+    from .play_views import current_guest, current_player, former_guest, guest_home, renewed
     student = current_student(request)
     if student is None:
         guest = current_guest(request)
         if guest is None and former_guest(request):
             return redirect('portal:login')
-        return guest_home(request, guest) if guest else render(request, 'portal/home.html', _context(None, tab='home'))
+        return renewed(request, guest_home(request, guest)) if guest else render(request, 'portal/home.html', _context(None, tab='home'))
     quiz = practice.today_quiz(student)
     earned = practice.badges(student)
     group = next(iter(ratings.scopes(student, 'group')), None)
@@ -342,6 +342,9 @@ def webhook(request):
     if chat.get('type') != 'private':
         return JsonResponse({})
     # Telegram accepts the reply as the webhook response, so no extra request is needed.
+    reply = leave.bot_reply(message)
+    if reply:
+        return JsonResponse({'method': 'sendMessage', 'chat_id': chat.get('id'), **reply})
     return JsonResponse({'method': 'sendMessage', 'chat_id': chat.get('id'),
         'text': 'Assalomu alaykum! Bu Sarhad LC ilovasi.\n\nDarajangizni bepul aniqlang, savol yeching va umumiy reytingda '
                 'ko‘tariling. Sarhad o‘quvchilari coin yig‘ib, sovg‘a oladi.',

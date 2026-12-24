@@ -11,7 +11,7 @@ from django.utils import timezone
 from academics.lessons import tashkent_today
 from academics.models import Course, LessonSession, SessionRoster
 from gamification.models import CoinEntry
-from .models import DailyQuiz, Player, Question, QuizAnswer, Round, StudentAccess
+from .models import DailyQuiz, Question, QuizAnswer, Round, StudentAccess
 from .rating import scopes
 
 SIZE = 5
@@ -174,30 +174,3 @@ def badges(student):
     ]
     return [{'icon': icon, 'name': name, 'about': about, 'have': min(have, goal), 'goal': goal, 'done': have >= goal}
         for icon, name, about, have, goal in rows]
-
-
-def reminders():
-    """(chat, text) for pupils who have not finished today's questions and did not turn reminders off."""
-    from .contests import current
-    today, messages = tashkent_today(), []
-    done = DailyQuiz.objects.filter(day=today, finished_at__isnull=False).values('student')
-    for access in StudentAccess.objects.filter(telegram_id__isnull=False, reminders_off_at__isnull=True, student__status='active').exclude(
-            student__in=done).select_related('student'):
-        student = access.student
-        lines = []
-        if _course_for(student, today):
-            state = streak(student)
-            days = 0 if state['done_today'] else state['current']
-            lines.append(f'🔥 {days} kunlik olovingiz o‘chmasin: bugungi 5 ta savol kutyapti.' if days
-                else '📚 Bugungi 5 ta savol sizni kutyapti.')
-        lines += [f'🏆 {row["contest"].course.name} kontesti bugun tugaydi. Hali qatnashmadingiz.'
-            for row in current(student) if row['open'] and not row['days_left'] and not row['entry']]
-        if lines:
-            messages.append((access.telegram_id, '\n'.join([f'{student.full_name}!', *lines])))
-    from . import play
-    played = Round.objects.filter(day=today, finished_at__isnull=False).values('player')
-    for player in Player.objects.filter(telegram_id__isnull=False, student__isnull=True, reminders_off_at__isnull=True).exclude(pk__in=played):
-        days = play.streak(player)['current']
-        messages.append((player.telegram_id, f'{player.name}!\n' + (f'🔥 {days} kunlik olovingiz o‘chmasin: bitta mashq yetadi.'
-            if days else '❤️ Jonlaringiz to‘la. Bugun bitta mashq qilib, reytingda ko‘tariling.')))
-    return messages

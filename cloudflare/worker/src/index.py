@@ -8,7 +8,7 @@ from urllib.parse import unquote, urlsplit
 from workers import DurableObject, Response, WorkerEntrypoint
 
 NIGHTLY = '0 20 * * *'  # same text as in wrangler.jsonc
-EVENING = '0 14 * * *'  # 19:00 in Tashkent
+REMINDERS = '0 4-16 * * *'  # every hour from 09:00 to 21:00 in Tashkent
 MAX_BODY = 12 * 1024 * 1024
 SETTINGS = ('DJANGO_SECRET_KEY', 'DJANGO_ALLOWED_HOSTS', 'DJANGO_CSRF_TRUSTED_ORIGINS', 'DJANGO_DEBUG',
             'SARHAD_OWNER_MFA_KEYS', 'TELEGRAM_BOT_TOKEN')
@@ -93,8 +93,10 @@ class SarhadObject(DurableObject):
             call_command('expire_frozen_coins')
             day, texts = timezone.localdate(), list(backup.parts(backup.export_rows()))
         await backup.save(self.env.BACKUP, day, texts)
+        async with self.lock:
+            call_command('forget_guests')  # deletes, so only after the copy is safe
 
-    async def evening(self):
+    async def remind(self):
         async with self.lock:
             self.start()
             from django.core.management import call_command
@@ -111,7 +113,7 @@ class Default(WorkerEntrypoint):
     async def scheduled(self, controller, env, ctx):
         if controller.cron == NIGHTLY:
             await self.object().nightly()
-        elif controller.cron == EVENING:
-            await self.object().evening()
+        elif controller.cron == REMINDERS:
+            await self.object().remind()
         else:
             await self.object().warm()

@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from academics.models import Course, Enrollment, Group
 
-from . import practice, rating
+from . import practice, rating, reminders
 from .models import DailyQuiz, Feedback, Question, StudentAccess
 from .tests import PortalMixin
 
@@ -67,25 +67,25 @@ class ProfileTests(PortalMixin, TestCase):
         self.bank()
         self.sign_in()
         access = StudentAccess.objects.filter(student=self.student)
-        self.assertEqual(practice.reminders(), [])  # not opened in Telegram
+        self.assertEqual(reminders.due(19), [])  # not opened in Telegram
         access.update(telegram_id=77)
-        self.assertEqual([chat for chat, _ in practice.reminders()], [77])
+        self.assertEqual([chat for chat, _ in reminders.due(19)], [77])
         self.client.post(reverse('portal:reminders'), {'on': '0'})
-        self.assertEqual(practice.reminders(), [])
+        self.assertEqual(reminders.due(19), [])
         self.client.post(reverse('portal:reminders'), {'on': '1'})
         with patch('portal.telegram.call') as call:
-            call_command('send_reminders', stdout=StringIO())
+            call_command('send_reminders', hour=19, stdout=StringIO())
         self.assertEqual(call.call_args.args[1]['chat_id'], 77)
         self.client.get(reverse('portal:quiz'))
         self.assertEqual(DailyQuiz.objects.filter(student=self.student).update(finished_at=timezone.now()), 1)
-        self.assertEqual(practice.reminders(), [])
+        self.assertEqual(reminders.due(19), [])
 
     def test_blocked_bot_does_not_stop_the_command(self):
         self.bank()
         self.sign_in()
         StudentAccess.objects.update(telegram_id=77)
         with patch('portal.telegram.call', side_effect=OSError), self.assertLogs('portal.telegram', 'WARNING'):
-            call_command('send_reminders', stdout=StringIO())
+            call_command('send_reminders', hour=19, stdout=StringIO())
 
     def test_feedback_is_limited_and_only_management_reads_it(self):
         self.sign_in()

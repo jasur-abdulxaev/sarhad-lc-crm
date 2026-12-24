@@ -28,9 +28,14 @@ JOIN_LIMITS = {'pair': 60, 'account': 60, 'ip': 60}
 def current_guest(request):
     try:
         pk, key = request.get_signed_cookie(COOKIE, salt='guest', max_age=COOKIE_AGE).split(':')
-        return Player.objects.get(pk=pk, session_key=key, student__isnull=True)
+        guest = Player.objects.get(pk=pk, session_key=key, student__isnull=True)
     except (KeyError, BadSignature, ValueError, ValidationError, Player.DoesNotExist):
         return None
+    if guest.seen_on != tashkent_today():
+        guest.seen_on = tashkent_today()
+        Player.objects.filter(pk=guest.pk).update(seen_on=guest.seen_on)
+        request.renew_guest = guest
+    return guest
 
 
 def former_guest(request):
@@ -56,8 +61,14 @@ def player_required(view):
         request.player = current_player(request)
         if request.player is None:
             return redirect('portal:join')
-        return view(request, *args, **kwargs)
+        return renewed(request, view(request, *args, **kwargs))
     return wrapped
+
+
+def renewed(request, response):
+    """Once a day the phone's year starts again, so a guest who keeps coming is never asked to join anew."""
+    guest = getattr(request, 'renew_guest', None)
+    return _remember(response, guest) if guest else response
 
 
 def context(player, **extra):
@@ -103,7 +114,7 @@ def join(request):
             def create(now):
                 # Counted like a failed sign-in on purpose: the limit is for new accounts from one address.
                 made.append(Player.objects.create(name=data['name'], phone=data['phone'], age=data['age'], gender=data['gender'],
-                    agreed_at=now, telegram_id=user))
+                    agreed_at=now, telegram_id=user, seen_on=tashkent_today()))
 
             _, throttled = throttled_attempt('join', request.META.get('REMOTE_ADDR', 'unknown'), create, scope='join', limits=JOIN_LIMITS)
             if made:

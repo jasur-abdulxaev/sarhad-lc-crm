@@ -94,6 +94,20 @@
     var name = document.querySelector('[data-tg-name]'), user = tg.initDataUnsafe && tg.initDataUnsafe.user;
     if (name && !name.value && user && user.first_name) name.value = user.first_name;
     // First screen inside Telegram: a known guest goes straight in, a new one gets the four questions.
+    var share = document.querySelector('[data-share-phone]');
+    if (share && tg.requestContact) {
+      var note = document.querySelector('[data-share-note]');
+      share.hidden = false;
+      document.querySelector('[data-no-telegram]').hidden = true;
+      share.addEventListener('click', function () {
+        tg.requestContact(function (sent) {
+          note.hidden = false;
+          note.textContent = sent ? 'Tekshirilyapti…' : 'Raqam yuborilmadi. Qayta urinib ko‘ring.';
+          // The number goes to the bot, which marks the account; the page then shows the next step.
+          if (sent) setTimeout(function () { location.reload(); }, 2500);
+        });
+      });
+    }
     var enter = document.querySelector('[data-tg-enter]');
     if (enter) enter.submit();
   });

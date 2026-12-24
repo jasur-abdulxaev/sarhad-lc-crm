@@ -1,0 +1,4 @@
+{% extends 'portal/base.html' %}{% block title %}Raqamni tasdiqlash{% endblock %}{% block content %}
+<h1>Raqamni tasdiqlash</h1>{% if leaving %}<p class="note" role="status">Hisobni o‘chirish uchun avval raqamingizni tasdiqlang.</p>{% endif %}
+<section class="panel leave"><p><strong>{{ guest.phone }}</strong></p><p>Raqam sizniki ekanini Telegram tasdiqlaydi. Bir marta qilinadi, SMS kod kerak emas.</p><button type="button" data-share-phone hidden>Raqamni tasdiqlash</button><p class="hint" data-share-note role="status" hidden></p><p class="hint" data-no-telegram>Telegram’da Sarhad LC botiga <b>{{ ask }}</b> deb yozing va raqamingizni yuboring. Keyin shu sahifani yangilang.</p></section>
+<p class="aside"><a href="{% url 'portal:profile' %}">Profilga qaytish</a></p>{% endblock %}

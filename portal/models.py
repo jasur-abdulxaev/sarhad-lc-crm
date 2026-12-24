@@ -222,6 +222,8 @@ class Player(Record):
     school_since = models.DateField(null=True)  # XP counts for the school from this day
     # Management hides a rude name from the open rating.
     hidden_at = models.DateTimeField(null=True)
+    phone_verified_at = models.DateTimeField(null=True)  # Telegram confirmed the number (D62)
+    seen_on = models.DateField(null=True)  # last day a guest opened the app; a year without it deletes the guest (D61)
 
 
 class Round(Record):

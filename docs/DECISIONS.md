@@ -1,5 +1,26 @@
 # Qarorlar va ochiq savollar
 
+## D62 — Eslatma har kimning o‘z soatida, hisobni o‘chirish raqam tasdig‘i bilan, 2026-12-25
+
+Egasi qarori. D52 dagi «har kuni 19:00» bekor.
+
+- **Eslatma** kuniga bitta, faqat Telegram orqali. Bugun o‘ynagan yoki eslatmani o‘chirganga bormaydi. Ketma-ket ikki kun bir xil matn chiqmaydi (`portal/reminders.py`: 7 ta olovli, 13 ta oddiy matn).
+- **Soat:** odam oxirgi 30 kunda eng ko‘p o‘ynagan soat, 9:00–21:00 oralig‘ida. Kamida ikki kunda takrorlanmasa, 19:00. Telefondagi boshqa faollikni ilova ko‘ra olmaydi.
+- `send_reminders` har soat boshida bir marta ishlaydi. Bugungi o‘yin soatni o‘zgartirmaydi, shuning uchun bir odamga kuniga ikki marta bormaydi.
+- **Raqamni tasdiqlash** alohida va bir marta: Profil’dagi havola orqali ilovadagi tugma yoki botga `/tasdiqlash`. Bot faqat yuboruvchining o‘z kontaktini qabul qiladi. Tasdiqlangach raqam tagida yashil «Tasdiqlangan» turadi, administrator ham uni «Mehmonlar» ro‘yxatida ko‘radi.
+- 15 yoshgacha ota-onaning raqami yozilgan, uni ota-ona tasdiqlaydi. Kattalar raqamni xato yozgan bo‘lsa, Telegram bergan to‘g‘ri raqam yoziladi.
+- **Hisobni o‘chirish** Profil’ning eng pastida, qizil, faqat mehmonga va faqat raqam tasdiqlangan bo‘lsa. Ikki marta so‘raydi, ikkinchi «ha» dan keyin o‘chiradi.
+- Do‘sti uchun coin berilgan mehmonning ismi va raqami o‘chadi, taklif yozuvi qoladi.
+- O‘quvchi hisobini o‘zi o‘chira olmaydi: u markaz yozuvi.
+
+## D61 — Bir yil kirmagan mehmon o‘chiriladi, 2026-12-25
+
+Egasi qarori: har bir foydalanuvchi qimmatli ma’lumot. Tizim o‘zi faqat 12 oy umuman kirmagan mehmonni o‘chiradi.
+
+- **Kirish:** ilova ochilgan kun `Player.seen_on` ga kuniga bir marta yoziladi. O‘ynash shart emas. Brauzerdagi bir yillik cookie ham shu payt yangilanadi.
+- **O‘chirish:** `forget_guests` har kecha zaxira nusxadan keyin ishlaydi. Mehmonning ismi, telefoni, Telegram raqami, mashqlari, arizasi va to‘lanmagan taklifi o‘chadi. Zaxira nusxalarda yana 30 kun turadi.
+- **Tegilmaydi:** o‘quvchi (faol, ketgan yoki arxivdagi) va do‘sti uchun coin berilgan taklif.
+
 ## D60 — O‘qituvchi o‘z o‘quvchilari to‘lovini va o‘z ulushini ko‘radi, 2026-12-25
 
 Egasi qarori. D04 dagi «teacher hech kimning maoshini, shu jumladan o‘zinikini, ko‘rmaydi» qoidasining o‘ziga tegishli qismi bekor. Boshqa o‘qituvchining foizi, maoshi va o‘quvchilari yopiqligicha qoladi: sahifa manzili o‘qituvchi ID sini qabul qilmaydi.

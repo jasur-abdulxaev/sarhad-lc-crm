@@ -1,0 +1,3 @@
+{% extends 'portal/base.html' %}{% block title %}Hisobni o‘chirish{% endblock %}{% block content %}
+<h1>{% if again %}Rostdan ham o‘chirasizmi?{% else %}Hisobni o‘chirasizmi?{% endif %}</h1>
+<form method="post" class="panel leave">{% csrf_token %}<p>{% if again %}Bu oxirgi so‘rov. «Ha» desangiz, hisobingiz darhol o‘chadi va uni qaytarib bo‘lmaydi.{% else %}Ismingiz, raqamingiz, XP, ketma-ket kunlar va barcha natijalaringiz o‘chadi.{% endif %}</p><button class="danger" name="answer" value="{% if again %}really{% else %}yes{% endif %}">{% if again %}Ha, rostdan o‘chirilsin{% else %}Ha, o‘chirish{% endif %}</button><a class="stay" href="{% url 'portal:profile' %}">Yo‘q, qolaman</a></form>{% endblock %}

@@ -12,7 +12,7 @@ from django.utils import timezone
 from academics.models import Course, Student
 from gamification.models import CoinEntry
 
-from . import play, practice, rating
+from . import play, practice, rating, reminders
 from .models import DailyQuiz, GroupGuide, Player, Question, Round, TrialRequest
 from .tests import TOKEN, PortalMixin, init_data
 
@@ -239,9 +239,9 @@ class PlayTests(PortalMixin, TestCase):
 
     def test_guest_reminder(self):
         player = self.guest(telegram_id=9)
-        self.assertEqual([chat for chat, _ in practice.reminders()], [9])
+        self.assertEqual([chat for chat, _ in reminders.due(19)], [9])
         self.run_round(player)
-        self.assertEqual(practice.reminders(), [])
+        self.assertEqual(reminders.due(19), [])
 
     def test_bank_gives_old_questions_their_new_step(self):
         subject = Course.objects.create(name='Matematika', monthly_price=1)
