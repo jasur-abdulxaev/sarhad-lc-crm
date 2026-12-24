@@ -33,6 +33,7 @@ class SlotForm(forms.Form):
     room = forms.ModelChoiceField(Room.objects.filter(is_active=True), required=False)
     starts_at = forms.TimeField(required=False)
     ends_at = forms.TimeField(required=False)
+    days = forms.TypedMultipleChoiceField(choices=tuple(enumerate(WEEKDAYS)), coerce=int, required=False)
 
 
 def slot_initial(request):
@@ -135,7 +136,7 @@ def lesson_cancel(request, pk):
 def lesson_list(request):
     today = lessons.tashkent_today()
     view = request.GET.get('view')
-    if is_management(request.user) and (view in ('day', 'week') or not request.GET):
+    if is_management(request.user) and (view in ('day', 'odd', 'even', 'week') or not request.GET):
         return timetable(request, today, view or 'day')
     sessions = lessons.visible_sessions(request.user)
     filters = LessonListFilter(request.GET)

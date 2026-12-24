@@ -15,7 +15,7 @@
   {% endif %}
 </div>
 <div class="lessons-bar">
-  {% if user.role != 'TEACHER' %}<nav class="segmented" aria-label="Jadval ko‘rinishi"><a href="?view=day">Kun</a><a href="?view=week">Hafta</a><a href="?view=list" aria-current="page">Ro‘yxat</a></nav>{% endif %}
+  {% if user.role != 'TEACHER' %}<nav class="segmented" aria-label="Jadval ko‘rinishi"><a href="?view=day">Kun</a><a href="?view=odd">Toq kunlar</a><a href="?view=even">Juft kunlar</a><a href="?view=week">Hafta</a><a href="?view=list" aria-current="page">Ro‘yxat</a></nav>{% endif %}
   <nav class="segmented" aria-label="Dars sanasi">
     <a href="{{ lesson_list_url }}{% querystring day='today' date=None when=None page=None %}"{% if selected_date == today %} aria-current="page"{% endif %}>Bugun</a>
     <a href="{{ lesson_list_url }}{% querystring day=None date=None when=None page=None %}"{% if not selected_date and when != 'past' %} aria-current="page"{% endif %}>Kelgusi</a>

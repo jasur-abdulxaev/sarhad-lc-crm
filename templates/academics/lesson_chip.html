@@ -1,8 +1,7 @@
-<a class="chip chip-{% if lesson.live %}{{ lesson.level }}{% else %}off{% endif %}{% if lesson.now %} is-now{% endif %}" href="{% url 'academics:lesson-detail' lesson.id %}">
-  <span class="chip-course">{{ lesson.group__course__name }}{% if lesson.now %}<b class="chip-now">Hozir</b>{% endif %}</span>
-  <strong>{{ lesson.group__name }}</strong>
-  <span class="chip-teacher">{{ lesson.teacher }}</span>
-  <span class="chip-foot">{% if lesson.live %}{{ lesson.starts_at|time:'H:i' }}–{{ lesson.ends_at|time:'H:i' }} · {{ lesson.pupils }}/{{ lesson.group__capacity }}<span class="sr-only"> o‘quvchi</span>{% else %}Bekor qilingan{% endif %}</span>
-  {% if mode == 'week' and not room %}<span class="chip-foot">{{ lesson.room__name }}</span>{% endif %}
-  {% if lesson.missing %}<span class="chip-missing">Davomat belgilanmagan</span>{% endif %}
+<a class="lesson {% if lesson.live %}tone-{{ lesson.tone }}{% else %}is-off{% endif %}{% if lesson.now %} is-now{% endif %}{% if scale and lesson.height < 84 %} is-short{% endif %}"{% if scale %} style="top:{{ lesson.top }}px;height:{{ lesson.height }}px;--lane:{{ lesson.lane }};--lanes:{{ lesson.lanes }}"{% endif %} href="{% url 'academics:lesson-detail' lesson.id %}" title="{{ lesson.group__name }} · {{ lesson.group__course__name }} · {{ lesson.teacher }} · {{ lesson.starts_at|time:'H:i' }}–{{ lesson.ends_at|time:'H:i' }} · {{ lesson.room__name }}">
+  <span class="lesson-head"><b>{{ lesson.group__name }}</b> <span>{{ lesson.group__course__name }}</span></span>
+  <span class="lesson-teacher">{{ lesson.teacher }}</span>
+  {% if mode == 'week' and not room %}<span class="lesson-teacher">{{ lesson.room__name }}</span>{% endif %}
+  <span class="lesson-foot"><span>{% if lesson.live %}{{ lesson.starts_at|time:'H:i' }}–{{ lesson.ends_at|time:'H:i' }}{% if lesson.days %}<small>{{ lesson.days }}</small>{% endif %}{% else %}Bekor qilingan{% endif %}</span>{% if lesson.live %}<b>{{ lesson.pupils }}/{{ lesson.group__capacity }}<span class="sr-only"> o‘quvchi</span></b>{% endif %}</span>
+  {% if lesson.missing %}<i class="lesson-missing">!<span class="sr-only"> Davomat belgilanmagan</span></i>{% endif %}
 </a>

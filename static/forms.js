@@ -16,22 +16,35 @@ document.querySelectorAll('form[data-auto-submit]').forEach((form) => {
   form.addEventListener('change', () => form.requestSubmit());
 });
 
+// The timetable opens at the current hour instead of the early morning.
+document.querySelectorAll('[data-timetable]').forEach((box) => {
+  const now = box.querySelector('.cal-now');
+  if (now) box.scrollTop = now.offsetTop - box.clientHeight / 3;
+});
+
 // Presets are optional: native checkboxes still work without JavaScript.
-document.querySelectorAll('.schedule-form').forEach((form) => {
-  const boxes = [...form.querySelectorAll('input[name="weekdays"]')];
-  if (!boxes.length) return;
+function addWeekdayPresets(boxes, changed) {
   const presets = document.createElement('div');
   presets.className = 'weekday-presets';
-  [['Dush / Chor / Jum', [0, 2, 4]], ['Sesh / Pay / Shan', [1, 3, 5]], ['Tozalash', []]].forEach(([label, days]) => {
+  [['Toq kunlar (Du, Cho, Ju)', [0, 2, 4]], ['Juft kunlar (Se, Pay, Sha)', [1, 3, 5]], ['Tozalash', []]].forEach(([label, days]) => {
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'button-secondary'; button.textContent = label;
     button.addEventListener('click', () => {
       boxes.forEach(box => { box.checked = days.includes(Number(box.value)); });
-      update();
+      changed();
     });
     presets.append(button);
   });
-  boxes[0].closest('fieldset').append(presets);
+  (boxes[0].closest('fieldset') || boxes[0].closest('.weekday-options')).append(presets);
+}
+
+const plannedDays = [...document.querySelectorAll('input[name="planned_weekdays"]')];
+if (plannedDays.length) addWeekdayPresets(plannedDays, () => {});
+
+document.querySelectorAll('.schedule-form').forEach((form) => {
+  const boxes = [...form.querySelectorAll('input[name="weekdays"]')];
+  if (!boxes.length) return;
+  addWeekdayPresets(boxes, () => update());
   const preview = document.createElement('output');
   preview.className = 'schedule-preview'; preview.setAttribute('aria-live', 'polite');
   form.querySelector('.form-fields').after(preview);

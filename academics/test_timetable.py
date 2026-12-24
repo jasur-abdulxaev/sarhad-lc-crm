@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from . import lessons
-from .models import Enrollment, LessonSession, Room
+from .models import Course, LessonSession, Room
 from .tests import DataMixin
 
 URL = '/center/lessons/'
@@ -41,11 +41,16 @@ class TimetableTests(DataMixin, TestCase):
         for text in (self.group.name, self.group.course.name, self.foreign_group.name, 'A-xona', 'B-xona',
                      self.teacher.get_full_name() or self.teacher.username, '09:00–12:00', f'/{self.group.capacity}<span'):
             self.assertContains(page, text)
-        first, second = self.columns()['A-xona']['cells'], self.columns()['B-xona']['cells']
-        self.assertEqual([slot['time'] for slot in page.context['grid']], [time(9), time(11)])
-        self.assertEqual((first[0]['span'], first[1]), (2, None))  # 09:00–12:00 also covers the 11:00 row
-        self.assertIn(f'date={self.today}&room={self.b.pk}&starts_at=09%3A00', second[0]['free']['url'])
-        self.assertIsNone(second[1]['free'])
+        first, second = (self.columns()[name] for name in ('A-xona', 'B-xona'))
+        self.assertEqual([hour['label'] for hour in page.context['hours']][:2], ['08:00', '09:00'])
+        self.assertEqual((first['lessons'][0]['top'], first['lessons'][0]['height']), (88, 3 * 88))  # one hour is 88 px
+        self.assertEqual((second['lessons'][0]['top'], second['lessons'][0]['height']), (3 * 88, 88 + 44))
+        self.assertEqual([slot['label'] for slot in first['free']][:2], ['08:00–09:00', '12:00–15:00'])
+        self.assertIn(f'date={self.today}&room={self.b.pk}&starts_at=08%3A00&ends_at=11%3A00', second['free'][0]['url'])
+        self.assertEqual(first['lessons'][0]['tone'], second['lessons'][0]['tone'])  # one subject, one colour
+        type(self.group).objects.filter(pk=self.foreign_group.pk).update(course=Course.objects.create(name='Tarix'))
+        columns = self.columns()
+        self.assertNotEqual(columns['A-xona']['lessons'][0]['tone'], columns['B-xona']['lessons'][0]['tone'])
         self.assertContains(page, 'Zaxira xona')
         self.assertEqual([room['name'] for room in page.context['idle_rooms']], ['Zaxira xona'])
 
@@ -55,44 +60,68 @@ class TimetableTests(DataMixin, TestCase):
         self.assertEqual(list(self.columns(view='day', date=tomorrow)), ['B-xona', 'A-xona'])
         self.assertEqual(list(self.columns()), ['A-xona', 'B-xona'])
 
-    def test_free_slot_stops_before_the_next_lesson_and_in_the_past(self):
-        self.lesson(group_id=self.foreign_group.pk, room_id=self.b.pk, starts_at=time(9, 45), ends_at=time(10, 30))
-        cells = self.columns()['B-xona']['cells']
-        self.assertEqual(cells[0]['free']['until'], '09:45')
+    def test_free_slots_fit_between_lessons_and_never_lie_in_the_past(self):
+        self.lesson(group_id=self.foreign_group.pk, room_id=self.b.pk, starts_at=time(9, 45), ends_at=time(10, 20))
+        labels = lambda: [slot['label'].split('–')[0] for slot in self.columns()['B-xona']['free']]  # noqa: E731
+        # 10:20–11:00 is free for 40 minutes; the rest of 12:00 starts when the lesson ends.
+        self.assertEqual(labels()[:5], ['08:00', '09:00', '10:20', '12:30', '13:00'])
         self.now = self.at(9, 1)
-        self.assertIsNone(self.columns()['B-xona']['cells'][0]['free'])
+        self.assertEqual(labels()[0], '10:20')
         LessonSession.objects.filter(group=self.foreign_group, starts_at=time(9, 45)).update(starts_at=time(9, 20))
         self.now = self.at(8)
-        self.assertIsNone(self.columns()['B-xona']['cells'][0]['free'])  # 20 minutes is not a lesson
+        self.assertNotIn('09:00', labels())  # 20 minutes is not a lesson
+
+    def test_early_lesson_adds_folded_hours(self):
+        self.lesson(room_id=self.idle.pk, starts_at=time(5), ends_at=time(6))
+        sizes = {hour['label']: hour['size'] for hour in self.client.get(URL).context['hours']}
+        self.assertEqual((sizes['05:00'], sizes['06:00'], sizes['08:00']), (88, 26, 88))
 
     def test_cancelled_lesson_stays_visible_and_frees_the_room(self):
         lessons.cancel_session(actor=self.admin, session_id=self.long.pk, expected_version=1, reason='Bayram')
-        cell = self.columns()['A-xona']['cells'][0]
-        self.assertEqual((len(cell['lessons']), cell['span']), (1, 1))
-        self.assertTrue(cell['free'])
+        self.lesson(starts_at=time(9), ends_at=time(10))
+        column = self.columns()['A-xona']
+        self.assertEqual([(row['live'], row['lanes']) for row in sorted(column['lessons'], key=lambda row: row['live'])], [(False, 2), (True, 2)])
+        self.assertIn('10:00', column['free'][1]['label'])
         page = self.client.get(URL)
         self.assertContains(page, 'Bekor qilingan')
-        self.assertEqual((page.context['total'], page.context['cancelled']), (1, 1))
+        self.assertEqual((page.context['total'], page.context['cancelled']), (2, 1))
 
-    def test_now_attendance_and_fullness(self):
+    def test_now_and_attendance(self):
         self.now = self.at(10)
-        row = self.columns()['A-xona']['cells'][0]['lessons'][0]
-        self.assertEqual((row['now'], bool(row['missing']), row['level']), (True, True, 'half'))  # one pupil of two
-        self.group.capacity = Enrollment.objects.filter(group=self.group).count()
-        self.group.save(update_fields=['capacity'])
-        self.assertEqual(self.columns()['A-xona']['cells'][0]['lessons'][0]['level'], 'full')
+        column = self.columns()['A-xona']
+        row = column['lessons'][0]
+        self.assertEqual((row['now'], bool(row['missing']), column['now']), (True, True, 2 * 88))
         self.now = self.at(8)
-        self.assertFalse(self.columns()['A-xona']['cells'][0]['lessons'][0]['missing'])
+        self.assertFalse(self.columns()['A-xona']['lessons'][0]['missing'])
+
+    def test_odd_and_even_days(self):
+        monday = self.today + timedelta(days=7 - self.today.weekday())
+        for offset in (0, 2, 4):
+            self.lesson(local_date=monday + timedelta(days=offset), starts_at=time(14), ends_at=time(15, 30))
+        self.lesson(local_date=monday + timedelta(days=2), group_id=self.foreign_group.pk, room_id=self.b.pk, starts_at=time(16), ends_at=time(17))
+        self.lesson(local_date=monday + timedelta(days=1), room_id=self.idle.pk, starts_at=time(9), ends_at=time(10))
+        odd = self.columns(view='odd', date=monday)
+        self.assertEqual([(len(odd[name]['lessons']), odd[name]['lessons'][0]['days']) for name in ('A-xona', 'B-xona')], [(1, ''), (1, 'Cho')])
+        self.assertEqual(odd['Zaxira xona']['lessons'], [])
+        self.assertEqual([name for name, column in self.columns(view='even', date=monday).items() if column['lessons']], ['Zaxira xona'])
+        # A free slot opens a new group on all three days.
+        page = self.client.get(odd['Zaxira xona']['free'][0]['url'])
+        self.assertEqual(page.context['form']['planned_weekdays'].value(), [0, 2, 4])
+        self.assertContains(page, f'value="{monday}"')
+        self.assertFalse(any(column['free'] for column in self.columns(view='odd', date=self.today - timedelta(days=7)).values()))
+
+    def test_sunday_is_always_in_the_week(self):
+        names = [column['name'] for column in self.client.get(URL, {'view': 'week'}).context['columns']]
+        self.assertEqual((len(names), names[-1]), (7, 'Yakshanba'))
 
     def test_week_and_filters(self):
         page = self.client.get(URL, {'view': 'week'})
-        self.assertGreaterEqual(len(page.context['columns']), 6)
         self.assertContains(page, self.foreign_group.name)
         page = self.client.get(URL, {'view': 'week', 'teacher': self.teacher.pk})
         self.assertNotContains(page, self.foreign_group.name)
-        self.assertNotContains(page, 'tt-free')  # another teacher's lesson may be hidden, so nothing is called free
+        self.assertNotContains(page, 'cal-free')  # another teacher's lesson may be hidden, so nothing is called free
         page = self.client.get(URL, {'view': 'week', 'room': self.b.pk})
-        self.assertNotContains(page, self.group.name + '</strong>')
+        self.assertNotContains(page, f'<b>{self.group.name}</b>')
         for query in ({'view': 'week', 'date': 'x', 'room': 'x', 'teacher': '1'}, {'view': 'day', 'date': '0001-01-01'},
                       {'view': 'week', 'date': '9999-12-31'}):
             self.assertEqual(self.client.get(URL, query).status_code, 200)
@@ -102,7 +131,7 @@ class TimetableTests(DataMixin, TestCase):
         self.assertTemplateUsed(self.client.get(URL, {'view': 'list'}), 'academics/lessons.html')
         self.assertTemplateUsed(self.client.get(URL, {'when': 'past'}), 'academics/lessons.html')
         self.login_as(self.teacher)
-        for query in ({}, {'view': 'day'}, {'view': 'week'}):
+        for query in ({}, {'view': 'day'}, {'view': 'odd'}, {'view': 'week'}):
             page = self.client.get(URL, query)
             self.assertTemplateUsed(page, 'academics/lessons.html')
             self.assertNotContains(page, self.foreign_group.name)
