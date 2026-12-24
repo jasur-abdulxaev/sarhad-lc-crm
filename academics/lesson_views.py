@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from accounts.policies import is_management, management_required
 from . import lessons
-from .forms import attendance_field
+from .forms import attendance_field, check_hours, time_widget
 from .models import WEEKDAYS, Group, LessonSchedule, LessonSession, Room, SessionRoster
 from .form_errors import add_form_errors
 from .services import Conflict
@@ -21,10 +21,15 @@ class LessonForm(forms.Form):
     group_id = forms.ModelChoiceField(label='Guruh', queryset=Group.objects.filter(status='active'))
     room_id = forms.ModelChoiceField(label='Xona', queryset=Room.objects.filter(is_active=True))
     local_date = forms.DateField(label='Dars sanasi', widget=forms.DateInput(attrs={'type': 'date'}))
-    starts_at = forms.TimeField(label='Boshlanish', widget=forms.TimeInput(attrs={'type': 'time'}))
-    ends_at = forms.TimeField(label='Tugash', widget=forms.TimeInput(attrs={'type': 'time'}))
+    starts_at = forms.TimeField(label='Boshlanish', widget=time_widget())
+    ends_at = forms.TimeField(label='Tugash', widget=time_widget())
     makeup_for = forms.ModelChoiceField(label='O‘rniga o‘tiladigan bekor dars (ixtiyoriy)', required=False,
         queryset=LessonSession.objects.filter(status='cancelled'), label_suffix='')
+
+    def clean(self):
+        data = super().clean()
+        check_hours(self, data)
+        return data
 
 
 class SlotForm(forms.Form):

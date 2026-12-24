@@ -34,13 +34,14 @@
 {% if mode == 'day' %}<nav class="tt-days" aria-label="Hafta kunlari">{% for item in days %}
   <a href="{% querystring view='day' date=item.date|date:'Y-m-d' %}" class="{% if item.date == today %}is-today{% endif %}"{% if item.date == day %} aria-current="date"{% endif %} aria-label="{{ item.name }}, {{ item.date|date:'j E' }}: {{ item.count }} ta dars{% if item.missing %}, {{ item.missing }} tasida davomat belgilanmagan{% endif %}"><span>{{ item.short }}</span><strong>{{ item.date|date:'j' }}</strong><small>{% if item.count %}{{ item.count }} ta dars{% else %}—{% endif %}</small>{% if item.missing %}<i class="tt-dot"></i>{% endif %}</a>{% endfor %}
 </nav>{% endif %}
+{% if outside %}<div class="info-panel tt-outside"><p><strong>Ish vaqtidan (08:00–20:00) tashqaridagi darslar jadvalda ko‘rinmaydi.</strong> Ochib, vaqtini almashtiring:</p><ul>{% for lesson in outside %}<li><a href="{% url 'academics:lesson-detail' lesson.id %}">{{ lesson.group__name }}</a> · {{ lesson.local_date|date:'j E' }}, {{ lesson.starts_at|time:'H:i' }}–{{ lesson.ends_at|time:'H:i' }} · {{ lesson.room__name }}</li>{% endfor %}</ul></div>{% endif %}
 <section class="card tt-card">
   {% if columns %}
   <div class="cal{% if not scale %} cal-stack{% endif %}" style="--cols:{{ columns|length }}" tabindex="0" role="region" aria-label="Dars jadvali" data-timetable>
     <div class="cal-head"><span class="cal-corner"></span>{% for column in columns %}<h2{% if mode == 'week' and column.date == today %} class="is-today"{% endif %}>{% if mode != 'week' %}{{ column.name }}{% else %}<a href="{% querystring view='day' room=None date=column.date|date:'Y-m-d' %}">{{ column.name }} <small>{{ column.date|date:'j E' }}</small></a>{% endif %}</h2>{% endfor %}</div>
     {% if scale %}
     <div class="cal-body" style="height:{{ scale.height }}px">
-      <div class="cal-hours" aria-hidden="true">{% for hour in hours %}<span style="top:{{ hour.top }}px;height:{{ hour.size }}px"{% if hour.size < 40 %} class="is-quiet"{% endif %}>{{ hour.label }}</span>{% endfor %}</div>
+      <div class="cal-hours" aria-hidden="true">{% for hour in hours %}<span style="top:{{ hour.top }}px"{% if forloop.last %} class="is-last"{% endif %}>{{ hour.label }}</span>{% endfor %}</div>
       {% for column in columns %}<section class="cal-col" aria-label="{{ column.name }}">
         {% for hour in hours %}<i class="cal-line" style="top:{{ hour.top }}px"></i>{% endfor %}
         {% for slot in column.free %}<a class="cal-free" style="top:{{ slot.top }}px;height:{{ slot.height }}px" href="{{ slot.url }}" tabindex="-1" aria-label="{{ column.name }}, bo‘sh vaqt {{ slot.label }}: dars qo‘shish"><span>+ {{ slot.label }}</span></a>{% endfor %}

@@ -1,7 +1,22 @@
+from datetime import time
+
 from django import forms
 
 from accounts.models import User
 from .models import WEEKDAYS, Course, Group, Room, SessionRoster, Student
+
+
+OPENS, CLOSES = time(8), time(20)  # working hours of the centre (D64)
+
+
+def time_widget():
+    return forms.TimeInput(attrs={'type': 'time', 'min': f'{OPENS:%H:%M}', 'max': f'{CLOSES:%H:%M}'})
+
+
+def check_hours(form, data):
+    for name in ('starts_at', 'ends_at'):
+        if data.get(name) and not OPENS <= data[name] <= CLOSES:
+            form.add_error(name, f'Markaz {OPENS:%H:%M} dan {CLOSES:%H:%M} gacha ishlaydi. Shu oraliqdagi vaqtni kiriting.')
 
 
 DATE_WIDGET = forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')
@@ -85,8 +100,8 @@ class GroupForm(RecordForm):
     teacher = forms.ModelChoiceField(label='O‘qituvchi', queryset=User.objects.none(), required=False,
         help_text='Guruh shu o‘qituvchiga guruh boshlangan sanadan biriktiriladi.')
     room = forms.ModelChoiceField(label='Xona', queryset=Room.objects.none(), required=False)
-    starts_at = forms.TimeField(label='Dars boshlanishi', required=False, widget=forms.TimeInput(attrs={'type': 'time'}))
-    ends_at = forms.TimeField(label='Dars tugashi', required=False, widget=forms.TimeInput(attrs={'type': 'time'}),
+    starts_at = forms.TimeField(label='Dars boshlanishi', required=False, widget=time_widget())
+    ends_at = forms.TimeField(label='Dars tugashi', required=False, widget=time_widget(),
         help_text='Darslar tanlangan kunlarda shu vaqtda, guruh tugash sanasigacha (bo‘lmasa bir yilga) avtomatik yaratiladi.')
 
     def __init__(self, *args, **kwargs):
@@ -129,6 +144,7 @@ class GroupForm(RecordForm):
         data = super().clean()
         if self.instance._state.adding and data.get('monthly_price') in (None, '') and data.get('course'):
             data['monthly_price'] = data['course'].monthly_price
+        check_hours(self, data)
         if self.instance._state.adding and data.get('status') == Group.Status.ACTIVE:
             # An active group starts with its lessons; a draft group can get its timetable later.
             for name, message in (('teacher', 'Faol guruh uchun o‘qituvchini tanlang.'), ('room', 'Xonani tanlang.'),

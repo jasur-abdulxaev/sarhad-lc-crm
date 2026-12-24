@@ -71,10 +71,34 @@ class TimetableTests(DataMixin, TestCase):
         self.now = self.at(8)
         self.assertNotIn('09:00', labels())  # 20 minutes is not a lesson
 
-    def test_early_lesson_adds_folded_hours(self):
+    def test_grid_is_the_working_day_and_names_lessons_outside_it(self):
         self.lesson(room_id=self.idle.pk, starts_at=time(5), ends_at=time(6))
-        sizes = {hour['label']: hour['size'] for hour in self.client.get(URL).context['hours']}
-        self.assertEqual((sizes['05:00'], sizes['06:00'], sizes['08:00']), (88, 26, 88))
+        late = self.lesson(room_id=self.idle.pk, starts_at=time(19, 30), ends_at=time(21))
+        for view in ('day', 'week', 'odd' if self.today.weekday() in (0, 2, 4) else 'day'):
+            page = self.client.get(URL, {'view': view})
+            labels = [hour['label'] for hour in page.context['hours']]
+            self.assertNotIn('05:00', labels)
+            self.assertEqual([row['begin'] for row in page.context['outside']], [5 * 60])
+            self.assertContains(page, '05:00–06:00')
+        page = self.client.get(URL)
+        labels = [hour['label'] for hour in page.context['hours']]
+        self.assertEqual((labels[0], labels[-1], len(labels)), ('08:00', '20:00', 13))
+        card = next(row for column in page.context['columns'] for row in column['lessons'] if row['id'] == late.pk)
+        self.assertEqual(card['height'], 44)  # drawn until closing time, the text still says 21:00
+        self.assertTrue(all(slot['label'].split('–')[1] <= '20:00' for slot in page.context['columns'][0]['free']))
+
+    def test_forms_accept_only_working_hours(self):
+        lesson = {'group_id': self.group.pk, 'room_id': self.idle.pk, 'local_date': self.today}
+        url = reverse('academics:lesson-create')
+        for starts, ends in (('02:00', '04:00'), ('07:59', '09:00'), ('19:00', '20:01')):
+            self.assertContains(self.client.post(url, {**lesson, 'starts_at': starts, 'ends_at': ends}), 'Markaz 08:00 dan 20:00 gacha', status_code=400)
+        self.assertEqual(self.client.post(url, {**lesson, 'starts_at': '18:30', 'ends_at': '20:00'}).status_code, 302)
+        schedule = {'group_id': self.group.pk, 'room_id': self.idle.pk, 'weekdays': [6], 'start_date': self.today,
+                    'end_date': self.today + timedelta(days=7), 'starts_at': '02:00', 'ends_at': '04:00'}
+        self.assertContains(self.client.post(reverse('academics:schedule-create'), schedule), 'Markaz 08:00 dan', status_code=400)
+        page = self.client.post(reverse('academics:create', args=['groups']), {'name': 'Tungi', 'starts_at': '02:00', 'ends_at': '04:00'})
+        self.assertIn('starts_at', page.context['form'].errors)
+        self.assertContains(self.client.get(url), 'min="08:00"')
 
     def test_cancelled_lesson_stays_visible_and_frees_the_room(self):
         lessons.cancel_session(actor=self.admin, session_id=self.long.pk, expected_version=1, reason='Bayram')

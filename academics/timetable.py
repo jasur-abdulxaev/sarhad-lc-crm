@@ -11,13 +11,15 @@ from django.utils import timezone
 
 from accounts.models import User
 
+from .forms import CLOSES, OPENS
 from .models import WEEKDAYS, Course, LessonSession, Room, SessionRoster
 
 SHORT_DAYS = ('Du', 'Se', 'Cho', 'Pay', 'Ju', 'Sha', 'Yak')
 PARITY = {'odd': (0, 2, 4), 'even': (1, 3, 5)}  # toq kunlar: Du, Cho, Ju; juft kunlar: Se, Pay, Sha
 SHORTEST_SLOT = 30
 TONES = 8  # colours of subjects in app.css
-HOUR, QUIET_HOUR = 88, 26  # height of an hour in pixels; an early or late hour without lessons is folded
+HOUR = 88  # height of an hour in pixels
+FIRST, LAST = OPENS.hour * 60, CLOSES.hour * 60
 
 
 class TimetableFilter(forms.Form):
@@ -85,21 +87,12 @@ def _merge(rows, today):
 
 
 class Scale:
-    """Hours of the working day (08:00–20:00, longer when lessons need it) and the pixel where a minute stands."""
-
-    def __init__(self, rows):
-        busy = {hour for row in rows for hour in range(row['begin'] // 60, (row['end'] - 1) // 60 + 1)}
-        self.hours, self.height = [], 0
-        for hour in range(min(8, *busy, 8), max(19, *busy, 19) + 1):
-            size = HOUR if hour in busy or 8 <= hour < 20 else QUIET_HOUR
-            self.hours.append({'label': f'{hour:02}:00', 'start': hour * 60, 'top': self.height, 'size': size})
-            self.height += size
+    """The working day of the centre and the pixel where a minute stands."""
+    hours = [{'label': _clock(minute), 'start': minute, 'top': (minute - FIRST) * HOUR // 60} for minute in range(FIRST, LAST + 1, 60)]
+    height = hours[-1]['top'] + 26  # room for the closing hour's label
 
     def at(self, minute):
-        for hour in self.hours:
-            if minute < hour['start'] + 60:
-                return hour['top'] + max(minute - hour['start'], 0) * hour['size'] // 60
-        return self.height
+        return (min(max(minute, FIRST), LAST) - FIRST) * HOUR // 60
 
     def place(self, rows):
         """Cards of one column. Lessons that overlap (a cancelled one and its replacement) stand side by side."""
@@ -122,14 +115,14 @@ class Scale:
         url = reverse('academics:create', args=['groups']) if weekdays else reverse('academics:lesson-create')
         now, result = timezone.localtime(), []
         live = sorted((row for row in rows if row['live']), key=lambda row: row['begin'])
-        for hour in self.hours:
+        for hour in self.hours[:-1]:
             begin, close = hour['start'], hour['start'] + 60
             for row in live:
                 if row['begin'] <= begin < row['end']:
                     begin = row['end']
-            following = min((row['begin'] for row in live if row['begin'] > begin), default=24 * 60 - 1)
-            end = min(begin + length, following, 24 * 60 - 1)
-            if (hour['size'] == QUIET_HOUR or close - begin < SHORTEST_SLOT or end - begin < SHORTEST_SLOT
+            following = min((row['begin'] for row in live if row['begin'] > begin), default=LAST)
+            end = min(begin + length, following, LAST)
+            if (close - begin < SHORTEST_SLOT or end - begin < SHORTEST_SLOT
                     or datetime.combine(day, time(begin // 60, begin % 60), now.tzinfo) < now):
                 continue
             result.append({'top': self.at(begin), 'height': self.at(min(close, following)) - self.at(begin),
@@ -165,39 +158,42 @@ def timetable(request, today, mode):
                           if value.weekday() in parity)
     else:
         picked = [row for row in rows if mode == 'week' or row['local_date'] == day]
+    # An old lesson before opening or after closing has no place in the grid: it is named above it, so it can be corrected.
+    outside = _merge([row for row in picked if row['live'] and (row['end'] <= FIRST or row['begin'] >= LAST)], today)
+    inside = [row for row in picked if row['end'] > FIRST and row['begin'] < LAST]
     now, scale = timezone.localtime(), None
     if mode != 'week':
         shown = {row['room_id'] for row in rows} if teacher else set(used)
         # Rooms with a lesson that day come first, so the day's lessons are in sight without scrolling sideways.
         busy_today = {row['room_id'] for row in picked}
         shown_day = today if parity and today in week and today.weekday() in parity else day
-        columns = [{'name': name, 'date': shown_day, 'room_id': pk, 'lessons': [row for row in picked if row['room_id'] == pk]}
+        columns = [{'name': name, 'date': shown_day, 'room_id': pk, 'lessons': [row for row in inside if row['room_id'] == pk]}
                    for pk, name in sorted(used.items(), key=lambda item: (item[0] not in busy_today, item[1])) if pk in shown]
     else:
-        columns = [{**item, 'room_id': room.pk if room else None, 'lessons': [row for row in rows if row['local_date'] == item['date']]}
+        columns = [{**item, 'room_id': room.pk if room else None, 'lessons': [row for row in inside if row['local_date'] == item['date']]}
                    for item in days if rows]
     open_rooms = {pk for pk, _ in active} if not teacher and (not parity or week[-1] >= today) else set()
     if mode != 'week' or room or teacher:
-        scale = Scale(picked)
+        scale = Scale()
         for column in columns:
             column['free'] = scale.openings(
                 column['lessons'], first_free if parity else column['date'], column['room_id'], length, weekdays) if (
                 column['room_id'] in open_rooms) else []
             scale.place(column['lessons'])
-            if column['date'] == now.date() and (not parity or now.weekday() in parity) and scale.hours[0]['start'] <= _minutes(now) < scale.hours[-1]['start'] + 60:
+            if column['date'] == now.date() and (not parity or now.weekday() in parity) and FIRST <= _minutes(now) < LAST:
                 column['now'] = scale.at(_minutes(now))
         hours = scale.hours
     else:
         # The whole centre in a week has too many lessons at one time for a scale: they are listed under each other by hour.
-        hours = [{'label': f'{hour:02}:00', 'cells': [[row for row in column['lessons'] if row['begin'] // 60 == hour] for column in columns]}
-                 for hour in sorted({row['begin'] // 60 for row in rows})]
+        hours = [{'label': f'{hour:02}:00', 'cells': [[row for row in column['lessons'] if max(row['begin'], FIRST) // 60 == hour]
+                                                       for column in columns]} for hour in sorted({max(row['begin'], FIRST) // 60 for row in inside})]
     step = timedelta(days=1 if mode == 'day' else 7)
     return render(request, 'academics/timetable.html', {
         'mode': mode, 'day': day, 'today': today, 'days': days, 'week_end': week[-1], 'week_start': week[0],
         'previous': day - step, 'next': day + step, 'is_current': (day == today if mode == 'day' else today in week),
         'tabs': [('day', 'Kun'), ('odd', 'Toq kunlar'), ('even', 'Juft kunlar'), ('week', 'Hafta')],
         'parity_days': ', '.join(WEEKDAYS[index] for index in parity) if parity else '',
-        'columns': columns, 'hours': hours, 'scale': scale,
+        'columns': columns, 'outside': outside, 'hours': hours, 'scale': scale,
         'subjects': sorted({(row['group__course__name'], row['tone']) for row in picked if row['live']}),
         'total': sum(row['live'] for row in picked), 'missing': sum(bool(row['missing']) for row in picked),
         'cancelled': sum(not row['live'] for row in picked),

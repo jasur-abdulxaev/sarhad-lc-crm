@@ -261,7 +261,7 @@ class AcademicsTests(DataMixin, TestCase):
         response = self.client.post(url, {**data, 'room': small.pk, 'starts_at': '15:00', 'ends_at': '14:00'})
         self.assertEqual(set(response.context['form'].errors), {'room', 'ends_at'})
         self.assertFalse(Group.objects.filter(name='Beta').exists())
-        response = self.client.post(url, {**data, 'room': room.pk, 'starts_at': '23:00', 'ends_at': '23:30'})
+        response = self.client.post(url, {**data, 'room': room.pk, 'starts_at': '19:00', 'ends_at': '19:30'})
         group = Group.objects.get(name='Beta')
         self.assertRedirects(response, reverse('academics:detail', args=['groups', group.pk]))
         lessons = list(group.lessons.order_by('local_date').values_list('local_date', 'room_id', 'teacher_id'))
@@ -271,7 +271,7 @@ class AcademicsTests(DataMixin, TestCase):
         self.assertEqual({row[1:] for row in lessons}, {(room.pk, self.other.pk)})
         # A clash with that room and time refuses the whole form: no group, no teacher link.
         response = self.client.post(url, {**data, 'name': 'Gamma', 'teacher': self.teacher.pk, 'room': room.pk,
-                                          'starts_at': '23:00', 'ends_at': '23:30'})
+                                          'starts_at': '19:00', 'ends_at': '19:30'})
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Group.objects.filter(name='Gamma').exists())
 
