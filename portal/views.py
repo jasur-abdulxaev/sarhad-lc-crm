@@ -76,10 +76,12 @@ def _context(student, **extra):
 @never_cache
 @require_GET
 def home(request):
-    from .play_views import current_guest, current_player, guest_home
+    from .play_views import current_guest, current_player, former_guest, guest_home
     student = current_student(request)
     if student is None:
         guest = current_guest(request)
+        if guest is None and former_guest(request):
+            return redirect('portal:login')
         return guest_home(request, guest) if guest else render(request, 'portal/home.html', _context(None, tab='home'))
     quiz = practice.today_quiz(student)
     earned = practice.badges(student)
@@ -140,6 +142,7 @@ def shop(request):
 @never_cache
 @require_http_methods(['GET', 'POST'])
 def sign_in(request):
+    from . import enrol, play_views
     form = SignInForm(request.POST or None)
     status = 200
     if request.method == 'POST' and form.is_valid():
@@ -147,6 +150,12 @@ def sign_in(request):
         access, throttled = services.sign_in(code=data['code'], password=data['password'],
             ip=request.META.get('REMOTE_ADDR', 'unknown'), telegram_id=telegram.verified_user_id(data['init_data']))
         if access:
+            guest = play_views.current_guest(request)
+            if guest and enrol.same_person(guest, access.student):
+                try:
+                    enrol.link(guest_id=guest.pk, student=access.student)
+                except ValidationError:
+                    pass  # management can still join them by hand
             response = redirect('portal:home')
             response.set_signed_cookie(COOKIE, f'{access.pk}:{access.session_key}', salt='portal', max_age=COOKIE_AGE,
                 path='/app/', httponly=True, secure=settings.SESSION_COOKIE_SECURE, samesite='Lax')
@@ -154,7 +163,8 @@ def sign_in(request):
         status = 429 if throttled else 200
         form.add_error(None, 'Juda ko‘p urinish bo‘ldi. 15 daqiqadan keyin qayta urinib ko‘ring.' if throttled
             else 'ID yoki parol noto‘g‘ri.')
-    return render(request, 'portal/login.html', {'form': form, 'student': None, 'tab': 'coins'}, status=status)
+    return render(request, 'portal/login.html', {'form': form, 'student': None, 'tab': 'coins',
+        'former': play_views.former_guest(request)}, status=status)
 
 
 @require_POST

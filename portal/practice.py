@@ -32,8 +32,11 @@ def _course_for(student, day):
 
 
 def level_in(student, course):
-    correct = DailyQuiz.objects.filter(student=student, course=course).aggregate(total=Sum('right'))['total'] or 0
-    return max([1, *(level for level, needed in UNLOCK.items() if correct >= needed)])
+    rounds = Round.objects.filter(player__student=student, course=course, finished_at__isnull=False)
+    correct = (DailyQuiz.objects.filter(student=student, course=course).aggregate(total=Sum('right'))['total'] or 0) + (
+        rounds.filter(kind='practice').aggregate(total=Sum('right'))['total'] or 0)
+    tested = rounds.filter(kind='level').values_list('grade', flat=True).first() or 1
+    return max([tested, *(level for level, needed in UNLOCK.items() if correct >= needed)])
 
 
 def steps(questions):
@@ -107,8 +110,12 @@ def total_xp(student):
 
 
 def streak(student, including=None):
-    """Days in a row. Today is not lost until midnight, so a streak may end yesterday."""
+    """Days in a row with the daily questions or any round, so a guest who becomes a pupil keeps the fire (D59).
+
+    Today is not lost until midnight, so a streak may end yesterday.
+    """
     days = set(DailyQuiz.objects.filter(student=student, finished_at__isnull=False).values_list('day', flat=True))
+    days.update(Round.objects.filter(player__student=student, finished_at__isnull=False).order_by().values_list('day', flat=True))
     if including:
         days.add(including)
     return streak_of(days)
@@ -148,7 +155,8 @@ def _lessons_in_a_row(student):
 def badges(student):
     """Badges come straight from the records, so a corrected mark corrects the badge too."""
     quizzes = DailyQuiz.objects.filter(student=student, finished_at__isnull=False)
-    correct = DailyQuiz.objects.filter(student=student).aggregate(total=Sum('right'))['total'] or 0
+    correct = (DailyQuiz.objects.filter(student=student).aggregate(total=Sum('right'))['total'] or 0) + (
+        Round.objects.filter(player__student=student, kind='practice').aggregate(total=Sum('right'))['total'] or 0)
     perfect = quizzes.filter(right=SIZE).count()
     exam = SessionRoster.objects.filter(student=student).aggregate(best=Max('exam_score'))['best'] or 0
     coins = CoinEntry.objects.filter(wallet_id=student.pk, kind=CoinEntry.Kind.EARN).aggregate(
@@ -178,7 +186,8 @@ def reminders():
         student = access.student
         lines = []
         if _course_for(student, today):
-            days = streak(student)['current']
+            state = streak(student)
+            days = 0 if state['done_today'] else state['current']
             lines.append(f'🔥 {days} kunlik olovingiz o‘chmasin: bugungi 5 ta savol kutyapti.' if days
                 else '📚 Bugungi 5 ta savol sizni kutyapti.')
         lines += [f'🏆 {row["contest"].course.name} kontesti bugun tugaydi. Hali qatnashmadingiz.'

@@ -204,9 +204,9 @@ class PlayTests(PortalMixin, TestCase):
         self.login_as(self.admin)
         for show in ('open', 'all', 'guests'):
             self.assertContains(self.client.get(reverse('portal:leads'), {'show': show}), '+998 90 123 45 67')
-        self.client.post(reverse('portal:lead-decide', args=[lead.pk]), {'status': 'joined'})
+        self.client.post(reverse('portal:lead-decide', args=[lead.pk]), {'status': 'declined'})
         lead.refresh_from_db()
-        self.assertEqual((lead.status, lead.handled_by), ('joined', self.admin))
+        self.assertEqual((lead.status, lead.handled_by), ('declined', self.admin))
         self.assertNotContains(self.client.get(reverse('portal:leads')), 'Laylo')
         self.client.post(reverse('portal:player-hide', args=[lead.player_id]))
         self.assertIsNotNone(Player.objects.get().hidden_at)

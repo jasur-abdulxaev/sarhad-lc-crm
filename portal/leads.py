@@ -13,7 +13,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from academics.lessons import tashkent_today
 from academics.models import AuditEvent, Group
 from accounts.policies import is_management, management_required
-from . import invites
+from . import enrol, invites
 from .forms import GuideForm
 from .models import GroupGuide, Invite, Player, Question, TrialRequest
 from .questions import taught_courses
@@ -25,7 +25,7 @@ PAGE = 30
 @require_GET
 def index(request):
     show = request.GET.get('show') if request.GET.get('show') in ('all', 'guests', 'invites') else 'open'
-    trials = TrialRequest.objects.select_related('player', 'course', 'group')
+    trials = TrialRequest.objects.select_related('player__student', 'course', 'group')
     guests = Player.objects.filter(student__isnull=True)
     counts = {'open': trials.filter(status__in=['new', 'called']).count(), 'all': trials.count(), 'guests': guests.count(),
         'invites': invites.ready_count()}
@@ -38,6 +38,9 @@ def index(request):
     page = Paginator(rows, PAGE).get_page(request.GET.get('page'))
     if show == 'invites':
         page.object_list = invites.with_matches(page.object_list)
+    else:
+        page.object_list = list(page.object_list)
+        enrol.with_matches(page.object_list if show == 'guests' else [row.player for row in page.object_list])
     return render(request, 'portal/leads.html', {'show': show, 'counts': counts, 'statuses': TrialRequest.STATUSES, 'page': page,
         'amount': invites.amount(), 'most': invites.MAX})
 
@@ -49,7 +52,10 @@ def decide(request, pk):
     if status not in dict(TrialRequest.STATUSES):
         raise PermissionDenied
     with transaction.atomic():
-        row = get_object_or_404(TrialRequest.objects.select_for_update(), pk=pk)
+        row = get_object_or_404(TrialRequest.objects.select_for_update(of=('self',)).select_related('player'), pk=pk)
+        if status == 'joined' and not row.player.student_id:
+            # The pupil form is the only way to become a pupil; saving it sets this status.
+            return redirect(f"{reverse('academics:create', args=['students'])}?player={row.player_id}")
         row.status, row.handled_by = status, request.user
         row.save(update_fields=['status', 'handled_by', 'updated_at'])
         AuditEvent.objects.create(actor=request.user, action='trial.status', entity='trial', entity_id=row.pk, changes={'status': status})
