@@ -1,7 +1,8 @@
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
-from django.core.exceptions import ValidationError
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError
 from django.http import HttpResponse
@@ -9,6 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from accounts.models import User
 from accounts.policies import management_required
 from academics.lessons import tashkent_today
 from academics.services import Conflict
@@ -98,9 +100,44 @@ def _form(request, form, title, status=200, hint=''):
         'back': reverse('reports:index')}, status=status)
 
 
+def _owner(request):
+    if request.user.role != User.Role.SUPERADMIN:
+        raise PermissionDenied
+
+
+@management_required
+@require_http_methods(['GET', 'POST'])
+def rate(request, pk):
+    """The administrator enters a teacher's percentage once; only the owner changes it (D63)."""
+    teacher = get_object_or_404(User, pk=pk, role=User.Role.TEACHER)
+    name = teacher.get_full_name() or teacher.username
+    last = SalaryAgreement.objects.filter(teacher=teacher).order_by('-start_date').first()
+    initial, hint = {}, 'Foiz bir marta kiritiladi. Keyin uni faqat egasi o‘zgartira oladi.'
+    if last:
+        _owner(request)
+        percent = f'{last.percentage.normalize():f}'
+        initial = {'percentage': percent, 'start_date': max(tashkent_today(), last.start_date) + timedelta(days=1)}
+        hint = f'Hozirgi foiz: {percent}%, {last.start_date:%d.%m.%Y} dan.'
+    form = forms.RateForm(request.POST or None, first=last is None, initial=initial)
+    status = 200
+    if request.method == 'POST' and form.is_valid():
+        try:
+            payroll.set_rate(actor=request.user, teacher_id=teacher.pk, **form.cleaned_data)
+        except (ValidationError, IntegrityError, Conflict) as exc:
+            status = add_form_errors(form, exc)
+        else:
+            messages.success(request, f'{name}: foiz saqlandi.')
+            return redirect('academics:teachers')
+    elif request.method == 'POST':
+        status = 400
+    return render(request, 'academics/form.html', {'form': form, 'title': f'{name}: foizi', 'hint': hint,
+        'back': reverse('academics:teachers')}, status=status)
+
+
 @management_required
 @require_http_methods(['GET', 'POST'])
 def agreement_create(request):
+    _owner(request)
     form = forms.AgreementForm(request.POST if request.method == 'POST' else None)
     status = 200
     if request.method == 'POST' and form.is_valid():
@@ -120,6 +157,7 @@ def agreement_create(request):
 @management_required
 @require_http_methods(['GET', 'POST'])
 def agreement_close(request, pk):
+    _owner(request)
     obj = get_object_or_404(SalaryAgreement, pk=pk)
     form = forms.CloseAgreementForm(request.POST if request.method == 'POST' else None, initial={'expected_version': obj.version})
     status = 200

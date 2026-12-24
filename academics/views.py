@@ -303,7 +303,12 @@ def teachers(request):
     query = request.GET.get('q', '').strip()[:100]
     if query:
         qs = qs.filter(Q(first_name__icontains=query) | Q(last_name__icontains=query) | Q(username__icontains=query))
-    return render(request, 'academics/teachers.html', {'page': Paginator(qs, 25).get_page(request.GET.get('page')), 'query': query})
+    from reporting.payroll import current_rates
+    page = Paginator(qs, 25).get_page(request.GET.get('page'))
+    rates = current_rates([teacher.pk for teacher in page])
+    for teacher in page:
+        teacher.rate = rates.get(teacher.pk)
+    return render(request, 'academics/teachers.html', {'page': page, 'query': query})
 
 
 @management_required

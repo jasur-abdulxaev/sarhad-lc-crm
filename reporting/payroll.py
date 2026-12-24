@@ -1,13 +1,14 @@
 from collections import defaultdict
 from contextvars import ContextVar
+from datetime import timedelta
 from decimal import Decimal
 from cloudflare.compat import advisory_lock
 from fractions import Fraction
-from uuid import uuid5
+from uuid import UUID, uuid5
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Max, Q, Sum
+from django.db.models import Max, Min, Q, Sum
 from django.utils import timezone
 
 from accounts.models import User
@@ -36,6 +37,8 @@ def create_agreement(*, actor, teacher_id, percentage, start_date, end_date, rea
         return result
     if not User.objects.filter(pk=teacher_id, role='TEACHER').exists() or not reason.strip():
         raise ValidationError('Teacher va sabab kerak.')
+    if actor.role != User.Role.SUPERADMIN and SalaryAgreement.objects.filter(teacher=teacher_id).exists():
+        raise PermissionDenied  # D63: the administrator enters the rate once, only the owner changes it
     agreement = SalaryAgreement(teacher_id=teacher_id, percentage=percentage, start_date=start_date,
         end_date=end_date, actor=actor, reason=reason)
     agreement.full_clean()
@@ -46,6 +49,8 @@ def create_agreement(*, actor, teacher_id, percentage, start_date, end_date, rea
 @transaction.atomic
 def close_agreement(*, actor, agreement_id, end_date, expected_version, reason, key):
     actor = lock_reporting(actor)
+    if actor.role != User.Role.SUPERADMIN:
+        raise PermissionDenied
     payload = dict(agreement_id=str(agreement_id), end_date=end_date, expected_version=expected_version, reason=reason)
     key, result = billing.request_result(actor, 'salary-close', key, payload, SalaryAgreement)
     if result:
@@ -62,6 +67,42 @@ def close_agreement(*, actor, agreement_id, end_date, expected_version, reason, 
     agreement.save(update_fields=['end_date', 'version', 'updated_at'])
     return billing.finish(actor, 'salary-close', key, payload, agreement, reason,
         changes={'before': before, 'after': {'end_date': str(end_date), 'version': agreement.version}})
+
+
+@transaction.atomic
+def set_rate(*, actor, teacher_id, percentage, key, start_date=None):
+    """The teacher's percentage: the first one covers every lesson so far, a new one starts after today (D63)."""
+    actor, key, today = lock_reporting(actor), UUID(str(key)), tashkent_today()
+    last = SalaryAgreement.objects.filter(teacher=teacher_id).order_by('-start_date').first()
+    if last is None:
+        first = LessonSession.objects.filter(teacher=teacher_id).aggregate(day=Min('local_date'))['day']
+        start, reason = min(first or today, today.replace(day=1)), 'Birinchi foiz'
+    else:
+        if actor.role != User.Role.SUPERADMIN:
+            raise PermissionDenied
+        if last.percentage == percentage and last.end_date is None:
+            return last  # nothing to change, also when the button was pressed twice
+        start, reason = start_date, 'Egasi foizni o‘zgartirdi'
+        earliest = max(today, last.start_date) + timedelta(days=1)
+        if start is None or start < earliest:
+            raise ValidationError({'start_date': f'Yangi foiz {earliest:%d.%m.%Y} yoki undan keyin boshlanadi.'})
+        if last.end_date is None or last.end_date >= start:
+            close_agreement(actor=actor, agreement_id=last.pk, end_date=start - timedelta(days=1), expected_version=last.version,
+                reason=reason, key=uuid5(key, 'close'))
+    return create_agreement(actor=actor, teacher_id=teacher_id, percentage=percentage, start_date=start, end_date=None,
+        reason=reason, key=uuid5(key, 'rate'))
+
+
+def current_rates(teacher_ids):
+    """{teacher: agreement of today, with .following when the owner has already planned the next one}"""
+    today, result = tashkent_today(), {}
+    for row in SalaryAgreement.objects.filter(teacher__in=teacher_ids).filter(
+            Q(end_date__isnull=True) | Q(end_date__gte=today)).order_by('start_date'):
+        if row.teacher_id in result:
+            result[row.teacher_id].following = row
+        else:
+            result[row.teacher_id] = row
+    return result
 
 
 def weights_for(calculation):

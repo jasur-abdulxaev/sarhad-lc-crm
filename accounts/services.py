@@ -100,7 +100,7 @@ def prune_login_throttles(now=None):
 
 
 @transaction.atomic
-def create_staff(*, actor, username, first_name, role, password):
+def create_staff(*, actor, username, first_name, role, password, percentage=None):
     actor = User.objects.select_for_update().get(pk=actor.pk)
     if not is_management(actor):
         raise PermissionDenied
@@ -115,6 +115,9 @@ def create_staff(*, actor, username, first_name, role, password):
     user.set_password(password)
     user.save()
     SecurityEvent.objects.create(actor=actor, target=user, action='staff.created')
+    if role == User.Role.TEACHER and percentage is not None:
+        from reporting.payroll import set_rate
+        set_rate(actor=actor, teacher_id=user.pk, percentage=percentage, key=user.pk)
     return user
 
 

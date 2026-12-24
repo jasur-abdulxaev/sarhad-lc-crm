@@ -1,5 +1,13 @@
 # Qarorlar va ochiq savollar
 
+## D63 — O‘qituvchi foizini administrator bir marta kiritadi, egasi o‘zgartiradi, 2026-12-25
+
+Egasi qarori.
+
+- **Kiritish:** o‘qituvchi hisobi ochilayotganda foiz majburiy so‘raladi va shu oyning birinchi kunidan kuchga kiradi. Foizi yo‘q eski o‘qituvchiga administrator «O‘qituvchilar» sahifasidan bir marta kiritadi, u birinchi darsidan boshlab hisoblanadi.
+- **O‘zgartirish:** faqat SUPERADMIN, `payroll.set_rate`. Yangi foiz ertadan yoki undan keyingi kundan boshlanadi, avvalgi darslar eski foizda qoladi: bazadagi himoya eski foizni qayta yozishga yo‘l qo‘ymaydi.
+- Kelishuvni qo‘lda ochish va yakunlash ham faqat egasida. Administrator kelishuvlar tarixini ko‘radi.
+
 ## D62 — Eslatma har kimning o‘z soatida, hisobni o‘chirish raqam tasdig‘i bilan, 2026-12-25
 
 Egasi qarori. D52 dagi «har kuni 19:00» bekor.
@@ -25,7 +33,7 @@ Egasi qarori: har bir foydalanuvchi qimmatli ma’lumot. Tizim o‘zi faqat 12 o
 
 Egasi qarori. D04 dagi «teacher hech kimning maoshini, shu jumladan o‘zinikini, ko‘rmaydi» qoidasining o‘ziga tegishli qismi bekor. Boshqa o‘qituvchining foizi, maoshi va o‘quvchilari yopiqligicha qoladi: sahifa manzili o‘qituvchi ID sini qabul qilmaydi.
 
-- **Qayerda:** o‘qituvchi bosh sahifasida (profil) shaxsiy kartaning tagida qisqa karta va menyuda «To‘lovlar va oyligim», to‘liq sahifa `/reports/mine/` (oylar bo‘yicha).
+- **Qayerda:** o‘qituvchi bosh sahifasida (profil) shaxsiy kartaning tagida qisqa karta va menyuda «Oyligim», to‘liq sahifa `/reports/mine/` (oylar bo‘yicha).
 - **Nimalar:** sizga hisoblandi, qolganlar to‘lasa yana qancha, qo‘lga berilgan va qoldiq, to‘lagan / chala / to‘lamagan / hisob yozilmagan soni. Har o‘quvchida oylik narx, chegirma, to‘lashi kerak, to‘ladi, qoldi va o‘qituvchi ulushi.
 - **Hisob** maoshniki bilan bir xil (D08, D09): ulush amalda tushgan va hisobga ajratilgan puldan, chegirmadan keyin, dars sanasidagi foiz bilan. Rahbariyat hali maoshga kiritmagan to‘lovlar ham shu qoida bilan qo‘shiladi, shuning uchun raqam kiritishdan oldin va keyin bir xil.
 - Hisob yozilmagan o‘quvchida taxminiy summa «≈» bilan chiqadi. Foiz kiritilmagan bo‘lsa, sahifa buni aytadi.

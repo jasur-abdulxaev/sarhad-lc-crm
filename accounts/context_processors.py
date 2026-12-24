@@ -77,7 +77,7 @@ def workspace(request):
         ])]
     else:
         sections[0][1].insert(1, ('Mening guruhlarim', 'academics:teaching-groups', None, 'groups', ['/center/teaching/']))
-        sections[0][1].insert(2, ('To‘lovlar va oyligim', 'reports:mine', None, 'wallet', ['/reports/mine/']))
+        sections[0][1].insert(2, ('Oyligim', 'reports:mine', None, 'wallet', ['/reports/mine/']))
         sections[0][1].append(('Savollar', 'portal:questions', None, 'book', ['/app/questions/', '/app/levels/']))
         sections.append(('Hisob', [('Mening profilim', 'profile', None, 'teacher', ['/profile/'])]))
     navigation, current = [], 'Sarhad LC'

@@ -18,6 +18,18 @@ class AgreementForm(RequestForm):
     reason = forms.CharField(label='Kelishuv sababi', max_length=300)
 
 
+class RateForm(RequestForm):
+    percentage = forms.DecimalField(label='O‘qituvchining foizi (%)', min_value=0, max_value=100, decimal_places=2, max_digits=5,
+        help_text='O‘quvchi to‘lagan puldan shuncha foizi o‘qituvchiga hisoblanadi.')
+    start_date = forms.DateField(label='Qaysi kundan', widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
+        help_text='Bu kungacha bo‘lgan darslar eski foizda qoladi.')
+
+    def __init__(self, *args, first, **kwargs):
+        super().__init__(*args, **kwargs)
+        if first:
+            del self.fields['start_date']
+
+
 class CloseAgreementForm(RequestForm):
     expected_version = forms.IntegerField(widget=forms.HiddenInput)
     end_date = forms.DateField(label='Oxirgi faol sana', widget=forms.DateInput(attrs={'type': 'date'}))

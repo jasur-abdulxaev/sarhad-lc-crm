@@ -33,6 +33,7 @@ with sync_playwright() as p:
     owner.get_by_label('Login').fill(teacher_login)
     owner.get_by_label('Ism').fill('Suniy teacher')
     owner.get_by_label('Rol:', exact=True).select_option('TEACHER')
+    owner.locator('[name=percentage]').fill('40')
     owner.get_by_label('Vaqtinchalik parol').fill(temp_password)
     owner.get_by_role('button', name='Saqlash').click()
     row = owner.get_by_role('row').filter(has_text=teacher_login)
