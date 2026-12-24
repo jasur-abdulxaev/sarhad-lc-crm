@@ -4,7 +4,7 @@
 <div class="page-heading">
   <div>
     <h1>Dars jadvali</h1>
-    <p class="page-description">{{ total }} ta dars{% if cancelled %} · {{ cancelled }} ta bekor qilingan{% endif %}{% if missing %} · <a href="?when=past">{{ missing }} ta darsda davomat belgilanmagan</a>{% endif %}</p>
+    <p class="page-description">{% if parity_days %}{{ parity_days }} · {{ total }} ta guruh darsi{% else %}{{ total }} ta dars{% endif %}{% if cancelled %} · {{ cancelled }} ta bekor qilingan{% endif %}{% if missing %} · <a href="?when=past">{{ missing }} ta darsda davomat belgilanmagan</a>{% endif %}</p>
   </div>
   <div class="actions">
     <a class="button button-secondary" href="{% url 'academics:schedule-create' %}">Haftalik jadval tuzish</a>
@@ -13,9 +13,8 @@
 </div>
 <div class="lessons-bar">
   <nav class="segmented" aria-label="Jadval ko‘rinishi">
-    <a href="{% querystring view='day' room=None %}"{% if mode == 'day' %} aria-current="page"{% endif %}>Kun</a>
-    <a href="{% querystring view='week' %}"{% if mode == 'week' %} aria-current="page"{% endif %}>Hafta</a>
-    <a href="?view=list">Ro‘yxat</a>
+    {% for key, label in tabs %}<a href="{% querystring view=key room=None %}"{% if mode == key %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}    <a href="?view=list">Ro‘yxat</a>
   </nav>
   <nav class="tt-nav" aria-label="Sana">
     <a class="button button-secondary" href="{% querystring view=mode date=previous|date:'Y-m-d' %}" aria-label="{% if mode == 'day' %}Oldingi kun{% else %}Oldingi hafta{% endif %}">‹</a>
@@ -36,14 +35,24 @@
   <a href="{% querystring view='day' date=item.date|date:'Y-m-d' %}" class="{% if item.date == today %}is-today{% endif %}"{% if item.date == day %} aria-current="date"{% endif %} aria-label="{{ item.name }}, {{ item.date|date:'j E' }}: {{ item.count }} ta dars{% if item.missing %}, {{ item.missing }} tasida davomat belgilanmagan{% endif %}"><span>{{ item.short }}</span><strong>{{ item.date|date:'j' }}</strong><small>{% if item.count %}{{ item.count }} ta dars{% else %}—{% endif %}</small>{% if item.missing %}<i class="tt-dot"></i>{% endif %}</a>{% endfor %}
 </nav>{% endif %}
 <section class="card tt-card">
-  {% if grid %}
-  <div class="tt-scroll" tabindex="0" role="region" aria-label="Dars jadvali">
-    <table class="tt tt-{{ mode }}">
-      <thead><tr><th class="tt-time"><span class="sr-only">Vaqt</span></th>{% for column in columns %}<th scope="col"{% if column.today %} class="is-today"{% endif %}>{% if mode == 'day' %}<svg class="icon" aria-hidden="true"><use href="#i-room"/></svg>{{ column.name }}{% else %}<a href="{% querystring view='day' room=None date=column.date|date:'Y-m-d' %}">{{ column.name }}<small>{{ column.date|date:'j E' }}</small></a>{% endif %}</th>{% endfor %}</tr></thead>
-      <tbody>{% for row in grid %}<tr><th scope="row" class="tt-time">{{ row.time|time:'H:i' }}</th>{% for cell in row.cells %}{% if cell %}<td{% if cell.span > 1 %} rowspan="{{ cell.span }}"{% endif %}><div class="tt-cell">{% for lesson in cell.lessons %}{% include 'academics/lesson_chip.html' %}{% endfor %}{% if cell.free %}<a class="tt-free" href="{{ cell.free.url }}" aria-label="Bo‘sh vaqt: {{ row.time|time:'H:i' }}–{{ cell.free.until }}, dars qo‘shish">+ <span>Bo‘sh vaqt</span></a>{% endif %}</div></td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
-    </table>
+  {% if columns %}
+  <div class="cal{% if not scale %} cal-stack{% endif %}" style="--cols:{{ columns|length }}" tabindex="0" role="region" aria-label="Dars jadvali" data-timetable>
+    <div class="cal-head"><span class="cal-corner"></span>{% for column in columns %}<h2{% if mode == 'week' and column.date == today %} class="is-today"{% endif %}>{% if mode != 'week' %}{{ column.name }}{% else %}<a href="{% querystring view='day' room=None date=column.date|date:'Y-m-d' %}">{{ column.name }} <small>{{ column.date|date:'j E' }}</small></a>{% endif %}</h2>{% endfor %}</div>
+    {% if scale %}
+    <div class="cal-body" style="height:{{ scale.height }}px">
+      <div class="cal-hours" aria-hidden="true">{% for hour in hours %}<span style="top:{{ hour.top }}px;height:{{ hour.size }}px"{% if hour.size < 40 %} class="is-quiet"{% endif %}>{{ hour.label }}</span>{% endfor %}</div>
+      {% for column in columns %}<section class="cal-col" aria-label="{{ column.name }}">
+        {% for hour in hours %}<i class="cal-line" style="top:{{ hour.top }}px"></i>{% endfor %}
+        {% for slot in column.free %}<a class="cal-free" style="top:{{ slot.top }}px;height:{{ slot.height }}px" href="{{ slot.url }}" tabindex="-1" aria-label="{{ column.name }}, bo‘sh vaqt {{ slot.label }}: dars qo‘shish"><span>+ {{ slot.label }}</span></a>{% endfor %}
+        {% for lesson in column.lessons %}{% include 'academics/lesson_chip.html' %}{% endfor %}
+        {% if column.now is not None %}<i class="cal-now" style="top:{{ column.now }}px"></i>{% endif %}
+      </section>{% endfor %}
+    </div>
+    {% else %}
+    {% for hour in hours %}<div class="cal-row"><span class="cal-hour">{{ hour.label }}</span>{% for cell in hour.cells %}<div class="cal-cell">{% for lesson in cell %}{% include 'academics/lesson_chip.html' %}{% endfor %}</div>{% endfor %}</div>{% endfor %}
+    {% endif %}
   </div>
-  <p class="tt-legend"><span><b>4/12</b> — o‘quvchi va joy soni</span><span><i class="chip-low"></i>Joy ko‘p</span><span><i class="chip-half"></i>Yarmidan ko‘pi to‘lgan</span><span><i class="chip-full"></i>Guruh to‘la</span><span><i class="tt-dot"></i>Davomat belgilanmagan</span></p>
+  <p class="tt-legend">{% for name, tone in subjects %}<span><i class="tone-{{ tone }}"></i>{{ name }}</span>{% endfor %}<span><b>4/12</b> — o‘quvchi va joy soni</span>{% if missing %}<span><i class="lesson-missing">!</i>Davomat belgilanmagan</span>{% endif %}</p>
   {% if idle_rooms %}<p class="tt-idle">Bu hafta bo‘sh xonalar: {% for item in idle_rooms %}<a href="{{ item.url }}">{{ item.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
   {% else %}
   <div class="empty-state"><h2>{% if teacher or room %}Filtr bo‘yicha dars topilmadi{% else %}Bu hafta dars yo‘q{% endif %}</h2><p>{% if teacher or room %}Boshqa o‘qituvchi yoki xonani tanlang.{% else %}Guruh oching yoki haftalik jadval tuzing, darslar shu yerda ko‘rinadi.{% endif %}</p></div>

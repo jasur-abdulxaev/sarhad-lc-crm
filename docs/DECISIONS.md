@@ -1,12 +1,13 @@
 # Qarorlar va ochiq savollar
 
-## D64 — Rahbariyatning dars jadvali: kun, hafta, ro‘yxat, 2026-12-25
+## D64 — Rahbariyatning dars jadvali: kun, toq va juft kunlar, hafta, ro‘yxat, 2026-12-25
 
-Egasi so‘rovi: jadval bir qarashda ko‘rinsin, kartochkada fan, guruh nomi va o‘qituvchi bo‘lsin.
+Egasi so‘rovi va namunasi: soatlik to‘r, ustunlarda xonalar, kartochkada guruh nomi, fan, o‘qituvchi va o‘quvchi soni; toq, juft kunlar va yakshanba hisobga olinsin.
 
-- «Darslar» rahbariyatga kunlik jadval bilan ochiladi: ustunlar — shu hafta band xonalar, qatorlar — haftadagi dars boshlanish vaqtlari. Haftalik ko‘rinishda ustunlar — kunlar, xona va o‘qituvchi filtri bor. Avvalgi ro‘yxat uchinchi ko‘rinish bo‘lib qoldi, o‘qituvchi sahifasi o‘zgarmadi.
-- Kartochka rangi guruh to‘laligi: yarmidan kam, yarmidan ko‘p, to‘la. Ranglar brend qizilining uch tusi.
-- Bo‘sh katak yangi dars formasini xona, sana va vaqt bilan ochadi; o‘sha yerdan yangi guruh ham ochiladi. To‘qnashuvni avvalgidek saqlash paytida `lessons.create_session` tekshiradi.
+- «Darslar» rahbariyatga **Kun** bilan ochiladi. **Toq kunlar** — Du, Cho, Ju, **Juft kunlar** — Se, Pay, Sha: guruhning bir xil darsi uch kunda bitta kartochka, faqat ayrim kunlarda bo‘lsa, kunlari yoziladi. **Hafta**da ustunlar — yetti kun, yakshanba doim ko‘rinadi. Avvalgi ro‘yxat ham qoldi, o‘qituvchi sahifasi o‘zgarmadi.
+- Kartochka bo‘yi dars davomiyligiga mos. 08:00 dan oldingi va 20:00 dan keyingi darssiz soatlar qisqa chiziladi. Butun markazning haftasida bir vaqtda ko‘p dars bo‘ladi, shuning uchun u yerda kartochkalar soat bo‘yicha ustma-ust turadi.
+- Har fanga bitta rang (8 ta), fan yaratilgan tartibda beriladi. Oq yozuv o‘qiladigan bo‘lishi uchun ranglar namunadagidan biroz to‘q.
+- Bo‘sh joy yangi dars formasini xona, sana va vaqt bilan ochadi; toq va juft kunlarda — uch kuni belgilangan yangi guruh formasini. To‘qnashuvni avvalgidek saqlash paytida xizmat qatlami tekshiradi.
 
 ## D63 — O‘qituvchi foizini administrator bir marta kiritadi, egasi o‘zgartiradi, 2026-12-25
 

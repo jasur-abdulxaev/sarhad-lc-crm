@@ -116,8 +116,8 @@ def record_edit(request, kind, pk=None):
     if kind == 'groups' and not pk and request.method == 'GET' and request.GET.get('starts_at'):
         from .lesson_views import slot_initial
         slot = slot_initial(request)
-        day = slot.pop('date', None)
-        initial.update(slot, **({'start_date': day.isoformat(), 'planned_weekdays': [day.weekday()]} if day else {}))
+        day, weekdays = slot.pop('date', None), slot.pop('days', None)
+        initial.update(slot, **({'start_date': day.isoformat(), 'planned_weekdays': weekdays or [day.weekday()]} if day else {}))
     if return_group:
         initial['group'] = return_group
     guest = None

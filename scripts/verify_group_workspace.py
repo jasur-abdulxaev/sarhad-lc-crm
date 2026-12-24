@@ -81,7 +81,7 @@ with sync_playwright() as p:
     expect(page.get_by_role("link", name=student_name, exact=True)).to_be_visible()
     page.get_by_role("link", name="Jadval tuzish", exact=True).click()
     page.locator("[name=room_id]").select_option(room_id)
-    page.get_by_role('button', name='Dush / Chor / Jum', exact=True).click()
+    page.get_by_role('button', name='Toq kunlar (Du, Cho, Ju)', exact=True).click()
     assert page.locator('[name=weekdays]:checked').count() == 3
     page.locator("[name=start_date]").fill(today.isoformat())
     page.locator("[name=end_date]").fill((today + timedelta(days=13)).isoformat())
