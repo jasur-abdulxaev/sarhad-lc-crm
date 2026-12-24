@@ -38,6 +38,7 @@ with sync_playwright() as p:
     page.goto(base + "/staff/create/")
     page.locator("[name=username]").fill(teacher_login)
     page.locator("[name=first_name]").fill("UX sinov teacher " + suffix)
+    page.locator("[name=percentage]").fill("40")
     page.locator("[name=password]").fill(secrets.token_urlsafe(18))
     save()
     page.goto(base + "/center/rooms/new/")

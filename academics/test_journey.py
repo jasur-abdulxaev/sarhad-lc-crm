@@ -44,7 +44,7 @@ class CentreJourneyTests(TestCase):
         self.post('/center/rooms/new/', {'name': '101-xona', 'capacity': 12, 'is_active': 'on'})
         self.post('/center/rooms/new/', {'name': '102-xona', 'capacity': 12, 'is_active': 'on'})
         for username, name in [('imrona-ustoz', 'Imrona'), ('doniyor-ustoz', 'Doniyor')]:
-            self.post(reverse('staff-create'), {'username': username, 'first_name': name, 'role': 'TEACHER',
+            self.post(reverse('staff-create'), {'username': username, 'first_name': name, 'role': 'TEACHER', 'percentage': 40,
                                                 'password': 'Vaqtinchalik-parol-2026'})
         math_teacher, english_teacher = User.objects.get(username='imrona-ustoz'), User.objects.get(username='doniyor-ustoz')
         self.assertTrue(math_teacher.must_change_password)

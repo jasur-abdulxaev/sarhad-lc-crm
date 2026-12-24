@@ -26,12 +26,28 @@ class StaffForm(forms.Form):
     password = forms.CharField(label='Vaqtinchalik parol', min_length=8, widget=forms.PasswordInput,
         help_text='Kamida 8 belgi. Juda keng tarqalgan yoki faqat raqamlardan iborat parol tanlamang.')
 
+    percentage = forms.DecimalField(label='O‘qituvchining foizi (%)', min_value=0, max_value=100, decimal_places=2, max_digits=5, required=False,
+        help_text='O‘quvchi to‘lagan puldan shuncha foizi o‘qituvchiga hisoblanadi. Bir marta kiritiladi, keyin faqat egasi o‘zgartiradi.')
+    field_order = ['username', 'first_name', 'role', 'percentage', 'password']
+
     def __init__(self, *args, actor, **kwargs):
         super().__init__(*args, **kwargs)
         choices = [(User.Role.TEACHER, 'O‘qituvchi')]
         if actor.role == User.Role.SUPERADMIN:
             choices.append((User.Role.ADMIN, 'Administrator'))
         self.fields['role'].choices = choices
+        # The owner may also open an administrator, who has no percentage.
+        self.fields['percentage'].required = len(choices) == 1
+        if len(choices) > 1:
+            self.fields['percentage'].label = 'Foizi (%), faqat o‘qituvchi uchun'
+
+    def clean(self):
+        data = super().clean()
+        if data.get('role') != User.Role.TEACHER:
+            data['percentage'] = None
+        elif data.get('percentage') is None and 'percentage' not in self.errors:
+            self.add_error('percentage', 'O‘qituvchining foizini kiriting.')
+        return data
 
 
 class StateForm(forms.Form):

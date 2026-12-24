@@ -77,6 +77,7 @@ def workspace(request):
         ])]
     else:
         sections[0][1].insert(1, ('Mening guruhlarim', 'academics:teaching-groups', None, 'groups', ['/center/teaching/']))
+        sections[0][1].insert(2, ('Oyligim', 'reports:mine', None, 'wallet', ['/reports/mine/']))
         sections[0][1].append(('Savollar', 'portal:questions', None, 'book', ['/app/questions/', '/app/levels/']))
         sections.append(('Hisob', [('Mening profilim', 'profile', None, 'teacher', ['/profile/'])]))
     navigation, current = [], 'Sarhad LC'
@@ -115,8 +116,6 @@ def workspace(request):
                     current = group['label']
     if current == 'Sarhad LC' and request.path.startswith(('/profile/', '/password/')):
         current = 'Profilni tahrirlash' if request.path.startswith('/profile/edit/') else 'Mening profilim'
-    if request.path == '/reports/mine/':
-        current = 'To‘lovlar va oyligim'
     rail = None
     if is_management(user):
         # Owner request 2026-12-21: management gets the same slim rail as teachers, every section one click away.

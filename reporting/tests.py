@@ -203,12 +203,12 @@ class ReportingTests(ReportingMixin, TestCase):
     def test_agreement_overlap_close_and_immutable_percentage(self):
         agreement = self.agreement()
         with self.assertRaises(ValidationError):
-            self.agreement(percentage=20)
+            self.agreement(actor=self.owner, percentage=20)
         with self.assertRaises(IntegrityError), transaction.atomic():
             SalaryAgreement.objects.filter(pk=agreement.pk).update(percentage=40)
-        payroll.close_agreement(actor=self.admin, agreement_id=agreement.pk, end_date=self.today,
+        payroll.close_agreement(actor=self.owner, agreement_id=agreement.pk, end_date=self.today,
             expected_version=1, reason='Yangi foiz', key=uuid.uuid4())
-        self.agreement(start_date=self.today + timedelta(days=1), percentage=40)
+        self.agreement(actor=self.owner, start_date=self.today + timedelta(days=1), percentage=40)
         self.assertEqual(SalaryAgreement.objects.count(), 2)
 
     def test_report_cash_is_not_accrual_and_csv_matches(self):

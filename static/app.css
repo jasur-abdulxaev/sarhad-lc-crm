@@ -810,6 +810,7 @@ html[data-theme=dark] .register-earned.is-minus,html[data-theme=dark] .register-
 /* Rewards for invited friends (D57). */
 .invite-offer{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px}.invite-offer label{flex:1 1 260px;margin:0}.invite-offer label small{display:block}.invite-offer input{width:110px;margin:0}.invite-offer button{margin:0}.invite-code{display:flex;gap:8px}.invite-code input{width:130px;margin:0}
 /* Teacher's pay (D60) */
+.teacher-side{display:grid;gap:20px;align-content:start}.pay-card h2{font-size:18px;margin:0 0 12px}
 .month-nav{display:flex;align-items:center;gap:10px}.month-nav strong{min-width:118px;text-align:center;text-transform:capitalize}
 .pay-bar{display:flex;gap:3px;height:10px;border-radius:5px;overflow:hidden;margin:4px 0 10px}.pay-bar i{flex:1 1 0;min-width:4px}
 .pay-part-paid{background:#22a05b}.pay-part-partial{background:#f08c1a}.pay-part-debt{background:#d23a4a}.pay-part-none{background:#9aa3b2}
