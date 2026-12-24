@@ -5,7 +5,7 @@
 Egasi so‘rovi va namunasi: soatlik to‘r, ustunlarda xonalar, kartochkada guruh nomi, fan, o‘qituvchi va o‘quvchi soni; toq, juft kunlar va yakshanba hisobga olinsin.
 
 - «Darslar» rahbariyatga **Kun** bilan ochiladi. **Toq kunlar** — Du, Cho, Ju, **Juft kunlar** — Se, Pay, Sha: guruhning bir xil darsi uch kunda bitta kartochka, faqat ayrim kunlarda bo‘lsa, kunlari yoziladi. **Hafta**da ustunlar — yetti kun, yakshanba doim ko‘rinadi. Avvalgi ro‘yxat ham qoldi, o‘qituvchi sahifasi o‘zgarmadi.
-- Kartochka bo‘yi dars davomiyligiga mos. 08:00 dan oldingi va 20:00 dan keyingi darssiz soatlar qisqa chiziladi. Butun markazning haftasida bir vaqtda ko‘p dars bo‘ladi, shuning uchun u yerda kartochkalar soat bo‘yicha ustma-ust turadi.
+- Kartochka bo‘yi dars davomiyligiga mos. Jadval faqat ish vaqtini ko‘rsatadi: 08:00–20:00 (egasi qarori). Dars, haftalik jadval va guruh formalari bu oraliqdan tashqari vaqtni qabul qilmaydi. Ilgari kiritilgan tashqaridagi dars jadval ustida nomi bilan aytiladi, shunda uni tuzatish mumkin. Butun markazning haftasida bir vaqtda ko‘p dars bo‘ladi, shuning uchun u yerda kartochkalar soat bo‘yicha ustma-ust turadi.
 - Har fanga bitta rang (8 ta), fan yaratilgan tartibda beriladi. Oq yozuv o‘qiladigan bo‘lishi uchun ranglar namunadagidan biroz to‘q.
 - Bo‘sh joy yangi dars formasini xona, sana va vaqt bilan ochadi; toq va juft kunlarda — uch kuni belgilangan yangi guruh formasini. To‘qnashuvni avvalgidek saqlash paytida xizmat qatlami tekshiradi.
 
