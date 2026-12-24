@@ -21,6 +21,7 @@ from accounts.policies import management_required
 from gamification.models import CoinWallet, Reward
 from gamification.services import adjust
 from . import notify
+from .enrol import digits as _digits
 from .models import Invite, InviteOffer, Player
 from .rating import short_name
 from .views import _context, student_required
@@ -49,10 +50,6 @@ def came(friend, inviter):
     return Invite.objects.create(friend=friend, inviter=inviter, amount=amount())
 
 
-def _digits(phone):
-    return re.sub(r'\D', '', phone)[-9:]
-
-
 def _studying():
     today = tashkent_today()
     return Student.objects.filter(status=Student.Status.ACTIVE, pk__in=Enrollment.objects.filter(join_date__lte=today).filter(
@@ -63,15 +60,18 @@ def with_matches(rows):
     """Give every unpaid invite the new pupils who have the friend's phone number, their own or a parent's."""
     rows = list(rows)
     waiting = [row for row in rows if not row.paid_at]
-    by_phone = {}
+    by_phone, new = {}, []
     if waiting:
         taken = Invite.objects.filter(student__isnull=False).values('student')
-        for student in _studying().filter(created_at__gte=min(row.created_at for row in waiting)).exclude(pk__in=taken):
+        new = list(_studying().filter(created_at__gte=min(row.created_at for row in waiting)).exclude(pk__in=taken))
+        for student in new:
             for phone in {_digits(student.phone), _digits(student.parent_contact)}:
                 if len(phone) == 9:
                     by_phone.setdefault(phone, []).append(student)
     for row in rows:
-        row.matches = [] if row.paid_at else [student for student in by_phone.get(_digits(row.friend.phone), [])
+        # A friend who is already joined to a pupil needs no guess by phone.
+        known = [student for student in new if student.pk == row.friend.student_id] if row.friend.student_id else None
+        row.matches = [] if row.paid_at else [student for student in (by_phone.get(_digits(row.friend.phone), []) if known is None else known)
             if student.created_at >= row.created_at and student.pk != row.inviter_id]
     return rows
 

@@ -33,6 +33,15 @@ def current_guest(request):
         return None
 
 
+def former_guest(request):
+    """This phone's guest became a pupil: the way in is now the ID and password (D59)."""
+    try:
+        pk, key = request.get_signed_cookie(COOKIE, salt='guest', max_age=COOKIE_AGE).split(':')
+        return Player.objects.filter(pk=pk, session_key=key, student__isnull=False).exists()
+    except (KeyError, BadSignature, ValueError, ValidationError):
+        return False
+
+
 def current_player(request):
     student = current_student(request)
     if student:
@@ -76,6 +85,8 @@ def join(request):
     after = 'games' if (request.POST.get('to') or request.GET.get('to')) == 'games' else ''  # where the newcomer was going
     if current_player(request):
         return redirect('portal:battle' if request.GET.get('school') else f'portal:{after or "home"}')
+    if request.method == 'GET' and 'new' not in request.GET and former_guest(request):
+        return redirect('portal:login')
     school = invited_school(request.POST.get('school') or request.GET.get('school'))
     friend = request.POST.get('friend') or request.GET.get('friend')
     inviter = inviter_of(friend)

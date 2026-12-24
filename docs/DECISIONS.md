@@ -1,5 +1,15 @@
 # Qarorlar va ochiq savollar
 
+## D59 — Mehmon o‘quvchi bo‘lsa, natijasi o‘zida qoladi, 2026-12-25
+
+Egasi: ilova va sayt to‘liq bog‘langan bo‘lsin. Ilgari o‘quvchi bo‘lgan mehmon noldan boshlardi.
+
+- **Qiziqqanlar** da «O‘quvchi qilish» yoki «O‘quvchi bo‘ldi» holati yangi o‘quvchi formasini ism, telefon va guruh bilan to‘ldirib ochadi. Forma saqlanganda mehmonning `Player` yozuvi o‘quvchiga bog‘lanadi: XP, seriya, daraja, maktab, ariza va taklif birga o‘tadi. Migratsiya kerak bo‘lmadi.
+- Shu raqamli va ismi mos o‘quvchi allaqachon bo‘lsa, «Bog‘lash» tugmasi chiqadi. Raqamning o‘zi yetmaydi, chunki aka-ukalar bitta raqamda bo‘ladi. O‘quvchi mehmon o‘ynagan telefonida o‘z ID si bilan kirsa, shu shart bilan o‘zi bog‘lanadi.
+- Bog‘langan mehmonning telefoni endi ID va parol so‘raydi, chunki coin faqat parol bilan ko‘rinadi (D42).
+- Seriya hamma uchun bir xil: shu kuni kunlik savol, mashq yoki o‘yin tugatilgan bo‘lsa, kun hisoblanadi.
+- Bog‘lashni sayt orqali bekor qilib bo‘lmaydi.
+
 ## D58 — Sovg‘alar ro‘yxati, 2026-12-24
 
 Egasi bergan ro‘yxat: 70 dan 600 coingacha 10 bosqich, har birida 3 ta sovg‘a. Ro‘yxat, Uzumdagi narx va havolalar `gamification/gifts.py` da.

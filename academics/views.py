@@ -115,6 +115,11 @@ def record_edit(request, kind, pk=None):
         initial = {'course': course, 'monthly_price': course.monthly_price}
     if return_group:
         initial['group'] = return_group
+    guest = None
+    if kind == 'students' and not pk and request.GET.get('player'):
+        from portal import enrol
+        guest = enrol.waiting_guest(request.GET['player'])
+        initial.update(enrol.initial(guest))
     form = form_class(request.POST if request.method == 'POST' else None, instance=obj, initial=initial)
     status = 200
     if request.method == 'POST' and form.is_valid():
@@ -143,10 +148,15 @@ def record_edit(request, kind, pk=None):
                     from django.utils import timezone
                     services.add_enrollment(actor=request.user, group_id=join_group.pk, student=obj,
                                             join_date=max(timezone.localdate(), join_group.start_date))
+                if guest:
+                    enrol.link(actor=request.user, guest_id=guest.pk, student=obj)
         except (ValidationError, IntegrityError, services.Conflict) as exc:
             status = add_form_errors(form, exc)
         else:
             messages.success(request, 'Ma’lumot saqlandi.')
+            if guest:
+                messages.success(request, f'{obj.full_name}: ilovadagi natijalari o‘zida qoldi. Endi unga ilova parolini bering.')
+                return redirect('academics:detail', kind='students', pk=obj.pk)
             if join_group:
                 messages.success(request, f'{obj.full_name} «{join_group.name}» guruhiga qo‘shildi.')
                 return redirect('academics:detail', kind='groups', pk=join_group.pk)
@@ -158,7 +168,8 @@ def record_edit(request, kind, pk=None):
     singular, guidance_title, guidance_text, next_hint = GUIDANCE[kind]
     return render(request, 'academics/form.html', {'form': form, 'title': singular + (' tahrirlash' if pk else ' yaratish'),
                                                   'guidance_title': guidance_title, 'guidance_text': guidance_text, 'next_hint': next_hint,
-                                                  'back': (reverse('academics:relation-add', args=[return_group.pk, 'enrollments'])
+                                                  'hint': enrol.hint(guest) if guest else '',
+                                                  'back': reverse('portal:leads') if guest else (reverse('academics:relation-add', args=[return_group.pk, 'enrollments'])
                                                            if return_group else reverse('academics:list', kwargs={'kind': kind}))}, status=status)
 
 
