@@ -23,6 +23,8 @@
       <span class="teacher-group-count" title="O‘quvchilar soni">{{ group.member_count }}</span>
     </a>
     {% empty %}<p class="card muted">Sizga hali guruh biriktirilmagan.</p>{% endfor %}
+    {% if pay %}<h2>To‘lovlar va oyligim</h2>
+    <a class="card pay-card" href="{% url 'reports:mine' %}"><span class="pay-card-sums"><span>{{ pay.month|date:'F' }}da sizga hisoblandi<strong>{{ pay.earned|som }} so‘m</strong></span><span>Hamma to‘lasa, yana<strong>{{ pay.more|som }} so‘m</strong></span></span>{% include 'reporting/pay_bar.html' %}<span class="pay-card-open">Kim to‘ladi, kim to‘lamadi →</span></a>{% endif %}
   </section>
   {% if selected %}
   <section class="card teacher-group-panel" aria-label="{{ selected.name }}">

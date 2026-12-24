@@ -25,6 +25,11 @@ class FinanceAccessMatrix(TestCase):
                 params = {key: uuid4() for key in route.pattern.converters}
                 with self.subTest(namespace=namespace, route=route.name):
                     path = reverse(f'{namespace}:{route.name}', kwargs=params)
+                    if (namespace, route.name) == ('reports', 'mine'):
+                        # D60: the only finance page for a teacher. Read only, own data (reporting.test_teacher_pay).
+                        self.assertEqual(self.client.get(path).status_code, 200)
+                        self.assertEqual(self.client.post(path, {}).status_code, 405)
+                        continue
                     self.assertEqual(self.client.get(path).status_code, 403)
                     self.assertEqual(self.client.post(path, {}).status_code, 403)
 

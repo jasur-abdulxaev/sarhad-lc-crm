@@ -241,7 +241,9 @@ def profile(request):
             marks = payment_marks(row['student_id'] for row in detail['students'])
             for row in detail['students']:
                 row['pay'] = marks.get(str(row['student_id']))
-        context.update(groups=groups, selected=selected, selected_detail=detail)
+        from reporting.teacher_pay import overview
+        context.update(groups=groups, selected=selected, selected_detail=detail,
+            pay=overview(request.user, tashkent_today().replace(day=1)) if groups else None)
     return render(request, 'accounts/profile.html', context)
 
 
