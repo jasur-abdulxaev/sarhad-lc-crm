@@ -1,5 +1,14 @@
 # Sessiyalar
 
+## 2026-12-23 – 2026-12-25 — Mehmonlar, o‘yinlar, o‘qituvchi ulushi, jadval
+
+- **Natija:** Cloudflare uchun SQLite rejimi va savollar (PR #109–#115), maktablar jangi va o‘yinlar (PR #116–#119), taklif mukofoti va sovg‘alar ro‘yxati (PR #120), mehmon o‘quvchi bo‘lganda yutuqlari (PR #121), o‘qituvchi ulushi (PR #122, #124), mehmon hisobi va eslatmalar (PR #123), dars jadvali (PR #125–#127).
+- **Sabab:** D48–D64, hammasi egasi so‘rovlari bo‘yicha.
+- **Tekshiruv:** har PR’da PostgreSQL va SQLite testlari, Ruff va CI. Sahifalar lokal brauzerda kompyuter va telefon o‘lchamida ko‘rildi. Egasining foiz o‘zgartirish sahifasi faqat testlar bilan tekshirildi.
+- **Lokal baza:** 2026-12-25 da ish vaqtidan tashqaridagi sinov darslari (Climb-001, Alfa Pro) o‘chirildi, bu guruhlarga yangi jadval kerak. Nusxa: `.local/backups/before-lesson-cleanup-20261225.dump`.
+- **To‘siq:** `STATUS.md` dagi «Egasidan kutilmoqda» ro‘yxati.
+- **Keyingi qadam:** egasi jadval va o‘qituvchi foizini saytda ko‘rib chiqadi; Workers Paid olingach sinov muhiti.
+
 ## 2026-12-22 — O‘quvchi Mini App’i
 
 - **Natija:** `portal` ilovasi, coin muzlatish va bot kodi (PR #105), guruh va fan reytingi (PR #106), liquid glass dizayni (PR #107).
