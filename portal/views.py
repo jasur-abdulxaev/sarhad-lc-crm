@@ -58,7 +58,7 @@ def guest_page(name):
         def wrapped(request, *args, **kwargs):
             from . import play_views
             guest = None if current_student(request) else play_views.current_guest(request)
-            return never_cache(getattr(play_views, name))(request, guest) if guest else view(request, *args, **kwargs)
+            return play_views.renewed(request, never_cache(getattr(play_views, name))(request, guest)) if guest else view(request, *args, **kwargs)
         return wrapped
     return decorate
 
@@ -76,13 +76,13 @@ def _context(student, **extra):
 @never_cache
 @require_GET
 def home(request):
-    from .play_views import current_guest, current_player, former_guest, guest_home
+    from .play_views import current_guest, current_player, former_guest, guest_home, renewed
     student = current_student(request)
     if student is None:
         guest = current_guest(request)
         if guest is None and former_guest(request):
             return redirect('portal:login')
-        return guest_home(request, guest) if guest else render(request, 'portal/home.html', _context(None, tab='home'))
+        return renewed(request, guest_home(request, guest)) if guest else render(request, 'portal/home.html', _context(None, tab='home'))
     quiz = practice.today_quiz(student)
     earned = practice.badges(student)
     group = next(iter(ratings.scopes(student, 'group')), None)

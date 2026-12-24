@@ -1,5 +1,14 @@
 # Qarorlar va ochiq savollar
 
+## D61 — Bir yil kirmagan mehmon o‘chiriladi, 2026-12-25
+
+Egasi qarori: har bir foydalanuvchi qimmatli ma’lumot, shuning uchun hisobni o‘chirish tugmasi yo‘q. Faqat 12 oy umuman kirmagan mehmon o‘chiriladi.
+
+- **Kirish:** ilova ochilgan kun `Player.seen_on` ga kuniga bir marta yoziladi. O‘ynash shart emas. Brauzerdagi bir yillik cookie ham shu payt yangilanadi.
+- **O‘chirish:** `forget_guests` har kecha zaxira nusxadan keyin ishlaydi. Mehmonning ismi, telefoni, Telegram raqami, mashqlari, arizasi va to‘lanmagan taklifi o‘chadi. Zaxira nusxalarda yana 30 kun turadi.
+- **Tegilmaydi:** o‘quvchi (faol, ketgan yoki arxivdagi) va do‘sti uchun coin berilgan taklif.
+- **Eslatma** mehmonga har kuni boraveradi: egasi shunday qoldirdi. Uni foydalanuvchi o‘zi o‘chira oladi.
+
 ## D60 — O‘qituvchi o‘z o‘quvchilari to‘lovini va o‘z ulushini ko‘radi, 2026-12-25
 
 Egasi qarori. D04 dagi «teacher hech kimning maoshini, shu jumladan o‘zinikini, ko‘rmaydi» qoidasining o‘ziga tegishli qismi bekor. Boshqa o‘qituvchining foizi, maoshi va o‘quvchilari yopiqligicha qoladi: sahifa manzili o‘qituvchi ID sini qabul qilmaydi.

@@ -93,6 +93,8 @@ class SarhadObject(DurableObject):
             call_command('expire_frozen_coins')
             day, texts = timezone.localdate(), list(backup.parts(backup.export_rows()))
         await backup.save(self.env.BACKUP, day, texts)
+        async with self.lock:
+            call_command('forget_guests')  # deletes, so only after the copy is safe
 
     async def evening(self):
         async with self.lock:

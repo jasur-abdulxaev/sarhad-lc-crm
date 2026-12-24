@@ -6,6 +6,7 @@ from datetime import date
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
 from accounts.services import throttled_attempt
@@ -14,7 +15,7 @@ from academics.services import _actor
 from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
 from gamification.services import post, wallet_for
 from . import notify
-from .models import RewardOrder, StudentAccess
+from .models import Invite, Player, RewardOrder, Round, StudentAccess, TrialRequest
 
 # No 0/o, 1/l/i: pupils copy the password from paper.
 ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
@@ -111,6 +112,32 @@ def deliver(*, actor, order_id):
     AuditEvent.objects.create(actor=actor, action='coin.deliver', entity='redemption', entity_id=order.pk)
     notify.order_delivered(order.redemption)
     return order
+
+
+@transaction.atomic
+def _forget(pk, limit):
+    guest = Player.objects.select_for_update(of=('self',)).filter(pk=pk, student__isnull=True).first()
+    if guest is None or (guest.seen_on and guest.seen_on >= limit):  # came back or became a pupil meanwhile
+        return 0
+    for rows in (Round, TrialRequest):
+        rows.objects.filter(player=guest).delete()
+    Invite.objects.filter(friend=guest).delete()
+    guest.delete()
+    return 1
+
+
+def forget_guests():
+    """Daily job (D61): a guest who has not opened the app for a year is deleted with everything they left.
+
+    Pupils are never touched, nor a friend for whom coins were paid: that row explains the pupil's coins.
+    """
+    today = timezone.localdate()
+    limit = today.replace(year=today.year - 1, day=min(today.day, 28) if today.month == 2 else today.day)
+    old = Player.objects.filter(student__isnull=True).filter(
+        Q(seen_on__lt=limit) | Q(seen_on__isnull=True, created_at__date__lt=limit)).exclude(
+        Exists(Round.objects.filter(player=OuterRef('pk'), day__gte=limit))).exclude(
+        Exists(Invite.objects.filter(friend=OuterRef('pk'), paid_at__isnull=False)))
+    return sum(_forget(pk, limit) for pk in list(old.values_list('pk', flat=True)))
 
 
 def expire_frozen_coins():
