@@ -1,5 +1,22 @@
 # Qarorlar va ochiq savollar
 
+## D58 — Sovg‘alar ro‘yxati, 2026-12-24
+
+Egasi bergan ro‘yxat: 70 dan 600 coingacha 10 bosqich, har birida 3 ta sovg‘a. Ro‘yxat, Uzumdagi narx va havolalar `gamification/gifts.py` da.
+
+- Do‘konga `manage.py load_gifts --username <admin> --stock <son> --hide-others` qo‘yadi. Buyruq qayta ishlatilsa, bor sovg‘aga tegmaydi. Keyingi o‘zgarishlar saytdagi «Coin va sovg‘alar» sahifasida.
+- Rasmlar erkin litsenziyali, manbalari `static/gifts/CREDITS.md` da. Uzum sahifalaridagi rasmlar olinmadi. Rasm sovg‘aning o‘zi emas, shunga o‘xshash buyum.
+- Hisob: ro‘yxatda 1 coin taxminan 130–260 so‘mga to‘g‘ri keladi. Egasining rejasi: har darsda 5 coin, oyiga 60 coingacha. Coinni o‘qituvchi beradi, avtomatik emas.
+
+## D57 — Do‘stni taklif qilish mukofoti, 2026-12-24
+
+- Har bir faol o‘quvchining profilida o‘z havolasi bor. Havoladan kirgan yangi mehmon o‘sha o‘quvchiga yoziladi. Mehmonlar havola bera olmaydi, chunki coin faqat Sarhad o‘quvchisiga.
+- **Coin faqat do‘st o‘quvchi bo‘lib, guruhda o‘qishni boshlaganda** beriladi. Avtomatik emas: tizim telefon raqami mos yangi o‘quvchini topadi, administrator **Qiziqqanlar → Takliflar** da tasdiqlaydi. Raqam boshqa bo‘lsa, o‘quvchi ID si yoziladi.
+- Bitta do‘st uchun bir marta. Taklifdan oldin ham o‘quvchi bo‘lgan odam hisobga o‘tmaydi.
+- **Miqdor** shu sahifada o‘zgaradi (1–1000). Boshlang‘ich qiymat 100: D58 ro‘yxatida bitta 100 coinlik sovg‘a (taxminan 19 000 so‘m) yoki 20 dars coini. Do‘st kelgan paytdagi va’da saqlanadi.
+- Yozuv coin tarixida «Taklif: …» bo‘lib chiqadi va dars reytingiga kirmaydi.
+- Cheklov: havola brauzerda ochiladi. Bot ulanganda Telegram havolasi (`startapp`) ham shu o‘quvchini tanishi kerak.
+
 ## D56 — Mini App: yangi o‘yinlar, o‘yinlar reytingi va yarimtalik jon, 2026-12-24
 
 Egasi so‘radi: bolalar qiziqib qolsin, natija reytingda ko‘rinsin, oddiy foydalanuvchiga hech bir o‘yin cheksiz bo‘lmasin va qiziqqan odam sinov darsiga yo‘naltirilsin. D55 dagi «jon ketmaydi» va kunlik 30 XP o‘rniga shu qoidalar ishlaydi.

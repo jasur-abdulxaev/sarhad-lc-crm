@@ -160,3 +160,5 @@ body::after{content:"";position:fixed;z-index:4;left:0;right:0;bottom:0;height:c
 @media(max-width:350px){.switch-four a{font-size:13px}}@media(prefers-reduced-motion:reduce){.pop{animation:none}}
 .hearts .half{fill:#ff5f72;stroke:none}.today .hint{margin:10px 0 0;text-align:center}
 .match-grid .option span:only-child{flex:1;text-align:center}
+.credits{margin-top:28px;color:#fff;font-size:12px;text-shadow:0 1px 10px rgba(4,20,34,.8)}.credits summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.credits ul{margin:0;padding-left:18px}.credits a{color:inherit;overflow-wrap:anywhere}
+.how-list li{justify-content:flex-start}.how-list i{flex:none;width:14px}.how-list span{flex:1}

@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -13,8 +13,9 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from academics.lessons import tashkent_today
 from academics.models import AuditEvent, Group
 from accounts.policies import is_management, management_required
+from . import invites
 from .forms import GuideForm
-from .models import GroupGuide, Player, Question, TrialRequest
+from .models import GroupGuide, Invite, Player, Question, TrialRequest
 from .questions import taught_courses
 
 PAGE = 30
@@ -23,16 +24,22 @@ PAGE = 30
 @management_required
 @require_GET
 def index(request):
-    show = request.GET.get('show') if request.GET.get('show') in ('all', 'guests') else 'open'
+    show = request.GET.get('show') if request.GET.get('show') in ('all', 'guests', 'invites') else 'open'
     trials = TrialRequest.objects.select_related('player', 'course', 'group')
     guests = Player.objects.filter(student__isnull=True)
-    counts = {'open': trials.filter(status__in=['new', 'called']).count(), 'all': trials.count(), 'guests': guests.count()}
+    counts = {'open': trials.filter(status__in=['new', 'called']).count(), 'all': trials.count(), 'guests': guests.count(),
+        'invites': invites.ready_count()}
     if show == 'guests':
         rows = guests.annotate(played=Count('rounds', filter=Q(rounds__finished_at__isnull=False))).order_by('-created_at')
+    elif show == 'invites':
+        rows = Invite.objects.select_related('friend', 'inviter', 'student').order_by(F('paid_at').desc(nulls_first=True), '-created_at')
     else:
         rows = trials if show == 'all' else trials.filter(status__in=['new', 'called']).order_by('-status', '-created_at')  # new first
-    return render(request, 'portal/leads.html', {'show': show, 'counts': counts, 'statuses': TrialRequest.STATUSES,
-        'page': Paginator(rows, PAGE).get_page(request.GET.get('page'))})
+    page = Paginator(rows, PAGE).get_page(request.GET.get('page'))
+    if show == 'invites':
+        page.object_list = invites.with_matches(page.object_list)
+    return render(request, 'portal/leads.html', {'show': show, 'counts': counts, 'statuses': TrialRequest.STATUSES, 'page': page,
+        'amount': invites.amount(), 'most': invites.MAX})
 
 
 @management_required

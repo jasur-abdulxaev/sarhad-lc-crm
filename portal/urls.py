@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import battle_views, contest_views, game_views, leads, play_views, questions, views
+from . import battle_views, contest_views, game_views, invites, leads, play_views, questions, views
 
 app_name = 'portal'
 urlpatterns = [
@@ -19,6 +19,7 @@ urlpatterns = [
     path('game/<uuid:pk>/answer/', game_views.answer, name='game-answer'),
     path('battle/', battle_views.index, name='battle'),
     path('battle/school/', battle_views.choose, name='battle-choose'),
+    path('friends/', invites.index, name='friends'),
     path('sarhad/', play_views.premium, name='premium'),
     path('contest/<uuid:pk>/', contest_views.play, name='contest'),
     path('badges/', views.badges, name='badges'),
@@ -37,6 +38,8 @@ urlpatterns = [
     path('leads/', leads.index, name='leads'),
     path('leads/schools/', battle_views.schools, name='schools'),
     path('leads/schools/<uuid:pk>/', battle_views.hide_school, name='school-hide'),
+    path('leads/invites/amount/', invites.offer, name='invite-offer'),
+    path('leads/invites/<uuid:pk>/', invites.give, name='invite-pay'),
     path('leads/<uuid:pk>/', leads.decide, name='lead-decide'),
     path('leads/player/<uuid:pk>/', leads.hide, name='player-hide'),
     path('levels/', leads.guides, name='guides'),
