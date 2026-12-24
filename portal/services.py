@@ -114,15 +114,25 @@ def deliver(*, actor, order_id):
     return order
 
 
+def erase(guest):
+    """Delete a guest (locked by the caller) with everything they left."""
+    for rows in (Round, TrialRequest):
+        rows.objects.filter(player=guest).delete()
+    if Invite.objects.filter(friend=guest, paid_at__isnull=False).exists():
+        # The row explains a pupil's coins, so it stays without the person.
+        Player.objects.filter(pk=guest.pk).update(name='O‘chirilgan', phone='', age=None, gender='', telegram_id=None, school=None,
+            session_key=uuid.uuid4(), hidden_at=timezone.now())
+        return
+    Invite.objects.filter(friend=guest).delete()
+    guest.delete()
+
+
 @transaction.atomic
 def _forget(pk, limit):
     guest = Player.objects.select_for_update(of=('self',)).filter(pk=pk, student__isnull=True).first()
     if guest is None or (guest.seen_on and guest.seen_on >= limit):  # came back or became a pupil meanwhile
         return 0
-    for rows in (Round, TrialRequest):
-        rows.objects.filter(player=guest).delete()
-    Invite.objects.filter(friend=guest).delete()
-    guest.delete()
+    erase(guest)
     return 1
 
 

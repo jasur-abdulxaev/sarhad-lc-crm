@@ -21,7 +21,7 @@ from academics.lessons import tashkent_today
 from academics.models import Student
 from gamification.gifts import CREDITS
 from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
-from . import contests, practice, quests, rating as ratings, services, telegram
+from . import contests, leave, practice, quests, rating as ratings, services, telegram
 from .forms import FeedbackForm, OrderForm, SignInForm
 from .models import Feedback, RewardPhoto, StudentAccess
 
@@ -342,6 +342,9 @@ def webhook(request):
     if chat.get('type') != 'private':
         return JsonResponse({})
     # Telegram accepts the reply as the webhook response, so no extra request is needed.
+    reply = leave.bot_reply(message)
+    if reply:
+        return JsonResponse({'method': 'sendMessage', 'chat_id': chat.get('id'), **reply})
     return JsonResponse({'method': 'sendMessage', 'chat_id': chat.get('id'),
         'text': 'Assalomu alaykum! Bu Sarhad LC ilovasi.\n\nDarajangizni bepul aniqlang, savol yeching va umumiy reytingda '
                 'ko‘tariling. Sarhad o‘quvchilari coin yig‘ib, sovg‘a oladi.',
