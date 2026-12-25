@@ -62,7 +62,56 @@
     else copy();
   });
 
+  // The teacher's register: every tap is saved at once, one after another, because each save moves the lesson's version.
+  function attendance(form) {
+    var version = form.elements.version, status = form.querySelector('[data-marked]'), bad = form.querySelector('[data-mark-error]'), coin = form.querySelector('[data-coin-note]');
+    var all = form.querySelector('[data-all]'), radios = Array.prototype.slice.call(form.querySelectorAll('input[type=radio]'));
+    var total = radios.length / 2, saved = {}, queue = Promise.resolve(), waiting = 0;
+    function chosen() { return radios.filter(function (radio) { return radio.checked; }); }
+    function show() {
+      var count = chosen().length;
+      status.innerHTML = '<strong>' + count + ' / ' + total + '</strong> ' + (waiting ? 'saqlanmoqda…' : 'belgilandi');
+      all.hidden = count === total;
+      form.querySelector('[data-all-done]').hidden = count !== total || waiting > 0;
+    }
+    function save(list) {
+      waiting += 1;
+      bad.hidden = true;
+      if (coin) coin.hidden = true;
+      show();
+      queue = queue.then(function () {
+        var data = new FormData();
+        data.append('csrfmiddlewaretoken', form.elements.csrfmiddlewaretoken.value);
+        data.append('version', version.value);
+        list.forEach(function (radio) { data.append(radio.name, radio.value); });
+        return fetch(location.href, {method: 'POST', body: data, credentials: 'same-origin', headers: {'X-Requested-With': 'fetch'}}).then(function (response) {
+          return response.json().then(function (body) { if (!response.ok) throw new Error(body.error); return body; }, function () { throw new Error(''); });
+        }, function () { throw new Error('Internet yo‘q. Ulanib, qayta bosing.'); }).then(function (body) {
+          version.value = body.version;
+          list.forEach(function (radio) { saved[radio.name] = radio.value; });
+        }).catch(function (error) {
+          // The page must never show a mark that the centre did not get.
+          list.forEach(function (one) { radios.forEach(function (radio) { if (radio.name === one.name) radio.checked = saved[radio.name] === radio.value; }); });
+          bad.textContent = 'Saqlanmadi. ' + (error.message || 'Sahifani yangilab, qayta urinib ko‘ring.');
+          bad.hidden = false;
+        });
+      }).then(function () { waiting -= 1; show(); });
+    }
+    chosen().forEach(function (radio) { saved[radio.name] = radio.value; });
+    form.querySelector('[data-save]').hidden = true;
+    form.addEventListener('change', function (event) { save([event.target]); });
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var done = chosen().map(function (radio) { return radio.name; });
+      var rest = radios.filter(function (radio) { return radio.value === 'present' && done.indexOf(radio.name) < 0; });
+      rest.forEach(function (radio) { radio.checked = true; });
+      if (rest.length) save(rest);
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    var register = document.querySelector('[data-attendance]');
+    if (register && window.fetch) attendance(register);
     var timer = document.querySelector('[data-seconds]'), paper = document.querySelector('[data-contest]');
     if (timer && paper) {
       var end = Date.now() + timer.dataset.seconds * 1000, out = timer.querySelector('strong'), sent = false;

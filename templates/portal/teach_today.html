@@ -1,0 +1,6 @@
+{% extends 'portal/base.html' %}{% block title %}Bugun{% endblock %}{% block content %}
+<h1>Bugungi darslar</h1><p class="lead">{{ day|date:'j-F, l'|lower }}</p>
+{% for row in lessons %}{% if row.status == 'cancelled' %}<section class="panel line lesson is-off"><span><strong>{{ row.group.name }}</strong><small>{{ row.starts_at|time:'H:i' }}–{{ row.ends_at|time:'H:i' }} · {{ row.room.name }}</small></span><b>Bekor qilingan</b></section>
+{% else %}<a class="panel line lesson" href="{% url 'portal:teach-lesson' row.pk %}"><span><strong>{{ row.group.name }}</strong><small>{{ row.starts_at|time:'H:i' }}–{{ row.ends_at|time:'H:i' }} · {{ row.room.name }}</small></span>{% if not row.pupils %}<b class="tag">O‘quvchi yo‘q</b>{% elif row.marked == row.pupils %}<b class="tag tag-ok">Belgilandi</b>{% else %}<b class="tag tag-wait">{{ row.marked }}/{{ row.pupils }} belgilandi</b>{% endif %}</a>{% endif %}
+{% empty %}<section class="panel empty"><h2>Bugun darsingiz yo‘q</h2>{% if upcoming %}<p>Keyingi dars: {{ upcoming.group.name }}, {{ upcoming.local_date|date:'j-F, l'|lower }}, {{ upcoming.starts_at|time:'H:i' }}.</p>{% endif %}<a class="more" href="{% url 'portal:teach-groups' %}">Guruhlarimni ochish</a></section>{% endfor %}
+{% if lessons %}<p class="aside">Davomat faqat dars kunining o‘zida belgilanadi.</p>{% endif %}{% endblock %}

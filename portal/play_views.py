@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.core.signing import BadSignature
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -20,12 +21,18 @@ from .models import Player, Question, Round, TrialRequest
 from .views import _context, current_student
 
 COOKIE = 'sarhad_guest'
+OUT = 'sarhad_guest_out'  # the guest left, but the phone still knows whose results these are
 COOKIE_AGE = 365 * 24 * 60 * 60  # the questions of the first launch are asked once
 # A whole class may join from one school Wi-Fi address.
 JOIN_LIMITS = {'pair': 60, 'account': 60, 'ip': 60}
 
 
 def current_guest(request):
+    return None if request.COOKIES.get(OUT) else saved_guest(request)
+
+
+def saved_guest(request):
+    """This phone's guest, also after «Chiqish»: a guest has no password, so leaving must not lose the results."""
     try:
         pk, key = request.get_signed_cookie(COOKIE, salt='guest', max_age=COOKIE_AGE).split(':')
         guest = Player.objects.get(pk=pk, session_key=key, student__isnull=True)
@@ -79,6 +86,18 @@ def context(player, **extra):
 def _remember(response, player):
     response.set_signed_cookie(COOKIE, f'{player.pk}:{player.session_key}', salt='guest', max_age=COOKIE_AGE,
         path='/app/', httponly=True, secure=settings.SESSION_COOKIE_SECURE, samesite='Lax')
+    response.delete_cookie(OUT, path='/app/', samesite='Lax')
+    return response
+
+
+def guest_of(init_data):
+    return _by_telegram(init_data)[1]
+
+
+def leave_phone():
+    """A guest leaves: usually a pupil or a teacher who took the wrong door."""
+    response = redirect(reverse('portal:home') + '?new=1')
+    response.set_cookie(OUT, '1', max_age=COOKIE_AGE, path='/app/', httponly=True, secure=settings.SESSION_COOKIE_SECURE, samesite='Lax')
     return response
 
 
@@ -93,7 +112,10 @@ def join(request):
     from .battle import choose
     from .battle_views import invited_school
     from .invites import came, inviter_of, name_of
+    from .teach import current_teacher
     after = 'games' if (request.POST.get('to') or request.GET.get('to')) == 'games' else ''  # where the newcomer was going
+    if current_teacher(request):
+        return redirect('portal:teach')
     if current_player(request):
         return redirect('portal:battle' if request.GET.get('school') else f'portal:{after or "home"}')
     if request.method == 'GET' and 'new' not in request.GET and former_guest(request):
@@ -132,9 +154,10 @@ def join(request):
 
 @require_POST
 def enter(request):
-    """Telegram opened the app: a known guest goes straight in, a new one answers the first questions."""
-    _, known = _by_telegram(request.POST.get('init_data', ''))
-    return _remember(redirect('portal:home'), known) if known else redirect('portal:join')
+    """Telegram opened the app: a known guest goes straight in, a new one says who they are.
+    The first screen also comes here when a guest who left goes on."""
+    known = _by_telegram(request.POST.get('init_data', ''))[1] or saved_guest(request)
+    return _remember(redirect('portal:home'), known) if known else redirect(reverse('portal:home') + '?new=1')
 
 
 def guest_home(request, player):

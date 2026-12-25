@@ -1,7 +1,5 @@
 {% extends 'portal/base.html' %}{% block content %}
-{% if not student %}<div class="hero"><h1>O‘qi, bellash, cho‘qqiga chiq</h1><p class="lead">Darajangizni biling, har kuni mashq qiling va umumiy reytingda ko‘tariling. Bepul.</p></div>
-<section class="panel"><a class="cta" href="{% url 'portal:join' %}">Boshlash</a><a class="more" href="{% url 'portal:login' %}">Sarhad o‘quvchisiman</a><form method="post" action="{% url 'portal:enter' %}" data-tg-enter hidden>{% csrf_token %}<input type="hidden" name="init_data" data-init-data></form><a class="more" href="{% url 'portal:shop' %}">Sovg‘alarni ko‘rish</a></section>
-{% else %}<div class="hero hero-low"><h1>Salom, {{ student.full_name }}!</h1></div>
+<div class="hero hero-low"><h1>Salom, {{ student.full_name }}!</h1></div>
 <section class="panel today"><div class="stats"><p><strong>{{ streak.current }}</strong><small>kun ketma-ket</small></p><p><strong>{{ xp }}</strong><small>XP</small></p><p><strong>{{ streak.best }}</strong><small>rekord (kun)</small></p></div>
 {% include 'portal/week.html' %}
 {% if quiz.finished_at %}<p class="done">Bugun {{ quiz.right }}/{{ size }} to‘g‘ri, +{{ quiz.xp }} XP. Ertaga yangi savollar chiqadi.</p><a class="more" href="{% url 'portal:quiz' %}">Javoblarimni ko‘rish</a>
@@ -13,4 +11,4 @@
 <h2>Maktablar jangi</h2><a class="panel line" href="{% url 'portal:battle' %}"><span><strong>Maktabingiz nechanchi?</strong><small>Yechgan savollaringiz maktabingizga ball bo‘ladi</small></span><b>Ko‘rish</b></a>
 <h2>Nishonlarim</h2><a class="panel line" href="{% url 'portal:badges' %}"><span><strong>{{ badges_done }} / {{ badges_all }}</strong><small>Olingan nishonlar</small></span><b>Ko‘rish</b></a>
 {% if group %}<h2>Guruhda shu oy</h2>{% if top %}<ol class="rows board">{% for row in top %}<li{% if row.me %} class="is-me"{% endif %}><i class="{% if row.rank <= 3 %}medal medal-{{ row.rank }}{% endif %}">{{ row.rank }}</i><span><strong>{{ row.name }}</strong>{% if row.me %}<small>Siz</small>{% endif %}</span><b>{{ row.score }}</b></li>{% endfor %}</ol>{% else %}<p class="panel">Bu oy hali hech kim coin olmadi. Birinchi bo‘ling.</p>{% endif %}<a class="more" href="{% url 'portal:rating' %}">To‘liq reyting</a>{% endif %}
-{% endif %}{% endblock %}
+{% endblock %}

@@ -33,8 +33,9 @@ class AccountSecurityMiddleware:
             needs_owner_factor = (settings.OWNER_MFA_REQUIRED and request.user.role == 'SUPERADMIN'
                 and request.session.get('owner_mfa') is not True)
             if request.session.get('account_version') != request.user.session_version or needs_owner_factor:
+                in_app = request.session.get('app_teacher')
                 logout(request)
-                response = redirect('login')
+                response = redirect('portal:home' if in_app else 'login')
                 patch_cache_control(response, no_store=True, private=True)
                 return response
             if request.user.must_change_password and request.path not in ('/password/', '/logout/'):

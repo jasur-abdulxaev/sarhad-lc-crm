@@ -1,0 +1,6 @@
+{% extends 'portal/base.html' %}{% load money %}{% block title %}Oyligim{% endblock %}{% block content %}
+<a class="back" href="{% url 'portal:teach-profile' %}">← Profil</a><h1>Oyligim</h1><p class="lead">{{ pay.month|date:'F Y' }}{% if pay.rates %} · ulushingiz {{ pay.rates|join:'%, ' }}%{% endif %}</p>
+{% if pay.unknown %}<p class="note" role="status">Foizingiz to‘liq kiritilmagan, shuning uchun hisob to‘liq emas. Administratorga ayting.</p>{% endif %}
+<section class="panel total sum"><p>Sizga hisoblandi</p><strong>{{ pay.earned|som }}</strong><p>so‘m</p></section>
+<ul class="rows note-after"><li><span>Qolganlar ham to‘lasa</span><b>+{{ pay.more|som }}</b></li><li><span>Qo‘lingizga berildi</span><b>{{ pay.given|som }}</b></li><li><span>Hozirgi qoldiq</span><b>{{ pay.balance|som }}</b></li><li><span>To‘liq to‘lagan o‘quvchilar</span><b>{{ pay.count.paid }} / {{ pay.pupils }}</b></li></ul>
+<p class="aside">Kim qancha to‘lagani saytdagi «Oyligim» sahifasida. Yakuniy maoshni rahbariyat tasdiqlaydi.</p>{% endblock %}

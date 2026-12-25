@@ -99,7 +99,7 @@ def change_password(request):
             SecurityEvent.objects.create(actor=user, target=user, action='password.changed')
         update_session_auth_hash(request, user)
         request.session['account_version'] = user.session_version
-        return redirect('dashboard')
+        return redirect('portal:teach' if request.session.get('app_teacher') else 'dashboard')
     return render(request, 'accounts/form.html', {'form': form, 'title': 'Parolni almashtirish'})
 
 
