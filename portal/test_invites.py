@@ -1,14 +1,16 @@
 """Coins for an invited friend who enrols (D57)."""
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from academics.models import AuditEvent, Enrollment, Student
 from gamification.models import CoinEntry, CoinWallet
 
-from . import invites
+from . import invites, play
 from .models import Invite, InviteOffer, Player
 from .test_play import ANSWERS
 from .tests import PortalMixin
@@ -45,7 +47,7 @@ class InviteTests(PortalMixin, TestCase):
         self.assertEqual((row.inviter, row.amount, row.paid_at), (self.student, invites.DEFAULT, None))
         self.client.post(reverse('portal:join'), {**ANSWERS, 'friend': str(self.inviter.pk)})  # already playing
         self.assertEqual(Invite.objects.count(), 1)
-        for value in ('bad', '', str(row.friend_id), None):  # a guest gives no coins to anybody
+        for value in ('bad', '', None):
             self.assertIsNone(invites.inviter_of(value))
         Student.objects.filter(pk=self.student.pk).update(status='left', left_on=self.today)
         self.assertIsNone(invites.inviter_of(str(self.inviter.pk)))
@@ -102,7 +104,7 @@ class InviteTests(PortalMixin, TestCase):
 
     def test_pupil_pages(self):
         row = self.friend()
-        self.assertEqual(self.client.get(reverse('portal:friends')).status_code, 302)  # a guest has no coins
+        self.assertNotContains(self.client.get(reverse('portal:friends')), 'Administrator tasdiqlagach')  # a guest has no coins
         self.client.cookies.clear()
         self.sign_in()
         page = self.client.get(reverse('portal:friends'))
@@ -112,3 +114,27 @@ class InviteTests(PortalMixin, TestCase):
         self.assertContains(self.client.get(reverse('portal:profile')), f'+{invites.DEFAULT}')
         invites.pay(actor=self.admin, invite_id=row.pk, code=self.pupil().internal_code)
         self.assertContains(self.client.get(reverse('portal:coins')), 'Taklif: ')
+
+    def test_guests_friend_fills_the_lives_and_gives_no_coins(self):
+        self.assertEqual(invites.DEFAULT, 1)
+        guest = Player.objects.create(name='Laylo Karimova', phone='+998 90 765 43 21', age=3, gender='f', telegram_id=55,
+            lives=0, lives_at=timezone.now())
+        url = reverse('portal:join') + f'?friend={guest.pk}'
+        self.assertContains(self.client.get(url), 'Laylo')
+        self.assertNotContains(self.client.get(url), 'Karimova')
+        with override_settings(TELEGRAM_BOT_TOKEN='1:x'), patch('portal.telegram.send') as send, self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse('portal:join'), {**ANSWERS, 'friend': str(guest.pk)})
+        self.assertEqual(send.call_args.args[0], 55)
+        guest.refresh_from_db()
+        self.assertEqual((play.hearts(guest)['count'], Invite.objects.count(), self.balance()), (play.HALVES, 0, self.before))
+        page = self.client.get(reverse('portal:friends'))
+        self.assertContains(page, '100%')
+        self.assertContains(page, 'faqat Sarhad o‘quvchilariga')
+        self.assertContains(self.client.get(reverse('portal:profile')), 'Do‘stni taklif qilish')
+
+    def test_own_number_does_not_fill_the_lives(self):
+        guest = Player.objects.create(name='Laylo', phone=ANSWERS['phone'], age=3, gender='f', lives=0, lives_at=timezone.now())
+        self.client.post(reverse('portal:join'), {**ANSWERS, 'friend': str(guest.pk)})
+        self.assertEqual(Player.objects.filter(student__isnull=True).count(), 2)
+        guest.refresh_from_db()
+        self.assertEqual(play.hearts(guest)['count'], 0)

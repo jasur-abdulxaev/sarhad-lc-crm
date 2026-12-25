@@ -30,6 +30,12 @@ def friend_enrolled(student_id, friend, amount, balance):
     _queue(student_id, f'🤝 {friend} Sarhad o‘quvchisi bo‘ldi! Taklifingiz uchun +{amount} coin.\nHamyoningizda: {max(balance, 0)} coin.')
 
 
+def friend_came(player, friend):
+    """To a guest, whose chat is on the player."""
+    if settings.TELEGRAM_BOT_TOKEN and player.telegram_id:
+        transaction.on_commit(lambda: telegram.send(player.telegram_id, f'❤️ {friend} siz bilan! Jonlaringiz 100% to‘ldi, o‘yinni davom ettiring.'), robust=True)
+
+
 def order_delivered(redemption):
     _queue(redemption.entry.wallet_id, f'🎁 «{redemption.reward_name}» sizga topshirildi. Muborak bo‘lsin!')
 

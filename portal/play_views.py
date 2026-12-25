@@ -92,7 +92,7 @@ def _by_telegram(init_data):
 def join(request):
     from .battle import choose
     from .battle_views import invited_school
-    from .invites import came, inviter_of
+    from .invites import came, inviter_of, name_of
     after = 'games' if (request.POST.get('to') or request.GET.get('to')) == 'games' else ''  # where the newcomer was going
     if current_player(request):
         return redirect('portal:battle' if request.GET.get('school') else f'portal:{after or "home"}')
@@ -127,7 +127,7 @@ def join(request):
                 status = 429
                 form.add_error(None, 'Hozir juda ko‘p odam qo‘shilyapti. 15 daqiqadan keyin qayta urinib ko‘ring.')
     return render(request, 'portal/join.html', {'form': form, 'student': None, 'tab': 'home', 'child': Player.CHILD, 'school': school,
-        'after': after, 'inviter': ratings.short_name(inviter.full_name) if inviter else '', 'friend': friend}, status=status)
+        'after': after, 'inviter': name_of(inviter) if inviter else '', 'friend': friend}, status=status)
 
 
 @require_POST
@@ -238,6 +238,11 @@ def guest_rating(request, player):
 def guest_profile(request, player):
     return render(request, 'portal/guest_profile.html', context(player, tab='profile', streak=play.streak(player), xp=play.total_xp(player),
         asked=TrialRequest.objects.filter(player=player).select_related('course', 'group')[:3]))
+
+
+def guest_friends(request, player):
+    from .invites import link_of
+    return render(request, 'portal/friends.html', context(player, tab='profile', link=link_of(request, player)))
 
 
 def guest_streak(request, player):
