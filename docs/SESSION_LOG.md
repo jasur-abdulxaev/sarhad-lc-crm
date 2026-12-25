@@ -1,5 +1,14 @@
 # Sessiyalar
 
+## 2026-12-25 (kechqurun) — Telegram ilovada o‘qituvchi bo‘limi
+
+- **Natija:** eslatma va kunlik savollar (PR #129, #130), do‘st taklifi (PR #131), coin yetmaganda tushunarli xabar (PR #132), kirish sahifasi va o‘qituvchi bo‘limi (PR #133), guruhlar katta tugma (PR #134), coin maydoni, ota-ona raqami va orqaga tugmasi (PR #135), «Tayyor» tugmasi (PR #136).
+- **Sabab:** D65, D66 va egasining ekrandagi izohlari.
+- **Tekshiruv:** har PR’da PostgreSQL va SQLite testlari, Ruff va CI. Sahifalar brauzerda telefon o‘lchamida ko‘rildi. Guruh nomi, davomat va coin sayt bilan ilova o‘rtasida lokal bazada tekshirildi, o‘zgarishlar qaytarildi.
+- **To‘xtatildi:** qisqa «Saqlandi» xabari va Telegram profil rasmi. Kodi yozilmagan, rejasi `STATUS.md` da.
+- **To‘siq:** Workers Paid, bot tokeni, domen, bolalar ma’lumoti bo‘yicha huquqiy tekshiruv.
+- **Keyingi qadam:** to‘xtatilgan ikki ish.
+
 ## 2026-12-23 – 2026-12-25 — Mehmonlar, o‘yinlar, o‘qituvchi ulushi, jadval
 
 - **Natija:** Cloudflare uchun SQLite rejimi va savollar (PR #109–#115), maktablar jangi va o‘yinlar (PR #116–#119), taklif mukofoti va sovg‘alar ro‘yxati (PR #120), mehmon o‘quvchi bo‘lganda yutuqlari (PR #121), o‘qituvchi ulushi (PR #122, #124), mehmon hisobi va eslatmalar (PR #123), dars jadvali (PR #125–#127).
