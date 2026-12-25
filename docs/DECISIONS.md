@@ -84,7 +84,7 @@ Egasi so‘radi: bolalar qiziqib qolsin, natija reytingda ko‘rinsin, oddiy foy
 - **Jon:** 5 ta yurakcha, yarimtadan ketadi, ya’ni 10 ta imkoniyat. Mashqdagi xato yoki bitta o‘yin yarim jon oladi. Yarim jon 1 soatda qaytadi. Daraja testi jon olmaydi. Sarhad o‘quvchisiga cheklov yo‘q.
 - **Yo‘naltirish:** jon kam qolganda natija sahifasida taklif chiqadi, tugaganda sinov darsiga yozilish sahifasi ochiladi. Qancha kutish kerakligi ham yoziladi.
 - **O‘yinlar reytingi:** har o‘yin va fan bo‘yicha shu haftadagi eng yaxshi natija. Teng bo‘lsa, tezroq tugatgan oldinda. O‘yin oxirida o‘rin va oldindagi odam ko‘rinadi.
-- **Bugungi vazifalar:** 20 ta to‘g‘ri javob, 2 xil o‘yin, 25 XP. Uchalasi uchun kuniga bir marta 10 XP va to‘la jon beriladi. Mukofot `Round` jadvalida `quest` turi bilan turadi.
+- **Bugungi vazifalar:** 20 ta to‘g‘ri javob, 2 xil o‘yin, 25 XP. O‘quvchining tugatilgan kunlik 5 savoli ham javob va XP hisobiga kiradi (egasi qarori, 2026-12-25). Uchalasi uchun kuniga bir marta 10 XP va to‘la jon beriladi. Mukofot `Round` jadvalida `quest` turi bilan turadi.
 - **XP:** o‘yinlardan kuniga ko‘pi bilan 50, umumiy kunlik 100 chegarasi ichida (vazifa mukofoti bundan tashqari). Coin berilmaydi.
 - `Player.lives` endi yarimtalarni sanaydi. Migratsiya kerak emas: `lives_at` bo‘sh bo‘lsa, jon to‘la.
 
