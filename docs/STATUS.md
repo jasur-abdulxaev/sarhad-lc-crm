@@ -1,5 +1,29 @@
 # Joriy holat
 
+## Keyingi asosiy ishlar (2026-12-25 holatiga)
+
+**1. Haqiqiy ma’lumotni kiritish** (server kerak emas, hozir boshlasa bo‘ladi)
+- Egasi: guruhlar, narxlar, o‘qituvchilar foizi, sovg‘alarning haqiqiy soni. O‘quvchilar ro‘yxati (ism, guruh, oylik narx, qaysi sanagacha to‘lagan) lokal papkaga qo‘yiladi, GitHub’ga va chatga emas.
+- Ishlab chiqish: ro‘yxatni birdaniga kiritish. Sayt oy boshiga o‘tkazish summasini hisoblaydi, administrator tasdiqlaydi.
+
+**2. Internetga chiqarish** (D48)
+- Egasi: Cloudflare Workers Paid ($5/oy), `.com` domen.
+- Ishlab chiqish: D1 baza, sirlar, sinov muhiti, tungi nusxa va uni tiklash sinovi, kunlik ishlar jadvali (eslatma, muzlagan coinlar).
+
+**3. Telegram botni ulash**
+- Egasi: BotFather’da bot ochadi. Token chatga yozilmaydi, to‘g‘ridan-to‘g‘ri server sirlariga kiritiladi.
+- Haqiqiy telefonda sinaladi: kirish, profil rasmi, raqam yuborish, eslatma, do‘st havolasi (`startapp`), qo‘ng‘iroq tugmasi, minusli klaviatura, orqaga tugmasi.
+
+**4. Ishga tushirishdan oldingi tekshiruvlar**
+- Bolalarning raqami va rasmi, ota-ona roziligi bo‘yicha huquqiy tekshiruv.
+- O‘qituvchilar savollar va so‘zlarni ko‘rib chiqadi, «Guruhlar darajasi» to‘ldiriladi.
+- Sinov: avval bitta o‘qituvchi va bitta guruh bir hafta ishlatadi, keyin butun markaz (taklif).
+
+**5. Keyinroq**
+- Duel (D49), administrator qo‘ng‘iroq qilishi uchun faol mehmonlar ro‘yxati, markazda oylik ochiq musobaqa (oxirgi ikkitasi taklif, egasi hali tasdiqlamagan).
+- Boshqa tumandagi maktablar qo‘shiladimi: egasi hal qiladi.
+- 2027-yil yanvar: repo yana yopiladi.
+
 ## 2026-12-25 (kechqurun) — Telegram ilovada o‘qituvchi bo‘limi
 
 Qarorlar D65–D67. Tizim lokal ishlaydi, hostingga qo‘yilmagan.
