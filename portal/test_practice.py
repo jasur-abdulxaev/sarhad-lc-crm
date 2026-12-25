@@ -7,11 +7,12 @@ from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from academics.models import AuditEvent, Course, Enrollment, Group
 from gamification.models import CoinEntry
-from . import practice
-from .models import DailyQuiz, Question, QuizAnswer
+from . import practice, quests
+from .models import DailyQuiz, Player, Question, QuizAnswer, Round
 from .questions import read_bank
 from .tests import PortalMixin
 
@@ -74,6 +75,24 @@ class PracticeTests(PortalMixin, TestCase):
             with self.assertRaises(ValidationError):
                 practice.answer(student=student, answer_id=row.pk, choice=choice)
         self.assertEqual(self.client.post(reverse('portal:quiz'), {'answer': 'x', 'choice': '2'}).status_code, 400)
+
+    def test_daily_questions_count_in_the_tasks_and_can_finish_them(self):
+        self.questions()
+        player, now, today = Player.objects.create(student=self.student, name='Imrona'), timezone.now(), practice.tashkent_today()
+        for kind, right, xp in (('sprint', 10, 10), ('spell', 5, 3)):
+            Round.objects.create(player=player, course=self.course, kind=kind, day=today, right=right, xp=xp, finished_at=now)
+        quiz = practice.start(self.student)
+        self.assertEqual([task['done'] for task in quests.today(player)['tasks']], [15, 2, 13])
+        for row in quiz.answers.all():
+            self.assertFalse(quests.today(player)['given'])
+            practice.answer(student=self.student, answer_id=row.pk, choice=2)
+        state = quests.today(player)
+        self.assertEqual(([task['done'] for task in state['tasks']], state['given']), ([20, 2, 25], True))
+        practice.answer(student=self.student, answer_id=row.pk, choice=2)
+        self.assertEqual(Round.objects.filter(kind=quests.QUEST).count(), 1)
+        self.assertEqual(practice.total_xp(self.student), 13 + 15 + quests.XP)
+        other = Player.objects.create(name='Laylo')
+        self.assertEqual([task['done'] for task in quests.today(other)['tasks']], [0, 0, 0])
 
     def test_two_subjects_take_turns(self):
         second = Course.objects.create(name='Tarix', monthly_price=1)

@@ -11,6 +11,7 @@ from django.utils import timezone
 from academics.lessons import tashkent_today
 from academics.models import Course, LessonSession, SessionRoster
 from gamification.models import CoinEntry
+from . import quests
 from .models import DailyQuiz, Question, QuizAnswer, Round, StudentAccess
 from .rating import scopes
 
@@ -101,6 +102,8 @@ def answer(*, student, answer_id, choice):
         quiz.finished_at = timezone.now()
         quiz.xp += XP_FINISH + STREAK_XP.get(streak(student, including=quiz.day)['current'], 0)
     quiz.save(update_fields=['right', 'xp', 'finished_at'])
+    if quiz.finished_at:
+        quests.after_quiz(quiz)
     return row
 
 
