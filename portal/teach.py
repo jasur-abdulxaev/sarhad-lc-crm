@@ -96,7 +96,8 @@ def groups(request):
     busy = sorted((row for row in rows if row['today']), key=lambda row: row['today'][0].starts_at)
     # Only one button is highlighted: the lesson that waits for its register.
     waiting = next((row['id'] for row in busy if row['pupils'] and not row['ready']), None)
-    return _page(request, 'teach_groups', 'groups', busy=busy, other=[row for row in rows if not row['today']], waiting=waiting)
+    return _page(request, 'teach_groups', 'groups', busy=busy, other=[row for row in rows if not row['today']], waiting=waiting,
+        saved=next((row['name'] for row in rows if row['ready'] and str(row['id']) == request.GET.get('saved')), ''))
 
 
 def _todays_lesson(request, group_id):
@@ -135,7 +136,7 @@ def group(request, pk):
         if live:
             return JsonResponse({'error': error} if error else {'version': lesson.version}, status=status)
         if not error:
-            return redirect(_group_url(pk, lesson.pk))
+            return redirect(f"{reverse('portal:teach')}?saved={pk}" if request.POST.get('done') else _group_url(pk, lesson.pk))
         lesson = _own_lessons(request.user).get(pk=lesson.pk)
     balances = {row['id']: row['coin_balance'] for row in coin_selectors.student_rows(request.user, pk)}
     marks = {item.student_id: item for item in lesson.roster.select_related('student')} if lesson else {}

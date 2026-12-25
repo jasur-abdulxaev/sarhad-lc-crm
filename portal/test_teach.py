@@ -1,6 +1,7 @@
 """The teacher's part of the Mini App (D66)."""
 import uuid
 from datetime import time, timedelta
+from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -129,6 +130,39 @@ class TeachTests(PortalMixin, TestCase):
                     reverse('portal:teach-coins', args=[self.group.pk, self.foreign.pk])):
             self.assertEqual(self.client.get(url).status_code, 404, url)
             self.assertEqual(self.client.post(url, {'version': 1, 'key': uuid.uuid4(), 'amount': 5}).status_code, 404, url)
+
+    def test_done_saves_and_leaves_the_group(self):
+        self.enter()
+        home = reverse('portal:teach')
+        page = self.client.get(self.page)
+        self.assertContains(page, f'data-done-url="{home}?saved={self.group.pk}"')
+        self.assertContains(page, 'data-all-done hidden>Tayyor')  # only when everyone is marked
+        self.assertNotContains(self.client.get(f'{home}?saved={self.group.pk}'), 'davomat saqlandi')
+        self.mark(self.lesson, all=1)
+        self.assertContains(self.client.get(self.page), 'data-all-done>Tayyor')
+        self.lesson.refresh_from_db()
+        saved = self.client.post(self.page, {'version': self.lesson.version, f'mark-{self.student.pk}': 'absent',
+            f'mark-{self.second.pk}': 'present', 'done': 1})
+        self.assertRedirects(saved, f'{home}?saved={self.group.pk}')
+        self.assertContains(self.client.get(saved.url), 'English A: davomat saqlandi')
+        # The same day the register is still open; from the next day it is closed.
+        self.assertContains(self.client.get(self.page), 'data-attendance')
+        with patch('academics.lessons.tashkent_today', return_value=self.today + timedelta(days=1)):
+            self.assertNotContains(self.client.get(self.page), 'data-attendance')
+            self.assertEqual(self.mark(self.lesson, all=1).status_code, 404)
+        self.assertEqual(SessionRoster.objects.get(session=self.lesson, student=self.student).mark, 'absent')
+
+    def test_day_without_a_lesson_has_coins_but_no_register(self):
+        LessonSession.objects.filter(pk=self.lesson.pk).update(local_date=self.today + timedelta(days=2))
+        self.enter()
+        self.assertContains(self.client.get(reverse('portal:teach')), 'bugun dars yo‘q')
+        page = self.client.get(self.list)
+        self.assertContains(page, 'Bu guruhda bugun dars yo‘q')
+        self.assertNotContains(page, 'data-attendance')
+        self.assertEqual(self.client.post(self.list, {'version': 1, 'all': 1}).status_code, 404)
+        self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '5'})
+        self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '-2'})
+        self.assertEqual(self.balance(), 103)
 
     def test_only_todays_own_lesson_takes_marks(self):
         self.enter()
