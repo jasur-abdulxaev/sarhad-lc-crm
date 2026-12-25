@@ -106,7 +106,16 @@ class TeachTests(PortalMixin, TestCase):
         self.assertNotContains(page, 'Foreign')
         # On a lesson day the list has the register; the phone is on the pupil's page.
         self.assertContains(self.client.get(self.list), 'Hammasi keldi')
-        self.assertContains(self.client.get(reverse('portal:teach-coins', args=[self.group.pk, self.second.pk])), 'tel:+998901112233')
+        page = self.client.get(reverse('portal:teach-coins', args=[self.group.pk, self.second.pk]))
+        self.assertContains(page, 'href="tel:+998901112233"')
+        self.assertContains(page, '+998 90 111 22 33')
+        self.assertContains(page, 'Guardian Two')
+        for written, dialled in (('+7 900 123 45 67', '+79001234567'), ('901112233', '+998901112233'), ('998901112233', '+998901112233'),
+                                 ('+998 (90) 111-22-33', '+998901112233')):
+            Student.objects.filter(pk=self.second.pk).update(parent_contact=written)
+            page = self.client.get(reverse('portal:teach-coins', args=[self.group.pk, self.second.pk]))
+            self.assertContains(page, f'href="tel:{dialled}"')
+            self.assertContains(page, '+998 90 111 22 33' if dialled.startswith('+998') else written)
         LessonSession.objects.filter(pk=self.lesson.pk).update(status='cancelled')
         self.assertContains(self.client.get(reverse('portal:teach')), 'Dars bekor qilingan')
         group = self.client.get(self.list)
@@ -177,10 +186,8 @@ class TeachTests(PortalMixin, TestCase):
         self.assertEqual(self.balance(), 8)
         refused = self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '-9'})
         self.assertContains(refused, 'Mumkin emas: o‘quvchida 8 coin bor', status_code=400)
-        # The field stays open with what was typed, so only the number has to be corrected.
-        self.assertContains(refused, 'data-balance="8" open', status_code=400)
+        # The field keeps what was typed, so only the number has to be corrected.
         self.assertContains(refused, 'value="-9"', status_code=400)
-        self.assertNotContains(self.client.get(self.coins), 'data-balance="8" open')
         for bad in ({'amount': '101'}, {'amount': '-101'}, {'amount': '0'}, {'amount': 'x'}, {}, {'amount': '5000'}):
             self.assertEqual(self.client.post(self.coins, {'key': uuid.uuid4(), **bad}).status_code, 400, bad)
         self.assertEqual(self.balance(), 8)
@@ -191,6 +198,20 @@ class TeachTests(PortalMixin, TestCase):
         self.assertContains(back, 'Own student: +10 coin berildi')
         self.assertContains(back, '18 coin</small>')
         self.assertEqual(self.client.get(self.coins + '?lesson=//x.uz&done=1e9').status_code, 200)
+
+    def test_website_and_app_share_groups_and_coins(self):
+        self.enter()
+        journal = reverse('academics:teaching-group', args=[self.group.pk])
+        self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '5'})
+        self.assertContains(self.client.get(journal), '105')
+        self.client.post(journal, {'action': 'coin', 'key': uuid.uuid4(), 'student_id': self.student.pk, 'amount': -3})
+        self.assertContains(self.client.get(self.coins), 'data-balance="102"')
+        self.assertContains(self.client.get(self.list), '102 coin</small>')
+        # Both changes belong to the same group and teacher in the one coin history; the pupil sees them too.
+        self.assertEqual(set(CoinEntry.objects.filter(actor=self.teacher).values_list('group_id', 'amount')), {(self.group.pk, 100), (self.group.pk, 5), (self.group.pk, -3)})
+        self.client.post(reverse('portal:logout'))
+        self.sign_in()
+        self.assertContains(self.client.get(reverse('portal:coins')), '102')
 
     def test_profile_keeps_money_one_tap_away(self):
         self.enter()

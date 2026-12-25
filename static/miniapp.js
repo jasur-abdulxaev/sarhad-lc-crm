@@ -109,18 +109,13 @@
     });
   }
 
-  // Tapping the balance opens the field; the line below says what the balance will be.
-  function coinBox(box) {
-    var form = box.querySelector('form'), amount = form.elements.amount, hint = box.querySelector('[data-coin-hint]');
+  // The line below the field says what the balance will be.
+  function coinBox(form) {
+    var amount = form.elements.amount, hint = form.querySelector('[data-coin-hint]');
     function show() {
-      var number = Number(amount.value) || 0, balance = Number(box.dataset.balance), after = balance + number;
+      var number = Number(amount.value) || 0, balance = Number(form.dataset.balance), after = balance + number;
       hint.textContent = !number ? '' : Math.abs(number) > 100 ? 'Bir martada ko‘pi bilan 100 coin' : after < 0 ? 'Mumkin emas: ' + balance + ' coin bor' : 'Bo‘ladi: ' + after + ' coin';
     }
-    box.querySelector('summary').addEventListener('click', function (event) {
-      event.preventDefault();
-      box.open = !box.open;
-      if (box.open) amount.focus();
-    });
     form.addEventListener('input', show);
     show();
   }

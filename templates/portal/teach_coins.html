@@ -1,8 +1,8 @@
 {% extends 'portal/base.html' %}{% block title %}Coin{% endblock %}{% block content %}
 <a class="back" href="{{ back }}">Ro‘yxat</a>
 <section class="panel total coin-box"><p>{{ pupil.full_name }}</p>
-<details data-coin-box data-balance="{{ pupil.coin_balance }}"{% if error %} open{% endif %}><summary><strong>{{ pupil.coin_balance }}</strong><span class="coin-open"><i class="coin" aria-hidden="true"></i>coin<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></span></summary>
-<form method="post">{% csrf_token %}<input type="hidden" name="key" value="{{ key }}">{% if error %}<p class="note note-bad" role="alert">{{ error }}</p>{% endif %}
-<input id="amount" name="amount" type="number" autocomplete="off" required aria-label="Nechta coin. Ayirish uchun minus bilan yozing" value="{{ amount }}">
-<p class="coin-hint" role="status" data-coin-hint></p><button>Coin</button></form></details></section>
-{% if phone %}<a class="panel line parent-call" href="tel:{{ phone|cut:' ' }}"><span><strong>Ota-onasiga qo‘ng‘iroq</strong>{% if parent %}<small>{{ parent }}</small>{% endif %}</span><i class="call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg></i></a>{% endif %}{% endblock %}
+<strong>{{ pupil.coin_balance }}</strong><p class="coin-unit"><i class="coin" aria-hidden="true"></i>coin</p>
+<form method="post" data-coin-box data-balance="{{ pupil.coin_balance }}">{% csrf_token %}<input type="hidden" name="key" value="{{ key }}">{% if error %}<p class="note note-bad" role="alert">{{ error }}</p>{% endif %}
+<input id="amount" name="amount" type="number" autocomplete="off" required autofocus aria-label="Nechta coin. Ayirish uchun minus bilan yozing" value="{{ amount }}">
+<p class="coin-hint" role="status" data-coin-hint></p><button>Coin</button></form></section>
+{% if phone %}<section class="panel parent-call"><p>Ota-onasi{% if parent %}: {{ parent }}{% endif %}</p><strong>{{ phone }}</strong><a class="call-button" href="tel:{{ dial }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg>Qo‘ng‘iroq qilish</a></section>{% endif %}{% endblock %}
