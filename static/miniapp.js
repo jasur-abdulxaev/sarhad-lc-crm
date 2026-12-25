@@ -84,7 +84,7 @@
         data.append('csrfmiddlewaretoken', form.elements.csrfmiddlewaretoken.value);
         data.append('version', version.value);
         list.forEach(function (radio) { data.append(radio.name, radio.value); });
-        return fetch(location.href, {method: 'POST', body: data, credentials: 'same-origin', headers: {'X-Requested-With': 'fetch'}}).then(function (response) {
+        return fetch(form.action, {method: 'POST', body: data, credentials: 'same-origin', headers: {'X-Requested-With': 'fetch'}}).then(function (response) {
           return response.json().then(function (body) { if (!response.ok) throw new Error(body.error); return body; }, function () { throw new Error(''); });
         }, function () { throw new Error('Internet yo‘q. Ulanib, qayta bosing.'); }).then(function (body) {
           version.value = body.version;

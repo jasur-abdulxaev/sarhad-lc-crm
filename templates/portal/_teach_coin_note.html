@@ -1,0 +1,1 @@
+{% if coins_for %}{% if coins.given %}<p class="{{ place }} note-good" role="status" data-coin-note>{{ coins_for }}: +{{ coins.given }} coin berildi</p>{% elif coins.taken %}<p class="{{ place }} note-good" role="status" data-coin-note>{{ coins_for }}: {{ coins.taken }} coin ayirildi</p>{% endif %}{% endif %}

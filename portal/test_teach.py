@@ -6,7 +6,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from academics import lessons
-from academics.models import AuditEvent, Enrollment, Room, SessionRoster, Student
+from academics.models import AuditEvent, Enrollment, LessonSession, Room, SessionRoster, Student
 from accounts.services import change_account_state
 from gamification.models import CoinEntry, CoinWallet
 
@@ -34,7 +34,8 @@ class TeachTests(PortalMixin, TestCase):
             local_date=self.today + timedelta(days=1), starts_at=time(10), ends_at=time(11))
         self.foreign_lesson = lessons.create_session(actor=self.admin, group_id=self.foreign_group.pk, room_id=room.pk,
             local_date=self.today, starts_at=time(12), ends_at=time(13))
-        self.page = reverse('portal:teach-lesson', args=[self.lesson.pk])
+        self.list = reverse('portal:teach-group', args=[self.group.pk])
+        self.page = f'{self.list}?lesson={self.lesson.pk}'
         self.coins = reverse('portal:teach-coins', args=[self.group.pk, self.student.pk])
 
     def enter(self, code='teacher', password=PASSWORD, who='?who=teacher'):
@@ -97,24 +98,48 @@ class TeachTests(PortalMixin, TestCase):
         self.assertRedirects(self.client.post(reverse('password-change'), {'old_password': PASSWORD, 'new_password1': fresh,
             'new_password2': fresh}), reverse('portal:teach'))
 
-    def test_today_and_groups_show_only_own_work(self):
+    def test_groups_and_lists_show_only_own_work(self):
         self.enter()
         page = self.client.get(reverse('portal:teach'))
-        self.assertContains(page, 'English A')
-        self.assertContains(page, '0/2 belgilandi')
+        self.assertContains(page, self.list)
+        self.assertContains(page, 'Davomat qilinmagan')
         self.assertNotContains(page, 'Foreign')
-        self.assertNotContains(self.client.get(reverse('portal:teach-groups')), 'Foreign')
-        group = self.client.get(reverse('portal:teach-group', args=[self.group.pk]))
+        # On a lesson day the list has the register; the phone is on the pupil's page.
+        self.assertContains(self.client.get(self.list), 'Hammasi keldi')
+        self.assertContains(self.client.get(reverse('portal:teach-coins', args=[self.group.pk, self.second.pk])), 'tel:+998901112233')
+        LessonSession.objects.filter(pk=self.lesson.pk).update(status='cancelled')
+        self.assertContains(self.client.get(reverse('portal:teach')), 'Dars bekor qilingan')
+        group = self.client.get(self.list)
+        self.assertNotContains(group, 'Hammasi keldi')
         self.assertContains(group, 'tel:+998901112233')
         self.assertContains(group, '100 coin')
         for secret in ('PRIVATE-PHONE', 'PRIVATE-NOTES', '647301', '681301'):
             self.assertNotContains(group, secret)
-        for url in (reverse('portal:teach-group', args=[self.foreign_group.pk]), reverse('portal:teach-lesson', args=[self.foreign_lesson.pk]),
-                    reverse('portal:teach-lesson', args=[self.tomorrow.pk]), reverse('portal:teach-coins', args=[self.foreign_group.pk, self.foreign.pk]),
+        for url in (reverse('portal:teach-group', args=[self.foreign_group.pk]),
+                    reverse('portal:teach-coins', args=[self.foreign_group.pk, self.foreign.pk]),
                     reverse('portal:teach-coins', args=[self.group.pk, self.foreign.pk])):
             self.assertEqual(self.client.get(url).status_code, 404, url)
-        for url in (reverse('portal:teach-lesson', args=[self.foreign_lesson.pk]), reverse('portal:teach-coins', args=[self.foreign_group.pk, self.foreign.pk])):
             self.assertEqual(self.client.post(url, {'version': 1, 'key': uuid.uuid4(), 'preset': 5}).status_code, 404, url)
+
+    def test_only_todays_own_lesson_takes_marks(self):
+        self.enter()
+        for pk in (self.tomorrow.pk, self.foreign_lesson.pk, 'xato', ''):
+            url = f'{self.list}?lesson={pk}'
+            self.assertNotContains(self.client.get(url), 'Hammasi keldi')
+            self.assertEqual(self.client.post(url, {'version': 1, 'all': 1}).status_code, 404, url)
+        self.assertFalse(SessionRoster.objects.exclude(mark='unmarked').exists())
+
+    def test_two_lessons_in_one_day_keep_their_own_register(self):
+        second = lessons.create_session(actor=self.admin, group_id=self.group.pk, room_id=self.lesson.room_id,
+            local_date=self.today, starts_at=time(15), ends_at=time(16))
+        self.enter()
+        page = self.client.get(f'{self.list}?lesson={second.pk}')
+        self.assertContains(page, f'action="?lesson={second.pk}"')
+        self.assertContains(page, f'href="?lesson={self.lesson.pk}"')
+        self.mark(self.lesson, all=1)
+        self.assertEqual(set(SessionRoster.objects.filter(session=self.lesson).values_list('mark', flat=True)), {'present'})
+        self.assertEqual(set(SessionRoster.objects.filter(session=second).values_list('mark', flat=True)), {'unmarked'})
+        self.assertContains(self.client.get(reverse('portal:teach')), '2 / 4 belgilandi')
 
     def test_attendance_is_saved_tap_by_tap(self):
         self.enter()
@@ -130,7 +155,7 @@ class TeachTests(PortalMixin, TestCase):
         marks = dict(SessionRoster.objects.filter(session=self.lesson).values_list('student_id', 'mark'))
         self.assertEqual(marks, {self.student.pk: 'absent', self.second.pk: 'present'})
         self.assertEqual(AuditEvent.objects.filter(action='attendance.saved', actor=self.teacher).count(), 2)
-        self.assertContains(self.client.get(reverse('portal:teach')), 'Belgilandi')
+        self.assertContains(self.client.get(reverse('portal:teach')), 'Davomat tayyor')
         self.lesson.refresh_from_db()
         for bad in ({f'mark-{self.foreign.pk}': 'present'}, {f'mark-{self.student.pk}': 'xato'}, {}):
             self.assertEqual(self.mark(self.lesson, **bad).status_code, 400, bad)
@@ -140,12 +165,14 @@ class TeachTests(PortalMixin, TestCase):
     def test_coins_are_given_once_and_never_go_below_zero(self):
         self.enter()
         key = uuid.uuid4()
-        for _ in range(2):  # a double tap gives once
-            self.assertRedirects(self.client.post(self.coins, {'key': key, 'preset': 5}), self.coins + '?done=5')
+        for _ in range(2):  # a double tap gives once; the list comes back with the new balance
+            page = self.client.post(self.coins, {'key': key, 'preset': 5}, follow=True)
+            self.assertEqual(page.redirect_chain[0][0], f'{self.list}?done=5&who={self.student.pk}#n-{self.student.pk}')
+            self.assertContains(page, 'Own student: +5 coin berildi')
+            self.assertContains(page, '105 coin · berish')
         self.assertEqual(self.balance(), 105)
-        self.assertContains(self.client.get(self.coins + '?done=5'), '+5 coin berildi')
-        self.assertRedirects(self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '7', 'do': 'take'}), self.coins + '?done=-7')
-        self.assertContains(self.client.get(self.coins + '?done=-7'), '7 coin ayirildi')
+        taken = self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '7', 'do': 'take'}, follow=True)
+        self.assertContains(taken, 'Own student: 7 coin ayirildi')
         self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '90', 'do': 'take'})
         self.assertEqual(self.balance(), 8)
         refused = self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '9', 'do': 'take'})
@@ -154,7 +181,7 @@ class TeachTests(PortalMixin, TestCase):
             self.assertEqual(self.client.post(self.coins, {'key': uuid.uuid4(), **bad}).status_code, 400, bad)
         self.assertEqual(self.balance(), 8)
         self.assertEqual(CoinEntry.objects.filter(actor=self.teacher, kind='deduction').count(), 2)
-        # From the register: back to the register, with the pupil's new balance.
+        # From a register: back to the same lesson.
         self.assertContains(self.client.get(f'{self.coins}?lesson={self.lesson.pk}'), self.page)
         back = self.client.post(f'{self.coins}?lesson={self.lesson.pk}', {'key': uuid.uuid4(), 'preset': 10}, follow=True)
         self.assertContains(back, 'Own student: +10 coin berildi')
