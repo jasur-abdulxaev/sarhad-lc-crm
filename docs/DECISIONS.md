@@ -1,5 +1,15 @@
 # Qarorlar va ochiq savollar
 
+## D66 — Telegram ilovada o‘qituvchi bo‘limi va kirish sahifasi, 2026-12-25
+
+Egasi qarori.
+
+- **Birinchi sahifa:** ikkita katta tugma — «Yangi foydalanuvchi» va «Sarhad o‘quvchisi», pastida kichik «O‘qituvchiman». Do‘st havolasi avvalgidek to‘g‘ri ro‘yxatdan o‘tishga olib boradi.
+- **O‘qituvchi** saytdagi login va paroli bilan kiradi, sessiya 30 kun. Pastki menyu: Bugun, Guruhlarim, Profil. Administrator va egasi ilovadan foydalanmaydi.
+- **Qoidalar saytdagidek:** faqat o‘z guruhlari, davomat faqat dars kunida, bir martada ko‘pi bilan 100 coin, bor coindan ortiq ayirib bo‘lmaydi, tarix saqlanadi. Har belgi bosilishi bilan saqlanadi; saqlanmasa, belgi qaytadi va sababi aytiladi.
+- **Davomatdan berilgan coin** o‘qituvchini yana davomatga qaytaradi. «Oyligim» summasi faqat bosganda ochiladi. Baho, imtihon va materiallar saytda qoladi.
+- **Mehmon profilida «Hisobdan chiqish»:** adashib kirgan o‘quvchi yoki o‘qituvchi uchun. Natijalar o‘chmaydi: birinchi sahifada «… bo‘lib davom etish» turadi, ismi va raqami mos o‘quvchi ID bilan kirsa, ular uning hisobiga o‘tadi.
+
 ## D65 — Do‘st uchun 1 coin, mehmonga to‘la jon, 2026-12-25
 
 Egasi qarori. D57 dagi 100 coin va «mehmon havola bera olmaydi» bekor.

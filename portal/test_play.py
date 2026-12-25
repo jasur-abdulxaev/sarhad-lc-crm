@@ -64,12 +64,12 @@ class PlayTests(PortalMixin, TestCase):
         self.assertEqual(Student.objects.filter(full_name='Laylo').count(), 0)
 
     def test_telegram_guest_comes_back_without_questions(self):
-        self.assertRedirects(self.client.post(reverse('portal:enter'), {'init_data': init_data(5)}), reverse('portal:join'))
+        self.assertRedirects(self.client.post(reverse('portal:enter'), {'init_data': init_data(5)}), reverse('portal:home') + '?new=1')
         self.join(init_data=init_data(5))
         self.client.cookies.clear()
         self.assertRedirects(self.client.post(reverse('portal:enter'), {'init_data': init_data(5)}), reverse('portal:home'))
         self.client.cookies.clear()
-        self.assertRedirects(self.client.post(reverse('portal:enter'), {'init_data': init_data(5, token='2:x')}), reverse('portal:join'))
+        self.assertRedirects(self.client.post(reverse('portal:enter'), {'init_data': init_data(5, token='2:x')}), reverse('portal:home') + '?new=1')
         self.join(init_data=init_data(5))
         self.assertEqual(Player.objects.count(), 1)
 

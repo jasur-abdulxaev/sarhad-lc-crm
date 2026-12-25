@@ -7,10 +7,15 @@ from .models import Contest, GroupGuide, Player, Question
 
 
 class SignInForm(forms.Form):
-    code = forms.CharField(label='ID raqamingiz', max_length=32, widget=forms.TextInput(attrs={
+    code = forms.CharField(label='ID raqamingiz', max_length=150, widget=forms.TextInput(attrs={
         'placeholder': 'SLC-00001', 'autocomplete': 'username', 'autocapitalize': 'characters'}))
-    password = forms.CharField(label='Parol', max_length=64, widget=forms.PasswordInput(attrs={'autocomplete': 'current-password'}))
+    password = forms.CharField(label='Parol', max_length=128, widget=forms.PasswordInput(attrs={'autocomplete': 'current-password'}))
     init_data = forms.CharField(required=False, max_length=4096, widget=forms.HiddenInput(attrs={'data-init-data': ''}))
+
+
+class TeacherSignInForm(SignInForm):
+    code = forms.CharField(label='Login', max_length=150, widget=forms.TextInput(attrs={
+        'autocomplete': 'username', 'autocapitalize': 'none', 'spellcheck': 'false'}))
 
 
 class JoinForm(forms.Form):

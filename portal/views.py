@@ -21,8 +21,8 @@ from academics.lessons import tashkent_today
 from academics.models import Student
 from gamification.gifts import CREDITS
 from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
-from . import contests, leave, practice, quests, rating as ratings, services, telegram
-from .forms import FeedbackForm, OrderForm, SignInForm
+from . import contests, leave, practice, quests, rating as ratings, services, teach, telegram
+from .forms import FeedbackForm, OrderForm, SignInForm, TeacherSignInForm
 from .models import Feedback, RewardPhoto, StudentAccess
 
 # A signed cookie of its own: a pupil is never request.user, and staff sessions stay separate.
@@ -76,13 +76,16 @@ def _context(student, **extra):
 @never_cache
 @require_GET
 def home(request):
-    from .play_views import current_guest, current_player, former_guest, guest_home, renewed
+    from .play_views import current_guest, current_player, former_guest, guest_home, renewed, saved_guest
+    if teach.current_teacher(request):
+        return redirect('portal:teach')
     student = current_student(request)
     if student is None:
         guest = current_guest(request)
-        if guest is None and former_guest(request):
+        if guest is None and former_guest(request) and 'new' not in request.GET:
             return redirect('portal:login')
-        return renewed(request, guest_home(request, guest)) if guest else render(request, 'portal/home.html', _context(None, tab='home'))
+        return renewed(request, guest_home(request, guest)) if guest else render(request, 'portal/start.html',
+            {'start': True, 'asked': 'new' in request.GET, 'saved': saved_guest(request)})
     quiz = practice.today_quiz(student)
     earned = practice.badges(student)
     group = next(iter(ratings.scopes(student, 'group')), None)
@@ -143,14 +146,27 @@ def shop(request):
 @require_http_methods(['GET', 'POST'])
 def sign_in(request):
     from . import enrol, play_views
-    form = SignInForm(request.POST or None)
+    who = 'teacher' if request.GET.get('who') == 'teacher' else ''
+    if teach.current_teacher(request):
+        return redirect('portal:teach')
+    if who and request.user.is_authenticated and request.user.role == request.user.Role.TEACHER:
+        request.session[teach.FLAG] = True  # already signed in on the website in this browser
+        return redirect('portal:teach')
+    form = (TeacherSignInForm if who else SignInForm)(request.POST or None)
     status = 200
-    if request.method == 'POST' and form.is_valid():
+    username = teach.login_name(form.cleaned_data['code']) if request.method == 'POST' and form.is_valid() else None
+    if username:
+        # One door: a teacher who took the pupils' form still lands in the right place.
+        entered, throttled = teach.sign_in(request, username, form.cleaned_data['password'])
+        if entered:
+            return redirect('portal:teach')
+    elif request.method == 'POST' and form.is_valid():
         data = form.cleaned_data
         access, throttled = services.sign_in(code=data['code'], password=data['password'],
             ip=request.META.get('REMOTE_ADDR', 'unknown'), telegram_id=telegram.verified_user_id(data['init_data']))
         if access:
-            guest = play_views.current_guest(request)
+            # Also a guest who left to come in by the right door: the results follow the pupil.
+            guest = play_views.saved_guest(request) or play_views.guest_of(data['init_data'])
             if guest and enrol.same_person(guest, access.student):
                 try:
                     enrol.link(guest_id=guest.pk, student=access.student)
@@ -160,16 +176,22 @@ def sign_in(request):
             response.set_signed_cookie(COOKIE, f'{access.pk}:{access.session_key}', salt='portal', max_age=COOKIE_AGE,
                 path='/app/', httponly=True, secure=settings.SESSION_COOKIE_SECURE, samesite='Lax')
             return response
+    if request.method == 'POST' and form.is_valid():
         status = 429 if throttled else 200
         form.add_error(None, 'Juda ko‘p urinish bo‘ldi. 15 daqiqadan keyin qayta urinib ko‘ring.' if throttled
-            else 'ID yoki parol noto‘g‘ri.')
-    return render(request, 'portal/login.html', {'form': form, 'student': None, 'tab': 'coins',
+            else 'Login yoki parol noto‘g‘ri.' if who else 'ID yoki parol noto‘g‘ri.')
+    return render(request, 'portal/login.html', {'form': form, 'student': None, 'tab': 'coins', 'who': who, 'start': True,
         'former': play_views.former_guest(request)}, status=status)
 
 
 @require_POST
 def sign_out(request):
+    if teach.current_teacher(request):
+        return teach.sign_out(request)
     student = current_student(request)
+    if student is None:
+        from .play_views import leave_phone
+        return leave_phone()
     if student:
         StudentAccess.objects.filter(pk=student.pk).update(telegram_id=None)  # no more messages to this phone
     response = redirect('portal:home')
