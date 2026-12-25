@@ -40,7 +40,10 @@ class TeacherWorkspaceTests(DataMixin, TestCase):
         self.assertEqual(response.context['rows'][0]['today_coin'], 5)
         # One box adds and takes away: -3 is a deduction with a fixed reason, 0 and overdrafts are refused.
         self.assertEqual(self.client.post(self.url, {**self.coin_data(), 'amount': 0}).status_code, 400)
-        self.assertEqual(self.client.post(self.url, {**self.coin_data(), 'amount': -6}).status_code, 400)
+        refused = self.client.post(self.url, {**self.coin_data(), 'amount': -6})
+        self.assertContains(refused, 'Mumkin emas: o‘quvchida 5 coin bor, 6 coin ayirib bo‘lmaydi.', status_code=400)
+        self.assertNotContains(refused, '__all__', status_code=400)
+        self.assertEqual(self.client.get(self.url).context['rows'][0]['coin']['coin_balance'], 5)
         self.assertEqual(self.client.post(self.url, {**self.coin_data(), 'amount': -3}).status_code, 302)
         deduction = CoinEntry.objects.get(kind='deduction')
         self.assertEqual((deduction.amount, deduction.reason), (-3, 'Jurnal orqali ayirildi'))
