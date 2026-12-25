@@ -64,7 +64,7 @@
 
   // The teacher's register: every tap is saved at once, one after another, because each save moves the lesson's version.
   function attendance(form) {
-    var version = form.elements.version, status = form.querySelector('[data-marked]'), bad = form.querySelector('[data-mark-error]'), coin = form.querySelector('[data-coin-note]');
+    var version = form.elements.version, status = form.querySelector('[data-marked]'), bad = form.querySelector('[data-mark-error]');
     var all = form.querySelector('[data-all]'), done = form.querySelector('[data-all-done]'), radios = Array.prototype.slice.call(form.querySelectorAll('input[type=radio]'));
     var total = radios.length / 2, saved = {}, queue = Promise.resolve(), waiting = 0;
     function chosen() { return radios.filter(function (radio) { return radio.checked; }); }
@@ -77,7 +77,6 @@
     function save(list) {
       waiting += 1;
       bad.hidden = true;
-      if (coin) coin.hidden = true;
       show();
       queue = queue.then(function () {
         var data = new FormData();
@@ -129,9 +128,38 @@
     show();
   }
 
+  // The Telegram photo becomes the profile photo: asked once per start for each account.
+  function keepPhoto(tg) {
+    var form = document.querySelector('[data-telegram-photo]'), account = form && form.dataset.telegramPhoto;
+    if (!form || !window.fetch) return;
+    try {
+      if (sessionStorage.getItem('sarhad-photo') === account) return;
+      sessionStorage.setItem('sarhad-photo', account);
+    } catch (e) { return; /* without storage every page would ask */ }
+    var data = new FormData(form);
+    data.append('init_data', tg.initData);
+    fetch(form.action, {method: 'POST', body: data, credentials: 'same-origin', keepalive: true}).then(function (response) {
+      return response.ok ? response.json() : {};
+    }).then(function (body) {
+      var face = document.querySelector('.person .face');
+      if (!face || !body.url) return;
+      var image = new Image();
+      image.className = 'face';
+      image.alt = '';
+      image.onload = function () { face.replaceWith(image); };
+      image.src = body.url;
+    }).catch(function () { /* the letter stays; the next start asks again */ });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var register = document.querySelector('[data-attendance]');
     if (register && window.fetch) attendance(register);
+    // A short message is said once: a reload must not repeat it.
+    if (document.querySelector('.toast')) {
+      var here = new URL(location.href);
+      ['saved', 'done'].forEach(function (key) { here.searchParams.delete(key); });
+      history.replaceState(null, '', here);
+    }
     var box = document.querySelector('[data-coin-box]');
     if (box) coinBox(box);
     var timer = document.querySelector('[data-seconds]'), paper = document.querySelector('[data-contest]');
@@ -161,6 +189,7 @@
     tg.ready();
     tg.expand();
     if (!saved) root.dataset.theme = tg.colorScheme;
+    keepPhoto(tg);
     // Telegram's own back button does the same as the one on the page.
     var back = document.querySelector('a.back');
     if (tg.BackButton && tg.isVersionAtLeast('6.1')) {

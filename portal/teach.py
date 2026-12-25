@@ -97,7 +97,7 @@ def groups(request):
     # Only one button is highlighted: the lesson that waits for its register.
     waiting = next((row['id'] for row in busy if row['pupils'] and not row['ready']), None)
     return _page(request, 'teach_groups', 'groups', busy=busy, other=[row for row in rows if not row['today']], waiting=waiting,
-        saved=next((row['name'] for row in rows if row['ready'] and str(row['id']) == request.GET.get('saved')), ''))
+        saved=any(row['ready'] and str(row['id']) == request.GET.get('saved') for row in rows))
 
 
 def _todays_lesson(request, group_id):
@@ -150,7 +150,7 @@ def group(request, pk):
     return _page(request, 'teach_group', 'groups', status, group=detail, pupils=sorted(pupils, key=lambda row: row['name']),
         info=selectors.teacher_group_info(request.user, pk), lesson=lesson, lessons=rows, error=error, Mark=Mark,
         total=len(marks), marked=sum(row['mark'] not in (None, Mark.UNMARKED) for row in pupils),
-        coins=_done(request), coins_for=next((row['name'] for row in pupils if str(row['id']) == request.GET.get('who')), ''))
+        coins=_done(request))
 
 
 def _group_url(group_id, lesson_id=None, **extra):
@@ -207,7 +207,7 @@ def coins(request, group_id, student_id):
                 error, status = str(exc), 409
             else:
                 # The next pupil is waiting, so the group's list comes back by itself.
-                return redirect(_group_url(group_id, origin, done=number, who=student_id) + f'#n-{student_id}')
+                return redirect(_group_url(group_id, origin, done=number) + f'#n-{student_id}')
         else:
             error = ' '.join(text for texts in form.errors.values() for text in texts)
     parent = next((row for row in selectors.teacher_group_detail(request.user, group_id)['students'] if row['student_id'] == student_id), {})

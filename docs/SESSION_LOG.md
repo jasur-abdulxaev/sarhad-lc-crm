@@ -5,9 +5,9 @@
 - **Natija:** eslatma va kunlik savollar (PR #129, #130), do‘st taklifi (PR #131), coin yetmaganda tushunarli xabar (PR #132), kirish sahifasi va o‘qituvchi bo‘limi (PR #133), guruhlar katta tugma (PR #134), coin maydoni, ota-ona raqami va orqaga tugmasi (PR #135), «Tayyor» tugmasi (PR #136).
 - **Sabab:** D65, D66 va egasining ekrandagi izohlari.
 - **Tekshiruv:** har PR’da PostgreSQL va SQLite testlari, Ruff va CI. Sahifalar brauzerda telefon o‘lchamida ko‘rildi. Guruh nomi, davomat va coin sayt bilan ilova o‘rtasida lokal bazada tekshirildi, o‘zgarishlar qaytarildi.
-- **To‘xtatildi:** qisqa «Saqlandi» xabari va Telegram profil rasmi. Kodi yozilmagan, rejasi `STATUS.md` da.
+- **Keyin qilindi:** qisqa «Saqlandi» xabari va Telegram profil rasmi (D67).
 - **To‘siq:** Workers Paid, bot tokeni, domen, bolalar ma’lumoti bo‘yicha huquqiy tekshiruv.
-- **Keyingi qadam:** to‘xtatilgan ikki ish.
+- **Keyingi qadam:** bot ulangach haqiqiy telefonda sinov.
 
 ## 2026-12-23 – 2026-12-25 — Mehmonlar, o‘yinlar, o‘qituvchi ulushi, jadval
 

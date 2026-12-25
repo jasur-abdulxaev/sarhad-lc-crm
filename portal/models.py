@@ -22,6 +22,14 @@ class StudentAccess(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
 
+class PupilPhoto(models.Model):
+    """The pupil's own Telegram photo (D67), 256x256 JPEG. Only the pupil sees it, in the profile."""
+    access = models.OneToOneField(StudentAccess, primary_key=True, on_delete=models.CASCADE, related_name='+')
+    source = models.CharField(max_length=64)  # Telegram's mark of the photo: the same one is not downloaded twice
+    image = models.BinaryField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+
 class RewardOrder(models.Model):
     """A reward ordered in the Mini App. Cancelled means that its coin entry has a reversal."""
     redemption = models.OneToOneField(Redemption, primary_key=True, on_delete=models.PROTECT, related_name='order')

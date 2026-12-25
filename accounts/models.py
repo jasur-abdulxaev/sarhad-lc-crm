@@ -18,6 +18,8 @@ class User(AbstractUser):
     phone = models.CharField(max_length=20, blank=True, null=True)  # nullable: expand-only migration
     # 0 = no photo; bumped on every upload so the topbar URL busts caches without an extra query.
     photo_version = models.PositiveIntegerField(default=0, null=True)
+    # The Telegram photo taken last (D67). Empty next to a photo = uploaded by hand, never replaced.
+    telegram_photo = models.CharField(max_length=64, null=True, editable=False)
 
     class Meta:
         constraints = [models.CheckConstraint(
