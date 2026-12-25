@@ -171,27 +171,25 @@ class TeachTests(PortalMixin, TestCase):
             self.assertContains(page, 'Own student: +5 coin berildi')
             self.assertContains(page, '105 coin</small>')
         self.assertEqual(self.balance(), 105)
-        taken = self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '7', 'sign': '-'}, follow=True)
+        taken = self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '-7'}, follow=True)
         self.assertContains(taken, 'Own student: 7 coin ayirildi')
-        self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '90', 'sign': '-'})
+        self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '-90'})
         self.assertEqual(self.balance(), 8)
-        refused = self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '9', 'sign': '-'})
+        refused = self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '-9'})
         self.assertContains(refused, 'Mumkin emas: o‘quvchida 8 coin bor', status_code=400)
         # The field stays open with what was typed, so only the number has to be corrected.
         self.assertContains(refused, 'data-balance="8" open', status_code=400)
-        self.assertContains(refused, 'name="sign" value="-" checked', status_code=400)
-        self.assertContains(refused, 'value="9"', status_code=400)
+        self.assertContains(refused, 'value="-9"', status_code=400)
         self.assertNotContains(self.client.get(self.coins), 'data-balance="8" open')
-        for bad in ({'amount': '101', 'sign': '+'}, {'amount': '0', 'sign': '+'}, {'amount': 'x', 'sign': '+'}, {}, {'amount': '5000'}):
+        for bad in ({'amount': '101'}, {'amount': '-101'}, {'amount': '0'}, {'amount': 'x'}, {}, {'amount': '5000'}):
             self.assertEqual(self.client.post(self.coins, {'key': uuid.uuid4(), **bad}).status_code, 400, bad)
-        self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '-3', 'sign': '+'})  # a minus typed by hand also takes away
-        self.assertEqual(self.balance(), 5)
-        self.assertEqual(CoinEntry.objects.filter(actor=self.teacher, kind='deduction').count(), 3)
+        self.assertEqual(self.balance(), 8)
+        self.assertEqual(CoinEntry.objects.filter(actor=self.teacher, kind='deduction').count(), 2)
         # From a register: back to the same lesson.
         self.assertContains(self.client.get(f'{self.coins}?lesson={self.lesson.pk}'), self.page)
         back = self.client.post(f'{self.coins}?lesson={self.lesson.pk}', {'key': uuid.uuid4(), 'amount': 10}, follow=True)
         self.assertContains(back, 'Own student: +10 coin berildi')
-        self.assertContains(back, '15 coin</small>')
+        self.assertContains(back, '18 coin</small>')
         self.assertEqual(self.client.get(self.coins + '?lesson=//x.uz&done=1e9').status_code, 200)
 
     def test_profile_keeps_money_one_tap_away(self):

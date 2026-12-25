@@ -175,13 +175,11 @@ def _uuid(value):
 def coins(request, group_id, student_id):
     pupil = get_object_or_404(coin_selectors.student_rows(request.user, group_id), pk=student_id)
     origin = _uuid(request.GET.get('lesson'))
-    error, status, amount, take = '', 200, '', False
+    error, status, amount = '', 200, ''
     if request.method == 'POST':
-        # A phone's number pad has no minus, so the sign is chosen beside the field.
-        typed = request.POST.get('amount', '').strip()
-        take, amount = request.POST.get('sign') == '-' or typed.startswith('-'), typed.lstrip('+-')
-        form = JournalCoinForm({'key': request.POST.get('key'), 'student_id': str(student_id),
-            'amount': f'-{amount}' if take else amount})
+        # The journal's rule: 5 gives, -3 takes away.
+        amount = request.POST.get('amount', '').strip()
+        form = JournalCoinForm({'key': request.POST.get('key'), 'student_id': str(student_id), 'amount': amount})
         form.fields['student_id'].choices = [(str(student_id), pupil['full_name'])]
         status = 400
         if form.is_valid():
@@ -202,7 +200,7 @@ def coins(request, group_id, student_id):
         else:
             error = ' '.join(text for texts in form.errors.values() for text in texts)
     parent = next((row for row in selectors.teacher_group_detail(request.user, group_id)['students'] if row['student_id'] == student_id), {})
-    return _page(request, 'teach_coins', 'groups', status, pupil=pupil, back=_group_url(group_id, origin), error=error, key=uuid4(), amount=amount[:3], take=take,
+    return _page(request, 'teach_coins', 'groups', status, pupil=pupil, back=_group_url(group_id, origin), error=error, key=uuid4(), amount=amount[:5],
         phone=parent.get('student__parent_contact', ''), parent=parent.get('student__parent_contact_name', ''))
 
 

@@ -109,13 +109,12 @@
     });
   }
 
-  // Tapping the balance opens the field with the number pad; the line below says what the balance will be.
+  // Tapping the balance opens the field; the line below says what the balance will be.
   function coinBox(box) {
-    var form = box.querySelector('form'), amount = form.elements.amount, hint = box.querySelector('[data-coin-hint]'), start = hint.textContent;
+    var form = box.querySelector('form'), amount = form.elements.amount, hint = box.querySelector('[data-coin-hint]');
     function show() {
-      var number = /^[0-9]+$/.test(amount.value) ? Number(amount.value) : 0, balance = Number(box.dataset.balance);
-      var after = form.elements.sign.value === '-' ? balance - number : balance + number;
-      hint.textContent = !number ? start : number > 100 ? 'Bir martada ko‘pi bilan 100 coin' : after < 0 ? 'Mumkin emas: ' + balance + ' coin bor' : 'Bo‘ladi: ' + after + ' coin';
+      var number = Number(amount.value) || 0, balance = Number(box.dataset.balance), after = balance + number;
+      hint.textContent = !number ? '' : Math.abs(number) > 100 ? 'Bir martada ko‘pi bilan 100 coin' : after < 0 ? 'Mumkin emas: ' + balance + ' coin bor' : 'Bo‘ladi: ' + after + ' coin';
     }
     box.querySelector('summary').addEventListener('click', function (event) {
       event.preventDefault();
@@ -123,7 +122,6 @@
       if (box.open) amount.focus();
     });
     form.addEventListener('input', show);
-    form.addEventListener('change', function (event) { if (event.target !== amount) amount.focus(); });
     show();
   }
 
