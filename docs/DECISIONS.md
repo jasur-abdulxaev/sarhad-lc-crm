@@ -1,5 +1,13 @@
 # Qarorlar va ochiq savollar
 
+## D65 — Do‘st uchun 1 coin, mehmonga to‘la jon, 2026-12-25
+
+Egasi qarori. D57 dagi 100 coin va «mehmon havola bera olmaydi» bekor.
+
+- **O‘quvchi:** do‘sti kursga yozilib, o‘qishni boshlasa, 1 coin. Tasdiqlash tartibi D57 dagidek, miqdor «Takliflar» sahifasida o‘zgaradi.
+- **Mehmon:** do‘sti uning havolasidan ro‘yxatdan o‘tishi bilan jonlari 100% to‘ladi. Taklif saqlanmaydi. O‘zining raqami bilan qayta kirgan odam hisobga o‘tmaydi.
+- **Coin va sovg‘alar** faqat Sarhad o‘quvchilariga. Mehmon do‘konni ko‘radi, buyurtma bera olmaydi.
+
 ## D64 — Rahbariyatning dars jadvali: kun, toq va juft kunlar, hafta, ro‘yxat, 2026-12-25
 
 Egasi so‘rovi va namunasi: soatlik to‘r, ustunlarda xonalar, kartochkada guruh nomi, fan, o‘qituvchi va o‘quvchi soni; toq, juft kunlar va yakshanba hisobga olinsin.

@@ -1,4 +1,6 @@
-"""Reward for bringing a friend (D57): the pupil's link, the friend's arrival and the payment by management.
+"""Reward for bringing a friend (D57, D65): everybody's own link, the friend's arrival and the payment by management.
+
+A guest gets full lives at once when the friend joins the app. Coins and gifts are only for pupils of Sarhad.
 
 Coins are given only when the friend has become a pupil and studies in a group today. Nothing is paid automatically.
 """
@@ -23,10 +25,11 @@ from gamification.services import adjust
 from . import notify
 from .enrol import digits as _digits
 from .models import Invite, InviteOffer, Player
+from .play import HALVES
 from .rating import short_name
-from .views import _context, student_required
+from .views import _context, guest_page, student_required
 
-DEFAULT = 100  # one gift of the 100-coin level, about 20 lessons of coins; management can change it
+DEFAULT = 1  # the owner's choice (D65); management can change it
 MAX = 1000
 REASON = 'Taklif'  # the pupil's coin history recognises the reward by this word
 SHOWN = 50
@@ -37,17 +40,30 @@ def amount():
 
 
 def inviter_of(value):
-    """The pupil whose link was opened; None for a broken link or a pupil who does not study now."""
+    """The player whose link was opened; None for a broken link or a pupil who does not study now."""
     try:
         pk = uuid.UUID(value or '')
     except ValueError:
         return None
-    player = Player.objects.select_related('student').filter(pk=pk, student__status=Student.Status.ACTIVE).first()
-    return player.student if player else None
+    return Player.objects.select_related('student').filter(
+        Q(student__isnull=True) | Q(student__status=Student.Status.ACTIVE), pk=pk).first()
+
+
+def name_of(inviter):
+    return short_name(inviter.student.full_name if inviter.student_id else inviter.name)
 
 
 def came(friend, inviter):
-    return Invite.objects.create(friend=friend, inviter=inviter, amount=amount())
+    """A pupil waits for coins until the friend studies here; a guest's lives are full again at once."""
+    if inviter.student_id:
+        Invite.objects.create(friend=friend, inviter=inviter.student, amount=amount())
+    elif _digits(friend.phone) != _digits(inviter.phone):  # not the same person once more
+        Player.objects.filter(pk=inviter.pk).update(lives=HALVES, lives_at=None)
+        notify.friend_came(inviter, short_name(friend.name))
+
+
+def link_of(request, player):
+    return request.build_absolute_uri(f"{reverse('portal:join')}?friend={player.pk}")
 
 
 def _studying():
@@ -111,15 +127,16 @@ def pay(*, actor, invite_id, code):
     return row
 
 
-@student_required
 @require_GET
+@guest_page('guest_friends')
+@student_required
 def index(request):
     """The pupil's own link and what became of the friends."""
     player = Player.objects.get_or_create(student=request.student, defaults={'name': request.student.full_name})[0]
     rows = request.student.invites.select_related('friend')
     gift = Reward.objects.filter(is_active=True, stock__gt=0, coin_price__lte=amount()).order_by('-coin_price', 'name').first()
     return render(request, 'portal/friends.html', _context(request.student, tab='profile', amount=amount(), rows=rows[:SHOWN], gift=gift,
-        link=request.build_absolute_uri(f"{reverse('portal:join')}?friend={player.pk}")))
+        link=link_of(request, player)))
 
 
 def _back():
