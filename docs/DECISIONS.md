@@ -22,6 +22,7 @@ Egasi qarori.
 Egasi qarori. D52 dagi «har kuni 19:00» bekor.
 
 - **Eslatma** kuniga bitta, faqat Telegram orqali. Bugun o‘ynagan yoki eslatmani o‘chirganga bormaydi. Ketma-ket ikki kun bir xil matn chiqmaydi (`portal/reminders.py`: 7 ta olovli, 13 ta oddiy matn).
+- **Ko‘rinishi** (egasi namunasi bo‘yicha): qalin salomlashuv (tong, kun yoki kech), kunning matni, olov (streak) qatori va «🎯 Mashqni boshlash» tugmasi. Olovi yo‘q odamga ham olov eslatiladi. Tugma manzili `DJANGO_CSRF_TRUSTED_ORIGINS` dagi birinchi HTTPS manzil.
 - **Soat:** odam oxirgi 30 kunda eng ko‘p o‘ynagan soat, 9:00–21:00 oralig‘ida. Kamida ikki kunda takrorlanmasa, 19:00. Telefondagi boshqa faollikni ilova ko‘ra olmaydi.
 - `send_reminders` har soat boshida bir marta ishlaydi. Bugungi o‘yin soatni o‘zgartirmaydi, shuning uchun bir odamga kuniga ikki marta bormaydi.
 - **Raqamni tasdiqlash** alohida va bir marta: Profil’dagi havola orqali ilovadagi tugma yoki botga `/tasdiqlash`. Bot faqat yuboruvchining o‘z kontaktini qabul qiladi. Tasdiqlangach raqam tagida yashil «Tasdiqlangan» turadi, administrator ham uni «Mehmonlar» ro‘yxatida ko‘radi.

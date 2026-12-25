@@ -1,7 +1,10 @@
 """Reminders at everybody's own hour and account deletion after the number is confirmed (D62)."""
 import json
 from datetime import datetime, timedelta
+from io import StringIO
+from unittest.mock import patch
 
+from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -63,6 +66,33 @@ class ReminderTests(PortalMixin, TestCase):
             self.assertEqual(len(set(texts)), len(reminders.STREAK if days else reminders.PLAIN))
             self.assertFalse([text for text in texts if '{' in text])
         self.assertFalse(set(reminders.STREAK) & set(reminders.PLAIN))
+
+    def test_message_has_a_greeting_the_streak_and_a_button(self):
+        player = self.guest(1, [10, 10])
+        Player.objects.filter(pk=player.pk).update(name='Ali <b> & Vali')
+        text = dict(reminders.due(10))[1]
+        self.assertTrue(text.startswith('<b>☀️ Xayrli tong, Ali &lt;b&gt; &amp; Vali! Bugungi mashq tayyor</b>\n\n'))
+        self.assertIn('2 kun', text)
+        self.assertIn('Bu sizning rekordingiz!', text)
+        for origins, sent in ((['https://sarhad.example'], True), (['http://127.0.0.1:8000', 'https://*.example'], False)):
+            with override_settings(CSRF_TRUSTED_ORIGINS=origins), patch('portal.telegram.call') as call:
+                call_command('send_reminders', hour=10, stdout=StringIO())
+            payload = call.call_args.args[1]
+            self.assertEqual(payload['parse_mode'], 'HTML')
+            self.assertEqual('reply_markup' in payload, sent)
+            if sent:
+                self.assertEqual(payload['reply_markup']['inline_keyboard'][0][0]['web_app']['url'], 'https://sarhad.example/app/')
+
+    def test_every_reminder_names_the_streak(self):
+        def state(current, best, done=False):
+            return {'current': current, 'best': best, 'done_today': done}
+        self.assertIn('o‘sib boradi', reminders.fire(state(0, 0)))
+        self.assertIn('Eng uzun olovingiz: 5 kun', reminders.fire(state(0, 5)))
+        self.assertIn('Rekordingiz: 5 kun', reminders.fire(state(2, 5)))
+        self.assertIn('rekordingiz!', reminders.fire(state(5, 5)))
+        self.assertIn('4 kunlik olovingiz bugun ham joyida', reminders.fire(state(4, 5, True)))
+        only_contest = reminders.message(19, None, 'Imrona', None, self.today, ['🏆 Kontest'])
+        self.assertEqual(only_contest, '<b>🌙 Xayrli kech, Imrona!</b>\n\n🏆 Kontest')
 
 
 @override_settings(SECURE_SSL_REDIRECT=False, TELEGRAM_BOT_TOKEN=TOKEN)
