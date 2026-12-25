@@ -16,8 +16,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, hour, **options):
         messages = reminders.due(timezone.localtime().hour if hour is None else hour) if settings.TELEGRAM_BOT_TOKEN else []
+        button = telegram.app_button('🎯 Mashqni boshlash')
         for chat, text in messages:
-            telegram.send_and_wait(chat, text)
+            telegram.send_and_wait(chat, text, parse_mode='HTML', **button)
             if not settings.CLOUDFLARE:
                 time.sleep(0.05)  # Telegram accepts about 30 messages a second
         self.stdout.write(f'reminders={len(messages)}')

@@ -9,6 +9,7 @@ from urllib.parse import parse_qsl
 from urllib.request import Request, urlopen
 
 from django.conf import settings
+from django.urls import reverse
 from django.utils.crypto import salted_hmac
 
 logger = logging.getLogger(__name__)
@@ -45,36 +46,44 @@ def call(method, payload):
         return json.load(response)
 
 
-def _send(chat_id, text):
+def app_button(text):
+    """A button under a message that opens the Mini App. Telegram takes only HTTPS, so a local site sends no button."""
+    origin = next((item for item in settings.CSRF_TRUSTED_ORIGINS if item.startswith('https://') and '*' not in item), None)
+    if not origin:
+        return {}
+    return {'reply_markup': {'inline_keyboard': [[{'text': text, 'web_app': {'url': origin.rstrip('/') + reverse('portal:home')}}]]}}
+
+
+def _send(chat_id, text, extra):
     try:
-        call('sendMessage', {'chat_id': chat_id, 'text': text})
+        call('sendMessage', {'chat_id': chat_id, 'text': text, **extra})
     except Exception:  # a blocked bot or Telegram outage must not affect the CRM; the URL holds the token, so log nothing else
         logger.warning('telegram_message_failed')
 
 
-async def _send_from_worker(chat_id, text):
+async def _send_from_worker(chat_id, text, extra):
     from workers import fetch
     try:
         response = await fetch(f'https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/sendMessage', method='POST',
-            headers={'Content-Type': 'application/json'}, body=json.dumps({'chat_id': chat_id, 'text': text}))
+            headers={'Content-Type': 'application/json'}, body=json.dumps({'chat_id': chat_id, 'text': text, **extra}))
         if not response.ok:
             logger.warning('telegram_message_failed')
     except Exception:
         logger.warning('telegram_message_failed')
 
 
-def send_and_wait(chat_id, text):
+def send_and_wait(chat_id, text, **extra):
     """For commands: a background thread would die with the process. A Worker keeps its background tasks."""
     if settings.CLOUDFLARE:
-        send(chat_id, text)
+        send(chat_id, text, **extra)
     else:
-        _send(chat_id, text)
+        _send(chat_id, text, extra)
 
 
-def send(chat_id, text):
+def send(chat_id, text, **extra):
     # In the background: a teacher marking coins must not wait for Telegram.
     if settings.CLOUDFLARE:
         from cloudflare import runtime
-        runtime.background(_send_from_worker(chat_id, text))
+        runtime.background(_send_from_worker(chat_id, text, extra))
         return
-    threading.Thread(target=_send, args=(chat_id, text), daemon=True).start()
+    threading.Thread(target=_send, args=(chat_id, text, extra), daemon=True).start()

@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 from datetime import timedelta
 
 from django.utils import timezone
+from django.utils.html import escape
 
 from academics.lessons import tashkent_today
 
@@ -44,6 +45,26 @@ def text_for(pk, days, today):
     return texts[(today.toordinal() + pk.int) % len(texts)].format(days=days, next=days + 1)
 
 
+def fire(state):
+    """The streak is named in every reminder, also to those who have none yet."""
+    days, best = state['current'], state['best']
+    if state['done_today']:
+        return f'🔥 {days} kunlik olovingiz bugun ham joyida.'
+    if days:
+        return '🏔 Bu sizning rekordingiz!' if days == best > 1 else f'🏔 Rekordingiz: {best} kun.'
+    return f'🔥 Eng uzun olovingiz: {best} kun. Yangilaymizmi?' if best else '🔥 Har kuni bitta mashq qilsangiz, olovingiz o‘sib boradi.'
+
+
+def message(hour, pk, name, state, today, extra=()):
+    """Telegram HTML: a bold greeting, then today's words and the streak. No state: the person has no questions today."""
+    hello = '☀️ Xayrli tong' if hour < 12 else '🌤 Xayrli kun' if hour < 18 else '🌙 Xayrli kech'
+    lines = list(extra)
+    if state:
+        lines = [text_for(pk, 0 if state['done_today'] else state['current'], today), fire(state), *lines]
+    title = f'{hello}, {name}!' + (' Bugungi mashq tayyor' if state else '')
+    return f'<b>{escape(title)}</b>\n\n' + escape('\n'.join(lines))
+
+
 def usual_hours(today):
     """{player or pupil: hour} from the last month. Today is left out, so the hour cannot move during the day."""
     seen = defaultdict(set)
@@ -63,7 +84,7 @@ def usual_hours(today):
 
 
 def due(hour):
-    """[(chat, text)] for everybody whose hour it is, who has not played today and did not turn reminders off."""
+    """[(chat, HTML text)] for everybody whose hour it is, who has not played today and did not turn reminders off."""
     from . import play, practice
     from .contests import current
     today, messages = tashkent_today(), []
@@ -75,15 +96,12 @@ def due(hour):
         student = access.student
         if hours.get(student.pk, USUAL) != hour:
             continue
-        lines = []
-        if practice._course_for(student, today):
-            state = practice.streak(student)
-            lines.append(text_for(student.pk, 0 if state['done_today'] else state['current'], today))
-        lines += [f'🏆 {row["contest"].course.name} kontesti bugun tugaydi. Hali qatnashmadingiz.'
+        state = practice.streak(student) if practice._course_for(student, today) else None
+        ending = [f'🏆 {row["contest"].course.name} kontesti bugun tugaydi. Hali qatnashmadingiz.'
             for row in current(student) if row['open'] and not row['days_left'] and not row['entry']]
-        if lines:
-            messages.append((access.telegram_id, '\n'.join([f'{student.full_name}!', *lines])))
+        if state or ending:
+            messages.append((access.telegram_id, message(hour, student.pk, student.full_name, state, today, ending)))
     for player in Player.objects.filter(telegram_id__isnull=False, student__isnull=True, reminders_off_at__isnull=True).exclude(pk__in=played):
         if hours.get(player.pk, USUAL) == hour:
-            messages.append((player.telegram_id, f'{player.name}!\n' + text_for(player.pk, play.streak(player)['current'], today)))
+            messages.append((player.telegram_id, message(hour, player.pk, player.name, play.streak(player), today)))
     return messages
