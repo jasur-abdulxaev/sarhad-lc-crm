@@ -1,5 +1,5 @@
 {% extends 'portal/base.html' %}{% block title %}Darajangiz{% endblock %}{% block content %}
-<a class="back" href="{% url 'portal:practice' %}">← Mashqlar</a><section class="panel result"><p>{{ row.course.name }}</p><h1>{{ result.title }}</h1>
+<a class="back" href="{% url 'portal:practice' %}">Mashqlar</a><section class="panel result"><p>{{ row.course.name }}</p><h1>{{ result.title }}</h1>
 <ol class="climb" aria-label="Darajangiz: {{ result.name }}">{% for number, name in grades %}<li class="{% if number <= row.grade %}is-done{% endif %}{% if number == row.grade %} is-here{% endif %}"><i></i><small>{{ name }}</small></li>{% endfor %}</ol>
 {% if row.right %}<p><strong>{{ row.right }} ta savolni to‘g‘ri yechdingiz.</strong> Eng yuqorisi – «{{ result.best }}» darajadagi savol.</p>{% else %}<p><strong>Bugun birinchi qadamni qo‘ydingiz.</strong> Har bir kuchli o‘quvchi shu yerdan boshlagan.</p>{% endif %}<p>{{ result.text }}</p><p class="ok">+{{ row.xp }} XP</p></section>
 {% if not student %}{% if asked %}<p class="note note-good" role="status">Sinov darsiga yozilgansiz. Administratorimiz qo‘ng‘iroq qiladi.</p>{% else %}

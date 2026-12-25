@@ -75,7 +75,7 @@ class TeachTests(PortalMixin, TestCase):
         self.sign_in()
         for url in (reverse('portal:teach'), self.page, self.coins, reverse('portal:teach-pay')):
             self.assertRedirects(self.client.get(url), reverse('portal:login') + '?who=teacher')
-        self.client.post(self.coins, {'key': uuid.uuid4(), 'preset': 5})
+        self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': 5})
         self.assertEqual(self.balance(), 100)
 
     def test_website_session_needs_one_tap_and_the_app_stays_for_others(self):
@@ -119,7 +119,7 @@ class TeachTests(PortalMixin, TestCase):
                     reverse('portal:teach-coins', args=[self.foreign_group.pk, self.foreign.pk]),
                     reverse('portal:teach-coins', args=[self.group.pk, self.foreign.pk])):
             self.assertEqual(self.client.get(url).status_code, 404, url)
-            self.assertEqual(self.client.post(url, {'version': 1, 'key': uuid.uuid4(), 'preset': 5}).status_code, 404, url)
+            self.assertEqual(self.client.post(url, {'version': 1, 'key': uuid.uuid4(), 'amount': 5}).status_code, 404, url)
 
     def test_only_todays_own_lesson_takes_marks(self):
         self.enter()
@@ -166,26 +166,32 @@ class TeachTests(PortalMixin, TestCase):
         self.enter()
         key = uuid.uuid4()
         for _ in range(2):  # a double tap gives once; the list comes back with the new balance
-            page = self.client.post(self.coins, {'key': key, 'preset': 5}, follow=True)
+            page = self.client.post(self.coins, {'key': key, 'amount': 5}, follow=True)
             self.assertEqual(page.redirect_chain[0][0], f'{self.list}?done=5&who={self.student.pk}#n-{self.student.pk}')
             self.assertContains(page, 'Own student: +5 coin berildi')
-            self.assertContains(page, '105 coin · berish')
+            self.assertContains(page, '105 coin</small>')
         self.assertEqual(self.balance(), 105)
-        taken = self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '7', 'do': 'take'}, follow=True)
+        taken = self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '7', 'sign': '-'}, follow=True)
         self.assertContains(taken, 'Own student: 7 coin ayirildi')
-        self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '90', 'do': 'take'})
+        self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '90', 'sign': '-'})
         self.assertEqual(self.balance(), 8)
-        refused = self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '9', 'do': 'take'})
+        refused = self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '9', 'sign': '-'})
         self.assertContains(refused, 'Mumkin emas: o‘quvchida 8 coin bor', status_code=400)
-        for bad in ({'amount': '101', 'do': 'give'}, {'amount': '0', 'do': 'give'}, {'amount': 'x', 'do': 'give'}, {}, {'preset': '5000'}):
+        # The field stays open with what was typed, so only the number has to be corrected.
+        self.assertContains(refused, 'data-balance="8" open', status_code=400)
+        self.assertContains(refused, 'name="sign" value="-" checked', status_code=400)
+        self.assertContains(refused, 'value="9"', status_code=400)
+        self.assertNotContains(self.client.get(self.coins), 'data-balance="8" open')
+        for bad in ({'amount': '101', 'sign': '+'}, {'amount': '0', 'sign': '+'}, {'amount': 'x', 'sign': '+'}, {}, {'amount': '5000'}):
             self.assertEqual(self.client.post(self.coins, {'key': uuid.uuid4(), **bad}).status_code, 400, bad)
-        self.assertEqual(self.balance(), 8)
-        self.assertEqual(CoinEntry.objects.filter(actor=self.teacher, kind='deduction').count(), 2)
+        self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '-3', 'sign': '+'})  # a minus typed by hand also takes away
+        self.assertEqual(self.balance(), 5)
+        self.assertEqual(CoinEntry.objects.filter(actor=self.teacher, kind='deduction').count(), 3)
         # From a register: back to the same lesson.
         self.assertContains(self.client.get(f'{self.coins}?lesson={self.lesson.pk}'), self.page)
-        back = self.client.post(f'{self.coins}?lesson={self.lesson.pk}', {'key': uuid.uuid4(), 'preset': 10}, follow=True)
+        back = self.client.post(f'{self.coins}?lesson={self.lesson.pk}', {'key': uuid.uuid4(), 'amount': 10}, follow=True)
         self.assertContains(back, 'Own student: +10 coin berildi')
-        self.assertContains(back, '18 coin · berish')
+        self.assertContains(back, '15 coin</small>')
         self.assertEqual(self.client.get(self.coins + '?lesson=//x.uz&done=1e9').status_code, 200)
 
     def test_profile_keeps_money_one_tap_away(self):

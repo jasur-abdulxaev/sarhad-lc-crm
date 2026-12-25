@@ -1,5 +1,5 @@
 {% extends 'portal/base.html' %}{% block title %}Coinlarim{% endblock %}{% block content %}
-<a class="back" href="{% url 'portal:home' %}">← Bosh sahifa</a>
+<a class="back" href="{% url 'portal:home' %}">Bosh sahifa</a>
 {% if request.GET.ordered %}<p class="note note-good" role="status">Buyurtma qabul qilindi. Sovg‘ani markaz administratoridan oling.</p>{% endif %}
 <section class="panel total"><p>Hamyonimda</p><strong>{{ balance }}</strong><p>coin</p></section>
 {% if orders %}<h2>Sovg‘alarim</h2><ul class="rows">{% for row in orders %}<li><span><strong>{{ row.reward_name }}{% if row.quantity > 1 %} × {{ row.quantity }}{% endif %}</strong><small>{{ row.created_at|date:'d.m.Y' }}</small></span>{% if row.entry__reversal__pk %}<span class="tag">Bekor qilingan</span>{% elif row.order__pk and not row.order__delivered_at %}<span class="tag tag-wait">Kutilmoqda</span>{% else %}<span class="tag tag-ok">Olingan</span>{% endif %}</li>{% endfor %}</ul>{% endif %}

@@ -1,5 +1,5 @@
 {% extends 'portal/base.html' %}{% block title %}O‘yin natijasi{% endblock %}{% block content %}
-<a class="back" href="{% url 'portal:games' %}">← O‘yinlar</a><section class="panel total"><p>{{ name }} · {{ row.course.name }}</p><strong class="pop">{{ row.right }} ta</strong>
+<a class="back" href="{% url 'portal:games' %}">O‘yinlar</a><section class="panel total"><p>{{ name }} · {{ row.course.name }}</p><strong class="pop">{{ row.right }} ta</strong>
 {% if full %}<p>Hammasini xatosiz topdingiz, {{ seconds }} soniyada!</p>{% elif not row.right %}<p>Boshlanishi shu. Yana bir urinib ko‘ring.</p>{% endif %}
 {% if place %}<p class="climbed">{% if row.right and place.record and place.passed %}Yangi rekord! {{ place.before }}-o‘rindan <b>{{ place.rank }}-o‘ringa</b> ko‘tarildingiz{% elif row.right and place.record %}{% if place.before %}Yangi rekord! {% endif %}Shu hafta <b>{{ place.rank }}-o‘rindasiz</b>{% else %}Rekordingiz {{ place.best }} ta, <b>{{ place.rank }}-o‘rin</b>{% endif %}</p>
 {% if place.next %}<p>Oldingizda {{ place.next.name }}: {{ place.next.score }} ta</p>{% elif place.total > 1 %}<p>Shu haftaning birinchisisiz, o‘rinni boy bermang!</p>{% endif %}{% endif %}

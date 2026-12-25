@@ -1,5 +1,5 @@
 {% extends 'portal/base.html' %}{% block title %}{{ reward.name }}{% endblock %}{% block content %}
-<a class="back" href="{% url 'portal:shop' %}">← Do‘kon</a><section class="panel detail">{% include 'portal/photo.html' with id=reward.pk photo=photo %}<h1>{{ reward.name }}</h1><p class="price"><span class="coin" aria-hidden="true"></span>{{ reward.coin_price }} coin</p>
+<a class="back" href="{% url 'portal:shop' %}">Do‘kon</a><section class="panel detail">{% include 'portal/photo.html' with id=reward.pk photo=photo %}<h1>{{ reward.name }}</h1><p class="price"><span class="coin" aria-hidden="true"></span>{{ reward.coin_price }} coin</p>
 {% if error %}<p class="note note-bad" role="alert">{{ error }}</p>{% endif %}
 {% if can_order %}<p>Almashtirsangiz, hamyoningizda <strong>{{ left }} coin</strong> qoladi. Sovg‘ani markazdan olasiz.</p><form method="post">{% csrf_token %}{{ form.key }}<button>Almashtirish</button></form>
 {% elif freeze_ends %}{% elif reward.stock == 0 %}<p>Bu sovg‘a tugagan.</p>{% elif left < 0 %}<p>Yana <strong>{{ missing }} coin</strong> yig‘sangiz, bu sovg‘a sizniki.</p>{% else %}<p>Hozir almashtirib bo‘lmaydi. Markaz administratoriga murojaat qiling.</p>{% endif %}</section>{% endblock %}

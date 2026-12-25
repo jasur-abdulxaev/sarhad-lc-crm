@@ -109,9 +109,29 @@
     });
   }
 
+  // Tapping the balance opens the field with the number pad; the line below says what the balance will be.
+  function coinBox(box) {
+    var form = box.querySelector('form'), amount = form.elements.amount, hint = box.querySelector('[data-coin-hint]'), start = hint.textContent;
+    function show() {
+      var number = /^[0-9]+$/.test(amount.value) ? Number(amount.value) : 0, balance = Number(box.dataset.balance);
+      var after = form.elements.sign.value === '-' ? balance - number : balance + number;
+      hint.textContent = !number ? start : number > 100 ? 'Bir martada ko‘pi bilan 100 coin' : after < 0 ? 'Mumkin emas: ' + balance + ' coin bor' : 'Bo‘ladi: ' + after + ' coin';
+    }
+    box.querySelector('summary').addEventListener('click', function (event) {
+      event.preventDefault();
+      box.open = !box.open;
+      if (box.open) amount.focus();
+    });
+    form.addEventListener('input', show);
+    form.addEventListener('change', function (event) { if (event.target !== amount) amount.focus(); });
+    show();
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var register = document.querySelector('[data-attendance]');
     if (register && window.fetch) attendance(register);
+    var box = document.querySelector('[data-coin-box]');
+    if (box) coinBox(box);
     var timer = document.querySelector('[data-seconds]'), paper = document.querySelector('[data-contest]');
     if (timer && paper) {
       var end = Date.now() + timer.dataset.seconds * 1000, out = timer.querySelector('strong'), sent = false;
@@ -139,6 +159,12 @@
     tg.ready();
     tg.expand();
     if (!saved) root.dataset.theme = tg.colorScheme;
+    // Telegram's own back button does the same as the one on the page.
+    var back = document.querySelector('a.back');
+    if (tg.BackButton && tg.isVersionAtLeast('6.1')) {
+      tg.BackButton[back ? 'show' : 'hide']();
+      if (back) tg.BackButton.onClick(function () { location.href = back.href; });
+    }
     document.querySelectorAll('[data-init-data]').forEach(function (input) { input.value = tg.initData; });
     var name = document.querySelector('[data-tg-name]'), user = tg.initDataUnsafe && tg.initDataUnsafe.user;
     if (name && !name.value && user && user.first_name) name.value = user.first_name;

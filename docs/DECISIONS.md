@@ -8,7 +8,7 @@ Egasi qarori.
 - **O‘qituvchi** saytdagi login va paroli bilan kiradi, sessiya 30 kun. Pastki menyu: Guruhlarim, Profil. Administrator va egasi ilovadan foydalanmaydi.
 - **Qoidalar saytdagidek:** faqat o‘z guruhlari, davomat faqat dars kunida, bir martada ko‘pi bilan 100 coin, bor coindan ortiq ayirib bo‘lmaydi, tarix saqlanadi. Har belgi bosilishi bilan saqlanadi; saqlanmasa, belgi qaytadi va sababi aytiladi.
 - **Guruhlar katta tugma bo‘lib turadi** (egasi qarori), bugun darsi borlari birinchi, davomat kutayotgani ajralib turadi. Ichida bitta ro‘yxat: dars kuni davomat, har doim coin. Darsi yo‘q kuni davomat o‘rnida qo‘ng‘iroq tugmasi, dars kuni qo‘ng‘iroq o‘quvchi sahifasida.
-- **Coin berilgach** guruh ro‘yxati qaytib ochiladi. «Oyligim» summasi faqat bosganda ochiladi. Baho, imtihon va materiallar saytda qoladi.
+- **Coin:** umumiy coin ko‘rinib turadi, bosilganda maydon ochiladi. + yoki − tanlanadi, raqam yoziladi, bitta «Coin» tugmasi bajaradi (egasi qarori: tayyor miqdorlar va alohida berish, ayirish tugmalari ortiqcha). So‘ng guruh ro‘yxati qaytadi. «Oyligim» summasi faqat bosganda ochiladi. Baho, imtihon va materiallar saytda qoladi.
 - **Mehmon profilida «Hisobdan chiqish»:** adashib kirgan o‘quvchi yoki o‘qituvchi uchun. Natijalar o‘chmaydi: birinchi sahifada «… bo‘lib davom etish» turadi, ismi va raqami mos o‘quvchi ID bilan kirsa, ular uning hisobiga o‘tadi.
 
 ## D65 — Do‘st uchun 1 coin, mehmonga to‘la jon, 2026-12-25

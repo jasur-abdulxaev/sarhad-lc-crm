@@ -1,5 +1,5 @@
 {% extends 'portal/base.html' %}{% block title %}{{ row.get_kind_display }}{% endblock %}{% block content %}
-<a class="back" href="{% url 'portal:practice' %}">← Mashqlar</a>{% if row.kind == 'practice' %}{% include 'portal/hearts.html' %}{% endif %}
+<a class="back" href="{% url 'portal:practice' %}">Mashqlar</a>{% if row.kind == 'practice' %}{% include 'portal/hearts.html' %}{% endif %}
 {% if error %}<p class="note note-bad" role="alert">{{ error }}</p>{% endif %}
 <ol class="steps" aria-label="{{ number }}-savol, jami {{ total }} ta">{% for mark in steps %}<li class="{{ mark }}"></li>{% endfor %}</ol>
 <section class="panel"><small>{{ row.course.name }} · {{ number }}/{{ total }}</small><h1 class="ask">{{ question.text }}</h1>
