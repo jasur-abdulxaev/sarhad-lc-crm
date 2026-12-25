@@ -3,6 +3,7 @@
 It adds no rights of its own. The teacher is the ordinary CRM user with the CRM password, and every write goes
 through the same locked services as the journal on the website.
 """
+import re
 from functools import wraps
 from urllib.parse import urlencode
 from uuid import UUID, uuid4
@@ -139,7 +140,7 @@ def group(request, pk):
     balances = {row['id']: row['coin_balance'] for row in coin_selectors.student_rows(request.user, pk)}
     marks = {item.student_id: item for item in lesson.roster.select_related('student')} if lesson else {}
     pupils = [{'id': row['student_id'], 'name': row['student__full_name'], 'parent': row['student__parent_contact_name'],
-               'phone': row['student__parent_contact'], 'paused': row['student__status'] == 'paused'} for row in detail['students']]
+               'phone': _uzbek(row['student__parent_contact'])[1], 'paused': row['student__status'] == 'paused'} for row in detail['students']]
     known = {row['id'] for row in pupils}
     pupils += [{'id': item.student_id, 'name': item.student.full_name} for item in marks.values() if item.student_id not in known]
     for row in pupils:
@@ -154,6 +155,15 @@ def group(request, pk):
 def _group_url(group_id, lesson_id=None, **extra):
     query = urlencode({**({'lesson': lesson_id} if lesson_id else {}), **extra})
     return reverse('portal:teach-group', args=[group_id]) + (f'?{query}' if query else '')
+
+
+def _uzbek(phone):
+    """(shown, dialled): 901234567, 998901234567 and +998 (90) 123-45-67 are one Uzbek number. A foreign one stays as written."""
+    digits = re.sub(r'\D', '', phone)
+    digits = '998' + digits if len(digits) == 9 else digits
+    if re.fullmatch(r'998\d{9}', digits):
+        return f'+998 {digits[3:5]} {digits[5:8]} {digits[8:10]} {digits[10:]}', f'+{digits}'
+    return phone, re.sub(r'[^0-9+]', '', phone)
 
 
 def _done(request):
@@ -175,12 +185,11 @@ def _uuid(value):
 def coins(request, group_id, student_id):
     pupil = get_object_or_404(coin_selectors.student_rows(request.user, group_id), pk=student_id)
     origin = _uuid(request.GET.get('lesson'))
-    error, status = '', 200
+    error, status, amount = '', 200, ''
     if request.method == 'POST':
-        # A phone's number pad has no minus, so taking away is a button of its own.
-        amount = request.POST.get('preset') or request.POST.get('amount', '').strip().lstrip('+-')
-        form = JournalCoinForm({'key': request.POST.get('key'), 'student_id': str(student_id),
-            'amount': f'-{amount}' if request.POST.get('do') == 'take' else amount})
+        # The journal's rule: 5 gives, -3 takes away.
+        amount = request.POST.get('amount', '').strip()
+        form = JournalCoinForm({'key': request.POST.get('key'), 'student_id': str(student_id), 'amount': amount})
         form.fields['student_id'].choices = [(str(student_id), pupil['full_name'])]
         status = 400
         if form.is_valid():
@@ -201,8 +210,10 @@ def coins(request, group_id, student_id):
         else:
             error = ' '.join(text for texts in form.errors.values() for text in texts)
     parent = next((row for row in selectors.teacher_group_detail(request.user, group_id)['students'] if row['student_id'] == student_id), {})
-    return _page(request, 'teach_coins', 'groups', status, pupil=pupil, back=_group_url(group_id, origin), error=error, key=uuid4(),
-        phone=parent.get('student__parent_contact', ''), parent=parent.get('student__parent_contact_name', ''))
+    phone, dial = _uzbek(parent.get('student__parent_contact', ''))
+    return _page(request, 'teach_coins', 'groups', status, pupil=pupil, back=_group_url(group_id, origin), error=error, key=uuid4(), amount=amount[:5],
+        phone=phone, dial=dial,
+        parent=parent.get('student__parent_contact_name', ''))
 
 
 @teacher_required

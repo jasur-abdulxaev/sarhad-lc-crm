@@ -1,5 +1,5 @@
 {% extends 'portal/base.html' %}{% block title %}Kunlik savollar{% endblock %}{% block content %}
-<a class="back" href="{% url 'portal:home' %}">← Bosh sahifa</a>
+<a class="back" href="{% url 'portal:home' %}">Bosh sahifa</a>
 {% if error %}<p class="note note-bad" role="alert">{{ error }}</p>{% endif %}
 {% if not quiz %}<p class="panel">Faningiz bo‘yicha savollar tayyorlanmoqda. Tez orada shu yerda chiqadi.</p>
 {% elif row %}<ol class="steps" aria-label="{{ row.position }}-savol, jami {{ rows|length }} ta">{% for item in rows %}<li class="{% if item.correct %}is-right{% elif item.choice %}is-wrong{% elif item.pk == row.pk %}is-now{% endif %}"></li>{% endfor %}</ol>

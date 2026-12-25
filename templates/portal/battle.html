@@ -1,5 +1,5 @@
 {% extends 'portal/base.html' %}{% block title %}Maktablar jangi{% endblock %}{% block content %}
-<a class="back" href="{% url 'portal:rating' %}?by=all">← Reyting</a><h1>Maktablar jangi</h1><p class="lead">Maktabdoshlaringizning shu haftadagi XP si qo‘shiladi. {% if left == 1 %}Bugun oxirgi kun.{% else %}Yana {{ left }} kun qoldi.{% endif %}</p>
+<a class="back" href="{% url 'portal:rating' %}?by=all">Reyting</a><h1>Maktablar jangi</h1><p class="lead">Maktabdoshlaringizning shu haftadagi XP si qo‘shiladi. {% if left == 1 %}Bugun oxirgi kun.{% else %}Yana {{ left }} kun qoldi.{% endif %}</p>
 {% if school %}<section class="panel total school-mine"><p>{{ school.name }}</p><strong>{% if table.mine.rank %}{{ table.mine.rank }}-o‘rin{% else %}{{ table.mine.score }} XP{% endif %}</strong>
 <p>{% if table.mine.need %}Jangga kirish uchun yana {{ table.mine.need }} ta maktabdosh o‘ynashi kerak.{% elif table.mine.gap %}{{ table.mine.score }} XP · keyingi o‘ringa yana {{ table.mine.gap }} XP{% else %}{{ table.mine.score }} XP · maktabingiz birinchi!{% endif %}</p>
 <button type="button" data-share="{{ request.scheme }}://{{ request.get_host }}{% url 'portal:join' %}?school={{ school.pk }}" data-share-text="{{ school.name }} jangda! Kel, maktabimizni birinchi qilamiz.">Maktabdoshlarni chaqirish</button><p class="hint" data-share-done role="status"></p>

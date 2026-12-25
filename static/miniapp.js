@@ -109,9 +109,22 @@
     });
   }
 
+  // The line below the field says what the balance will be.
+  function coinBox(form) {
+    var amount = form.elements.amount, hint = form.querySelector('[data-coin-hint]');
+    function show() {
+      var number = Number(amount.value) || 0, balance = Number(form.dataset.balance), after = balance + number;
+      hint.textContent = !number ? '' : Math.abs(number) > 100 ? 'Bir martada ko‘pi bilan 100 coin' : after < 0 ? 'Mumkin emas: ' + balance + ' coin bor' : 'Bo‘ladi: ' + after + ' coin';
+    }
+    form.addEventListener('input', show);
+    show();
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var register = document.querySelector('[data-attendance]');
     if (register && window.fetch) attendance(register);
+    var box = document.querySelector('[data-coin-box]');
+    if (box) coinBox(box);
     var timer = document.querySelector('[data-seconds]'), paper = document.querySelector('[data-contest]');
     if (timer && paper) {
       var end = Date.now() + timer.dataset.seconds * 1000, out = timer.querySelector('strong'), sent = false;
@@ -139,6 +152,12 @@
     tg.ready();
     tg.expand();
     if (!saved) root.dataset.theme = tg.colorScheme;
+    // Telegram's own back button does the same as the one on the page.
+    var back = document.querySelector('a.back');
+    if (tg.BackButton && tg.isVersionAtLeast('6.1')) {
+      tg.BackButton[back ? 'show' : 'hide']();
+      if (back) tg.BackButton.onClick(function () { location.href = back.href; });
+    }
     document.querySelectorAll('[data-init-data]').forEach(function (input) { input.value = tg.initData; });
     var name = document.querySelector('[data-tg-name]'), user = tg.initDataUnsafe && tg.initDataUnsafe.user;
     if (name && !name.value && user && user.first_name) name.value = user.first_name;
