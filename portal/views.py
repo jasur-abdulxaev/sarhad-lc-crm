@@ -249,8 +249,8 @@ def league(request):
 def profile(request):
     student = request.student
     earned = practice.badges(student)
-    from . import invites
-    return render(request, 'portal/profile.html', _context(student, tab='profile', invite_amount=invites.amount(), groups=ratings.scopes(student, 'group'),
+    from . import faces, invites
+    return render(request, 'portal/profile.html', _context(student, tab='profile', face=faces.pupil_url(student), invite_amount=invites.amount(), groups=ratings.scopes(student, 'group'),
         courses=ratings.scopes(student, 'course'), xp=practice.total_xp(student), streak=practice.streak(student),
         badges_done=sum(row['done'] for row in earned), badges_all=len(earned), access=student.access))
 

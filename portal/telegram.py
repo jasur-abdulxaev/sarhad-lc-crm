@@ -5,7 +5,7 @@ import json
 import logging
 import threading
 import time
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, quote
 from urllib.request import Request, urlopen
 
 from django.conf import settings
@@ -14,6 +14,7 @@ from django.utils.crypto import salted_hmac
 
 logger = logging.getLogger(__name__)
 LOGIN_AGE = 24 * 60 * 60
+PHOTO_BYTES = 5 * 1024 * 1024
 
 
 def verified_user_id(init_data):
@@ -44,6 +45,42 @@ def call(method, payload):
         data=json.dumps(payload).encode(), headers={'Content-Type': 'application/json'})
     with urlopen(request, timeout=10) as response:
         return json.load(response)
+
+
+def _read(path, limit):
+    address = f'https://api.telegram.org/{path}'
+    if settings.CLOUDFLARE:
+        from pyodide.ffi import run_sync
+        from workers import fetch
+        response = run_sync(fetch(address))
+        if not response.ok:
+            raise OSError('telegram')
+        data = bytes(run_sync(response.bytes()))
+    else:
+        with urlopen(address, timeout=5) as response:
+            data = response.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError('telegram')
+    return data
+
+
+def profile_photo(user_id, known=None):
+    """(mark, file) of the person's current photo; None when it is hidden, absent, already known or Telegram is silent."""
+    bot = f'bot{settings.TELEGRAM_BOT_TOKEN}'
+    try:
+        photos = json.loads(_read(f'{bot}/getUserProfilePhotos?user_id={int(user_id)}&limit=1', PHOTO_BYTES))['result']['photos']
+        if not photos:
+            return None
+        sizes = sorted(photos[0], key=lambda size: size['width'])
+        mark = sizes[-1]['file_unique_id'][:64]
+        if mark == known:
+            return None
+        size = next((size for size in sizes if size['width'] >= 256), sizes[-1])
+        path = json.loads(_read(f"{bot}/getFile?file_id={quote(size['file_id'])}", PHOTO_BYTES))['result']['file_path']
+        return mark, _read(f'file/{bot}/{quote(path)}', PHOTO_BYTES)
+    except Exception:  # the address holds the token, so log nothing else
+        logger.warning('telegram_photo_failed')
+        return None
 
 
 def app_button(text):

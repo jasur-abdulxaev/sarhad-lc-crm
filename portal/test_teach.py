@@ -137,14 +137,14 @@ class TeachTests(PortalMixin, TestCase):
         page = self.client.get(self.page)
         self.assertContains(page, f'data-done-url="{home}?saved={self.group.pk}"')
         self.assertContains(page, 'data-all-done hidden>Tayyor')  # only when everyone is marked
-        self.assertNotContains(self.client.get(f'{home}?saved={self.group.pk}'), 'davomat saqlandi')
+        self.assertNotContains(self.client.get(f'{home}?saved={self.group.pk}'), 'class="toast"')
         self.mark(self.lesson, all=1)
         self.assertContains(self.client.get(self.page), 'data-all-done>Tayyor')
         self.lesson.refresh_from_db()
         saved = self.client.post(self.page, {'version': self.lesson.version, f'mark-{self.student.pk}': 'absent',
             f'mark-{self.second.pk}': 'present', 'done': 1})
         self.assertRedirects(saved, f'{home}?saved={self.group.pk}')
-        self.assertContains(self.client.get(saved.url), 'English A: davomat saqlandi')
+        self.assertContains(self.client.get(saved.url), '<p class="toast" role="status">Saqlandi</p>')
         # The same day the register is still open; from the next day it is closed.
         self.assertContains(self.client.get(self.page), 'data-attendance')
         with patch('academics.lessons.tashkent_today', return_value=self.today + timedelta(days=1)):
@@ -210,12 +210,12 @@ class TeachTests(PortalMixin, TestCase):
         key = uuid.uuid4()
         for _ in range(2):  # a double tap gives once; the list comes back with the new balance
             page = self.client.post(self.coins, {'key': key, 'amount': 5}, follow=True)
-            self.assertEqual(page.redirect_chain[0][0], f'{self.list}?done=5&who={self.student.pk}#n-{self.student.pk}')
-            self.assertContains(page, 'Own student: +5 coin berildi')
+            self.assertEqual(page.redirect_chain[0][0], f'{self.list}?done=5#n-{self.student.pk}')
+            self.assertContains(page, '<p class="toast" role="status">+5 coin berildi')
             self.assertContains(page, '105 coin</small>')
         self.assertEqual(self.balance(), 105)
         taken = self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '-7'}, follow=True)
-        self.assertContains(taken, 'Own student: 7 coin ayirildi')
+        self.assertContains(taken, '<p class="toast" role="status">7 coin ayirildi')
         self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '-90'})
         self.assertEqual(self.balance(), 8)
         refused = self.client.post(self.coins, {'key': uuid.uuid4(), 'amount': '-9'})
@@ -229,7 +229,7 @@ class TeachTests(PortalMixin, TestCase):
         # From a register: back to the same lesson.
         self.assertContains(self.client.get(f'{self.coins}?lesson={self.lesson.pk}'), self.page)
         back = self.client.post(f'{self.coins}?lesson={self.lesson.pk}', {'key': uuid.uuid4(), 'amount': 10}, follow=True)
-        self.assertContains(back, 'Own student: +10 coin berildi')
+        self.assertContains(back, '<p class="toast" role="status">+10 coin berildi')
         self.assertContains(back, '18 coin</small>')
         self.assertEqual(self.client.get(self.coins + '?lesson=//x.uz&done=1e9').status_code, 200)
 

@@ -1,5 +1,16 @@
 # Qarorlar va ochiq savollar
 
+## D67 — Profil rasmi Telegramdan va qisqa xabarlar, 2026-12-25
+
+Egasi qarori.
+
+- **Rasm o‘zi keladi:** o‘qituvchi yoki o‘quvchi ilovani Telegramda ochganda, bot uning hozirgi profil rasmini oladi. Rasm bazamizda saqlanadi (256×256 JPEG), Telegramda almashsa, keyingi ochilishda yangilanadi.
+- **Bot API, `photo_url` emas:** `initData` dagi manzil bo‘lmasligi yoki SVG bo‘lishi mumkin, bot esa oddiy rasm faylini beradi. Kimligi Telegram imzolagan ma’lumotdan olinadi.
+- **O‘qituvchi:** saytdagi rasmi ham shu. Saytda qo‘lda yuklangan rasm almashtirilmaydi, o‘chirilgan Telegram rasmi o‘zi qaytmaydi, yangisi keladi.
+- **O‘quvchi:** rasmni faqat o‘zi, profilida ko‘radi. Reyting va xodimlar sahifalarida chiqmaydi. Mehmonlardan rasm olinmaydi.
+- **Rasm yo‘q bo‘lsa** (qo‘yilmagan yoki maxfiylik sozlamasida yopilgan), ismning bosh harfi qoladi.
+- **Xabarlar qisqa:** «Saqlandi» yoki «+5 coin berildi» 2,4 soniya ko‘rinib yo‘qoladi, sahifa yangilansa qaytmaydi. Xato xabari esa turadi.
+
 ## D66 — Telegram ilovada o‘qituvchi bo‘limi va kirish sahifasi, 2026-12-25
 
 Egasi qarori.

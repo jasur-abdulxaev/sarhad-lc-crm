@@ -2,7 +2,7 @@
 
 ## 2026-12-25 (kechqurun) — Telegram ilovada o‘qituvchi bo‘limi
 
-Qarorlar D65 va D66. Tizim lokal ishlaydi, hostingga qo‘yilmagan.
+Qarorlar D65–D67. Tizim lokal ishlaydi, hostingga qo‘yilmagan.
 
 - **Kirish sahifasi:** «Yangi foydalanuvchi», «Sarhad o‘quvchisi» va pastda kichik «O‘qituvchiman». Mehmon profilida «Hisobdan chiqish», natijalari yo‘qolmaydi.
 - **O‘qituvchi bo‘limi:** saytdagi login va parol. Guruhlar katta tugma, ichida bitta ro‘yxat: davomat, coin, ota-onaga qo‘ng‘iroq. Hamma belgilangach «Tayyor» saqlab, guruhlarga qaytaradi. Davomat faqat dars kuni o‘zgaradi, darsi yo‘q kuni faqat coin.
@@ -10,15 +10,7 @@ Qarorlar D65 va D66. Tizim lokal ishlaydi, hostingga qo‘yilmagan.
 - **Do‘st taklifi (D65):** o‘quvchiga 1 coin, mehmonga to‘la jon. **Eslatma** olovni aytadi va ilovani ochadi. Kunlik savollar kun vazifalariga qo‘shiladi.
 - **To‘lov:** kalendar oy qoldi. Hamma o‘quvchi oy boshidan to‘laydigan qilib o‘tkaziladi, har kimga alohida to‘lov kuni qilinmaydi (egasi qarori).
 
-**To‘xtatilgan ish (egasi so‘ragan, kodi hali yo‘q):**
-
-1. «davomat saqlandi…» degan katta yozuv o‘rniga «Saqlandi» bir ko‘rinib, o‘zi yo‘qolsin. Coin xabari ham shunday bo‘lsin.
-2. O‘qituvchi va o‘quvchining profil rasmi Telegramdan avtomatik olinsin va saqlansin. Reja:
-   - Rasm manzili `initData` ichidagi `user.photo_url` da keladi (JPEG yoki SVG; maxfiylik sozlamasida yopilgan bo‘lsa, kelmaydi). Server imzoni tekshiradi, rasmni yuklab, `square_photo` dan o‘tkazadi, SVG’ni tashlab yuboradi.
-   - O‘qituvchi: `ProfilePhoto` ga yoziladi, shunda saytda ham chiqadi. Qo‘lda yuklangan rasm almashtirilmaydi, o‘chirilgan rasm o‘zi qaytmaydi. Buning uchun `User` va `ProfilePhoto` ga bittadan `null=True` maydon kerak.
-   - O‘quvchi: alohida jadval, rasmni faqat o‘zi profilida ko‘radi.
-   - Ikkala migratsiya (oddiy va `cloudflare/migrations`) va ikki bazada testlar kerak. Haqiqiy rasm faqat bot ulangach sinaladi.
-
+- **Qisqa xabar va profil rasmi (D67):** «Saqlandi» bir ko‘rinib yo‘qoladi. O‘qituvchi va o‘quvchining rasmi Telegramdan avtomatik olinadi. Haqiqiy rasm bot ulangach sinaladi.
 - **Sinalmagan:** haqiqiy telefon va Telegram (qo‘ng‘iroq tugmasi, minusli klaviatura, orqaga tugmasi).
 - **Keyinroq:** haqiqiy o‘quvchilar ro‘yxati lokal papkaga qo‘yilgach, ommaviy import.
 

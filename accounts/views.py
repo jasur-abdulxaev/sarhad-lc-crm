@@ -125,7 +125,8 @@ def profile_edit(request):
                 if image:
                     ProfilePhoto.objects.update_or_create(user=locked, defaults={'image': image})
                     locked.photo_version = (locked.photo_version or 0) + 1
-                    fields.append('photo_version')
+                    locked.telegram_photo = None  # own choice: Telegram no longer replaces it (D67)
+                    fields += ['photo_version', 'telegram_photo']
                 elif data['remove_photo'] and locked.photo_version:
                     ProfilePhoto.objects.filter(user=locked).delete()
                     locked.photo_version = 0

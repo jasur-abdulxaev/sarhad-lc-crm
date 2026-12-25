@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import battle_views, contest_views, enrol, game_views, invites, leads, leave, play_views, questions, teach, views
+from . import battle_views, contest_views, enrol, faces, game_views, invites, leads, leave, play_views, questions, teach, views
 
 app_name = 'portal'
 urlpatterns = [
@@ -29,6 +29,8 @@ urlpatterns = [
     path('rating/', views.rating, name='rating'),
     path('league/', views.league, name='league'),
     path('profile/', views.profile, name='profile'),
+    path('profile/photo/', faces.face, name='face'),
+    path('profile/photo/telegram/', faces.from_telegram, name='face-telegram'),
     path('streak/', views.streak, name='streak'),
     path('reminders/', views.reminders, name='reminders'),
     path('profile/verify/', leave.verify, name='verify'),
