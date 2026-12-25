@@ -65,14 +65,14 @@
   // The teacher's register: every tap is saved at once, one after another, because each save moves the lesson's version.
   function attendance(form) {
     var version = form.elements.version, status = form.querySelector('[data-marked]'), bad = form.querySelector('[data-mark-error]'), coin = form.querySelector('[data-coin-note]');
-    var all = form.querySelector('[data-all]'), radios = Array.prototype.slice.call(form.querySelectorAll('input[type=radio]'));
+    var all = form.querySelector('[data-all]'), done = form.querySelector('[data-all-done]'), radios = Array.prototype.slice.call(form.querySelectorAll('input[type=radio]'));
     var total = radios.length / 2, saved = {}, queue = Promise.resolve(), waiting = 0;
     function chosen() { return radios.filter(function (radio) { return radio.checked; }); }
     function show() {
       var count = chosen().length;
       status.innerHTML = '<strong>' + count + ' / ' + total + '</strong> ' + (waiting ? 'saqlanmoqda…' : 'belgilandi');
       all.hidden = count === total;
-      form.querySelector('[data-all-done]').hidden = count !== total || waiting > 0;
+      done.hidden = count !== total;
     }
     function save(list) {
       waiting += 1;
@@ -100,10 +100,19 @@
     chosen().forEach(function (radio) { saved[radio.name] = radio.value; });
     form.querySelector('[data-save]').hidden = true;
     form.addEventListener('change', function (event) { save([event.target]); });
+    // «Tayyor» leaves only when the centre has every mark; after a failed save the page stays with the reason.
+    done.addEventListener('click', function (event) {
+      event.preventDefault();
+      done.disabled = true;
+      queue.then(function () {
+        if (bad.hidden && chosen().length === total) location.href = form.dataset.doneUrl;
+        else done.disabled = false;
+      });
+    });
     form.addEventListener('submit', function (event) {
       event.preventDefault();
-      var done = chosen().map(function (radio) { return radio.name; });
-      var rest = radios.filter(function (radio) { return radio.value === 'present' && done.indexOf(radio.name) < 0; });
+      var marked = chosen().map(function (radio) { return radio.name; });
+      var rest = radios.filter(function (radio) { return radio.value === 'present' && marked.indexOf(radio.name) < 0; });
       rest.forEach(function (radio) { radio.checked = true; });
       if (rest.length) save(rest);
     });
