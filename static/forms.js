@@ -170,7 +170,12 @@ document.addEventListener('submit', async event => {
       if (!isMark && response.headers.get('content-type')?.includes('text/html')) {
         const html = new DOMParser().parseFromString(await response.text(), 'text/html');
         const updated = html.getElementById(row.id)?.querySelector('.register-coins');
-        if (updated) row.querySelector('.register-coins').replaceWith(updated);
+        if (updated) {
+          row.querySelector('.register-coins').replaceWith(updated);
+          if (updated.querySelector('.register-error')) feedback.textContent = 'Coin saqlanmadi.';  // the reason is under the box
+          const input = updated.querySelector('input[name="amount"]');
+          input?.focus({preventScroll: true}); input?.select();
+        }
       }
       return;
     }

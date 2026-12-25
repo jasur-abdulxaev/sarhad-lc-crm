@@ -326,6 +326,8 @@ h1,h2,h3,p,dd,.action,.period strong{overflow-wrap:anywhere}.grid>*{min-width:0}
 .register-award-input input:valid + button:not(:disabled) {border-color:#d79b2a;background:#eab447;color:#362208}
 .register-award-input input:valid + button:not(:disabled):hover {background:#e0a634}
 .register-award-input button:disabled {opacity:.6;cursor:wait}
+.register-error{grid-column:1/-1;margin:0;color:#b32c35;font-size:12.5px;line-height:1.35}
+html[data-theme=dark] .register-error{color:#ff9aa2}
 .register-deduct {
   justify-self:end;display:inline-flex;align-items:center;justify-content:center;min-height:28px;
   min-width:60px;font-size:12px;font-weight:600

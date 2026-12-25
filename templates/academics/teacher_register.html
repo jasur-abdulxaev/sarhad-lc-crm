@@ -68,7 +68,7 @@
         <label class="sr-only" for="{{ row.award.amount.id_for_label }}">{{ row.name }} uchun coin miqdori</label>
         {{ row.award.amount }}<button type="submit" aria-label="Coinni saqlash">Coin</button>
       </div>
-      {{ row.award.errors }}
+      {% if row.award.errors %}<p class="register-error" role="alert">{% for messages in row.award.errors.values %}{% for message in messages %}{{ message }} {% endfor %}{% endfor %}</p>{% endif %}
     </form>
     {% else %}
     <strong class="register-earned">—</strong><strong class="register-balance">—</strong><small class="muted">—</small>

@@ -129,7 +129,7 @@ def _change_group_coins(*, actor, group_id, student_id, amount, key, reason, ded
     if category and not category.is_active:
         raise ValidationError('Bu sabab kategoriyasi arxivlangan.')
     if deduction and amount > wallet.balance:
-        raise ValidationError('Hamyonda ayirish uchun yetarli coin yo‘q.')
+        raise ValidationError(f'Mumkin emas: o‘quvchida {max(wallet.balance, 0)} coin bor, {amount} coin ayirib bo‘lmaydi.')
     entry, changes = post(wallet, actor=actor, amount=-amount if deduction else amount,
         kind=CoinEntry.Kind.DEDUCTION if deduction else CoinEntry.Kind.EARN, reason=reason,
         group_id=group.pk, category=category)

@@ -197,4 +197,4 @@ def workspace(request, group_id, management_group=None):
         month=month, month_label=f'{MONTHS[month.month - 1]} {month.year}', month_query=month_query, previous_month=previous, next_month=following, month_lessons=month_lessons,
         month_days=month_days.values(), initial_day=initial_day,
         sessions=sessions, selected_session=session, attendance=attendance, rows=rows, status=status, management=management,
-        coin_errors=award.errors if action == 'coin' else None)
+        coin_errors=' '.join(text for texts in award.errors.values() for text in texts) if action == 'coin' else None)
