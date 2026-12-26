@@ -1,11 +1,12 @@
 from calendar import monthrange
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Min
 
-from academics.models import Enrollment, Group, LessonSession, Student
+from academics.models import Enrollment, Group, LessonSchedule, LessonSession, Student
 from academics.services import Conflict, _actor
 from . import services
 from .models import BillingTerms, EnrollmentFreeze, Invoice
@@ -55,6 +56,28 @@ def calculate(enrollment, month):
     return calculation
 
 
+def check_status(enrollment, month):
+    start, end = month_dates(month)
+    if enrollment.student.status == 'paused' and not enrollment.freezes.filter(
+            is_active=True, start_date__lte=end, end_date__gte=start).exists():
+        raise ValidationError('O‘quvchi tanaffusda. Avval muzlatish sanalarini kiriting.')
+    if (enrollment.student.status in ('left', 'archived') and enrollment.leave_date is None
+            and month >= timezone_month()):
+        raise ValidationError('O‘quvchi ketgan. Avval guruhdan chiqqan sanasini kiriting.')
+
+
+def lessons_before_the_timetable(group, month):
+    """The month's lessons held before the group's timetable was entered on the website. They count in the month's price."""
+    first = LessonSession.objects.filter(group=group).aggregate(day=Min('local_date'))['day']
+    days = [month + timedelta(days=number) for number in range((first - month).days)] if first else []
+    weekdays = list(LessonSchedule.objects.filter(group=group, is_active=True).values_list('weekday', flat=True))
+    return sum(weekdays.count(day.weekday()) for day in days)
+
+
+def share_of_month(price, lessons, earlier):
+    return round(price * lessons / (lessons + earlier))
+
+
 @transaction.atomic
 def preview(*, actor, enrollment_id, month):
     _actor(actor)
@@ -75,13 +98,7 @@ def issue_invoice(*, actor, enrollment_id, month, fingerprint, key, due_date=Non
     Student.objects.select_for_update().get(pk=enrollment.student_id)
     enrollment = Enrollment.objects.select_for_update().select_related('group').get(pk=enrollment_id)
     # Membership and schedule writers also lock the group before changes.
-    start, end = month_dates(month)
-    if enrollment.student.status == 'paused' and not enrollment.freezes.filter(
-            is_active=True, start_date__lte=end, end_date__gte=start).exists():
-        raise ValidationError('Tanaffus sanalari aniqlanmaguncha invoice chiqarilmaydi.')
-    if (enrollment.student.status in ('left', 'archived') and enrollment.leave_date is None
-            and month >= timezone_month()):
-        raise ValidationError('Ketgan/arxiv o‘quvchining enrollment yakun sanasini kiriting.')
+    check_status(enrollment, month)
     if Invoice.objects.filter(enrollment=enrollment, billing_month=month).exists():
         raise Conflict('Bu oy uchun invoice chiqarilgan. Tuzatish yozuvidan foydalaning.')
     calculation = calculate(enrollment, month)

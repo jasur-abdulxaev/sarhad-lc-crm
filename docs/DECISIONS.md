@@ -1,5 +1,15 @@
 # Qarorlar va ochiq savollar
 
+## D69 — Oylik hisob hammaga birdaniga, 2026-12-26
+
+Egasi tasdiqladi: har oy boshida hisob bittalab emas, hammaga birdaniga chiqariladi. Quyidagi tafsilotlar texnik tanlov.
+
+- **Joyi:** To‘lovlar → Oylik hisoblar → «Hammaga hisob chiqarish». O‘tgan, shu va keyingi oy tanlanadi. Avval ko‘rsatiladi, tugma aynan ko‘rsatilganini saqlaydi yoki hech narsani saqlamaydi.
+- **Hisoblash** bittalab chiqarilgandagi bilan bir xil (D68 dagi oy o‘rtasida kiritilgan jadval qoidasi ham). Hisobi bor o‘quvchiga ikkinchi marta chiqmaydi, shuning uchun keyin qo‘shilganlar uchun yana bosish mumkin.
+- **To‘lash kuni:** oyning 1-kuni, kechroq chiqarilsa o‘sha kun. Undan oldin qarz emas. Muhlat (masalan, 5-sanagacha) berilmagan, egasi xohlasa qo‘shiladi.
+- **Avans:** o‘quvchi oldindan to‘lagan va hisobga bog‘lanmagan pul uning yangi hisobiga avtomatik o‘tadi, eng eskisidan boshlab. O‘qituvchi ulushi uchun avvalgi qoida o‘zgarmagan: pul bog‘langan oyga kiradi.
+- **Kutib turadiganlar:** jadvali yo‘q yoki oy o‘rtasida tugaydigan guruh, narxi yozilmagan guruh, sanasi kiritilmagan tanaffusdagi yoki ketgan o‘quvchi. Sababi yoziladi, qolganlarga to‘sqinlik qilmaydi.
+
 ## D68 — O‘quvchilar ro‘yxatini birdaniga kiritish, 2026-12-26
 
 Egasi so‘rovi: haqiqiy o‘quvchilar bir marta kiritiladi, hamma oy boshidan to‘lashga o‘tadi. Quyidagi tafsilotlar texnik tanlov.
