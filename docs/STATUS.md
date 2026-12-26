@@ -4,7 +4,8 @@
 
 **1. Haqiqiy ma’lumotni kiritish** (server kerak emas, hozir boshlasa bo‘ladi)
 - Egasi: guruhlar, narxlar, o‘qituvchilar foizi, sovg‘alarning haqiqiy soni. O‘quvchilar ro‘yxati (ism, guruh, oylik narx, qaysi sanagacha to‘lagan) lokal papkaga qo‘yiladi, GitHub’ga va chatga emas.
-- Ishlab chiqish: ro‘yxatni birdaniga kiritish. Sayt oy boshiga o‘tkazish summasini hisoblaydi, administrator tasdiqlaydi.
+- Tayyor (D68): O‘quvchilar → «Ro‘yxatdan kiritish». Sayt oy boshiga o‘tkazish summasini hisoblaydi, administrator tasdiqlaydi.
+- Ishlab chiqish: har oy boshida hamma guruhga hisobni birdaniga chiqarish. Hozir har o‘quvchiga bittalab chiqariladi.
 
 **2. Internetga chiqarish** (D48)
 - Egasi: Cloudflare Workers Paid ($5/oy), `.com` domen.

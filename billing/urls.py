@@ -1,9 +1,10 @@
 from django.urls import path
-from . import views
+from . import bulk, views
 
 app_name = 'billing'
 urlpatterns = [
     path('', views.index, name='index'),
+    path('import/', bulk.page, name='import'),
     path('debtors/', views.debtors, name='debtors'),
     path('enrollments/<uuid:pk>/', views.enrollment_detail, name='enrollment'),
     path('enrollments/<uuid:enrollment_id>/terms/', views.terms_edit, name='terms'),

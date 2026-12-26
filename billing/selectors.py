@@ -1,5 +1,5 @@
 """Read-only debt projections shared by the debtors list and the group roster colour marks."""
-from django.db.models import F, OuterRef, Subquery, Sum, Value
+from django.db.models import F, OuterRef, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce, Greatest
 from django.utils import timezone
 
@@ -20,6 +20,11 @@ def invoices_with_debt(invoices=None):
     ).annotate(debt=Greatest(F('net') + F('adjusted') - F('allocated') + F('reversed_amount'), Value(0)))
 
 
+def _expected():
+    """A bill whose first unpaid day has not come yet is not a debt (D68): the pupil paid until that day."""
+    return Q(due_date__isnull=True) | Q(due_date__lte=timezone.localdate())
+
+
 RANK = {'paid': 0, 'partial': 1, 'debt': 2}
 
 
@@ -30,7 +35,7 @@ def payment_marks(student_ids):
     A student's mark is their worst invoice, so an untouched old month stays red.
     """
     marks = {}
-    rows = invoices_with_debt(Invoice.objects.filter(enrollment__student_id__in=list(student_ids))).values_list(
+    rows = invoices_with_debt(Invoice.objects.filter(_expected(), enrollment__student_id__in=list(student_ids))).values_list(
         'enrollment__student_id', 'debt', 'allocated', 'reversed_amount')
     for student_id, debt, allocated, reversed_amount in rows:
         mark = 'paid' if debt <= 0 else 'partial' if allocated - reversed_amount > 0 else 'debt'
@@ -43,7 +48,7 @@ def payment_marks(student_ids):
 def debtors():
     """One row per student with unpaid invoices, largest debt first."""
     rows, today = {}, timezone.localdate()
-    for invoice in invoices_with_debt().filter(debt__gt=0).select_related(
+    for invoice in invoices_with_debt().filter(_expected(), debt__gt=0).select_related(
             'enrollment__student', 'enrollment__group').order_by('billing_month'):
         student = invoice.enrollment.student
         row = rows.setdefault(student.pk, {'student': student, 'debt': 0, 'months': [], 'groups': [],

@@ -13,6 +13,15 @@ def validate_contact_name(value):
         raise ValidationError('Kontakt egasining ism-familiyasini kiriting.', code='blank')
 
 
+def uzbek_phone(phone):
+    """(shown, dialled): 901234567, 998901234567 and +998 (90) 123-45-67 are one Uzbek number. A foreign one stays as written."""
+    digits = re.sub(r'\D', '', phone)
+    digits = '998' + digits if len(digits) == 9 else digits
+    if re.fullmatch(r'998\d{9}', digits):
+        return f'+998 {digits[3:5]} {digits[5:8]} {digits[8:10]} {digits[10:]}', f'+{digits}'
+    return phone, re.sub(r'[^0-9+]', '', phone)
+
+
 def valid_contact_phone(value):
     try:
         validate_contact_phone(value)
