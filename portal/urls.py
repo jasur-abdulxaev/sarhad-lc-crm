@@ -31,6 +31,7 @@ urlpatterns = [
     path('profile/', views.profile, name='profile'),
     path('profile/photo/', faces.face, name='face'),
     path('profile/photo/telegram/', faces.from_telegram, name='face-telegram'),
+    path('profile/password/', views.password, name='password'),
     path('streak/', views.streak, name='streak'),
     path('reminders/', views.reminders, name='reminders'),
     path('profile/verify/', leave.verify, name='verify'),
@@ -61,6 +62,7 @@ urlpatterns = [
     path('questions/new/', questions.edit, name='question-create'),
     path('questions/decide/', questions.decide, name='question-decide'),
     path('questions/<uuid:pk>/', questions.edit, name='question-edit'),
+    path('access/group/<uuid:pk>/', views.group_access, name='group-access'),
     path('access/<uuid:pk>/', views.give_access, name='access'),
     path('orders/<uuid:pk>/deliver/', views.deliver, name='deliver'),
 ]

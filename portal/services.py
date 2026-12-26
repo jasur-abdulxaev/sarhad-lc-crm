@@ -1,4 +1,5 @@
 import calendar
+import re
 import secrets
 import uuid
 from datetime import date
@@ -10,18 +11,45 @@ from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
 from accounts.services import throttled_attempt
-from academics.models import AuditEvent, Student
-from academics.services import _actor
+from academics.models import AuditEvent, Group, Student
+from academics.services import STUDENT_CODE_PREFIX, _actor
 from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
 from gamification.services import post, wallet_for
 from . import notify
 from .models import Invite, Player, RewardOrder, Round, StudentAccess, TrialRequest
 
-# No 0/o, 1/l/i: pupils copy the password from paper.
-ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
-PASSWORD_LENGTH = 8
+# Owner 2026-12-26 (D70): login student0012, first password sarhad4827. The digits are random and never the login's own,
+# or every pupil could open a classmate's account. Wrong guesses are limited below.
+LOGIN_WORD, PASSWORD_WORD = 'student', 'sarhad'
+PASSWORD_MIN = 6
 # A whole class may sign in from the centre's one Wi-Fi address.
-LOGIN_LIMITS = {'pair': 5, 'account': 20, 'ip': 100}
+LOGIN_LIMITS = {'pair': 5, 'account': 10, 'ip': 100}
+
+
+def login_of(student):
+    """SLC-00012 is student0012 on paper and on the screen. A code typed by hand stays as it is."""
+    number = student.internal_code.removeprefix(STUDENT_CODE_PREFIX)
+    return f'{LOGIN_WORD}{int(number):04d}' if re.fullmatch(r'[0-9]{5}', number) else student.internal_code
+
+
+def code_of(login):
+    """What the pupil typed, as the ID in the database: student12, Student 0012 and SLC-00012 are one pupil."""
+    login = login.strip()
+    short = re.fullmatch(LOGIN_WORD + r'\s*([0-9]{1,5})', login, re.I)
+    return f'{STUDENT_CODE_PREFIX}{int(short[1]):05d}' if short else login.upper()
+
+
+def _typed(password):
+    """A phone keyboard likes a capital first letter: Sarhad4827 is the given password too."""
+    password = password.strip()
+    return password.lower() if re.fullmatch(PASSWORD_WORD + r'[0-9]{4}', password, re.I) else password
+
+
+def _first_password(student):
+    while True:
+        digits = f'{secrets.randbelow(10_000):04d}'
+        if not login_of(student).endswith(digits) and len(set(digits)) > 1:
+            return PASSWORD_WORD + digits
 
 
 def month_after(day):
@@ -41,16 +69,50 @@ def give_access(*, actor, student_id):
     student = Student.objects.select_for_update().get(pk=student_id)
     if student.has_left:
         raise ValidationError('Ketgan o‘quvchiga kirish paroli berilmaydi.')
-    password = ''.join(secrets.choice(ALPHABET) for _ in range(PASSWORD_LENGTH))
+    password = _first_password(student)
     StudentAccess.objects.update_or_create(student=student, defaults={
         'password': make_password(password), 'session_key': uuid.uuid4(), 'telegram_id': None})
     AuditEvent.objects.create(actor=actor, action='student.access', entity='student', entity_id=student.pk)
     return student, password
 
 
+def group_pupils(group):
+    """Who studies in the group today or will, with `access` when the password is already given."""
+    return list(Student.objects.filter(status=Student.Status.ACTIVE, pk__in=group.enrollments.filter(
+        Q(leave_date__isnull=True) | Q(leave_date__gte=timezone.localdate())).values('student')).select_related('access').order_by('full_name', 'pk'))
+
+
+@transaction.atomic
+def give_group_access(*, actor, group):
+    """[(student, password)] for those who have none yet. A password in use is never changed here."""
+    actor = _actor(actor)
+    Group.objects.select_for_update().get(pk=group.pk)  # a second press waits, then finds nobody left
+    return [give_access(actor=actor, student_id=student.pk) for student in group_pupils(group) if not hasattr(student, 'access')]
+
+
+def change_password(*, student, old, new, ip):
+    """Returns (access or None, throttled). Other phones are signed out; this one goes on with the new key."""
+    new = _typed(new)
+    if len(new) < PASSWORD_MIN or len(set(new)) < 3:
+        raise ValidationError(f'Yangi parol kamida {PASSWORD_MIN} ta belgi va har xil harf yoki raqam bo‘lsin.')
+    if new.casefold() in (login_of(student).casefold(), student.internal_code.casefold(), PASSWORD_WORD + login_of(student)[-4:]):
+        raise ValidationError('Yangi parol loginingizga o‘xshamasin.')
+    if new == _typed(old):
+        raise ValidationError('Yangi parol eskisidan boshqacha bo‘lsin.')
+
+    def check(now):
+        access = StudentAccess.objects.select_for_update().get(pk=student.pk)
+        if not check_password(_typed(old), access.password):
+            return None
+        access.password, access.session_key = make_password(new), uuid.uuid4()
+        access.save(update_fields=['password', 'session_key', 'updated_at'])
+        return access
+    return throttled_attempt(student.internal_code, ip, check, scope='student:', limits=LOGIN_LIMITS)
+
+
 def sign_in(*, code, password, ip, telegram_id=None):
     """Returns (access or None, throttled)."""
-    code = code.strip().upper()
+    code, password = code_of(code), _typed(password)
 
     def check(now):
         access = StudentAccess.objects.select_for_update().filter(student__internal_code=code).first()

@@ -131,7 +131,7 @@ class PortalTests(PortalMixin, TestCase):
         services.give_access(actor=self.admin, student_id=self.student.pk)
         data = {'code': self.student.internal_code, 'password': 'xato'}
         for _ in range(5):
-            self.assertContains(self.client.post(reverse('portal:login'), data), 'ID yoki parol')
+            self.assertContains(self.client.post(reverse('portal:login'), data), 'Login yoki parol')
         self.assertEqual(self.client.post(reverse('portal:login'), data).status_code, 429)
         self.assertNotEqual(self.client.post('/login/', {'username': 'x', 'password': 'y'}).status_code, 429)
 
