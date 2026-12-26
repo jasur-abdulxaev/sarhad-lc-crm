@@ -52,7 +52,7 @@ def workspace(request):
             ('Qarzdorlar', 'billing:debtors', None, 'alert', ['/billing/debtors/']),
         ]), ('Markaz', [
             ('Guruhlar', 'academics:list', ['groups'], 'groups', ['/center/groups/', '/center/periods/']),
-            ('O‘quvchilar', 'academics:list', ['students'], 'users', ['/center/students/']),
+            ('O‘quvchilar', 'academics:list', ['students'], 'users', ['/center/students/', '/billing/import/']),
             ('O‘qituvchilar', 'academics:teachers', None, 'teacher', ['/center/teachers/']),
         ]), ('Boshqaruv', [
             ('Xodimlar', 'staff-list', None, 'shield', ['/staff/']),
@@ -65,7 +65,7 @@ def workspace(request):
             ('Bosh sahifa', 'dashboard', None, 'home', ['/']),
             ('Darslar va davomat', 'academics:lessons', None, 'calendar', ['/center/lessons/', '/center/schedules/']),
             ('Guruhlar', 'academics:list', ['groups'], 'groups', ['/center/groups/', '/center/periods/']),
-            ('O‘quvchilar', 'academics:list', ['students'], 'users', ['/center/students/']),
+            ('O‘quvchilar', 'academics:list', ['students'], 'users', ['/center/students/', '/billing/import/']),
             ('Qiziqqanlar', 'portal:leads', None, 'plus', ['/app/leads/', '/app/levels/']),
         ]), ('Pul', [
             ('To‘lovlar', 'billing:index', None, 'wallet', ['/billing/']),

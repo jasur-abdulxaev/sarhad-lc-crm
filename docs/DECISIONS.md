@@ -1,5 +1,17 @@
 # Qarorlar va ochiq savollar
 
+## D68 — O‘quvchilar ro‘yxatini birdaniga kiritish, 2026-12-26
+
+Egasi so‘rovi: haqiqiy o‘quvchilar bir marta kiritiladi, hamma oy boshidan to‘lashga o‘tadi. Quyidagi tafsilotlar texnik tanlov.
+
+- **Joyi:** O‘quvchilar → «Ro‘yxatdan kiritish». Excel’dan nusxalab qo‘yiladi, bir martada ko‘pi bilan 50 o‘quvchi. Fayl yuklanmaydi va saqlanmaydi.
+- **Ustunlar:** ism familiya, guruh, ota-ona ismi, ota-ona raqami, oylik narx, qachongacha to‘lagan. Guruh saytda jadvali bilan oldin ochilgan bo‘ladi.
+- **Tekshirish** ro‘yxatni haqiqatan kiritib, qaytarib oladi. Bitta xato bo‘lsa ham hech kim saqlanmaydi. Ko‘rsatilgandan keyin biror narsa o‘zgargan bo‘lsa, qayta ko‘rish so‘raladi. O‘sha ro‘yxat ikkinchi marta kiritilsa, o‘quvchi takrorlanmaydi.
+- **Birinchi hisob:** to‘langan oxirgi kungacha muzlatish yoziladi, hisob ertasi kundan oy oxirigacha bo‘lgan darslar uchun, keyin har oy to‘liq. Saytdan oldin olingan pul to‘lov sifatida yozilmaydi.
+- **Jadval oy o‘rtasida kiritilgan guruh:** oyning o‘tib ketgan darslari ham hisobga olinadi, buning uchun o‘sha oyga alohida tarif yoziladi. Aks holda qolgan 2 dars uchun to‘liq oy narxi chiqardi.
+- **To‘lov muddati** — birinchi to‘lanmagan kun. O‘sha kun kelmaguncha hisob «Qarzdorlar»da ham, guruhdagi rangli belgida ham qarz emas.
+- **Muddati o‘tganlar:** hisob bugundan boshlanadi (D38), oldingi kunlar qarzi kiritilmaydi, bu haqda qatorda yoziladi.
+
 ## D67 — Profil rasmi Telegramdan va qisqa xabarlar, 2026-12-25
 
 Egasi qarori.

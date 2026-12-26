@@ -423,7 +423,7 @@ html[data-theme=dark] .register-error{color:#ff9aa2}
 .teacher-groups h2+.card,.teacher-today-row+h2{margin-top:6px}
 .pay-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle;flex:none}
 .pay-paid{background:#22a05b}.pay-partial{background:#f08c1a}.pay-debt{background:#d23a4a}
-.debt-summary{display:flex;gap:16px;margin-bottom:18px}.debt-summary .card{padding:16px 20px;min-width:180px}.debt-summary strong{display:block;font-size:20px;margin-top:4px}
+.debt-summary{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:18px}.debt-summary .card{padding:16px 20px;min-width:180px}.debt-summary strong{display:block;font-size:20px;margin-top:4px}
 .debt-overdue{display:block;color:#b32c45;font-weight:600}
 /* Register header: title left, month and date controls right (owner request 2026-12-19). */
 .register-card>.register-head{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:0 24px 6px}
@@ -854,3 +854,6 @@ html[data-theme=dark] .pay-state-paid{color:#7fdba6}html[data-theme=dark] .pay-s
 html[data-theme=dark] .cal{--grid:#2b3340;--ground:#151a22;--bar:#1b212b}html[data-theme=dark] .tt-days a:not([aria-current]){background:rgba(255,255,255,.05)}
 html[data-theme=dark] .is-off{background:repeating-linear-gradient(135deg,#262d38 0 8px,#2c3441 8px 16px);color:#b4bccb}html[data-theme=dark] .lesson:focus-visible{outline-color:#fff}html[data-theme=dark] .cal-free:is(:hover,:focus-visible){color:#ff8a92}
 @media(max-width:760px){.tt-days .tt-dot{top:4px;right:4px;width:6px;height:6px}.tt-days{gap:4px}.tt-days small{display:none}.tt-days a{border-radius:10px}.tt-card{padding:6px}.cal{--time:50px;--col:168px;max-height:calc(100vh - 110px)}.cal-stack{--col:152px}.lessons-bar .segmented{max-width:100%;overflow-x:auto}.lessons-bar .segmented a{padding:7px 9px;font-size:12.5px;white-space:nowrap}.tt-nav{justify-content:space-between}}
+/* Pupils entered from one Excel list (D68). */
+.import-card{margin-top:18px}.import-card textarea{font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre;overflow:auto}.import-card .table-wrap{margin:8px 0 14px;padding:0}.import-notes{margin:0;padding-left:20px;line-height:1.7}
+.import-save{margin:18px 0}.nowrap{white-space:nowrap}.import-wrong{color:#b32c35}.import-error td{background:rgba(179,44,53,.06)}html[data-theme=dark] .import-wrong{color:#ff9aa3}
