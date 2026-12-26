@@ -13,13 +13,12 @@ from uuid import uuid4
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Min
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from academics.contacts import uzbek_phone
-from academics.models import Enrollment, Group, LessonSchedule, LessonSession, Student
+from academics.models import Enrollment, Group, Student
 from academics.services import Conflict, _actor, add_enrollment, save_record
 from accounts.policies import management_required
 from . import invoicing, services
@@ -96,14 +95,6 @@ def _group(name, groups):
     raise ValidationError(f'«{name}» guruhi saytda yo‘q.' + (f' Balki «{groups[near[0]].name}»?' if near else ' Avval guruhni oching.'))
 
 
-def _lessons_before_the_timetable(group, month):
-    """The month's lessons held before the group's timetable was entered on the website. They count in the month's price."""
-    first = LessonSession.objects.filter(group=group).aggregate(day=Min('local_date'))['day']
-    days = [month + timedelta(days=number) for number in range((first - month).days)] if first else []
-    weekdays = list(LessonSchedule.objects.filter(group=group, is_active=True).values_list('weekday', flat=True))
-    return sum(weekdays.count(day.weekday()) for day in days)
-
-
 def _first_bill(actor, row, enrollment):
     """Days already paid cost nothing; the first bill covers the rest of that month, then every month is a full one."""
     paid, joined = row['paid'], enrollment.join_date
@@ -118,11 +109,11 @@ def _first_bill(actor, row, enrollment):
     if not bill['eligible_lessons']:  # paid until the month's last lesson
         due = month = (month + timedelta(days=31)).replace(day=1)
         bill = invoicing.preview(actor=actor, enrollment_id=enrollment.pk, month=month)
-    earlier = _lessons_before_the_timetable(enrollment.group, month)
+    earlier = invoicing.lessons_before_the_timetable(enrollment.group, month)
     if earlier and bill['monthly_price']:
         lessons = bill['total_lessons']
         services.create_terms(actor=actor, enrollment_id=enrollment.pk, start_month=month, end_month=month,
-            monthly_price=round(bill['monthly_price'] * lessons / (lessons + earlier)), discount_kind='none', discount_value=0,
+            monthly_price=invoicing.share_of_month(bill['monthly_price'], lessons, earlier), discount_kind='none', discount_value=0,
             reason=f'Ro‘yxatdan kiritildi: oyning {earlier} ta darsi jadval saytga kiritilishidan oldin o‘tgan', key=uuid4())
         bill = invoicing.preview(actor=actor, enrollment_id=enrollment.pk, month=month)
     row.update(due=due, amount=bill['net'], lessons=bill['eligible_lessons'], of=bill['total_lessons'] + earlier)

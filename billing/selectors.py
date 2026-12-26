@@ -3,7 +3,7 @@ from django.db.models import F, OuterRef, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce, Greatest
 from django.utils import timezone
 
-from .models import Allocation, AllocationReversal, Invoice, InvoiceAdjustment
+from .models import Allocation, AllocationReversal, Invoice, InvoiceAdjustment, Payment, Refund
 
 
 def _sum(qs, field='amount'):
@@ -23,6 +23,19 @@ def invoices_with_debt(invoices=None):
 def _expected():
     """A bill whose first unpaid day has not come yet is not a debt (D68): the pupil paid until that day."""
     return Q(due_date__isnull=True) | Q(due_date__lte=timezone.localdate())
+
+
+def open_payments(student_ids):
+    """{student_id: [(payment_id, left), ...]}, oldest first: money received but not yet put on a bill."""
+    rows = Payment.objects.filter(student_id__in=list(student_ids)).annotate(
+        left=F('amount') - _sum(Refund.objects.filter(payment=OuterRef('pk')), 'payment')
+        - _sum(Allocation.objects.filter(payment=OuterRef('pk')), 'payment')
+        + _sum(AllocationReversal.objects.filter(allocation__payment=OuterRef('pk')), 'allocation__payment'),
+    ).filter(left__gt=0).order_by('received_at', 'created_at', 'pk')
+    found = {}
+    for student_id, payment_id, left in rows.values_list('student_id', 'pk', 'left'):
+        found.setdefault(student_id, []).append((payment_id, left))
+    return found
 
 
 RANK = {'paid': 0, 'partial': 1, 'debt': 2}

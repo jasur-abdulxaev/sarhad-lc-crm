@@ -25,10 +25,10 @@
   </tbody></table></div>{% else %}<div class="empty-state"><h2>{% if query %}Qidiruvga mos to‘lov yo‘q{% else %}Hali to‘lov kiritilmagan{% endif %}</h2>{% if not query %}<p>Pul kelganda “To‘lov qabul qilish”ni bosing.</p>{% endif %}</div>{% endif %}
   {% include 'components/pager.html' with pg=payments param='payments' label='To‘lov sahifalari' %}
 {% elif tab == 'invoices' %}
-  <div class="today-head"><h2>Oylik hisoblar</h2><a href="{% url 'billing:issue' %}">+ Oylik hisob yaratish</a></div>
+  <div class="today-head"><h2>Oylik hisoblar</h2><div class="actions"><a href="{% url 'billing:issue' %}">Bitta o‘quvchiga</a><a class="button" href="{% url 'billing:month' %}">Hammaga hisob chiqarish</a></div></div>
   {% if invoices %}<div class="table-wrap"><table class="today-table"><thead><tr><th>Oy</th><th>O‘quvchi</th><th>Guruh</th><th class="num">To‘lanadi</th><th><span class="sr-only">Amal</span></th></tr></thead><tbody>
   {% for row in invoices %}<tr><td class="today-time">{{ row.billing_month|date:'F Y' }}</td><td>{{ row.enrollment.student.full_name }}</td><td>{{ row.enrollment.group.name }}</td><td class="num"><strong class="money">{{ row.net|som }}</strong> <span class="muted">so‘m</span></td><td class="lessons-actions"><a href="{% url 'billing:invoice' row.id %}">Ochish →</a></td></tr>{% endfor %}
-  </tbody></table></div>{% else %}<div class="empty-state"><h2>{% if query %}Qidiruvga mos hisob yo‘q{% else %}Oylik hisob hali yaratilmagan{% endif %}</h2>{% if not query %}<p>“Oylik hisob yaratish” orqali avval hisobni ko‘rib, keyin tasdiqlang.</p>{% endif %}</div>{% endif %}
+  </tbody></table></div>{% else %}<div class="empty-state"><h2>{% if query %}Qidiruvga mos hisob yo‘q{% else %}Oylik hisob hali yaratilmagan{% endif %}</h2>{% if not query %}<p>“Hammaga hisob chiqarish”ni bosing, avval ko‘rib, keyin tasdiqlaysiz.</p>{% endif %}</div>{% endif %}
   {% include 'components/pager.html' with pg=invoices param='invoices' label='Hisob sahifalari' %}
 {% else %}
   {% if enrollments %}<div class="table-wrap"><table class="today-table"><thead><tr><th>O‘quvchi</th><th>Guruh</th><th><span class="sr-only">Amal</span></th></tr></thead><tbody>

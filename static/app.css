@@ -857,3 +857,6 @@ html[data-theme=dark] .is-off{background:repeating-linear-gradient(135deg,#262d3
 /* Pupils entered from one Excel list (D68). */
 .import-card{margin-top:18px}.import-card textarea{font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre;overflow:auto}.import-card .table-wrap{margin:8px 0 14px;padding:0}.import-notes{margin:0;padding-left:20px;line-height:1.7}
 .import-save{margin:18px 0}.nowrap{white-space:nowrap}.import-wrong{color:#b32c35}.import-error td{background:rgba(179,44,53,.06)}html[data-theme=dark] .import-wrong{color:#ff9aa3}
+/* One month's bills for everybody (D69). */
+.month-gap{margin-top:18px}.month-group{margin-top:12px;padding:0 20px}.month-group summary{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:16px 0;cursor:pointer}.month-group summary b{margin-left:auto}.month-group .table-wrap{padding:0 0 12px}
+.today-head .button{color:#fff}
