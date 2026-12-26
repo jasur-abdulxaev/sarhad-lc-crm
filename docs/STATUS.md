@@ -6,6 +6,7 @@
 - Egasi: guruhlar, narxlar, o‘qituvchilar foizi, sovg‘alarning haqiqiy soni. O‘quvchilar ro‘yxati (ism, guruh, oylik narx, qaysi sanagacha to‘lagan) lokal papkaga qo‘yiladi, GitHub’ga va chatga emas.
 - Tayyor (D68): O‘quvchilar → «Ro‘yxatdan kiritish». Sayt oy boshiga o‘tkazish summasini hisoblaydi, administrator tasdiqlaydi.
 - Tayyor (D69): To‘lovlar → Oylik hisoblar → «Hammaga hisob chiqarish», har oy boshida bir marta bosiladi.
+- Tayyor (D70): Guruh → Guruh sozlamalari → «Ilova parollari», butun guruhga sodda login va parol, qirqib tarqatiladigan varaqa.
 
 **2. Internetga chiqarish** (D48)
 - Egasi: Cloudflare Workers Paid ($5/oy), `.com` domen.

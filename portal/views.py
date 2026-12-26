@@ -18,11 +18,11 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from accounts.policies import management_required
 from academics.lessons import tashkent_today
-from academics.models import Student
+from academics.models import Group, Student
 from gamification.gifts import CREDITS
 from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
 from . import contests, leave, practice, quests, rating as ratings, services, teach, telegram
-from .forms import FeedbackForm, OrderForm, SignInForm, TeacherSignInForm
+from .forms import FeedbackForm, OrderForm, PasswordForm, SignInForm, TeacherSignInForm
 from .models import Feedback, RewardPhoto, StudentAccess
 
 # A signed cookie of its own: a pupil is never request.user, and staff sessions stay separate.
@@ -142,6 +142,32 @@ def shop(request):
     return render(request, 'portal/shop.html', {**context, 'rewards': rewards, 'credits': CREDITS})
 
 
+def _remember(response, access):
+    response.set_signed_cookie(COOKIE, f'{access.pk}:{access.session_key}', salt='portal', max_age=COOKIE_AGE,
+        path='/app/', httponly=True, secure=settings.SESSION_COOKIE_SECURE, samesite='Lax')
+    return response
+
+
+@student_required
+@require_http_methods(['GET', 'POST'])
+def password(request):
+    form, status = PasswordForm(request.POST or None), 200
+    if request.method == 'POST' and form.is_valid():
+        try:
+            access, throttled = services.change_password(student=request.student, old=form.cleaned_data['old'],
+                new=form.cleaned_data['new'], ip=request.META.get('REMOTE_ADDR', 'unknown'))
+        except ValidationError as exc:
+            form.add_error('new', exc)
+        else:
+            if access:
+                messages.success(request, 'Parol o‘zgardi')
+                return _remember(redirect('portal:profile'), access)
+            form.add_error('old', 'Juda ko‘p urinish bo‘ldi. 15 daqiqadan keyin qayta urinib ko‘ring.' if throttled else 'Hozirgi parol noto‘g‘ri.')
+            status = 429 if throttled else 200
+    return render(request, 'portal/password.html', _context(request.student, tab='profile', form=form,
+        login=services.login_of(request.student)), status=status)
+
+
 @never_cache
 @require_http_methods(['GET', 'POST'])
 def sign_in(request):
@@ -172,14 +198,11 @@ def sign_in(request):
                     enrol.link(guest_id=guest.pk, student=access.student)
                 except ValidationError:
                     pass  # management can still join them by hand
-            response = redirect('portal:home')
-            response.set_signed_cookie(COOKIE, f'{access.pk}:{access.session_key}', salt='portal', max_age=COOKIE_AGE,
-                path='/app/', httponly=True, secure=settings.SESSION_COOKIE_SECURE, samesite='Lax')
-            return response
+            return _remember(redirect('portal:home'), access)
     if request.method == 'POST' and form.is_valid():
         status = 429 if throttled else 200
         form.add_error(None, 'Juda ko‘p urinish bo‘ldi. 15 daqiqadan keyin qayta urinib ko‘ring.' if throttled
-            else 'Login yoki parol noto‘g‘ri.' if who else 'ID yoki parol noto‘g‘ri.')
+            else 'Login yoki parol noto‘g‘ri.')
     return render(request, 'portal/login.html', {'form': form, 'student': None, 'tab': 'coins', 'who': who, 'start': True,
         'former': play_views.former_guest(request)}, status=status)
 
@@ -252,7 +275,7 @@ def profile(request):
     from . import faces, invites
     return render(request, 'portal/profile.html', _context(student, tab='profile', face=faces.pupil_url(student), invite_amount=invites.amount(), groups=ratings.scopes(student, 'group'),
         courses=ratings.scopes(student, 'course'), xp=practice.total_xp(student), streak=practice.streak(student),
-        badges_done=sum(row['done'] for row in earned), badges_all=len(earned), access=student.access))
+        badges_done=sum(row['done'] for row in earned), badges_all=len(earned), access=student.access, login=services.login_of(student)))
 
 
 @require_GET
@@ -326,6 +349,7 @@ def photo(request, pk):
 
 
 @management_required
+@never_cache
 @require_POST
 def give_access(request, pk):
     get_object_or_404(Student, pk=pk)
@@ -334,7 +358,23 @@ def give_access(request, pk):
     except ValidationError as exc:
         messages.error(request, ' '.join(exc.messages))
         return redirect('academics:detail', kind='students', pk=pk)
-    return render(request, 'portal/access.html', {'student': student, 'password': password})
+    return render(request, 'portal/access.html', {'student': student, 'cards': _cards([(student, password)])})
+
+
+def _cards(given):
+    return [{'student': student, 'login': services.login_of(student), 'password': password} for student, password in given]
+
+
+@management_required
+@never_cache
+@require_http_methods(['GET', 'POST'])
+def group_access(request, pk):
+    """Passwords for a whole group at once, printed as cards to cut out (D70)."""
+    group = get_object_or_404(Group, pk=pk)
+    cards = _cards(services.give_group_access(actor=request.user, group=group)) if request.method == 'POST' else []
+    pupils = services.group_pupils(group)
+    return render(request, 'portal/access.html', {'group': group, 'cards': cards, 'pupils': pupils,
+        'waiting': sum(not hasattr(student, 'access') for student in pupils)})
 
 
 @management_required

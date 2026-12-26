@@ -51,7 +51,7 @@ def workspace(request):
             ('Hisobot va maosh', 'reports:index', None, 'chart', ['/reports/']),
             ('Qarzdorlar', 'billing:debtors', None, 'alert', ['/billing/debtors/']),
         ]), ('Markaz', [
-            ('Guruhlar', 'academics:list', ['groups'], 'groups', ['/center/groups/', '/center/periods/']),
+            ('Guruhlar', 'academics:list', ['groups'], 'groups', ['/center/groups/', '/center/periods/', '/app/access/group/']),
             ('O‘quvchilar', 'academics:list', ['students'], 'users', ['/center/students/', '/billing/import/']),
             ('O‘qituvchilar', 'academics:teachers', None, 'teacher', ['/center/teachers/']),
         ]), ('Boshqaruv', [
@@ -64,7 +64,7 @@ def workspace(request):
         sections = [('Kundalik ish', [
             ('Bosh sahifa', 'dashboard', None, 'home', ['/']),
             ('Darslar va davomat', 'academics:lessons', None, 'calendar', ['/center/lessons/', '/center/schedules/']),
-            ('Guruhlar', 'academics:list', ['groups'], 'groups', ['/center/groups/', '/center/periods/']),
+            ('Guruhlar', 'academics:list', ['groups'], 'groups', ['/center/groups/', '/center/periods/', '/app/access/group/']),
             ('O‘quvchilar', 'academics:list', ['students'], 'users', ['/center/students/', '/billing/import/']),
             ('Qiziqqanlar', 'portal:leads', None, 'plus', ['/app/leads/', '/app/levels/']),
         ]), ('Pul', [

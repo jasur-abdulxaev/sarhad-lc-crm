@@ -1,5 +1,15 @@
 # Qarorlar va ochiq savollar
 
+## D70 — O‘quvchining sodda login va paroli, 2026-12-26
+
+Egasi so‘rovi: login `student1111`, parol `sarhad1111`, oxiridagi raqam har kimda boshqa, keyin o‘quvchi parolni o‘zi almashtiradi.
+
+- **Login:** `student` va o‘quvchi ID’sining raqami: SLC-00012 → `student0012`. Eski ID bilan ham kirsa bo‘ladi, bosh harf va bo‘sh joy xalaqit bermaydi.
+- **Birinchi parol:** `sarhad` va 4 ta tasodifiy raqam. U login raqami bilan bir xil bo‘lmaydi (egasining misolidan farqi): bir xil bo‘lsa, har bola do‘stining hisobiga kirib, coinini ishlatib yuborardi.
+- **Himoya:** bir telefondan 5 ta, bitta hisobga jami 10 ta xato urinishdan keyin 15 daqiqa kutiladi. 4 raqamli parol avvalgi 8 belgilidan kuchsizroq, shuning uchun o‘quvchiga almashtirish tavsiya qilinadi.
+- **Guruhga birdaniga:** Guruh → Guruh sozlamalari → «Ilova parollari». Paroli yo‘qlarga yaratadi, qirqib tarqatiladigan varaqa chiqadi. Bor parollar o‘zgarmaydi. Parol bazada ochiq saqlanmaydi, shuning uchun faqat bir marta ko‘rinadi.
+- **Almashtirish:** ilovada Profil → «Parolni o‘zgartirish», kamida 6 belgi. Boshqa telefonlardagi kirish yopiladi. Unutsa, administrator o‘quvchi sahifasida yangisini yaratadi.
+
 ## D69 — Oylik hisob hammaga birdaniga, 2026-12-26
 
 Egasi tasdiqladi: har oy boshida hisob bittalab emas, hammaga birdaniga chiqariladi. Quyidagi tafsilotlar texnik tanlov.

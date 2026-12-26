@@ -1,5 +1,13 @@
 # Sessiyalar
 
+## 2026-12-26 — O‘quvchilarni kiritish, oylik hisob, sodda parol
+
+- **Natija:** Excel ro‘yxatidan kiritish (PR #140), oylik hisob hammaga birdaniga (PR #141), sodda login va guruhga parol (PR #142).
+- **Sabab:** D68, D69, D70. Egasi markazdagi o‘quvchilarni bir marta kiritib, hammani oy boshidan to‘lashga o‘tkazmoqchi.
+- **Tekshiruv:** PostgreSQL va SQLite testlari, Ruff va CI. Sahifalar lokal brauzerda ko‘rildi. Haqiqiy ro‘yxat bilan sinalmagan.
+- **To‘siq:** Workers Paid, bot tokeni, domen, bolalar ma’lumoti bo‘yicha huquqiy tekshiruv.
+- **Keyingi qadam:** egasi haqiqiy guruhlar, narxlar va o‘qituvchi foizlarini tayyorlaydi.
+
 ## 2026-12-25 (kechqurun) — Telegram ilovada o‘qituvchi bo‘limi
 
 - **Natija:** eslatma va kunlik savollar (PR #129, #130), do‘st taklifi (PR #131), coin yetmaganda tushunarli xabar (PR #132), kirish sahifasi va o‘qituvchi bo‘limi (PR #133), guruhlar katta tugma (PR #134), coin maydoni, ota-ona raqami va orqaga tugmasi (PR #135), «Tayyor» tugmasi (PR #136).
