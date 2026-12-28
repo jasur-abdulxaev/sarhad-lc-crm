@@ -251,7 +251,8 @@ class Round(Record):
     answers = models.JSONField(default=list)  # [choice, right, step] in the order of questions
     right = models.PositiveSmallIntegerField(default=0)
     xp = models.PositiveSmallIntegerField(default=0)
-    grade = models.PositiveSmallIntegerField(choices=Question.GRADES, null=True)  # result of a level test
+    grade = models.PositiveSmallIntegerField(choices=Question.GRADES, null=True)  # result of a level test, or the level of a game
+    stars = models.PositiveSmallIntegerField(null=True)  # of a finished game level (D82): 0 is not passed
     finished_at = models.DateTimeField(null=True)
 
     class Meta:

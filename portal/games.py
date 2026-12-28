@@ -1,15 +1,17 @@
-"""Small games on time (D55, D56, D80, D81).
+"""Small games on time (D55, D56, D80, D81, D82).
 
 One game takes half a life; for a Sarhad pupil games are free. A game is a Round, so its XP
 counts in the open rating, the battle of schools and the streak like any other. The server keeps the clock and the answers.
-Everybody gets the same climb from easy to hard: only then can results be compared in one rating.
+A game is played in two ways. A level (Round.grade 1-5) keeps to one difficulty and gives up to three stars.
+The open contest (grade is empty) is the same climb from easy to hard for everybody: only then can results be compared
+in one rating, so only the contest goes there.
 """
 import random
 from datetime import timedelta
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Max, Sum
 from django.utils import timezone
 
 from academics.lessons import tashkent_today
@@ -33,6 +35,10 @@ PER_STEP = 6  # questions of each of the five steps
 SHORT = 90  # long questions are for practice, not for a race
 WORDS, BOARD = 10, 5
 SUMS = 60
+LEVELS = (1, 2, 3, 4, 5)
+LEVEL_LIMIT = 3  # mistakes that end a level; none is three stars, one is two, two is one
+LEVEL_SECONDS = {TARGET: 180, GROUPS: 180, MATCH: 90}  # the rest have the usual time for half the work
+LEVEL_BOARDS = {1: (0,), 2: (0, 0), 3: (1,), 4: (1, 1), 5: (1, 1)}  # in the last one no "three of them fit" is told
 MATH_SUBJECT, HISTORY = 'Matematika', 'Tarix'
 MOST = {MATCH: WORDS, SPELL: WORDS, TARGET: 10, ORDER: 10, GROUPS: 8, FIND: 10, BUILDING: 10}  # everything found
 XP_DAY = 50  # the rest of play.XP_DAY comes from practice
@@ -61,7 +67,37 @@ def subjects(kind, rows=None):
 def left(row):
     """Whole seconds the player still has; the first GRACE seconds are free."""
     passed = (timezone.now() - row.created_at).total_seconds()
-    return max(0, min(SECONDS[row.kind], int(SECONDS[row.kind] + GRACE - passed)))
+    return max(0, min(clock(row), int(clock(row) + GRACE - passed)))
+
+
+def clock(row):
+    return LEVEL_SECONDS.get(row.kind, SECONDS[row.kind]) if row.grade else SECONDS[row.kind]
+
+
+def limit(row):
+    return LEVEL_LIMIT if row.grade else LIMITS.get(row.kind, 0)
+
+
+def complete(row):
+    """Was everything in this game worked through?"""
+    if row.kind == MATCH:
+        return sum(item[2] for item in row.answers) == len(row.questions['left'])
+    if row.kind == GROUPS:
+        return row.right == puzzles.SIDE * len(row.questions)
+    return len(row.answers) == len(row.questions)
+
+
+def passed(player, course):
+    """{(kind, level): best stars} of one subject."""
+    rows = Round.objects.filter(player=player, course=course, kind__in=NAMES, stars__gt=0).order_by()
+    return {(kind, level): stars for kind, level, stars in rows.values_list('kind', 'grade').annotate(best=Max('stars'))}
+
+
+def top_level(player, course, kind, stars=None):
+    """The highest open level: the one after the last passed. A level test opens the levels up to its result at once."""
+    stars = passed(player, course) if stars is None else stars
+    tested = Round.objects.filter(player=player, course=course, kind='level', finished_at__isnull=False).values_list('grade', flat=True).first() or 1
+    return min(max([tested, *(level + 1 for level in LEVELS if (kind, level) in stars)]), LEVELS[-1])
 
 
 def _close(player, row):
@@ -70,17 +106,21 @@ def _close(player, row):
     everything = earned.aggregate(total=Sum('xp'))['total'] or 0
     worth = (row.right + 1) // 2 if row.kind in HALF else row.right * 2 if row.kind in DOUBLE else row.right
     row.xp = max(min(worth, XP_DAY - games, play.XP_DAY - everything), 0)
-    row.finished_at = min(timezone.now(), row.created_at + timedelta(seconds=SECONDS[row.kind] + GRACE))
+    row.finished_at = min(timezone.now(), row.created_at + timedelta(seconds=clock(row) + GRACE))
+    if row.grade:
+        row.stars = max(LEVEL_LIMIT - mistakes(row), 0) if complete(row) else 0
     row.save()
     quests.reward(player, row.course)
     return row
 
 
-def _climb(course):
-    """Short questions, the same number from every step, easy ones first."""
+def _climb(course, level=None):
+    """Short questions, the same number from every step, easy ones first; or ten as near to one level as there are."""
     rows = list(Question.objects.filter(pk__in=play._pool(course)))
     short = [row for row in rows if len(row.text) <= SHORT]
     rows = short if len(short) >= play.TEST_SIZE else rows
+    if level:
+        return sorted(rows, key=lambda row: (abs(row.step - level), random.random()))[:play.TEST_SIZE]
     chosen = []
     for step in range(1, 6):
         same = [row for row in rows if row.step == step]
@@ -88,14 +128,14 @@ def _climb(course):
     return chosen
 
 
-def _sprint(course):
-    return [str(row.pk) for row in _climb(course)]
+def _sprint(course, level=None):
+    return [str(row.pk) for row in _climb(course, level)]
 
 
-def _truth(course):
+def _truth(course, level=None):
     """[question, the option shown]: half of the statements are true."""
     rows = []
-    for row in _climb(course):
+    for row in _climb(course, level):
         wrong = random.choice([number for number in (1, 2, 3, 4) if number != row.answer])
         rows.append([str(row.pk), row.answer if random.random() < 0.5 else wrong])
     return rows
@@ -120,11 +160,11 @@ def _sum(step):
     return random.choice([(f'{a} × {a}', a * a), (f'{b * 10} ning {a // 2 * 10} foizi', b * (a // 2)), (f'({a} + {b}) × 4', (a + b) * 4)])
 
 
-def _math(course):
+def _math(course, level=None):
     """[text, four options, place of the answer]."""
     rows = []
-    for number in range(SUMS):
-        text, answer = _sum(min(number // 6 + 1, 5))
+    for number in range(10 if level else SUMS):
+        text, answer = _sum(level or min(number // 6 + 1, 5))
         near = [answer + move for move in (-10, -2, -1, 1, 2, 10) if answer + move > 0]
         options = random.sample(near, 3) + [answer]
         random.shuffle(options)
@@ -132,28 +172,31 @@ def _math(course):
     return rows
 
 
-def _words(words):
-    """Two words of every step, easy ones first."""
+def _words(words, level=None, size=WORDS):
+    """Two words of every step, easy ones first; or words of one level."""
+    if level:
+        same = [word for word, row in words.items() if row[1] == level]
+        return random.sample(same, min(size, len(same)))
     chosen = []
     for step in range(1, 6):
         chosen += random.sample([word for word, row in words.items() if row[1] == step], WORDS // 5)
     return chosen
 
 
-def _match(course):
+def _match(course, level=None):
     words = pairs(course.name)
-    chosen, meanings = _words(words), []
-    for start in range(0, WORDS, BOARD):
+    chosen, meanings = _words(words, level), []
+    for start in range(0, len(chosen), BOARD):
         board = [words[word][0] for word in chosen[start:start + BOARD]]
         random.shuffle(board)
         meanings += board
     return {'left': chosen, 'right': meanings}
 
 
-def _spell(course):
+def _spell(course, level=None):
     """[word, mixed letters]."""
     rows = []
-    for word in _words(_spellable(course.name)):
+    for word in _words(_spellable(course.name), level, BOARD):
         letters = list(word)
         while ''.join(letters) == word:
             random.shuffle(letters)
@@ -161,21 +204,25 @@ def _spell(course):
     return rows
 
 
-BUILD = {MATH: _math, SPRINT: _sprint, TRUTH: _truth, MATCH: _match, SPELL: _spell, TARGET: lambda course: puzzles.targets(),
-    ORDER: lambda course: puzzles.lines(), GROUPS: lambda course: puzzles.boards(course.name),
-    FIND: lambda course: sentences.errors(course.name), BUILDING: lambda course: sentences.sentences(course.name),
-    WORD: lambda course: [sentences.word_of(course.name, tashkent_today())]}
+BUILD = {MATH: _math, SPRINT: _sprint, TRUTH: _truth, MATCH: _match, SPELL: _spell, 
+    TARGET: lambda course, level: puzzles.targets((level,) * 5) if level else puzzles.targets(),
+    ORDER: lambda course, level: puzzles.lines((level,) * 5) if level else puzzles.lines(),
+    GROUPS: lambda course, level: puzzles.boards(course.name, LEVEL_BOARDS[level]) if level else puzzles.boards(course.name),
+    FIND: lambda course, level: sentences.errors(course.name, level), BUILDING: lambda course, level: sentences.sentences(course.name, level),
+    WORD: lambda course, level: [sentences.word_of(course.name, tashkent_today())]}
 
 
 @transaction.atomic
-def start(player, course, kind):
+def start(player, course, kind, level=None):
     player = play._lock(player)
     for row in Round.objects.filter(player=player, kind=kind, finished_at__isnull=True).select_related('course'):
-        if row.course_id == course.pk and left(row) and (kind != WORD or row.day == tashkent_today()):
+        if row.course_id == course.pk and row.grade == level and left(row) and (kind != WORD or row.day == tashkent_today()):
             return row
         _close(player, row)
     if course not in subjects(kind):
         raise ValidationError('Bu fan uchun o‘yin hali tayyor emas.')
+    if level and (level not in LEVELS or kind == WORD or level > top_level(player, course, kind)):
+        raise ValidationError('Avval oldingi levelni o‘ting.', code='level')
     if kind == WORD:  # once a day, so it costs no life; coming back shows the result
         old = Round.objects.filter(player=player, course=course, kind=WORD, day=tashkent_today()).first()
         if old:
@@ -185,7 +232,7 @@ def start(player, course, kind):
         if not hearts['count']:
             raise ValidationError('Jonlaringiz tugadi.', code='lives')
         play.spend(player)
-    return Round.objects.create(player=player, course=course, kind=kind, day=tashkent_today(), questions=BUILD[kind](course))
+    return Round.objects.create(player=player, course=course, kind=kind, day=tashkent_today(), grade=level, questions=BUILD[kind](course, level))
 
 
 def _answer_of(row, position):
@@ -242,7 +289,8 @@ def _judge_next(row, position, given):
 
 
 def _judge_match(row, word, meaning):
-    if type(meaning) is not int or not (0 <= word < WORDS and 0 <= meaning < WORDS and word // BOARD == meaning // BOARD):
+    size = len(row.questions['left'])
+    if type(meaning) is not int or not (0 <= word < size and 0 <= meaning < size and word // BOARD == meaning // BOARD):
         raise ValidationError('Sahifani yangilang.')
     tries = [item for item in row.answers if item[0] == word]
     if any(item[2] for item in tries):
@@ -274,7 +322,7 @@ def _judge_groups(row, number, given):
     found = sum(item[2] for item in row.answers)
     given, board = sorted(given), row.questions[number]
     name = next((name for name, places in board['groups'] if places == given), None)
-    told = {'name': name, 'near': any(len(set(places) & set(given)) == puzzles.SIDE - 1 for _, places in board['groups'])}
+    told = {'name': name, 'near': row.grade != LEVELS[-1] and any(len(set(places) & set(given)) == puzzles.SIDE - 1 for _, places in board['groups'])}
     if any(item[:2] == [number, given] for item in row.answers):
         return name is not None, told
     if number != found // puzzles.SIDE:
@@ -297,19 +345,19 @@ def answer(player, pk, first, second):
         raise ValidationError('Sahifani yangilang.')
     if row.kind == MATCH:
         right, correct = _judge_match(row, first, second), None
-        over = sum(item[2] for item in row.answers) == WORDS
+        over = complete(row)
     elif row.kind == WORD:
         right, correct = _judge_word(row, first, second)
         over = right or len(row.answers) == sentences.TRIES
     elif row.kind == GROUPS:
         right, correct = _judge_groups(row, first, second)
-        over = row.right == MOST[GROUPS] or mistakes(row) >= LIMITS[GROUPS]
+        over = complete(row)
     else:
         right, correct = _judge_next(row, first, second), _answer_of(row, first)
         if row.kind == FIND:
             correct = {'place': correct, 'mend': row.questions[first][2]}
-        over = len(row.answers) == len(row.questions) or mistakes(row) >= LIMITS.get(row.kind, len(row.questions))
-    if over:
+        over = complete(row)
+    if over or (limit(row) and mistakes(row) >= limit(row)):
         _close(player, row)
     else:
         row.save()
@@ -329,7 +377,7 @@ def mistakes(row):
 
 
 def seconds(row):
-    return min(SECONDS[row.kind], round((row.finished_at - row.created_at).total_seconds()))
+    return min(clock(row), round((row.finished_at - row.created_at).total_seconds()))
 
 
 def shown(row):
@@ -399,7 +447,7 @@ def review(row):
 def best_of_week(course=None, kind=None, without=None):
     """{(kind, course): ranked rows}: each player's best game this week. More right answers first, then less time."""
     today = tashkent_today()
-    rows = Round.objects.filter(kind__in=[kind] if kind else NAMES, day__gte=today - timedelta(days=today.weekday()), right__gt=0,
+    rows = Round.objects.filter(kind__in=[kind] if kind else NAMES, grade__isnull=True, day__gte=today - timedelta(days=today.weekday()), right__gt=0,
         finished_at__isnull=False, player__hidden_at__isnull=True)
     if course:
         rows = rows.filter(course=course)
@@ -435,6 +483,8 @@ def board(player, kind, course):
 
 def progress(player, row):
     """How this game moved the player in the week's rating: {'rank', 'before', 'passed', 'best', 'next'}."""
+    if row.grade:
+        return None
     after = best_of_week(row.course, row.kind).get((row.kind, row.course_id), [])
     before = best_of_week(row.course, row.kind, without=row).get((row.kind, row.course_id), [])
     now = next((item for item in after if item['player'] == player.pk), None)

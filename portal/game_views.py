@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from academics.models import Course
 from . import games, play, quests
-from .models import Round
+from .models import Question, Round
 from .play_views import context, current_player, player_required
 
 # The small sign of each game on the list.
@@ -49,8 +49,28 @@ def index(request):
     rows = [{'kind': kind, 'name': name, 'about': ABOUT[kind], 'sign': SIGN[kind],
         'mine': next((row for row in boards.get((kind, course.pk), []) if player and row['player'] == player.pk), None)}
         for kind, name in games.NAMES.items() if course and course in games.subjects(kind, courses)]
+    stars = games.passed(player, course) if player and course else {}
+    for row in rows:
+        row['stars'] = sum(found for (kind, _), found in stars.items() if kind == row['kind'])
     data = {'tab': 'games', 'rows': rows, 'courses': courses, 'course': course, 'limit': games.XP_DAY, 'quests': quests.today(player) if player else None}
     return render(request, 'portal/games.html', context(player, **data) if player else {'student': None, **data})
+
+
+@player_required
+@require_GET
+def levels(request, pk, kind):
+    """The five levels of one game with their stars, and the open contest under them."""
+    course = get_object_or_404(Course, pk=pk, is_active=True)
+    if kind not in games.NAMES or kind == games.WORD or course not in games.subjects(kind):
+        raise Http404
+    stars = games.passed(request.player, course)
+    top = games.top_level(request.player, course, kind, stars)
+    names = dict(Question.GRADES)
+    rows = [{'level': level, 'name': names[level], 'stars': range(stars.get((kind, level), 0)), 'empty': range(3 - stars.get((kind, level), 0)),
+        'open': level <= top, 'next': level == top and (kind, level) not in stars} for level in games.LEVELS]
+    board = games.board(request.player, kind, course)
+    return render(request, 'portal/game_levels.html', context(request.player, tab='games', course=course, kind=kind, name=games.NAMES[kind],
+        about=ABOUT[kind], sign=SIGN[kind], rows=rows, mine=board['mine'], got=sum(len(row['stars']) for row in rows)))
 
 
 @player_required
@@ -58,10 +78,12 @@ def index(request):
 def begin(request, pk, kind):
     if kind not in games.NAMES:
         raise Http404
+    level = request.POST.get('level', '')
     try:
-        row = games.start(request.player, get_object_or_404(Course, pk=pk, is_active=True), kind)
+        row = games.start(request.player, get_object_or_404(Course, pk=pk, is_active=True), kind, int(level) if level in ('1', '2', '3', '4', '5') else None)
     except ValidationError as exc:
-        return redirect('portal:premium' if getattr(exc, 'code', '') == 'lives' else 'portal:games')
+        code = getattr(exc, 'code', '')
+        return redirect('portal:game-levels', pk=pk, kind=kind) if code == 'level' else redirect('portal:premium' if code == 'lives' else 'portal:games')
     return redirect('portal:game', pk=row.pk)
 
 
@@ -73,10 +95,11 @@ def game(request, pk):
     if row.finished_at:
         request.player.refresh_from_db()  # the reward of the day fills the lives
         return render(request, 'portal/game_done.html', context(request.player, tab='games', row=row, name=games.NAMES[row.kind],
-            seconds=games.seconds(row), review=games.review(row), xp=play.total_xp(request.player), place=games.progress(request.player, row),
-            quests=quests.today(request.player), full=row.right == games.MOST.get(row.kind) and not games.mistakes(row)))
-    data = {'kind': row.kind, 'left': games.left(row), 'total': games.SECONDS[row.kind], 'mistakes': games.mistakes(row),
-        'limit': games.LIMITS.get(row.kind, 0), 'board': games.BOARD, **games.shown(row)}
+            level=row.grade and dict(Question.GRADES)[row.grade], stars=range(row.stars or 0), empty=range(3 - (row.stars or 0)),
+            ahead=row.stars and row.grade < games.LEVELS[-1] and row.grade + 1, seconds=games.seconds(row), review=games.review(row), xp=play.total_xp(request.player), place=games.progress(request.player, row),
+            quests=quests.today(request.player), full=not row.grade and row.right == games.MOST.get(row.kind) and not games.mistakes(row)))
+    data = {'kind': row.kind, 'left': games.left(row), 'total': games.clock(row), 'mistakes': games.mistakes(row),
+        'limit': games.limit(row), 'board': games.BOARD, **games.shown(row)}
     return render(request, 'portal/game.html', context(request.player, tab='games', row=row, name=games.NAMES[row.kind], data=data))
 
 

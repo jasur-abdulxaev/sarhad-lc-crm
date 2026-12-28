@@ -184,9 +184,12 @@ KEYS = {'Ingliz tili': ('qwertyuiop', 'asdfghjkl', 'zxcvbnm'), 'Turk tili': ('er
 LETTERS, TRIES, HINT = 5, 6, 3  # after the third miss the meaning is shown
 
 
-def _climb(text):
-    """Two lines of every step, easy ones first."""
+def _climb(text, level=None):
+    """Two lines of every step, easy ones first; or every line of one level."""
     rows = [line.split('|') for line in text.split('\n') if line]
+    if level:
+        rows = [row for row in rows if row[0] == str(level)]
+        return random.sample(rows, len(rows))
     return [row for step in '12345' for row in random.sample([row for row in rows if row[0] == step], 2)]
 
 
@@ -198,14 +201,14 @@ def _mend(sentence):
     return [f'{before}{wrong}{after}'.split(), len(before.split()), right]
 
 
-def errors(subject):
-    return [_mend(sentence) for _, sentence in _climb(ERRORS[subject])]
+def errors(subject, level=None):
+    return [_mend(sentence) for _, sentence in _climb(ERRORS[subject], level)]
 
 
-def sentences(subject):
+def sentences(subject, level=None):
     """[mixed words, the sentence, its meaning]."""
     made = []
-    for _, sentence, *meaning in _climb(SENTENCES[subject]):
+    for _, sentence, *meaning in _climb(SENTENCES[subject], level):
         words = sentence.split()
         while ' '.join(words) == sentence:
             random.shuffle(words)
