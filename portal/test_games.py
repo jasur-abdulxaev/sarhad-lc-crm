@@ -81,7 +81,8 @@ class SentenceTests(TestCase):
             self.assertEqual([sum(row[0] == step for row in rows) for step in '12345'], [4] * 5, subject)
             for row in rows:
                 self.assertEqual(len(row), 2 if subject == 'Ona tili' else 3, row)
-                self.assertTrue(3 <= len(row[1].split()) <= 10 and max(map(len, row[1].split())) <= 14, row)
+                for order in row[1].split(' / '):
+                    self.assertTrue(3 <= len(order.split()) <= 10 and max(map(len, order.split())) <= 14, row)
 
     def test_words_of_the_day(self):
         for subject in sentences.DAILY:
