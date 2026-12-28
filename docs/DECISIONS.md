@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D89 — Sayt: administratorda «Fikrlar», 2026-12-29
+
+Egasi so‘radi: o‘quvchi fikri administratorga darrov ko‘rinsin. Menyuda alohida «Fikrlar» bo‘limi, yonida yangi fikrlar soni bor; bosh sahifada oxirgi yangi fikr chiqadi (egasida ham). «Ko‘rildi» bosilgach, u yangi hisoblanmaydi, lekin ro‘yxatda qoladi. «Sozlamalar» dagi eski kartochka olib tashlandi. O‘qituvchi fikrlarni ko‘rmaydi. Bot ulangach, xabar Telegramga ham yuborilishi mumkin.
+
 ## D88 — Maktablar jangi: XP va coin birga, hafta va umumiy, 2026-12-29
 
 Egasi qarori. Maktab bali – shu maktabdagi hamma o‘yinchining XP va darsda olingan coinlari yig‘indisi, 1 coin 1 XP ga teng (agent tanladi: tushunarli bo‘lsin). Qaytarib olingan coin ayriladi, sovg‘aga sarflangani ayrilmaydi. Ikki ko‘rinish bor: «Hafta» dushanbada noldan boshlanadi, «Umumiy» o‘yinchi maktabini tanlagan haftadan beri yig‘iladi. Maktablar reytingi faqat Maktablar jangi ichida ko‘rinadi: «Reyting» sahifasidan havolasi olib tashlandi, kirish Bosh sahifadan. Qolgan qoidalar D54 dagidek.

@@ -67,13 +67,14 @@ def workspace(request):
             ('Guruhlar', 'academics:list', ['groups'], 'groups', ['/center/groups/', '/center/periods/', '/app/access/group/']),
             ('O‘quvchilar', 'academics:list', ['students'], 'users', ['/center/students/', '/billing/import/']),
             ('Qiziqqanlar', 'portal:leads', None, 'plus', ['/app/leads/', '/app/levels/']),
+            ('Fikrlar', 'portal:messages', None, 'chat', ['/app/messages/']),
         ]), ('Pul', [
             ('To‘lovlar', 'billing:index', None, 'wallet', ['/billing/']),
             ('Qarzdorlar', 'billing:debtors', None, 'alert', ['/billing/debtors/']),
         ]), ('Markaz', [
             ('O‘qituvchilar', 'academics:teachers', None, 'teacher', ['/center/teachers/', '/staff/']),
             ('Sozlamalar', 'settings-hub', None, 'settings', ['/settings/', '/center/courses/', '/center/rooms/',
-                                                              '/coins/', '/reports/', '/center/audit/', '/app/questions/', '/app/contests/', '/app/messages/']),
+                                                              '/coins/', '/reports/', '/center/audit/', '/app/questions/', '/app/contests/']),
         ])]
     else:
         sections[0][1].insert(1, ('Mening guruhlarim', 'academics:teaching-groups', None, 'groups', ['/center/teaching/']))
@@ -88,6 +89,9 @@ def workspace(request):
                        if (request.path == prefix if prefix == '/' else request.path.startswith(prefix))]
             link = {'label': label, 'url': reverse(route, args=args), 'icon': icon, 'active': bool(matched),
                     'match': max(matched, default=0)}
+            if route == 'portal:messages':
+                from portal.models import Feedback
+                link['count'] = Feedback.objects.filter(seen_at__isnull=True).count()
             links.append(link)
             if route == 'academics:teaching-groups':
                 from academics.selectors import current_groups

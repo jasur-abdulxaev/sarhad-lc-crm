@@ -58,6 +58,7 @@ urlpatterns = [
     path('leads/player/<uuid:pk>/join/', enrol.join, name='player-join'),
     path('levels/', leads.guides, name='guides'),
     path('messages/', views.feedback_list, name='messages'),
+    path('messages/<int:pk>/seen/', views.feedback_seen, name='message-seen'),
     path('contests/', contest_views.manage, name='contests'),
     path('contests/<uuid:pk>/<str:action>/', contest_views.decide, name='contest-decide'),
     path('questions/', questions.index, name='questions'),

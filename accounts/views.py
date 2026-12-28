@@ -189,6 +189,7 @@ def management_numbers(today):
     from academics.models import Group, LessonSession, SessionRoster, Student
     from billing.models import Payment
     from billing.selectors import debtors
+    from portal.models import Feedback
 
     tz = timezone.get_current_timezone()
     month_start = timezone.make_aware(datetime.combine(today.replace(day=1), time.min), tz)
@@ -200,7 +201,10 @@ def management_numbers(today):
         pupils=Count('roster'), unmarked=Count('roster', filter=Q(roster__mark=SessionRoster.Mark.UNMARKED)),
     ).values('id', 'group_id', 'group__name', 'room__name', 'teacher__first_name', 'teacher__last_name',
              'teacher__username', 'starts_at', 'ends_at', 'status', 'pupils', 'unmarked')
+    unread = Feedback.objects.filter(seen_at__isnull=True)
     return {
+        'feedback': unread.select_related('student').first(),
+        'feedback_count': unread.count(),
         'students': Student.objects.filter(status=Student.Status.ACTIVE).count(),
         'groups': Group.objects.filter(status=Group.Status.ACTIVE).count(),
         'collected': Payment.objects.filter(received_at__gte=month_start).aggregate(total=Sum('amount'))['total'] or 0,
