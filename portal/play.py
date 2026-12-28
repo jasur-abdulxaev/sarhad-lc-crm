@@ -18,8 +18,9 @@ from .contests import reserved_questions
 from .models import Player, Question, Round, TrialRequest
 
 LIVES = 5
-HALVES = LIVES * 2  # a mistake in practice or one game takes half a life; Player.lives counts halves
-REFILL = timedelta(hours=1)  # one half
+HALVES = LIVES * 2  # one practice round or one game takes half a life; Player.lives counts halves
+REFILL = timedelta(minutes=45)  # one half, so a night fills them all
+FREE_PERFECT = 3  # rounds a day without a mistake that take nothing (D78)
 LOW = 4  # from here the result pages invite to a trial lesson
 SIZE = 5
 TEST_SIZE = 10
@@ -141,8 +142,13 @@ def answer(*, player, round_id, position, choice):
     row.answers.append([choice, right, question.step])
     row.right += right
     level = row.kind == 'level'
-    if not level and not right and not is_member(player):
-        spend(player)
+    if not level and not is_member(player):
+        # Only the first mistake of a round costs: a weak pupil is not thrown out after three rounds.
+        if not right and row.right == len(row.answers) - 1:
+            spend(player)
+        elif row.right == len(row.questions) and Round.objects.filter(player=player, day=row.day, kind='practice', right=SIZE,
+                finished_at__isnull=False).count() >= FREE_PERFECT:
+            spend(player)
     step = min(max(question.step + (1 if right else -1), 1), 5)
     if len(row.answers) == (TEST_SIZE if level else len(row.questions)):
         if level:

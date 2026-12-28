@@ -1,5 +1,15 @@
 # Qarorlar va ochiq savollar
 
+## D78 — Mehmon jonlari: o‘rtacha muvozanat, 2026-12-28
+
+Egasi jon juda tez tugab ham, ko‘p qolib ham ketmasin dedi. D56 dagi mashq va qaytish qoidasi o‘rniga shu ishlaydi. Raqamlar agentniki, `portal/play.py` boshida turadi.
+
+- **Mashq:** ko‘pi bilan yarim jon oladi, nechta xato bo‘lsa ham. Xatosiz mashq bepul, lekin kuniga 3 marta, keyin u ham yarim jon oladi.
+- **O‘yin:** avvalgidek yarim jon. Daraja testi bepul.
+- **Qaytish:** yarim jon 45 daqiqada (oldin 1 soat). Hammasi 7,5 soatda, ya’ni ertalab to‘la bo‘ladi.
+- **O‘zgarmadi:** 5 ta yurakcha, kunlik vazifalar va do‘st taklifi to‘ldiradi, Sarhad o‘quvchisiga cheklov yo‘q.
+- **Simulyatsiya** (kuniga 3 marta kirsa, jami o‘yin vaqti): qiynaladigan bola 14 → 37 daqiqa, a’lochi 43 → 32 daqiqa. Birinchi kirishda hammaga 23–28 daqiqa yetadi.
+
 ## D77 — Umumiy toifa: vaqt va har tomonlama mehnat, 2026-12-28
 
 Egasi eng yuqori daraja oson olinmasin, o‘yin, faollik, coin va mehnat birga hisoblansin dedi. Raqamlar agentniki, bitta joyda turadi: `portal/awards.py`.

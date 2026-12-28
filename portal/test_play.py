@@ -98,8 +98,9 @@ class PlayTests(PortalMixin, TestCase):
         self.run_round(player, right=lambda number, question: False)
         player.refresh_from_db()
         half = play.hearts(player)
-        self.assertEqual((half['count'], half['label'], len(half['left']), half['half'], len(half['lost'])), (5, '2,5', 2, 1, 2))
-        self.run_round(player, right=lambda number, question: False)
+        self.assertEqual((half['count'], half['label'], len(half['left']), half['half'], len(half['lost'])), (9, '4,5', 4, 1, 0))
+        for _ in range(9):  # five mistakes cost as much as one
+            self.run_round(player, right=lambda number, question: False)
         player.refresh_from_db()
         self.assertEqual(play.hearts(player)['count'], 0)
         with self.assertRaises(ValidationError) as caught:
@@ -109,6 +110,15 @@ class PlayTests(PortalMixin, TestCase):
         self.assertEqual(play.hearts(player, later)['count'], 1)
         self.assertEqual(play.hearts(player, later + 9 * play.REFILL), {**play.hearts(player, later + 9 * play.REFILL), 'count': 10, 'wait': 0})
         self.assertTrue(play.start(player, self.course, 'level'))  # the level test needs no lives
+
+    def test_perfect_rounds_are_free_three_times_a_day(self):
+        player = self.guest()
+        left = []
+        for _ in range(5):
+            self.run_round(player, right=lambda number, question: True)
+            player.refresh_from_db()
+            left.append(play.hearts(player)['count'])
+        self.assertEqual(left, [10, 10, 10, 9, 8])
 
     def test_pupil_has_no_life_limit_and_gets_no_coins_for_play(self):
         self.sign_in()
