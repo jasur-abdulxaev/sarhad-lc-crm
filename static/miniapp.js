@@ -151,6 +151,23 @@
     }).catch(function () { /* the letter stays; the next start asks again */ });
   }
 
+  // A badge level reached since this phone last looked is told once. The first look only remembers.
+  function newAward(part) {
+    var place = 'sarhad-awards:' + part.dataset.account, before, fresh;
+    if (document.querySelector('.toast')) return;
+    try { before = localStorage.getItem(place); localStorage.setItem(place, part.dataset.awards); } catch (e) { return; }
+    if (before === null) return;
+    var old = {};
+    before.split(',').forEach(function (pair) { var bits = pair.split(':'); old[bits[0]] = Number(bits[1]); });
+    fresh = part.dataset.awards.split(',').map(function (pair) { return pair.split(':'); }).filter(function (bits) { return Number(bits[1]) > (old[bits[0]] || 0); });
+    if (!fresh.length) return;
+    var said = document.createElement('p');
+    said.className = 'toast';
+    said.setAttribute('role', 'status');
+    said.textContent = fresh.length === 1 ? 'Yangi nishon: ' + fresh[0][0] : fresh.length + ' ta yangi nishon!';
+    document.body.appendChild(said);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var register = document.querySelector('[data-attendance]');
     if (register && window.fetch) attendance(register);
@@ -160,6 +177,8 @@
       ['saved', 'done'].forEach(function (key) { here.searchParams.delete(key); });
       history.replaceState(null, '', here);
     }
+    var badges = document.querySelector('[data-awards]');
+    if (badges) newAward(badges);
     var box = document.querySelector('[data-coin-box]');
     if (box) coinBox(box);
     var timer = document.querySelector('[data-seconds]'), paper = document.querySelector('[data-contest]');

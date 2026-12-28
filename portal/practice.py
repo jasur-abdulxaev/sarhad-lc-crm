@@ -1,16 +1,14 @@
-"""Daily five questions, XP, streak and badges (D49). XP is never spent and never becomes coins."""
+"""Daily five questions, XP and streak (D49). XP is never spent and never becomes coins."""
 import random
 from datetime import timedelta
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Count, F, Max, Q, Sum, Value
-from django.db.models.functions import Coalesce
+from django.db.models import Count, Max, Q, Sum
 from django.utils import timezone
 
 from academics.lessons import tashkent_today
-from academics.models import Course, LessonSession, SessionRoster
-from gamification.models import CoinEntry
+from academics.models import Course, LessonSession
 from . import quests
 from .models import DailyQuiz, Question, QuizAnswer, Round, StudentAccess
 from .rating import scopes
@@ -143,37 +141,3 @@ def next_lesson(student):
     now = timezone.localtime()
     return LessonSession.objects.filter(roster__student=student, status='scheduled', local_date__gte=now.date()).exclude(
         local_date=now.date(), ends_at__lte=now.time()).select_related('group', 'room').order_by('local_date', 'starts_at').first()
-
-
-def _lessons_in_a_row(student):
-    best = run = 0
-    marks = SessionRoster.objects.filter(student=student).exclude(session__status='cancelled').exclude(
-        mark__in=['unmarked', 'excused']).order_by('session__local_date', 'session__starts_at').values_list('mark', flat=True)
-    for mark in marks:
-        run = run + 1 if mark in ('present', 'late') else 0
-        best = max(best, run)
-    return best
-
-
-def badges(student):
-    """Badges come straight from the records, so a corrected mark corrects the badge too."""
-    quizzes = DailyQuiz.objects.filter(student=student, finished_at__isnull=False)
-    correct = (DailyQuiz.objects.filter(student=student).aggregate(total=Sum('right'))['total'] or 0) + (
-        Round.objects.filter(player__student=student, kind='practice').aggregate(total=Sum('right'))['total'] or 0)
-    perfect = quizzes.filter(right=SIZE).count()
-    exam = SessionRoster.objects.filter(student=student).aggregate(best=Max('exam_score'))['best'] or 0
-    coins = CoinEntry.objects.filter(wallet_id=student.pk, kind=CoinEntry.Kind.EARN).aggregate(
-        total=Sum(F('amount') + Coalesce(F('reversal__amount'), Value(0))))['total'] or 0
-    best = streak(student)['best']
-    rows = [
-        ('start', 'Birinchi qadam', 'Kunlik savollarni bir marta tugating', quizzes.count(), 1),
-        ('flame', '7 kunlik olov', '7 kun ketma-ket savol yeching', best, 7),
-        ('flame', '30 kunlik olov', '30 kun ketma-ket savol yeching', best, 30),
-        ('star', 'Bexato', '5 savolning hammasiga to‘g‘ri javob bering', perfect, 1),
-        ('book', 'Bilimdon', '100 ta to‘g‘ri javob to‘plang', correct, 100),
-        ('calendar', 'Intizomli', '10 ta darsga ketma-ket keling', _lessons_in_a_row(student), 10),
-        ('cap', 'A’lochi', 'Imtihondan 90 yoki undan yuqori ball oling', exam, 90),
-        ('coin', 'Faol o‘quvchi', 'Darslarda 500 coin yig‘ing', max(coins, 0), 500),
-    ]
-    return [{'icon': icon, 'name': name, 'about': about, 'have': min(have, goal), 'goal': goal, 'done': have >= goal}
-        for icon, name, about, have, goal in rows]

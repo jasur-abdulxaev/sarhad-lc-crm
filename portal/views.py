@@ -21,7 +21,7 @@ from academics.lessons import tashkent_today
 from academics.models import Group, Student
 from gamification.gifts import CREDITS
 from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
-from . import contests, leave, practice, quests, rating as ratings, services, teach, telegram
+from . import awards, contests, leave, practice, quests, rating as ratings, services, teach, telegram
 from .forms import FeedbackForm, OrderForm, PasswordForm, SignInForm, TeacherSignInForm
 from .models import Feedback, RewardPhoto, StudentAccess
 
@@ -87,15 +87,15 @@ def home(request):
         return renewed(request, guest_home(request, guest)) if guest else render(request, 'portal/start.html',
             {'start': True, 'asked': 'new' in request.GET, 'saved': saved_guest(request)})
     quiz = practice.today_quiz(student)
-    earned = practice.badges(student)
+    player = current_player(request)
     group = next(iter(ratings.scopes(student, 'group')), None)
     board = ratings.rating(student, 'group', group[0]) if group else None
-    return render(request, 'portal/home.html', _context(student, tab='home', quests=quests.today(current_player(request)), quiz=quiz,
+    return render(request, 'portal/home.html', _context(student, tab='home', quests=quests.today(player), quiz=quiz,
         streak=practice.streak(student),
         answered=quiz.answers.filter(choice__isnull=False).count() if quiz else 0, size=practice.SIZE,
         xp=practice.total_xp(student), contests=contests.current(student),
-        lesson=practice.next_lesson(student), today=tashkent_today(), badges_done=sum(row['done'] for row in earned),
-        badges_all=len(earned), group=group, top=[row for row in board['rows'][:3] if row['score'] > 0] if board else []))
+        lesson=practice.next_lesson(student), today=tashkent_today(), awards=awards.of(player),
+        group=group, top=[row for row in board['rows'][:3] if row['score'] > 0] if board else []))
 
 
 @student_required
@@ -120,12 +120,12 @@ def quiz(request):
     return render(request, 'portal/quiz.html', context, status=status)
 
 
-@student_required
 @require_GET
+@guest_page('guest_badges')
+@student_required
 def badges(request):
-    rows = practice.badges(request.student)
-    return render(request, 'portal/badges.html', _context(request.student, tab='home', badges=rows,
-        done=sum(row['done'] for row in rows)))
+    from .play_views import current_player
+    return render(request, 'portal/badges.html', _context(request.student, tab='home', awards=awards.of(current_player(request))))
 
 
 @never_cache
@@ -271,11 +271,11 @@ def league(request):
 @student_required
 def profile(request):
     student = request.student
-    earned = practice.badges(student)
     from . import faces, invites
+    from .play_views import current_player
     return render(request, 'portal/profile.html', _context(student, tab='profile', face=faces.pupil_url(student), invite_amount=invites.amount(), groups=ratings.scopes(student, 'group'),
         courses=ratings.scopes(student, 'course'), xp=practice.total_xp(student), streak=practice.streak(student),
-        badges_done=sum(row['done'] for row in earned), badges_all=len(earned), access=student.access, login=services.login_of(student)))
+        awards=awards.of(current_player(request)), access=student.access, login=services.login_of(student)))
 
 
 @require_GET

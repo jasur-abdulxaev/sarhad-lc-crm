@@ -93,8 +93,8 @@ main .options .option{display:flex;align-items:center;gap:12px;width:100%;min-he
 .option i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);font-style:normal;font-weight:700}.option span{flex:1;min-width:0;overflow-wrap:anywhere}
 main .options .option.is-right{box-shadow:inset 0 0 0 2px #5fd894}main .options .option.is-wrong{box-shadow:inset 0 0 0 2px #ff8d95}
 .verdict{margin:0 0 12px;font-weight:700}.why{margin:14px 0 0}
-.badges .badge{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 12px;text-align:center}.badge i{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--well)}.badge i svg{width:32px}.badge progress{width:100%;margin-top:auto}
-.badge.is-done i{background:var(--gold);color:#2b1c05}
+.award{display:flex;align-items:center;gap:14px;color:var(--ink);text-decoration:none}.award>.medal{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:50%}.award>.medal:not([class*=medal-]){background:var(--well);color:var(--muted)}.award>[class*=medal-]{color:#2b1c05;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}.award .medal svg{width:28px;height:28px}.award>.go{flex:none;width:20px;height:20px}.award-text{flex:1;min-width:0}.award-text strong,.award-text>small{display:block}
+.level{margin-left:4px;padding:2px 9px;border-radius:10px;background:var(--well);font-size:13px;font-style:normal;font-weight:600;white-space:nowrap}.award-bar{display:flex;align-items:center;gap:10px;margin-top:4px}.award-bar progress{flex:1;min-width:0;margin:0}.award-bar small{flex:none;font-variant-numeric:tabular-nums}
 
 /* Contests and the group league (D50). */
 .contest{margin-bottom:10px}.prizes ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0;padding:0}.prizes i{display:grid;place-items:center;width:32px;height:32px;margin:0 auto;border-radius:50%;color:#2b1c05;font-style:normal;font-weight:700}.panel.prizes strong{font-size:30px}.prizes{margin-bottom:12px}
