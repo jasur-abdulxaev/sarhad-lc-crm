@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D84 — Mini App: profilda nishonlarning o‘zi, 2026-12-29
+
+Egasi so‘radi. Profildagi «Bronza toifa» yozuvi o‘rnida olingan nishonlarning rasmi turadi: eng yuqori bosqichdagilari, ko‘pi bilan 4 ta, qolganlari «+N». Bosilsa, hamma nishonlar ochiladi, shuning uchun menyudagi «Nishonlar» qatori olib tashlandi. O‘quvchi va mehmonda bir xil.
+
 ## D83 — Mini App: o‘yinlar tushunarli bo‘ldi, 2026-12-29
 
 Egasi matematikadagi «To‘rt guruh» va «Nishon son» tushunarsizligini aytdi.
