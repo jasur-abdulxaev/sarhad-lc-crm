@@ -1,5 +1,14 @@
 # Sessiyalar
 
+## 2026-12-28 (kechqurun) — Nishonlar va ilova tekshiruvi
+
+- **Natija:** nishonlar qayta tuzildi, rangli va jonli rasmlar (PR #148, #149, #151), kartalar orasi va coin xatosi (PR #152), olti bosqich (PR #153).
+- **Sabab:** D75, D76. Egasi nishonlar ajralib turishini, jonli bo‘lishini va bosqichma-bosqich kuchayishini so‘radi.
+- **Tekshiruv:** 82 ta sahifa o‘quvchi, mehmon va o‘qituvchi sifatida xatosiz ochildi. Kunlik savollar, o‘yin, davomat va coin brauzerda telefon o‘lchamida sinaldi. Har PR’da CI yashil.
+- **Sinalmagan:** haqiqiy telefon va Telegram.
+- **To‘siq:** Workers Paid, bot tokeni, domen, haqiqiy ma’lumotlar, huquqiy tekshiruv.
+- **Keyingi qadam:** egasi guruhlar, narxlar, jadval, o‘qituvchi foizlari va o‘quvchilar ro‘yxatini tayyorlaydi.
+
 ## 2026-12-28 — To‘liq tekshiruv va tuzatishlar
 
 - **Natija:** takrorlanmaydigan parol (PR #143), ketgan o‘quvchi va yopilgan guruh hisobi (PR #144), 6 raqamli parol va Cloudflare tayyorgarligi (PR #145), nishon, coin jami va maosh (PR #146). GitHub’da `main` himoyasi yoqildi.

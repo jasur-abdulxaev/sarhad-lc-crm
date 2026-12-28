@@ -25,6 +25,14 @@
 - Boshqa tumandagi maktablar qo‘shiladimi: egasi hal qiladi.
 - 2027-yil yanvar: repo yana yopiladi.
 
+## 2026-12-28 (kechqurun) — Nishonlar olti bosqichli
+
+Qarorlar D75, D76. Tizim hostingga qo‘yilmagan, lokal sayt o‘chiq.
+
+- **Nishonlar:** Bronza, Kumush, Oltin, Yoqut, Olmos, Afsona. Har birida o‘z rangli, harakatli rasmi bor, yangi bosqich tabrik bilan chiqadi. Mehmonlarga 5 ta, Sarhad o‘quvchisiga 9 ta nishon.
+- **Ilova tekshirildi:** o‘quvchi, mehmon va o‘qituvchi sahifalari lokal ochildi, topilgan mayda ko‘rinish kamchiliklari tuzatildi.
+- **Sinalmagan:** haqiqiy telefon va Telegram, kuchsiz telefonda harakat silliqligi.
+
 ## 2026-12-28 — To‘liq tekshiruv va 11 ta tuzatish
 
 Butun loyiha tanqidiy tekshirildi, topilgan 11 ta kamchilik tuzatildi. Qarorlar D71–D74. Tizim hostingga qo‘yilmagan, lokal sayt hozir o‘chiq.
