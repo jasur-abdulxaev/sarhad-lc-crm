@@ -31,6 +31,7 @@ Qarorlar D75–D77. Tizim hostingga qo‘yilmagan, lokal sayt o‘chiq.
 
 - **Nishonlar:** Bronza, Kumush, Oltin, Yoqut, Olmos, Afsona. Har birida o‘z rangli, harakatli rasmi bor, yangi bosqich tabrik bilan chiqadi. Mehmonlarga 5 ta, Sarhad o‘quvchisiga 9 ta nishon.
 - **Umumiy toifa (D77):** faol kun, javob, o‘yin, vazifa, dars, imtihon, coin va do‘st bitta mehnat baliga yig‘iladi. Eng yuqorisiga eng tirishqoq bola ham kamida 10 oyda yetadi. Olmos va Afsona faqat Sarhad o‘quvchisiga.
+- **O‘yin levellari (D82):** 10 ta o‘yinda 5 tadan level va yulduzlar, reyting uchun alohida Musobaqa.
 - **Til o‘yinlari (D81):** Kun so‘zi, Xatoni top, Gap tuzish. Jami 11 ta o‘yin, avval fan tanlanadi. Matnlarni o‘qituvchilar hali ko‘rmagan.
 - **Yangi o‘yinlar (D80):** To‘rt guruh, Nishon son va Vaqt chizig‘i. Voqea va guruhlar ro‘yxatini o‘qituvchilar hali ko‘rib chiqmagan.
 - **Yurak (D79):** jon 10 bo‘lakchali bitta yurakda ko‘rinadi, bosilsa batafsil holat oynasi chiqadi.

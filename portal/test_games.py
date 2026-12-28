@@ -1,6 +1,7 @@
 """Small games (D55), their rating, the tasks of the day and half lives (D56)."""
 import json
 import re
+import uuid
 from datetime import date, timedelta
 from unittest.mock import patch
 
@@ -300,6 +301,99 @@ class GameTests(PortalMixin, TestCase):
             self.assertEqual((right, len(correct['years'])), (place < 2, 4))
         self.assertEqual((row.right, row.xp, row.finished_at is not None), (2, 4, True))
         self.assertEqual(self.client.get(reverse('portal:games')).status_code, 200)
+
+    def level(self, kind, level, course=None, wrong=0):
+        """Play one level; the first `wrong` places are answered badly."""
+        row = games.start(self.player, course or self.english, kind, level)
+        if kind == 'match':
+            for word in range(len(row.questions['left'])):
+                row, *_ = games.answer(self.player, row.pk, word, self.pair(row, word))
+        elif kind == 'groups':
+            for number, board in enumerate(row.questions):
+                for _, places in board['groups']:
+                    row, *_ = games.answer(self.player, row.pk, number, places)
+        else:
+            for place, item in enumerate(row.questions):
+                good = games._answer_of(row, place)
+                bad = {'spell': '', 'build': [], 'target': []}.get(kind)
+                if kind == 'build':
+                    left, good = list(item[0]), []
+                    for word in item[1].split():
+                        good.append(left.index(word))
+                        left[good[-1]] = None
+                elif kind == 'order':
+                    good, bad = good['order'], good['order'][::-1]
+                elif kind == 'target':
+                    continue  # its solution is a text; the judge has a test of its own
+                elif bad is None:
+                    bad = (good + 1) % 2 if kind == 'find' else good % (2 if kind == 'truth' else 4) + 1
+                row, *_ = games.answer(self.player, row.pk, place, bad if place < wrong else good)
+                if row.finished_at:
+                    break
+        return row
+
+    def test_levels_open_one_after_another_and_give_stars(self):
+        self.assertEqual([self.level('sprint', 1, wrong=wrong).stars for wrong in (3, 2, 1, 0)], [0, 1, 2, 3])
+        self.assertEqual((games.passed(self.player, self.english), games.top_level(self.player, self.english, 'sprint')), ({('sprint', 1): 3}, 2))
+        with self.assertRaises(ValidationError) as caught:
+            games.start(self.player, self.english, 'sprint', 3)
+        self.assertEqual(caught.exception.code, 'level')
+        for bad in (0, 6):
+            with self.assertRaises(ValidationError):
+                games.start(self.player, self.english, 'sprint', bad or 9)
+        self.level('sprint', 1, wrong=2)  # a worse result keeps the best stars
+        self.assertEqual(games.passed(self.player, self.english), {('sprint', 1): 3})
+        self.assertEqual(games.best_of_week(), {})  # levels are not in the rating
+        late = games.start(self.player, self.english, 'sprint', 2)
+        games.answer(self.player, late.pk, 0, 2)
+        self.assertNotEqual(games.start(self.player, self.english, 'sprint').pk, late.pk)  # the contest closes the open level
+        late.refresh_from_db()
+        self.assertEqual((late.stars, late.right), (0, 1))
+        Round.objects.create(player=self.player, course=self.english, kind='level', day=play.tashkent_today(), grade=4, finished_at=timezone.now())
+        self.assertEqual(games.top_level(self.player, self.english, 'match'), 4)
+
+    def test_every_game_has_five_levels(self):
+        self.player = Player.objects.create(name='O‘quvchi', student=self.student)  # lives do not end
+        maths = self.maths()
+        history = Course.objects.filter(name='Tarix').first() or Course.objects.create(name='Tarix', monthly_price=1)
+        turkish = Course.objects.filter(name='Turk tili').first() or Course.objects.create(name='Turk tili', monthly_price=1)
+        for course in (history, turkish):
+            for old in Question.objects.filter(course=maths):
+                old.pk, old.course = None, course
+                old._state.adding = True
+                old.id = uuid.uuid4()
+                old.save()
+        for course in (maths, history, turkish, self.english):
+            for kind in games.NAMES:
+                if kind == 'word' or course not in games.subjects(kind) or kind == 'match' and course == turkish:
+                    continue
+                for number in games.LEVELS:
+                    with self.subTest(kind=kind, course=course.name, level=number):
+                        Round.objects.create(player=self.player, course=course, kind='level', day=play.tashkent_today(), grade=5,
+                            finished_at=timezone.now())
+                        row = self.level(kind, number, course)
+                        size = len(row.questions['left']) if kind == 'match' else len(row.questions)
+                        self.assertGreaterEqual(size, 1 if kind == 'groups' else 4)
+                        if kind != 'target':
+                            self.assertEqual((row.stars, row.finished_at is not None), (3, True))
+
+    def test_level_pages(self):
+        self.assertEqual(self.client.get(reverse('portal:game-levels', args=[self.english.pk, 'sprint'])).status_code, 302)
+        self.client.post(reverse('portal:join'), ANSWERS)
+        self.player = Player.objects.exclude(pk=self.player.pk).get()
+        path, begin = (reverse(f'portal:{name}', args=[self.english.pk, 'sprint']) for name in ('game-levels', 'game-begin'))
+        page = self.client.get(path)
+        self.assertContains(page, 'name="level"', count=1)
+        self.assertRedirects(self.client.post(begin, {'level': '4'}), path)
+        row = self.level('sprint', 1, wrong=1)
+        page = self.client.get(reverse('portal:game', args=[row.pk]))
+        self.assertContains(page, 'Keyingi level')
+        self.assertContains(page, 'Level o‘tildi!')
+        self.assertContains(self.client.get(path), 'name="level"', count=2)
+        self.assertContains(self.client.get(reverse('portal:games')), '2/15')
+        self.assertContains(self.client.post(begin, {'level': '2'}, follow=True), '2-level')
+        for kind in ('word', 'bad', 'order'):
+            self.assertEqual(self.client.get(reverse('portal:game-levels', args=[self.english.pk, kind])).status_code, 404)
 
     def test_find_and_build_from_start_to_end(self):
         row = games.start(self.player, self.english, 'find')

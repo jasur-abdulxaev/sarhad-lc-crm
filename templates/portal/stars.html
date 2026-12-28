@@ -1,0 +1,1 @@
+{% load static %}<span class="stars" role="img" aria-label="{{ on|length }} ta yulduz, jami 3">{% for _ in on %}<img src="{% static 'star.svg' %}" alt="">{% endfor %}{% for _ in off %}<img src="{% static 'star-off.svg' %}" alt="">{% endfor %}</span>

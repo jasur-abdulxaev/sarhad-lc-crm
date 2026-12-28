@@ -226,12 +226,13 @@ def year_name(year):
     return f'mil. avv. {-year}-yil' if year < 0 else f'{year}-yil'
 
 
-def lines():
-    """Ten lines of four [text, year], mixed; two lines for each step."""
+def lines(steps=(1, 1, 2, 2, 3, 3, 4, 4, 5, 5)):
+    """A line of four [text, year], mixed, for each of the steps."""
     known, made, seen = events(), [], set()
-    for step, (space, longest) in enumerate(SPACES, 1):
+    for number, step in enumerate(steps, 1):
+        space, longest = SPACES[step - 1]
         pool = [(year, text) for level, year, text in known if level <= step]
-        while len(made) < step * 2:
+        while len(made) < number:
             line = sorted(random.sample(pool, SIDE))
             years = [year for year, _ in line]
             if years[-1] - years[0] > longest or min(b - a for a, b in zip(years, years[1:])) < space or tuple(years) in seen:
@@ -255,10 +256,11 @@ def groups(subject):
     return found
 
 
-def boards(subject):
-    """Two boards: {'tiles': 16 words, 'groups': [[name, places]]}."""
-    made = []
-    for rows in groups(subject):
+def boards(subject, texts=(0, 1)):
+    """Boards from the easy (0) or the hard (1) text: {'tiles': 16 words, 'groups': [[name, places]]}."""
+    made, known = [], groups(subject)
+    for text in texts:
+        rows = known[text]
         rows, chosen, tags = random.sample(rows, len(rows)), [], set()
         for tag, name, words in rows:
             if tag not in tags and len(chosen) < SIDE:
@@ -306,8 +308,8 @@ def target(step):
                 return [numbers, value, text[1:-1]]
 
 
-def targets():
-    return [target(step) for step in range(1, 6) for _ in range(2)]
+def targets(steps=(1, 1, 2, 2, 3, 3, 4, 4, 5, 5)):
+    return [target(step) for step in steps]
 
 
 def solves(numbers, goal, steps):

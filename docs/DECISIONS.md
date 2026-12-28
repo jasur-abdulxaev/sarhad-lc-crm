@@ -1,5 +1,17 @@
 # Qarorlar va ochiq savollar
 
+## D82 — Mini App: o‘yinlar levellarga bo‘lindi, 2026-12-29
+
+Egasi so‘radi: o‘yinlar levellarga bo‘linsin.
+
+- **Besh level** har bir o‘yin va fan uchun: Oson, O‘rta, O‘rta+, Qiyin, Juda qiyin (savollardagi darajalar bilan bir xil). Bitta level bitta qiyinlikda bo‘ladi va qisqaroq.
+- **Yulduz:** hammasi vaqtida tugatilsa, xatosiz 3, bitta xato 2, ikkita xato 1 yulduz. Uchinchi xato yoki vaqt tugashi levelni yopadi, yulduz yo‘q. Eng yaxshi natija saqlanadi, bitta o‘yinda jami 15 yulduz.
+- **Keyingi level** oldingisi o‘tilganda ochiladi. Daraja testini topshirgan odamga natijasigacha bo‘lgan levellar darhol ochiq.
+- **Musobaqa** eski shaklidagi o‘yin: hamma osondan juda qiyingacha bir xil yo‘lni bosadi. Haftalik reytingga faqat u tushadi, aks holda oson levelni takrorlagan odam oldinga chiqib ketardi.
+- **Kun so‘zi** levelsiz: hammaga kuniga bitta so‘z.
+- Jon, kunlik 50 XP chegarasi va vazifalar o‘zgarmadi: level ham bitta o‘yin hisoblanadi.
+- Bazada bitta yangi ustun: `Round.stars`; level `Round.grade` da turadi.
+
 ## D81 — Mini App: uchta til o‘yini va ixcham o‘yinlar ro‘yxati, 2026-12-29
 
 D80 dagi taklifning ikkinchi yarmi, egasi tasdiqladi.
