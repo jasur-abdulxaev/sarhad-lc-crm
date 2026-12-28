@@ -1,5 +1,13 @@
 # Qarorlar va ochiq savollar
 
+## D79 — Jon: bo‘lakchali bitta yurak, 2026-12-28
+
+Egasi jon kamaysa yurakcha ichidagi bo‘lakchalar ham kamayib borsin, yurakni bossa batafsil holat chiqsin dedi. Oldingi beshta yurakcha o‘rniga bitta katta yurak turadi.
+
+- **Bo‘lakcha:** yurak ichida 10 ta, har biri yarim jon. Pastdan to‘ladi, tepadan kamayadi. Navbatdagi bo‘lakcha miltillaydi, ketgani bir marta tushib yo‘qoladi (harakat kamaytirilgan telefonda animatsiyasiz).
+- **Bosilganda** (tepadagi yurak ham, sahifadagisi ham): nechta jon bor, keyingi bo‘lakcha va to‘la yurak soati, nima nechta bo‘lakcha oladi, tezroq to‘ldirish yo‘llari, Sarhad o‘quvchisiga cheksiz jon.
+- Raqamlar D78 dagidek, hammasi `portal/play.py` dan chiqadi. Faqat mehmonga ko‘rinadi.
+
 ## D78 — Mehmon jonlari: o‘rtacha muvozanat, 2026-12-28
 
 Egasi jon juda tez tugab ham, ko‘p qolib ham ketmasin dedi. D56 dagi mashq va qaytish qoidasi o‘rniga shu ishlaydi. Raqamlar agentniki, `portal/play.py` boshida turadi.

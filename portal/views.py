@@ -132,8 +132,10 @@ def badges(request):
 @require_GET
 def shop(request):
     student = current_student(request)
+    from . import play
     from .play_views import current_guest
-    context = _context(student, tab='shop', guest=None if student else current_guest(request))
+    guest = None if student else current_guest(request)
+    context = _context(student, tab='shop', guest=guest, hearts=guest and play.hearts(guest))
     rewards = list(Reward.objects.filter(is_active=True).order_by('coin_price', 'name').values(
         'id', 'name', 'coin_price', 'stock', 'photo__updated_at'))
     for reward in rewards:

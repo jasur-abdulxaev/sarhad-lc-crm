@@ -187,7 +187,24 @@
     document.body.appendChild(said);
   }
 
+  // The heart: a lost piece falls out once, a tap on any heart opens the details.
+  function life(box) {
+    var now = Number(box.dataset.count), before = null;
+    try { before = sessionStorage.getItem('sarhad-lives'); sessionStorage.setItem('sarhad-lives', now); } catch (e) { /* no animation then */ }
+    if (before !== null && Number(before) > now) {
+      document.querySelectorAll('.life-heart').forEach(function (heart) {
+        for (var piece = now; piece < Number(before); piece += 1) heart.querySelectorAll('rect')[piece].classList.add('gone');
+      });
+    }
+    document.querySelectorAll('[data-hearts]').forEach(function (button) {
+      button.addEventListener('click', function () { if (box.showModal) box.showModal(); else box.setAttribute('open', ''); });
+    });
+    box.addEventListener('click', function (event) { if (event.target === box) box.close(); });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    var heart = document.querySelector('[data-life]');
+    if (heart) life(heart);
     var register = document.querySelector('[data-attendance]');
     if (register && window.fetch) attendance(register);
     // A short message is said once: a reload must not repeat it.

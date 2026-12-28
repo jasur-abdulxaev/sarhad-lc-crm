@@ -1,0 +1,7 @@
+<dialog class="life" data-life data-count="{{ hearts.count }}" aria-labelledby="life-title">{% include 'portal/heart.html' %}
+<h2 id="life-title">{{ hearts.label }} / {{ hearts.full }} jon</h2>
+{% if hearts.wait %}<ul class="life-times"><li><span>Keyingi bo‘lakcha</span><b>{{ hearts.next_at|date:'H:i' }}</b></li><li><span>Yurak to‘ladi</span><b>{{ hearts.full_at|date:'H:i' }}</b></li></ul>{% else %}<p>Yuragingiz to‘la, bemalol o‘ynang.</p>{% endif %}
+<h3>Bitta bo‘lakcha – yarim jon</h3><ul class="life-rules"><li><span>Bitta o‘yin</span><b>1 bo‘lakcha</b></li><li><span>Xato qilingan mashq</span><b>1 bo‘lakcha</b></li><li><span>Xatosiz mashq, kuniga {{ hearts.free }} marta</span><b class="ok">bepul</b></li><li><span>Daraja testi</span><b class="ok">bepul</b></li></ul>
+{% if hearts.wait %}<h3>Tezroq to‘ldirish</h3><a class="life-way" href="{% url 'portal:games' %}">Bugungi vazifalarni bajaring</a><a class="life-way" href="{% url 'portal:friends' %}">Do‘stingizni chaqiring</a>{% endif %}
+<a class="life-way gold" href="{% url 'portal:premium' %}">Sarhad o‘quvchisiga jon cheksiz</a>
+<form method="dialog"><button>Yopish</button></form></dialog>

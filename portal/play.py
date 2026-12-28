@@ -21,6 +21,8 @@ LIVES = 5
 HALVES = LIVES * 2  # one practice round or one game takes half a life; Player.lives counts halves
 REFILL = timedelta(minutes=45)  # one half, so a night fills them all
 FREE_PERFECT = 3  # rounds a day without a mistake that take nothing (D78)
+# The heart is drawn from ten pieces, one for each half life, filled from the bottom: (left, top, height) in the picture.
+PIECES = [(left, top, high) for top, high in ((15.4, 5), (12.9, 2.2), (10.4, 2.2), (7.9, 2.2), (4, 3.6)) for left in (3, 12.15)]
 LOW = 4  # from here the result pages invite to a trial lesson
 SIZE = 5
 TEST_SIZE = 10
@@ -42,7 +44,7 @@ def is_member(player):
 
 
 def hearts(player, now=None):
-    """{'count', 'wait'}: half lives now and minutes to the next half. None for a Sarhad pupil: no limit."""
+    """Half lives now, the pieces of the heart and when they come back. None for a Sarhad pupil: no limit."""
     if is_member(player):
         return None
     now = now or timezone.now()
@@ -50,8 +52,11 @@ def hearts(player, now=None):
     count = min(HALVES, player.lives + gained)
     wait = 0 if count == HALVES else int((player.lives_at + (gained + 1) * REFILL - now).total_seconds() // 60) + 1
     whole, half = divmod(count, 2)
-    return {'count': count, 'wait': wait, 'full': LIVES, 'left': range(whole), 'half': half, 'lost': range(LIVES - whole - half),
-        'label': f'{whole},5' if half else str(whole), 'low': count <= LOW}
+    late = timedelta(seconds=59)  # the clock on the page shows whole minutes and must not promise too early
+    return {'count': count, 'wait': wait, 'full': LIVES, 'label': f'{whole},5' if half else str(whole), 'low': count <= LOW, 'free': FREE_PERFECT,
+        'next_at': wait and player.lives_at + (gained + 1) * REFILL + late, 'full_at': wait and player.lives_at + (HALVES - player.lives) * REFILL + late,
+        'pieces': [{'left': f'{left:g}', 'top': f'{top:g}', 'high': f'{high:g}', 'state': 'on' if number < count else 'next' if number == count else 'off'}
+            for number, (left, top, high) in enumerate(PIECES)]}
 
 
 def spend(player):
