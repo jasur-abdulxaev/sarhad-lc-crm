@@ -7,8 +7,8 @@ Egasi nishonlarni qayta ko‘rib, takomillashtirishni so‘radi. Yechim agentnik
 - Har nishonda uch daraja: bronza, kumush, oltin. Sahifada keyingi daraja uchun nima qilish kerakligi yoziladi.
 - Hammaga: Olov (3/7/30 kun), Bilimdon (50/250/1000 to‘g‘ri javob), Bexato (1/10/50 marta), O‘yinchi (5/30/100 o‘yin), Vazifachi (1/10/50 kun).
 - Faqat Sarhad o‘quvchisiga: Intizomli (5/10/30 dars), A’lochi (1/3/10 marta 90+), Faol o‘quvchi (100/500/2000 coin), Do‘st (1/3/10 o‘quvchi bo‘lgan do‘st). Mehmon ularni yopiq ko‘radi.
-- Bosh sahifada eng yaqin nishon turadi. Yangi daraja olinsa, qisqa xabar bir marta chiqadi, telefonning o‘zi eslab qoladi.
-- Egasi so‘rovi: har nishonning o‘z rangli rasmi bor (`static/miniapp/awards/`), o‘zimiz chizganmiz. Daraja ramka rangi, toshlari va lentadagi yulduzlar sonidan bilinadi, olinmagani xira turadi. Olingan nishon o‘z rangida yog‘du sochadi va yaltiraydi; telefonda harakat o‘chirilgan bo‘lsa, yaltirash ham to‘xtaydi.
+- Bosh sahifada eng yaqin nishon turadi. Yangi daraja bir marta aytiladi, telefonning o‘zi eslab qoladi.
+- Egasi so‘rovi: har nishonning o‘z rangli rasmi bor (`static/miniapp/awards/`), o‘zimiz chizganmiz. Daraja ramka rangi, toshlari va lentadagi yulduzlar sonidan bilinadi, olinmagani xira turadi. Olingan nishon o‘z rangida yog‘du sochadi va yaltiraydi; olingan nishonning rasmi harakatlanadi (olov yonadi, qo‘ng‘iroq chalinadi). Yangi daraja katta tabrik va konfetti bilan chiqadi, 3 soniyada o‘zi yopiladi. Telefonda harakat o‘chirilgan bo‘lsa, hammasi tinch turadi.
 - Nishon uchun coin yoki XP berilmaydi. Avvalgidek yozuvlardan hisoblanadi, bazada saqlanmaydi. «Birinchi qadam» olib tashlandi.
 
 ## D74 — Tekshiruvning ikkinchi qismi: nishon, coin jami, maosh, himoya, 2026-12-28

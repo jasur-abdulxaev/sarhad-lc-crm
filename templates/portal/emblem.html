@@ -1,0 +1,1 @@
+{% load static %}<i class="emblem lv-{{ row.level }} a-{{ row.icon }}{% if row.level %} is-on{% endif %}" aria-hidden="true"><img src="{% if row.level %}{% static 'miniapp/awards/'|add:row.icon|add:'-live.svg' %}{% else %}{% static 'miniapp/awards/'|add:row.icon|add:'.svg' %}{% endif %}" alt="" width="84" height="84"></i>

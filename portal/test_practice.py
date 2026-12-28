@@ -98,7 +98,12 @@ class PracticeTests(PortalMixin, TestCase):
         self.assertEqual(awards.of(player)['centre'][3]['level'], 0)  # joined the app, does not study here yet
         Invite.objects.filter(pk=invite.pk).update(student=self.foreign)
         self.assertEqual(awards.of(player)['centre'][3]['level'], 1)
-        self.assertContains(self.client.get(reverse('portal:home')), found['account'])
+        self.assertEqual(found['best']['name'], 'Bexato')
+        for name in ('home', 'badges'):
+            page = self.client.get(reverse(f'portal:{name}'))
+            self.assertContains(page, found['account'])
+            self.assertContains(page, 'data-badge="Bexato"')
+            self.assertNotContains(page, 'data-badge="Olov"')  # not taken yet
 
     def test_answer_is_not_shown_before_choosing(self):
         self.questions()
