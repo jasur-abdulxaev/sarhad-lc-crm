@@ -6,6 +6,9 @@
   "compatibility_date": "2026-03-08",
   "compatibility_flags": ["python_workers"],
   "workers_dev": true,
+  // The nightly copy and a long list of pupils need more than the usual 30 seconds.
+  "limits": {"cpu_ms": 300000},
+  "vars": {"SARHAD_OBJECT": "centre"},
   "rules": [{"type": "Data", "globs": ["**/*.html", "**/staticfiles.json", "**/*.gz", "**/gifts/*.jpg", "**/bank/*.txt"], "fallthrough": true}],
   "python_modules": {"exclude": ["**/*.pyc", "**/__pycache__", "**/*.po", "**/*.css", "**/*.js", "**/*.svg", "**/*.png"]},
   "assets": {"directory": "./public", "binding": "ASSETS"},

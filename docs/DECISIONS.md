@@ -1,5 +1,15 @@
 # Qarorlar va ochiq savollar
 
+## D73 — 6 raqamli parol va Cloudflare’da birinchi ishga tushirish, 2026-12-28
+
+Tekshiruvdan keyingi tuzatish, yechim agentniki.
+
+- Birinchi parol `sarhad` va 6 raqam (D70, D71 dagi 4 raqam o‘rniga). Eski 4 raqamlisi ham ishlaydi. Kunlik urinish chegarasi ataylab yo‘q: bir bola boshqasining hisobini kun bo‘yi yopib qo‘ya olardi.
+- Profil rasmi uchun Telegramning har bir javobi ko‘pi bilan 3 soniya kutiladi, chunki bulutda so‘rovlar navbat bilan bajariladi.
+- Bo‘sh bulut bazasida birinchi ega yoki tungi nusxa sirlar orqali tayyorlanadi. Odami bor bazaga tegilmaydi. Tiklash yangi nomli obyektga bo‘ladi, eskisi saqlanadi.
+- Tungi nusxa olinmasa, bot egasiga yozadi. Bitta so‘rovga 5 daqiqagacha protsessor vaqti.
+- Haqiqiy Cloudflare’da hali sinalmagan.
+
 ## D72 — Ketgan o‘quvchi va yopilgan guruh, 2026-12-28
 
 Egasi tekshiruv natijasidan keyin tuzatishni so‘radi. Yechim agentniki.
