@@ -280,7 +280,7 @@ def _judge_next(row, position, given):
     if row.kind == TARGET:
         right = puzzles.solves(item[0], item[1], given)
     elif row.kind == BUILDING:
-        right = ' '.join(item[0][place] for place in given) == item[1]
+        right = sentences.fits(row.course.name, item[1], [item[0][place] for place in given])
     else:
         right = given == (_answer_of(row, position)['order'] if row.kind == ORDER else _answer_of(row, position))
     row.answers.append([given, right])
