@@ -177,7 +177,7 @@ def practice_home(request):
     known = set(Round.objects.filter(player=player, kind__in=dict(Round.KINDS), finished_at__isnull=False).order_by().values_list('course', flat=True))
     for course in play.subjects():
         rows.append({'course': course, 'level': names[play.skill(player, course)] if course.pk in known else '', 'test': today.get(course.pk)})
-    return render(request, 'portal/practice.html', context(player, tab='home', rows=rows, day_limit=play.XP_DAY, size=play.SIZE,
+    return render(request, 'portal/practice.html', context(player, tab='home', rows=rows, day_limit=play.XP_DAY, free_perfect=play.FREE_PERFECT, size=play.SIZE,
         test_size=play.TEST_SIZE, first=not Round.objects.filter(player=player).exists()))
 
 

@@ -31,6 +31,7 @@ Qarorlar D75–D77. Tizim hostingga qo‘yilmagan, lokal sayt o‘chiq.
 
 - **Nishonlar:** Bronza, Kumush, Oltin, Yoqut, Olmos, Afsona. Har birida o‘z rangli, harakatli rasmi bor, yangi bosqich tabrik bilan chiqadi. Mehmonlarga 5 ta, Sarhad o‘quvchisiga 9 ta nishon.
 - **Umumiy toifa (D77):** faol kun, javob, o‘yin, vazifa, dars, imtihon, coin va do‘st bitta mehnat baliga yig‘iladi. Eng yuqorisiga eng tirishqoq bola ham kamida 10 oyda yetadi. Olmos va Afsona faqat Sarhad o‘quvchisiga.
+- **Mehmon jonlari (D78):** mashq ko‘pi bilan yarim jon oladi, xatosizi kuniga 3 marta bepul, yarim jon 45 daqiqada qaytadi.
 - **Ilova tekshirildi:** o‘quvchi, mehmon va o‘qituvchi sahifalari lokal ochildi, topilgan mayda ko‘rinish kamchiliklari tuzatildi.
 - **Sinalmagan:** haqiqiy telefon va Telegram, kuchsiz telefonda harakat silliqligi.
 
