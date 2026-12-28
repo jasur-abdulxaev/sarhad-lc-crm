@@ -2,15 +2,19 @@ import json
 import tempfile
 from datetime import date, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import skipIf
+from unittest.mock import AsyncMock, patch
 
+from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.db import IntegrityError, connection, transaction
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from accounts.models import User
 from academics.models import Course, Enrollment, Group, Student
 from academics.services import next_student_code
+from cloudflare import backup, first_run
 from cloudflare.backends.common import prepare
 from cloudflare.backup import parts
 from cloudflare.images import is_photo
@@ -100,3 +104,42 @@ class SQLiteRulesTests(TestCase):
         with connection.cursor() as cursor:
             cursor.execute("SELECT sql FROM sqlite_master WHERE name = 'sarhad_guard_payroll_unique_line'")
             self.assertIn('ifnull("allocation_id"', cursor.fetchone()[0])
+
+
+OWNER = '0b8f1c1e-7a53-4a39-9d8e-2f6c1b7f5a10'
+
+
+@override_settings(OWNER_MFA_KEYS={OWNER: 'A' * 32})
+class FirstRunTests(TestCase):
+    def test_owner_is_made_once_with_the_id_of_the_phone_code(self):
+        self.assertRaises(ValidationError, first_run.first_owner, 'ega', '12345678')
+        self.assertTrue(first_run.first_owner('ega', 'Sinov-uchun-parol-1'))
+        owner = User.objects.get()
+        self.assertEqual((str(owner.pk), owner.role, owner.must_change_password), (OWNER, 'SUPERADMIN', True))
+        self.assertTrue(owner.check_password('Sinov-uchun-parol-1'))
+        self.assertFalse(first_run.first_owner('boshqa', 'Sinov-uchun-parol-2'))
+        self.assertEqual(User.objects.count(), 1)
+
+    @override_settings(OWNER_MFA_KEYS={})
+    def test_no_owner_without_a_phone_code(self):
+        self.assertRaises(ValueError, first_run.first_owner, 'ega', 'Sinov-uchun-parol-1')
+
+
+@skipIf(connection.vendor == 'postgresql', 'Runs only inside the Durable Object')
+class RestoreTests(TestCase):
+    def prepare(self, env):
+        # Nothing here really waits, so no event loop: a loop would open a second connection outside the test's transaction.
+        with self.assertRaises(StopIteration):
+            first_run.prepare(env).send(None)
+
+    def test_copy_goes_only_into_an_empty_database(self):
+        User.objects.create(username='ega', role='SUPERADMIN')
+        records = [json.loads(row) for row in backup.export_rows()]
+        env = SimpleNamespace(SARHAD_RESTORE_DAY='2027-01-15', BACKUP=None)
+        with patch.object(backup, 'read', AsyncMock(return_value=records)) as read:
+            self.prepare(env)
+            read.assert_not_called()
+            User.objects.all().delete()
+            self.prepare(env)
+            read.assert_awaited_once_with(None, date(2027, 1, 15))
+        self.assertEqual(User.objects.get().username, 'ega')

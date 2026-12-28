@@ -1,4 +1,5 @@
 """Small Telegram Bot API client on the standard library."""
+import asyncio
 import hashlib
 import hmac
 import json
@@ -15,6 +16,7 @@ from django.utils.crypto import salted_hmac
 logger = logging.getLogger(__name__)
 LOGIN_AGE = 24 * 60 * 60
 PHOTO_BYTES = 5 * 1024 * 1024
+WAIT = 3  # seconds for one answer about a photo
 
 
 def verified_user_id(init_data):
@@ -47,17 +49,22 @@ def call(method, payload):
         return json.load(response)
 
 
+async def _download(address):
+    from workers import fetch
+    response = await fetch(address)
+    if not response.ok:
+        raise OSError('telegram')
+    return bytes(await response.bytes())
+
+
 def _read(path, limit):
     address = f'https://api.telegram.org/{path}'
     if settings.CLOUDFLARE:
         from pyodide.ffi import run_sync
-        from workers import fetch
-        response = run_sync(fetch(address))
-        if not response.ok:
-            raise OSError('telegram')
-        data = bytes(run_sync(response.bytes()))
+        # The whole site waits for this answer there (one request at a time), so it may not take long.
+        data = run_sync(asyncio.wait_for(_download(address), WAIT))
     else:
-        with urlopen(address, timeout=5) as response:
+        with urlopen(address, timeout=WAIT) as response:
             data = response.read(limit + 1)
     if len(data) > limit:
         raise ValueError('telegram')

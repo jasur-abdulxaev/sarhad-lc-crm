@@ -39,5 +39,13 @@ KV, Hyperdrive, Containers, Vectorize, Stream, Realtime, Load Balancing, Argo, W
 1. Egasi Workers Paid’ni yoqadi.
 2. D1 bazasi yaratiladi va uning ID’si `cloudflare/worker/wrangler.jsonc` ga yoziladi.
 3. `sh cloudflare/worker/build.sh`, sirlar `wrangler secret put` bilan, so‘ng staging deploy.
-4. Ma’lumot kerak bo‘lsa: `python manage.py export_data FAYL`, keyin bo‘sh bazaga `cloudflare.transfer.load`. Bulutdagi obyektga yuklash yo‘li staging bosqichida qo‘shiladi.
-5. Tekshiruv: login, coin poygasi, D1 nusxasi, sovuq start, haqiqiy telefon va Telegram.
+4. Birinchi ega: `SARHAD_OWNER_MFA_KEYS` da bitta UUID va telefon kodi kaliti bo‘ladi. `SARHAD_FIRST_OWNER` (login) va `SARHAD_FIRST_PASSWORD` sirlari qo‘yiladi. Sayt birinchi ochilganda bo‘sh bazada shu ega yaratiladi, birinchi kirishda parolini almashtiradi. Keyin ikkala sir o‘chiriladi.
+5. `SARHAD_ALERT_CHAT`: egasining Telegram raqamli ID’si. Tungi nusxa olinmasa, bot shu yerga yozadi (egasi avval botni ochgan bo‘lsin).
+6. Tekshiruv: login, coin poygasi, D1 nusxasi, sovuq start, haqiqiy telefon va Telegram.
+
+## Nusxadan tiklash
+
+1. `wrangler.jsonc` da `SARHAD_OBJECT` yangi nom oladi (masalan `centre-2`), `SARHAD_RESTORE_DAY` ga nusxa kuni yoziladi (`2027-01-15`).
+2. Deploy qilinadi va sayt ochiladi: yangi bo‘sh bazaga o‘sha kunning nusxasi yuklanadi. Eski baza o‘zgarmaydi.
+3. O‘quvchilar soni va pul tekshiriladi, keyin `SARHAD_RESTORE_DAY` olib tashlanadi.
+4. Ishga tushirishdan oldin bir marta mashq qilinadi: haqiqiy Cloudflare’da hali sinalmagan.

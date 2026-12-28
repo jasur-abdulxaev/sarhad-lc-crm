@@ -20,9 +20,10 @@ from gamification.services import post, wallet_for
 from . import notify
 from .models import Invite, Player, RewardOrder, Round, StudentAccess, TrialRequest
 
-# Owner 2026-12-26 (D70): login student0012, first password sarhad4827. The digits are random and never the login's own,
+# Owner 2026-12-26 (D70): login student0012, first password sarhad482713 (six digits since D73). The digits are random and never the login's own,
 # or every pupil could open a classmate's account. Wrong guesses are limited below.
 LOGIN_WORD, PASSWORD_WORD = 'student', 'sarhad'
+GIVEN = re.compile(PASSWORD_WORD + '[0-9]{4,6}', re.I)  # four digits before D73
 PASSWORD_MIN = 6
 PASSWORD_LOCK = 51002  # fixed advisory-lock key: two administrators never give out the same password
 # A whole class may sign in from the centre's one Wi-Fi address.
@@ -43,9 +44,9 @@ def code_of(login):
 
 
 def _typed(password):
-    """A phone keyboard likes a capital first letter: Sarhad4827 is the given password too."""
+    """A phone keyboard likes a capital first letter: Sarhad482713 is the given password too."""
     password = password.strip()
-    return password.lower() if re.fullmatch(PASSWORD_WORD + r'[0-9]{4}', password, re.I) else password
+    return password.lower() if GIVEN.fullmatch(password) else password
 
 
 def _mark(password):
@@ -56,12 +57,11 @@ def _mark(password):
 def _first_password(student):
     """(password, mark) that no other pupil holds now. The caller has the PASSWORD_LOCK."""
     taken = set(StudentAccess.objects.filter(given_mark__isnull=False).values_list('given_mark', flat=True))
-    for number in secrets.SystemRandom().sample(range(10_000), 10_000):
-        digits = f'{number:04d}'
+    while True:  # a million choices for some hundreds of pupils
+        digits = f'{secrets.randbelow(1_000_000):06d}'
         mark = _mark(PASSWORD_WORD + digits)
-        if mark not in taken and not login_of(student).endswith(digits) and len(set(digits)) > 1:
+        if mark not in taken and not digits.endswith(login_of(student)[-4:]) and len(set(digits)) > 2:
             return PASSWORD_WORD + digits, mark
-    raise ValidationError('Bo‘sh parol qolmadi. Dasturchiga murojaat qiling.')
 
 
 def month_after(day):
@@ -112,8 +112,8 @@ def change_password(*, student, old, new, ip):
         raise ValidationError('Yangi parol loginingizga o‘xshamasin.')
     if new == _typed(old):
         raise ValidationError('Yangi parol eskisidan boshqacha bo‘lsin.')
-    if re.fullmatch(PASSWORD_WORD + r'[0-9]{4}', new):  # it may be another pupil's, and saying so would give it away
-        raise ValidationError('«sarhad» va 4 ta raqam bo‘lmasin, o‘zingiz boshqa parol o‘ylab toping.')
+    if GIVEN.fullmatch(new):  # it may be another pupil's, and saying so would give it away
+        raise ValidationError('«sarhad» va raqamlar bo‘lmasin, o‘zingiz boshqa parol o‘ylab toping.')
 
     def check(now):
         access = StudentAccess.objects.select_for_update().get(pk=student.pk)

@@ -41,12 +41,24 @@ class SarhadObject(DurableObject):
             call_command('migrate', interactive=False, verbosity=0)
         self.app = get_wsgi_application()
 
+    async def ready(self):
+        """Under the lock. An empty database first gets its copy or its owner."""
+        fresh = self.app is None
+        self.start()
+        if fresh:
+            from cloudflare import first_run
+            try:
+                await first_run.prepare(self.env)
+            except BaseException:
+                self.app = None  # tried again, and never a half-prepared site
+                raise
+
     async def fetch(self, request):
         body = await request.bytes() if request.body else b''
         if len(body) > MAX_BODY:
             return Response('Fayl juda katta.', status=413)
         async with self.lock:
-            self.start()
+            await self.ready()
             return self.answer(request, body)
 
     def answer(self, request, body):
@@ -81,11 +93,25 @@ class SarhadObject(DurableObject):
 
     async def warm(self):
         async with self.lock:
-            self.start()
+            await self.ready()
 
     async def nightly(self):
+        try:
+            await self.copy()
+        except Exception:
+            # A copy that fails in silence is found out only on the day it is needed.
+            chat = getattr(self.env, 'SARHAD_ALERT_CHAT', None)
+            if chat:
+                try:
+                    from portal.telegram import _send_from_worker
+                    await _send_from_worker(str(chat), 'Sarhad LC: tungi nusxa olinmadi. Dasturchiga xabar bering.', {})
+                except Exception:
+                    pass  # Django itself did not start; the first error below says why
+            raise
+
+    async def copy(self):
         async with self.lock:
-            self.start()
+            await self.ready()
             from django.core.management import call_command
             from django.utils import timezone
 
@@ -95,17 +121,20 @@ class SarhadObject(DurableObject):
         await backup.save(self.env.BACKUP, day, texts)
         async with self.lock:
             call_command('forget_guests')  # deletes, so only after the copy is safe
+            call_command('clearsessions')
+            call_command('prune_login_throttles')
 
     async def remind(self):
         async with self.lock:
-            self.start()
+            await self.ready()
             from django.core.management import call_command
             call_command('send_reminders')
 
 
 class Default(WorkerEntrypoint):
     def object(self):
-        return self.env.SARHAD.get(self.env.SARHAD.idFromName('centre'))
+        # A copy is put back into a new, empty object under another name; the old one stays as it was.
+        return self.env.SARHAD.get(self.env.SARHAD.idFromName(str(getattr(self.env, 'SARHAD_OBJECT', None) or 'centre')))
 
     async def fetch(self, request):
         return await self.object().fetch(request)
