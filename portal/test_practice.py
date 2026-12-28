@@ -93,17 +93,27 @@ class PracticeTests(PortalMixin, TestCase):
         DailyQuiz.objects.create(student=self.student, course=self.course, day=self.today, right=5, finished_at=timezone.now())
         found = awards.of(player)
         self.assertEqual([row['level'] for row in found['play'] + found['centre']], [0, 0, 1, 0, 0, 0, 0, 1, 0])
-        self.assertEqual((found['all'], found['locked']), (54, 0))
+        self.assertEqual((found['all'], found['locked']), (52, 0))
         friend = Player.objects.create(name='Islom')
         invite = Invite.objects.create(friend=friend, inviter=self.student, amount=1)
-        self.assertEqual(awards.of(player)['centre'][3]['level'], 0)  # joined the app, does not study here yet
+        self.assertEqual(awards.of(player)['centre'][3]['have'], 0)  # an empty account
         Invite.objects.filter(pk=invite.pk).update(student=self.foreign)
-        self.assertEqual(awards.of(player)['centre'][3]['level'], 1)
+        self.assertEqual(awards.of(player)['centre'][3]['have'], 1)
+        Invite.objects.filter(pk=invite.pk).update(student=None)
+        for number in range(2):  # two rounds are still one friend
+            Round.objects.create(player=friend, course=self.course, kind='practice', day=self.today, right=number, finished_at=timezone.now())
+        self.assertEqual(awards.of(player)['centre'][3]['have'], 1)
         for name in ('home', 'badges'):
             page = self.client.get(reverse(f'portal:{name}'))
             self.assertContains(page, found['account'])
             self.assertContains(page, 'data-badge="Bexato"')
             self.assertNotContains(page, 'data-badge="Olov"')  # not taken yet
+
+    def test_friends_badge_has_four_big_stages(self):
+        plan = awards.CENTRE[3]
+        rows = [awards._row(plan, {'joined': number}) for number in (4, 5, 10, 20, 49, 50, 80)]
+        self.assertEqual([(row['step'], row['title'], row['next'], row['full']) for row in rows], [(0, '', 'Bronza', False), (1, 'Bronza', 'Oltin', False),
+            (2, 'Oltin', 'Olmos', False), (3, 'Olmos', 'Afsona', False), (3, 'Olmos', 'Afsona', False), (4, 'Afsona', 'Afsona', True), (4, 'Afsona', 'Afsona', True)])
 
     def test_rank_needs_time_and_every_kind_of_work(self):
         guest = Player.objects.create(name='Laylo')
