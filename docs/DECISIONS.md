@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D87 — Mini App: faqat XP va coin ko‘rinadi, 2026-12-29
+
+Egasi qarori. XP – ilovadagi faollik, coin – sovg‘a. Uchinchi hisob, «mehnat bali», endi ko‘rsatilmaydi: toifa sahifasida keyingi toifagacha necha foiz qolgani turadi. Toifa qoidalari (D77) o‘zgarmadi, ball faqat ichkarida hisoblanadi. Foiz hamma shartning o‘rtachasi, toifa olinmaguncha 100% ko‘rinmaydi. Maktablar jangidagi «ball» so‘zi ham XP bo‘ldi.
+
 ## D86 — Mini App: do‘stlar nishoni va +2 coin, 2026-12-29
 
 Egasi so‘radi. «Do‘stlar» nishoni 4 bosqichli: 5 (Bronza), 10 (Oltin), 20 (Olmos), 50 (Afsona) ta do‘st. Havoladan kirgan va kamida bitta o‘yin yoki mashqni tugatgan do‘st sanaladi, bo‘sh hisob sanalmaydi. Oldingi «Do‘st» nishoni o‘rnini oldi; umumiy toifa ballida avvalgidek faqat Sarhad o‘quvchisi bo‘lgan do‘st hisoblanadi. Do‘st o‘qishni boshlaganda beriladigan coin 1 dan 2 ga oshdi (D65 o‘zgardi); oldin va’da qilinganlari o‘zgarmaydi, rahbariyat miqdorni saytdan o‘zgartira oladi.
