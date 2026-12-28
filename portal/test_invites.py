@@ -116,7 +116,7 @@ class InviteTests(PortalMixin, TestCase):
         self.assertContains(self.client.get(reverse('portal:coins')), 'Taklif: ')
 
     def test_guests_friend_fills_the_lives_and_gives_no_coins(self):
-        self.assertEqual(invites.DEFAULT, 1)
+        self.assertEqual(invites.DEFAULT, 2)
         guest = Player.objects.create(name='Laylo Karimova', phone='+998 90 765 43 21', age=3, gender='f', telegram_id=55,
             lives=0, lives_at=timezone.now())
         url = reverse('portal:join') + f'?friend={guest.pk}'

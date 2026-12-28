@@ -13,8 +13,9 @@ CENTRE = (  # only for pupils of Sarhad
     ('Intizomli', 'calendar', 'row', '{} ta darsga ketma-ket keling', (5, 10, 30, 60, 100, 150)),
     ('A’lochi', 'cap', 'exams', 'imtihondan {} marta 90 yoki undan ko‘p ball oling', (1, 3, 10, 15, 20, 25)),
     ('Faol o‘quvchi', 'coin', 'coins', 'darslarda {} coin yig‘ing', (100, 300, 600, 1000, 1800, 3000)),
-    ('Do‘st', 'friends', 'friends', '{} ta do‘stingiz Sarhad o‘quvchisi bo‘lsin', (1, 3, 10, 15, 20, 30)),
+    ('Do‘stlar', 'friends', 'joined', '{} ta do‘stingiz havolangizdan kirib, o‘ynasin', (5, 10, 20, 50)),
 )
+LOOKS = {4: (0, 1, 3, 5, 6)}  # a badge of four stages takes bigger steps, so its last one is also Afsona (D86)
 # Points of effort for one of each. The first four can be earned by everybody, the rest only by a pupil.
 POINTS = (('days', 'Faol kun', 10), ('right', 'To‘g‘ri javob', 1), ('games', 'O‘yin', 3), ('quests', 'Kunlik vazifalar', 15),
     ('lessons', 'Darsga kelish', 20), ('exams', 'Imtihondan 90+', 50), ('coins', 'Darsda olingan coin', 2), ('friends', 'O‘quvchi bo‘lgan do‘st', 50))
@@ -31,10 +32,10 @@ NEEDS = {'points': 'Mehnat bali', 'days': 'Faol kun', 'lessons': 'Kelgan dars', 
 def _row(plan, found):
     name, icon, what, about, goals = plan
     have = found[what]
-    level = sum(have >= goal for goal in goals)
-    goal = goals[min(level, len(goals) - 1)]
-    return {'name': name, 'icon': icon, 'level': level, 'title': LEVELS[level], 'full': level == len(goals),
-        'next': LEVELS[min(level + 1, len(goals))], 'about': about.format(goal, effort.A_DAY.get(what)), 'have': min(have, goal), 'goal': goal}
+    step, looks = sum(have >= goal for goal in goals), LOOKS.get(len(goals), range(len(LEVELS)))
+    goal, level = goals[min(step, len(goals) - 1)], looks[step]
+    return {'name': name, 'icon': icon, 'what': what, 'step': step, 'level': level, 'title': LEVELS[level], 'full': step == len(goals),
+        'next': LEVELS[looks[min(step + 1, len(goals))]], 'about': about.format(goal, effort.A_DAY.get(what)), 'have': min(have, goal), 'goal': goal}
 
 
 def rank(found, pupil):
@@ -61,6 +62,6 @@ def of(player):
     # The phone compares this with what it saw last time and tells about a new stage (miniapp.js).
     seen = ','.join(f"{row['name']}:{row['level']}" for row in [top, *both])
     return {'rank': top, 'stages': [{'level': level, 'title': title, 'icon': top['icon']} for level, title in enumerate(LEVELS) if level],
-        'play': rows, 'centre': centre, 'rows': [top, *both], 'locked': 0 if centre else len(CENTRE), 'done': sum(row['level'] for row in both),
-        'all': len(RANKS) * len(both), 'near': max((row for row in both if not row['full']), key=lambda row: row['have'] / row['goal'], default=None),
+        'play': rows, 'centre': centre, 'rows': [top, *both], 'locked': 0 if centre else len(CENTRE), 'done': sum(row['step'] for row in both),
+        'all': sum(len(plan[-1]) for plan in (PLAY + CENTRE if centre else PLAY)), 'near': max((row for row in both if not row['full']), key=lambda row: row['have'] / row['goal'], default=None),
         'best': earned[:SHOWN], 'more': len(earned[SHOWN:]), 'seen': seen, 'account': str(player.pk)}

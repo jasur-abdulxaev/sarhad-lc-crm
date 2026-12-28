@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D86 — Mini App: do‘stlar nishoni va +2 coin, 2026-12-29
+
+Egasi so‘radi. «Do‘stlar» nishoni 4 bosqichli: 5 (Bronza), 10 (Oltin), 20 (Olmos), 50 (Afsona) ta do‘st. Havoladan kirgan va kamida bitta o‘yin yoki mashqni tugatgan do‘st sanaladi, bo‘sh hisob sanalmaydi. Oldingi «Do‘st» nishoni o‘rnini oldi; umumiy toifa ballida avvalgidek faqat Sarhad o‘quvchisi bo‘lgan do‘st hisoblanadi. Do‘st o‘qishni boshlaganda beriladigan coin 1 dan 2 ga oshdi (D65 o‘zgardi); oldin va’da qilinganlari o‘zgarmaydi, rahbariyat miqdorni saytdan o‘zgartira oladi.
+
 ## D85 — Mini App: do‘stga Telegram ro‘yxatidan yuborish, 2026-12-29
 
 Egasi so‘radi: havola shunchaki nusxalanib qolmasin. Tugma bosilganda Telegramning «kimga yuborish» ro‘yxati ochiladi (`t.me/share/url`), tanlangan do‘stga tayyor matn va havola ketadi. Do‘st taklifi va Maktablar jangida bir xil. Bot ulangach, havola ilovaning o‘zini Telegram ichida ochadigan qilinadi (`startapp`).

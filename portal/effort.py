@@ -5,7 +5,7 @@ rank too. Work inside the app counts up to a daily limit: time and habit make a 
 """
 from collections import defaultdict
 
-from django.db.models import Count, F, Q, Sum, Value
+from django.db.models import Count, Exists, F, OuterRef, Q, Sum, Value
 from django.db.models.functions import Coalesce
 
 from academics.models import SessionRoster
@@ -48,12 +48,16 @@ def of(player):
     days, student = _in_app(player), player.student_id
     found = {name: sum(min(day[name], most) for day in days.values()) for name, most in A_DAY.items()}
     found.update(quests=sum(day['quests'] for day in days.values()), days=len(days), streak=practice.streak_of(set(days))['best'],
-        lessons=0, row=0, exams=0, coins=0, friends=0)
+        lessons=0, row=0, exams=0, coins=0, friends=0, joined=0)
     if student:
         found['lessons'], found['row'] = _lessons(student)
         found['exams'] = SessionRoster.objects.filter(student=student, exam_score__gte=90).count()
         coins = CoinEntry.objects.filter(wallet_id=student, kind=CoinEntry.Kind.EARN).aggregate(
             total=Sum(F('amount') + Coalesce(F('reversal__amount'), Value(0))))['total'] or 0
         found['coins'] = max(coins, 0)
-        found['friends'] = Invite.objects.filter(inviter=student, student__isnull=False).count()
+        invited = Invite.objects.filter(inviter=student)
+        found['friends'] = invited.filter(student__isnull=False).count()
+        # An empty account is not a friend: they must have finished something, or study here.
+        played = Round.objects.filter(player=OuterRef('friend'), finished_at__isnull=False)
+        found['joined'] = invited.filter(Q(student__isnull=False) | Exists(played)).count()
     return found

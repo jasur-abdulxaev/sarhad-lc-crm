@@ -22,14 +22,14 @@ from academics.services import _actor
 from accounts.policies import management_required
 from gamification.models import CoinWallet, Reward
 from gamification.services import adjust
-from . import notify
+from . import awards, notify
 from .enrol import digits as _digits
 from .models import Invite, InviteOffer, Player
 from .play import HALVES
 from .rating import short_name
 from .views import _context, guest_page, student_required
 
-DEFAULT = 1  # the owner's choice (D65); management can change it
+DEFAULT = 2  # the owner's choice (D86, 1 before); management can change it
 MAX = 1000
 REASON = 'Taklif'  # the pupil's coin history recognises the reward by this word
 SHOWN = 50
@@ -135,7 +135,7 @@ def index(request):
     player = Player.objects.get_or_create(student=request.student, defaults={'name': request.student.full_name})[0]
     rows = request.student.invites.select_related('friend')
     gift = Reward.objects.filter(is_active=True, stock__gt=0, coin_price__lte=amount()).order_by('-coin_price', 'name').first()
-    return render(request, 'portal/friends.html', _context(request.student, tab='profile', amount=amount(), rows=rows[:SHOWN], gift=gift,
+    return render(request, 'portal/friends.html', _context(request.student, tab='profile', amount=amount(), badge=next(row for row in awards.of(player)['centre'] if row['what'] == 'joined'), rows=rows[:SHOWN], gift=gift,
         link=link_of(request, player)))
 
 
