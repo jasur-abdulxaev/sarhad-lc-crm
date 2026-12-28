@@ -12,6 +12,8 @@ class StudentAccess(models.Model):
     """Mini App login of one pupil (D42). It is not a CRM user and opens nothing in the CRM."""
     student = models.OneToOneField(Student, primary_key=True, on_delete=models.PROTECT, related_name='access')
     password = models.CharField(max_length=128)
+    # Keyed mark of the password the centre gave, so nobody else gets the same one (D71). Empty once the pupil chose their own.
+    given_mark = models.CharField(max_length=64, null=True, blank=True)
     # A new key on every password reset ends all earlier sign-ins.
     session_key = models.UUIDField(default=uuid.uuid4)
     # Siblings may share one phone, so this is not unique.

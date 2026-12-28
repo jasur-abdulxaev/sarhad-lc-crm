@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D71 — Birinchi parol takrorlanmaydi, 2026-12-28
+
+Egasi so‘rovi. Markaz bergan parol (`sarhad` va 4 raqam) bir vaqtda faqat bitta o‘quvchida bo‘ladi, yangisi yaratilganda ham. Parolning o‘zi saqlanmaydi: bazada server kaliti bilan olingan belgisi turadi (`given_mark`), solishtirish shu orqali. O‘quvchi o‘zi parol tanlaganda bu ko‘rinishdagi parol qabul qilinmaydi. O‘quvchilarning o‘zi tanlagan parollari solishtirilmaydi: «bu parol band» deyish boshqaning parolini oshkor qilardi, login esa baribir har kimda boshqa.
+
 ## D70 — O‘quvchining sodda login va paroli, 2026-12-26
 
 Egasi so‘rovi: login `student1111`, parol `sarhad1111`, oxiridagi raqam har kimda boshqa, keyin o‘quvchi parolni o‘zi almashtiradi.
