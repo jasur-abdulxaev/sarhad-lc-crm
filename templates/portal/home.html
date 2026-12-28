@@ -8,7 +8,7 @@
 {% if lesson %}<h2>Keyingi dars</h2><section class="panel line"><span><strong>{{ lesson.group.name }}</strong><small>{{ lesson.room.name }}</small></span><b>{% if lesson.local_date == today %}Bugun{% else %}{{ lesson.local_date|date:'j-F'|lower }}{% endif %}, {{ lesson.starts_at|time:'H:i' }}</b></section>{% endif %}
 {% include 'portal/quests.html' %}
 <h2>Yana mashq</h2><a class="panel line" href="{% url 'portal:practice' %}"><span><strong>Istalgan fandan mashq</strong><small>Jon cheklovi yo‘q, umumiy reytingga XP qo‘shiladi</small></span><b>Boshlash</b></a>
-<h2>Maktablar jangi</h2><a class="panel line" href="{% url 'portal:battle' %}"><span><strong>Maktabingiz nechanchi?</strong><small>Yechgan savollaringiz maktabingizga XP qo‘shadi</small></span><b>Ko‘rish</b></a>
+<h2>Maktablar jangi</h2><a class="panel line" href="{% url 'portal:battle' %}"><span><strong>Maktabingiz nechanchi?</strong><small>XP va coinlaringiz maktabingizga qo‘shiladi</small></span><b>Ko‘rish</b></a>
 {% include 'portal/award_near.html' %}
 {% if group %}<h2>Guruhda shu oy</h2>{% if top %}<ol class="rows board">{% for row in top %}<li{% if row.me %} class="is-me"{% endif %}><i class="{% if row.rank <= 3 %}medal medal-{{ row.rank }}{% endif %}">{{ row.rank }}</i><span><strong>{{ row.name }}</strong>{% if row.me %}<small>Siz</small>{% endif %}</span><b>{{ row.score }}</b></li>{% endfor %}</ol>{% else %}<p class="panel">Bu oy hali hech kim coin olmadi. Birinchi bo‘ling.</p>{% endif %}<a class="more" href="{% url 'portal:rating' %}">To‘liq reyting</a>{% endif %}
 {% endblock %}

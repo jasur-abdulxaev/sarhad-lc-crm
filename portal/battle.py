@@ -1,4 +1,4 @@
-"""Weekly battle of schools (D54): the XP of all players of a school is added up.
+"""Battle of schools (D54, D88): XP and the coins of lessons are added up for a school, 1 coin for 1 XP; this week and in all.
 
 The sum, not the average, is on purpose: the way to win is to bring schoolmates.
 """
@@ -7,9 +7,11 @@ from datetime import timedelta
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import F, Sum
+from django.db.models import F, Sum, Value
+from django.db.models.functions import Coalesce
 
 from academics.lessons import tashkent_today
+from gamification.models import CoinEntry
 from gamification.selectors import add_ranks
 from .models import DailyQuiz, Player, Round, School
 from .rating import OPEN_TOP, short_name
@@ -67,18 +69,25 @@ def choose(player, *, number='', school_id=None):
     return school
 
 
-def _scores(last=False, school_id=None):
-    """{player: [school, name, xp]} for everyone who earned XP for a visible school in the week."""
-    start, end = week(last)
+def _scores(period, school_id=None):
+    """{player: [school, name, xp, coins]} for everyone who earned something for a visible school.
+
+    `period` is 'week', 'last' (the week before) or 'all'. Coins are those a teacher gave in class, less the ones taken back.
+    """
     people = {}
 
-    def add(pk, school, name, xp):
-        people.setdefault(pk, [school, name, 0])[2] += xp
+    def add(pk, school, name, xp=0, coins=0):
+        row = people.setdefault(pk, [school, name, 0, 0])
+        row[2] += xp
+        row[3] += coins
 
-    def scoped(rows, path):
+    def scoped(rows, path, day='day'):
         # A pupil who left keeps playing as a guest, so rounds count for everybody.
         rows = rows.filter(**{f'{path}__school__isnull': False, f'{path}__school__hidden_at__isnull': True,
-            f'{path}__hidden_at__isnull': True}, day__gte=start, day__lt=end).filter(day__gte=F(f'{path}__school_since'))
+            f'{path}__hidden_at__isnull': True, f'{day}__gte': F(f'{path}__school_since')})
+        if period != 'all':
+            start, end = week(period == 'last')
+            rows = rows.filter(**{f'{day}__gte': start, f'{day}__lt': end})
         if school_id:
             rows = rows.filter(**{f'{path}__school': school_id})
         return rows.order_by()
@@ -89,15 +98,24 @@ def _scores(last=False, school_id=None):
     for row in scoped(DailyQuiz.objects.filter(xp__gt=0, student__status='active'), 'student__player').values('student__player').annotate(
             total=Sum('xp')).values_list('student__player', 'student__player__school', 'student__full_name', 'total'):
         add(*row)
+    pupil = 'wallet__student'
+    for player, school, name, coins in scoped(CoinEntry.objects.filter(kind=CoinEntry.Kind.EARN, wallet__student__status='active'),
+            f'{pupil}__player', 'created_at__date').values(f'{pupil}__player').annotate(
+            total=Sum(F('amount') + Coalesce(F('reversal__amount'), Value(0)))).values_list(
+            f'{pupil}__player', f'{pupil}__player__school', f'{pupil}__full_name', 'total'):
+        if coins > 0:
+            add(player, school, name, coins=coins)
     return people
 
 
-def table(school=None, last=False):
+def table(school=None, period='week'):
     """Ranked schools; a school with fewer than MIN_PLAYERS waits for its schoolmates."""
     found = {}
-    for pk, _, xp in _scores(last).values():
-        row = found.setdefault(pk, {'score': 0, 'people': 0})
-        row['score'] += xp
+    for pk, _, xp, coins in _scores(period).values():
+        row = found.setdefault(pk, {'score': 0, 'xp': 0, 'coins': 0, 'people': 0})
+        row['score'] += xp + coins
+        row['xp'] += xp
+        row['coins'] += coins
         row['people'] += 1
     names = dict(School.objects.filter(pk__in=found).values_list('pk', 'name'))
     rows = add_ranks(sorted(({**row, 'name': names[pk], 'mark': names[pk].split('-')[0][:3], 'me': school is not None and pk == school.pk} for pk, row in found.items()
@@ -105,15 +123,15 @@ def table(school=None, last=False):
     mine = None
     if school:
         mine = next((row for row in rows if row['me']), None) or {
-            'score': 0, 'people': 0, **found.get(school.pk, {}), 'name': school.name, 'rank': None, 'me': True}
+            'score': 0, 'xp': 0, 'coins': 0, 'people': 0, **found.get(school.pk, {}), 'name': school.name, 'rank': None, 'me': True}
         mine['need'] = max(MIN_PLAYERS - mine['people'], 0)
         above = [row['score'] for row in rows if row['score'] > mine['score']]
         mine['gap'] = min(above) - mine['score'] + 1 if above and mine['rank'] else 0
     return {'podium': rows[:3], 'rest': rows[3:OPEN_TOP], 'rows': rows[:OPEN_TOP], 'mine': mine}
 
 
-def heroes(player):
-    """Best players of the player's own school this week."""
-    rows = [{'name': name if pk == player.pk else short_name(name), 'score': xp, 'me': pk == player.pk}
-        for pk, (_, name, xp) in _scores(school_id=player.school_id).items()]
+def heroes(player, period='week'):
+    """Best players of the player's own school."""
+    rows = [{'name': name if pk == player.pk else short_name(name), 'score': xp + coins, 'me': pk == player.pk}
+        for pk, (_, name, xp, coins) in _scores(period, player.school_id).items()]
     return add_ranks(sorted(rows, key=lambda row: (-row['score'], row['name'])))[:TOP_PLAYERS]
