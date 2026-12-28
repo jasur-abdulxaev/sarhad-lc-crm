@@ -8,11 +8,15 @@ from django.utils import timezone
 from cloudflare.compat import advisory_lock
 from accounts.models import User
 from accounts.policies import is_management
+from . import leaving
 from .models import AuditEvent, Course, Enrollment, Group, LessonSession, Room, SessionRoster, Student, TeacherProfile, TeachingAssignment
 
 
 class Conflict(Exception):
     pass
+
+
+GONE = (Student.Status.LEFT, Student.Status.ARCHIVED)
 
 
 def _actor(actor):
@@ -93,6 +97,8 @@ def save_record(*, actor, model, data, pk=None, expected_version=None):
     }[model]
     if set(data) - allowed:
         raise ValidationError('Noma’lum maydon.')
+    if model == Student and pk and data.get('status') in GONE:
+        leaving.lock_groups(pk)
     obj = model.objects.select_for_update().get(pk=pk) if pk else model()
     if model == Group and (not pk or obj.planned_weekdays) and not data.get('planned_weekdays', obj.planned_weekdays):
         raise ValidationError('Kamida bitta dars kunini tanlang.')
@@ -123,26 +129,39 @@ def save_record(*, actor, model, data, pk=None, expected_version=None):
         obj.version += 1
     obj.save()
     _audit(actor, obj, 'updated' if pk else 'created', data.keys(), before=before)
+    obj.bills = _finish(actor, obj, 'O‘quvchi markazdan ketdi' if model == Student else 'Guruh yopildi') if pk else []
     return obj
 
 
+def _finish(actor, obj, reason):
+    """What ends together with a pupil or a group (D72). Returns the bills it lowered."""
+    if isinstance(obj, Student) and obj.has_left:
+        return leaving.leave(actor, obj, reason)
+    if isinstance(obj, Group) and obj.status in leaving.CLOSED:
+        return leaving.close_group(actor, obj, reason)
+    return []
+
+
 @transaction.atomic
-def archive_record(*, actor, model, pk, expected_version, reason):
+def archive_record(*, actor, model, pk, expected_version, reason, status='archived'):
     if not reason.strip():
         raise ValidationError('Arxivlash sababi kerak.')
     actor = _actor(actor)
+    if model == Student:
+        leaving.lock_groups(pk)
     obj = model.objects.select_for_update().get(pk=pk)
     before = _safe(obj)
     _version(obj, expected_version)
     if model in (Course, Room):
         obj.is_active = False
     elif model in (Group, Student):
-        obj.status = 'archived'
+        obj.status = status
     else:
         raise ValidationError('Arxivlash mumkin emas.')
     obj.version += 1
     obj.save()
     _audit(actor, obj, 'archived', ['status' if hasattr(obj, 'status') else 'is_active'], reason, before=before)
+    obj.bills = _finish(actor, obj, reason)
     return obj
 
 
@@ -298,6 +317,8 @@ def close_period(*, actor, model, pk, end_date, expected_version, reason):
         raise ValidationError('Noto‘g‘ri davr turi.')
     group_id = model.objects.values_list('group_id', flat=True).get(pk=pk)
     Group.objects.select_for_update().get(pk=group_id)
+    if model == Enrollment:
+        Student.objects.select_for_update().get(enrollments=pk)  # before the enrollment, as bills do
     obj = model.objects.select_for_update().get(pk=pk)
     before = _safe(obj)
     _version(obj, expected_version)
@@ -314,14 +335,9 @@ def close_period(*, actor, model, pk, end_date, expected_version, reason):
     obj.full_clean()
     obj.save()
     if model == Enrollment and end_date != old_end and end_date < date.max:
-        session_ids = _future_sessions(group_id, end_date + timedelta(days=1), old_end)
-        unused = SessionRoster.objects.filter(
-            session_id__in=session_ids, student_id=obj.student_id, mark=SessionRoster.Mark.UNMARKED,
-            grade__isnull=True, exam_score__isnull=True)
-        changed = list(unused.values_list('session_id', flat=True))
-        unused.delete()
-        _bump_roster_versions(changed)
+        leaving.drop_lessons(obj, end_date + timedelta(days=1), old_end)
     _audit(actor, obj, 'period.closed', [field], reason, before=before)
+    obj.bills = leaving.lower_bills(actor, obj, reason) if model == Enrollment else []
     return obj
 
 

@@ -23,5 +23,6 @@ urlpatterns = [
     path('<str:kind>/new/', views.record_edit, name='create'),
     path('<str:kind>/<uuid:pk>/', views.record_detail, name='detail'),
     path('<str:kind>/<uuid:pk>/edit/', views.record_edit, name='edit'),
+    path('students/<uuid:pk>/left/', views.record_archive, {'kind': 'students', 'left': True}, name='left'),
     path('<str:kind>/<uuid:pk>/archive/', views.record_archive, name='archive'),
 ]

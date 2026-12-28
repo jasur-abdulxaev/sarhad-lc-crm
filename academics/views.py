@@ -159,6 +159,7 @@ def record_edit(request, kind, pk=None):
             status = add_form_errors(form, exc)
         else:
             messages.success(request, 'Ma’lumot saqlandi.')
+            _bill_messages(request, obj.bills)
             if guest:
                 messages.success(request, f'{obj.full_name}: ilovadagi natijalari o‘zida qoldi. Endi unga ilova parolini bering.')
                 return redirect('academics:detail', kind='students', pk=obj.pk)
@@ -213,9 +214,29 @@ def record_detail(request, kind, pk):
     return render(request, 'academics/detail.html', context)
 
 
+ENDS = {
+    'students': 'Bugun oxirgi kun bo‘ladi: o‘quvchi guruhlaridan chiqadi, hisobi o‘qigan darslariga qarab kamayadi, coinlari 1 oyga muzlaydi.',
+    'groups': 'Bugun oxirgi kun bo‘ladi: keyingi darslar bekor bo‘ladi, o‘quvchilar guruhdan chiqadi va hisoblari o‘tilgan darslarga qarab kamayadi.',
+}
+
+
+def _bill_messages(request, bills):
+    """Say what happened to the money: a changed bill must never be a surprise."""
+    done = [row for row in bills if row[2] is not None]
+    if len(done) > 3:
+        messages.success(request, f'{len(done)} ta hisob o‘qilgan darslarga qarab kamaytirildi.')
+    else:
+        for invoice, before, after in done:
+            messages.success(request, f'{invoice.billing_month:%m.%Y} hisobi: {before:,} → {after:,} so‘m.'.replace(',', ' '))
+    for invoice, _, after in bills:
+        if after is None:
+            messages.error(request, f'{invoice.enrollment.student.full_name}: {invoice.billing_month:%m.%Y} hisobi oldin qo‘lda '
+                'tuzatilgan yoki narxi o‘zgargan. To‘lovlar bo‘limida o‘zingiz tekshiring.')
+
+
 @management_required
 @require_http_methods(['GET', 'POST'])
-def record_archive(request, kind, pk):
+def record_archive(request, kind, pk, left=False):
     model, _, _, _ = _config(kind)
     obj = get_object_or_404(model, pk=pk)
     form = forms.ArchiveForm(request.POST if request.method == 'POST' else None,
@@ -223,12 +244,17 @@ def record_archive(request, kind, pk):
     status = 200
     if request.method == 'POST' and form.is_valid():
         try:
-            services.archive_record(actor=request.user, model=model, pk=pk, **form.cleaned_data)
+            obj = services.archive_record(actor=request.user, model=model, pk=pk, **({'status': Student.Status.LEFT} if left else {}),
+                **form.cleaned_data)
         except (ValidationError, services.Conflict) as exc:
             status = add_form_errors(form, exc)
         else:
+            _bill_messages(request, obj.bills)
             return redirect('academics:detail', kind=kind, pk=pk)
-    return render(request, 'academics/form.html', {'form': form, 'title': f'Arxivlash: {obj}',
+    if left:
+        form.fields['reason'].label = 'Ketish sababi'
+    return render(request, 'academics/form.html', {'form': form, 'title': f'Markazdan ketdi: {obj.full_name}' if left else f'Arxivlash: {obj}',
+                                                  'hint': ENDS.get(kind), 'submit_label': 'Ketdi' if left else 'Arxivlash',
                                                   'back': reverse('academics:detail', kwargs={'kind': kind, 'pk': pk})}, status=status)
 
 
@@ -290,14 +316,15 @@ def close_relation(request, relation, pk):
     status = 200
     if request.method == 'POST' and form.is_valid():
         try:
-            services.close_period(actor=request.user, model=model, pk=pk, **form.cleaned_data)
+            obj = services.close_period(actor=request.user, model=model, pk=pk, **form.cleaned_data)
         except (ValidationError, IntegrityError, services.Conflict) as exc:
             status = add_form_errors(form, exc)
         else:
+            _bill_messages(request, obj.bills)
             return redirect('academics:detail', kind='groups', pk=obj.group_id)
     return render(request, 'academics/form.html', {'form': form, 'title': 'Davrni yakunlash',
         'hint': ('Oxirgi sana ham faol kun hisoblanadi. Keyingi teacher davri ertasi kuni boshlanadi.'
-            if model == TeachingAssignment else 'Oxirgi sana ham faol kun. Undan keyingi rejalashtirilgan darslarda faqat natijasi kiritilmagan satrlar olib tashlanadi.'),
+            if model == TeachingAssignment else 'Oxirgi sana ham faol kun. Undan keyingi rejalashtirilgan darslarda faqat natijasi kiritilmagan satrlar olib tashlanadi. Shu oy hisobi o‘qigan darslariga qarab kamayadi.'),
         'back': reverse('academics:detail', kwargs={'kind': 'groups', 'pk': obj.group_id})}, status=status)
 
 
@@ -386,7 +413,7 @@ def audit_list(request):
 
 # Plain Uzbek labels for the audit list (owner review 2026-12-21); unknown codes fall back to the raw code.
 AUDIT_ACTIONS = {
-    'created': 'Yaratildi', 'updated': 'Tahrirlandi', 'archived': 'Arxivlandi',
+    'group.closed': 'Guruh yopildi', 'enrollment.removed': 'Guruhga qo‘shish bekor qilindi', 'created': 'Yaratildi', 'updated': 'Tahrirlandi', 'archived': 'Arxivlandi',
     'assigned': 'O‘qituvchi biriktirildi', 'enrolled': 'Guruhga qo‘shildi', 'period.closed': 'Davr yakunlandi',
     'teacher.updated': 'O‘qituvchi ma’lumoti yangilandi', 'schedule.created': 'Jadval tuzildi',
     'lesson.created': 'Dars yaratildi', 'lesson.cancelled': 'Dars bekor qilindi',

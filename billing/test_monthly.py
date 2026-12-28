@@ -8,8 +8,8 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from academics.lessons import create_schedules
-from academics.models import Enrollment, Group, Room, Student
-from academics.services import Conflict, add_assignment
+from academics.models import Enrollment, Group, LessonSession, Room, SessionRoster, Student
+from academics.services import Conflict, add_assignment, archive_record, close_period, save_record
 from academics.tests import DataMixin
 from . import monthly, services
 from .models import BillingTerms, Invoice, Payment
@@ -171,3 +171,62 @@ class MonthlyTests(DataMixin, TestCase):
         self.login_as(self.teacher)
         self.assertEqual(self.client.get(self.url).status_code, 403)
         self.assertEqual(self.client.post(self.url, {'month': '2027-01-01'}).status_code, 403)
+
+    def leave(self, enrollment, status='left'):
+        student = enrollment.student
+        return archive_record(actor=self.admin, model=Student, pk=student.pk, expected_version=student.version, reason='Ko‘chib ketdi',
+            status=status).bills
+
+    def test_a_pupil_who_left_owes_only_the_lessons_until_that_day(self):
+        laylo, islom = self.pupil('Laylo'), self.pupil('Islom')
+        self.issue()
+        services.receive_payment(actor=self.admin, student_id=laylo.student_id, amount=650000, method='cash',
+            received_at=monthly.timezone.now(), key=uuid4(), invoice_id=laylo.invoice_set.get().pk)
+        self.at(8, 1, 2027)
+        self.issue(date(2027, 2, 1))  # the next month was billed ahead of time
+        self.login_as(self.admin)
+        page = self.client.post(reverse('academics:left', args=[islom.student_id]),
+            {'reason': 'Ko‘chib ketdi', 'expected_version': islom.student.version}, follow=True)
+        self.assertContains(page, '650 000 → 200 000 so‘m')
+        self.assertContains(page, '650 000 → 0 so‘m')
+        islom.refresh_from_db()
+        self.assertEqual((islom.leave_date, islom.student.status), (date(2027, 1, 8), 'left'))
+        self.assertFalse(SessionRoster.objects.filter(student=islom.student_id, session__local_date__gt=date(2027, 1, 8)).exists())
+        self.assertEqual([row[2] for row in self.leave(laylo)], [200000, 0])
+        # Money above the four lessons is the pupil's own again.
+        self.assertEqual([left for _, left in open_payments([laylo.student_id])[laylo.student_id]], [450000])
+        self.assertEqual({row['student'].full_name: row['debt'] for row in debtors()}, {'Islom': 200000})
+
+    def test_leaving_one_group_lowers_its_bill_only(self):
+        other = self.new_group('Ingliz tili', time(11))
+        first, second = self.pupil('Imrona'), self.pupil('Imrona', other)
+        self.issue()
+        self.at(8, 1, 2027)
+        close_period(actor=self.admin, model=Enrollment, pk=first.pk, end_date=date(2027, 1, 8), expected_version=first.version, reason='Fan almashdi')
+        self.assertEqual([services.invoice_state(row.invoice_set.get())['debt'] for row in (first, second)], [200000, 650000])
+
+    def test_a_bill_changed_by_hand_waits_for_a_person(self):
+        row = self.pupil('Marxamat')
+        self.issue()
+        services.adjust_invoice(actor=self.admin, invoice_id=row.invoice_set.get().pk, amount=-50000, reason='Kelishuv', key=uuid4())
+        self.at(8, 1, 2027)
+        self.assertEqual([(before, after) for _, before, after in self.leave(row)], [(600000, None)])
+        self.assertEqual(services.invoice_state(row.invoice_set.get())['debt'], 600000)
+
+    def test_a_closed_group_gets_no_more_lessons_or_bills(self):
+        here, later = self.pupil('Doniyor'), self.pupil('Ibrohim', join=date(2027, 1, 20))
+        self.at(8, 1, 2027)
+        save_record(actor=self.admin, model=Group, pk=self.math.pk, expected_version=self.math.version, data={'status': 'completed'})
+        self.assertFalse(LessonSession.objects.filter(group=self.math, status='scheduled', local_date__gt=date(2027, 1, 8)).exists())
+        self.assertFalse(Enrollment.objects.filter(pk=later.pk).exists())
+        here.refresh_from_db()
+        self.assertEqual(here.leave_date, date(2027, 1, 8))
+        self.assertEqual(monthly.collect(date(2027, 2, 1)), ([], [], []))
+        self.issue()
+        self.assertEqual(self.nets(), {'Doniyor': 200000})
+        self.new_group('Yangi guruh', time(9), begins=date(2027, 1, 9))  # the room and the teacher are free again
+
+    def test_a_group_closed_before_this_rule_is_not_billed(self):
+        self.pupil('Doniyor')
+        Group.objects.filter(pk=self.math.pk).update(status='archived')
+        self.assertEqual(monthly.collect(JANUARY), ([], [], []))
