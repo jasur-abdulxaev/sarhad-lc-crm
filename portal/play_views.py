@@ -15,7 +15,7 @@ from academics.lessons import tashkent_today
 from academics.models import Course
 from accounts.services import throttled_attempt
 from gamification.models import Reward
-from . import play, quests, rating as ratings, telegram
+from . import awards, play, quests, rating as ratings, telegram
 from .forms import JoinForm
 from .models import Player, Question, Round, TrialRequest
 from .views import _context, current_student
@@ -163,7 +163,7 @@ def enter(request):
 def guest_home(request, player):
     board = ratings.overall(player)
     return render(request, 'portal/guest_home.html', context(player, tab='home', streak=play.streak(player), xp=play.total_xp(player),
-        quests=quests.today(player), board=board, subjects=play.subjects(),
+        quests=quests.today(player), awards=awards.of(player), board=board, subjects=play.subjects(),
         tested=Round.objects.filter(player=player, kind='level', finished_at__isnull=False).exists(),
         rewards=Reward.objects.filter(is_active=True, stock__gt=0).order_by('coin_price')[:2]))
 
@@ -260,12 +260,16 @@ def guest_rating(request, player):
 
 def guest_profile(request, player):
     return render(request, 'portal/guest_profile.html', context(player, tab='profile', streak=play.streak(player), xp=play.total_xp(player),
-        asked=TrialRequest.objects.filter(player=player).select_related('course', 'group')[:3]))
+        awards=awards.of(player), asked=TrialRequest.objects.filter(player=player).select_related('course', 'group')[:3]))
 
 
 def guest_friends(request, player):
     from .invites import link_of
     return render(request, 'portal/friends.html', context(player, tab='profile', link=link_of(request, player)))
+
+
+def guest_badges(request, player):
+    return render(request, 'portal/badges.html', context(player, tab='home', awards=awards.of(player)))
 
 
 def guest_streak(request, player):

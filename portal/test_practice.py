@@ -11,8 +11,8 @@ from django.utils import timezone
 
 from academics.models import AuditEvent, Course, Enrollment, Group, LessonSession, Room, SessionRoster
 from gamification.models import CoinEntry
-from . import practice, quests
-from .models import DailyQuiz, Player, Question, QuizAnswer, Round
+from . import awards, practice, quests
+from .models import DailyQuiz, Invite, Player, Question, QuizAnswer, Round
 from .questions import read_bank
 from .tests import PortalMixin
 
@@ -53,7 +53,7 @@ class PracticeTests(PortalMixin, TestCase):
         self.assertEqual((quiz.right, quiz.xp), (4, 4 * 2 + 5))
         self.assertContains(self.client.get(url), '4/5')
         self.assertContains(self.client.get(reverse('portal:home')), 'Bugun 4/5')
-        self.assertContains(self.client.get(reverse('portal:badges')), 'Birinchi qadam')
+        self.assertContains(self.client.get(reverse('portal:badges')), 'Bilimdon')
         self.assertEqual(CoinEntry.objects.count(), coins)  # XP never becomes coins
 
     def test_ten_marked_lessons_in_a_row_earn_the_badge(self):
@@ -61,11 +61,44 @@ class PracticeTests(PortalMixin, TestCase):
         rows = [LessonSession.objects.create(group=self.group, teacher=self.teacher, room=room, starts_at=time(9), ends_at=time(10),
             local_date=self.today - timedelta(days=11 - number)) for number in range(11)]
         SessionRoster.objects.bulk_create([SessionRoster(session=row, student=self.student, mark='present') for row in rows])
-        have = lambda: next(row for row in practice.badges(self.student) if row['name'] == 'Intizomli')  # noqa: E731
+        player = Player.objects.create(student=self.student, name='Imrona')
+        have = lambda: next(row for row in awards.of(player)['centre'] if row['name'] == 'Intizomli')  # noqa: E731
         SessionRoster.objects.filter(session=rows[5]).update(mark='absent')
-        self.assertEqual((have()['have'], have()['done']), (5, False))
+        self.assertEqual((have()['level'], have()['have'], have()['goal']), (1, 5, 10))
         LessonSession.objects.filter(pk=rows[5].pk).update(status='cancelled')  # a lesson that was not held breaks nothing
-        self.assertEqual((have()['have'], have()['done']), (10, True))
+        self.assertEqual((have()['level'], have()['have'], have()['goal']), (2, 10, 30))
+
+    def test_badge_levels_of_a_guest_and_a_pupil(self):
+        guest, now = Player.objects.create(name='Laylo'), timezone.now()
+
+        def rounds(player, kind, count, right):
+            Round.objects.bulk_create([Round(player=player, course=self.course, kind=kind, day=self.today, right=right, finished_at=now)
+                for _ in range(count)])
+        found = awards.of(guest)
+        self.assertEqual((found['done'], found['all'], found['locked'], found['centre']), (0, 15, 4, []))
+        rounds(guest, 'practice', 10, 5)
+        rounds(guest, 'sprint', 4, 3)
+        rounds(guest, 'spell', 3, 0)  # a game without one right answer does not count
+        rounds(guest, quests.QUEST, 1, 0)
+        Round.objects.create(player=guest, course=self.course, kind='practice', day=self.today, right=5)  # not finished
+        found = awards.of(guest)
+        self.assertEqual([(row['name'], row['level'], row['have'], row['goal']) for row in found['play']],
+            [('Olov', 0, 1, 3), ('Bilimdon', 1, 50, 250), ('Bexato', 2, 10, 50), ('O‘yinchi', 0, 4, 5), ('Vazifachi', 1, 1, 10)])
+        self.assertEqual((found['done'], found['near']['name']), (4, 'O‘yinchi'))
+        rounds(guest, 'practice', 40, 5)
+        self.assertTrue(awards.of(guest)['play'][2]['full'])
+
+        player = Player.objects.create(student=self.student, name='Imrona')  # has 100 coins from a lesson
+        DailyQuiz.objects.create(student=self.student, course=self.course, day=self.today, right=5, finished_at=now)
+        found = awards.of(player)
+        self.assertEqual([row['level'] for row in found['play'] + found['centre']], [0, 0, 1, 0, 0, 0, 0, 1, 0])
+        self.assertEqual((found['all'], found['locked']), (27, 0))
+        friend = Player.objects.create(name='Islom')
+        invite = Invite.objects.create(friend=friend, inviter=self.student, amount=1)
+        self.assertEqual(awards.of(player)['centre'][3]['level'], 0)  # joined the app, does not study here yet
+        Invite.objects.filter(pk=invite.pk).update(student=self.foreign)
+        self.assertEqual(awards.of(player)['centre'][3]['level'], 1)
+        self.assertContains(self.client.get(reverse('portal:home')), found['account'])
 
     def test_answer_is_not_shown_before_choosing(self):
         self.questions()

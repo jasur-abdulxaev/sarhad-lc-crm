@@ -82,14 +82,14 @@ class PlayTests(PortalMixin, TestCase):
 
     def test_guest_sees_no_pupil_pages(self):
         self.join()
-        for name in ('coins', 'quiz', 'badges', 'league', 'feedback'):
+        for name in ('coins', 'quiz', 'league', 'feedback'):
             self.assertRedirects(self.client.get(reverse(f'portal:{name}')), reverse('portal:login'))
         self.assertRedirects(self.client.get(reverse('portal:order', args=[self.reward.pk])), reverse('portal:login'))
         for by in ('group', 'course'):
             page = self.client.get(reverse('portal:rating'), {'by': by})
             self.assertContains(page, 'qulflangan')
             self.assertNotContains(page, self.student.full_name)
-        for name in ('rating', 'profile', 'streak', 'shop', 'premium', 'practice'):
+        for name in ('rating', 'profile', 'badges', 'streak', 'shop', 'premium', 'practice'):
             self.assertEqual(self.client.get(reverse(f'portal:{name}')).status_code, 200, name)
         self.assertEqual(self.client.get(reverse('portal:leads')).status_code, 302)
 

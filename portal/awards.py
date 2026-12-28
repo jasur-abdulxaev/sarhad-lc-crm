@@ -1,0 +1,71 @@
+"""Badges with three levels (D75). They come straight from the records, so a corrected mark corrects the badge too."""
+from django.db.models import Count, F, Q, Sum, Value
+from django.db.models.functions import Coalesce
+
+from academics.models import SessionRoster
+from gamification.models import CoinEntry
+from . import games, play, practice, quests
+from .models import DailyQuiz, Invite, Round
+
+LEVELS = ('', 'Bronza', 'Kumush', 'Oltin')
+PLAY = (  # open to everybody: name, icon, what to do, how many for bronze, silver and gold
+    ('Olov', 'flame', '{} kun ketma-ket savol yeching', (3, 7, 30)),
+    ('Bilimdon', 'book', '{} ta to‘g‘ri javob toping', (50, 250, 1000)),
+    ('Bexato', 'star', '{} marta 5 savolni xatosiz yeching', (1, 10, 50)),
+    ('O‘yinchi', 'game', '{} ta o‘yinni tugating', (5, 30, 100)),
+    ('Vazifachi', 'check', '{} kun hamma vazifani bajaring', (1, 10, 50)),
+)
+CENTRE = (  # only for pupils of Sarhad
+    ('Intizomli', 'calendar', '{} ta darsga ketma-ket keling', (5, 10, 30)),
+    ('A’lochi', 'cap', '{} marta imtihondan 90 va undan yuqori oling', (1, 3, 10)),
+    ('Faol o‘quvchi', 'coin', 'Darslarda {} coin yig‘ing', (100, 500, 2000)),
+    ('Do‘st', 'friends', '{} ta do‘stingiz Sarhad o‘quvchisi bo‘lsin', (1, 3, 10)),
+)
+
+
+def _lessons_in_a_row(student):
+    best = run = 0
+    marks = SessionRoster.objects.filter(student=student).exclude(session__status='cancelled').exclude(
+        mark__in=['unmarked', 'excused']).order_by('session__local_date', 'session__starts_at').values_list('mark', flat=True)
+    for mark in marks:
+        run = run + 1 if mark in ('present', 'late') else 0
+        best = max(best, run)
+    return best
+
+
+def _played(player):
+    student = player.student if player.student_id else None
+    found = Round.objects.filter(player=player, finished_at__isnull=False).aggregate(
+        right=Sum('right', filter=Q(kind='practice')), perfect=Count('pk', filter=Q(kind='practice', right=play.SIZE)),
+        games=Count('pk', filter=Q(kind__in=games.NAMES, right__gt=0)), quests=Count('pk', filter=Q(kind=quests.QUEST)))
+    daily = DailyQuiz.objects.filter(student=student).aggregate(right=Sum('right'),
+        perfect=Count('pk', filter=Q(finished_at__isnull=False, right=practice.SIZE))) if student else {'right': 0, 'perfect': 0}
+    return ((practice.streak(student) if student else play.streak(player))['best'], (found['right'] or 0) + (daily['right'] or 0),
+        found['perfect'] + daily['perfect'], found['games'], found['quests'])
+
+
+def _studied(student):
+    coins = CoinEntry.objects.filter(wallet_id=student.pk, kind=CoinEntry.Kind.EARN).aggregate(
+        total=Sum(F('amount') + Coalesce(F('reversal__amount'), Value(0))))['total'] or 0
+    return (_lessons_in_a_row(student), SessionRoster.objects.filter(student=student, exam_score__gte=90).count(), max(coins, 0),
+        Invite.objects.filter(inviter=student, student__isnull=False).count())
+
+
+def _row(plan, have):
+    name, icon, about, goals = plan
+    level = sum(have >= goal for goal in goals)
+    goal = goals[min(level, len(goals) - 1)]
+    return {'name': name, 'icon': icon, 'level': level, 'title': LEVELS[level], 'medal': 4 - level, 'full': level == len(goals),
+        'next': LEVELS[min(level + 1, len(goals))], 'about': about.format(goal), 'have': min(have, goal), 'goal': goal}
+
+
+def of(player):
+    """Every badge of a pupil or a guest. `near` is the level that needs the least more work."""
+    rows = [_row(plan, have) for plan, have in zip(PLAY, _played(player), strict=True)]
+    centre = [_row(plan, have) for plan, have in zip(CENTRE, _studied(player.student), strict=True)] if player.student_id else []
+    both = rows + centre
+    # The phone compares this with what it saw last time and tells about a new level (miniapp.js).
+    seen = ','.join(f"{row['name']}:{row['level']}" for row in both)
+    return {'play': rows, 'centre': centre, 'locked': 0 if centre else len(CENTRE), 'done': sum(row['level'] for row in both),
+        'all': 3 * len(both), 'near': max((row for row in both if not row['full']), key=lambda row: row['have'] / row['goal'], default=None),
+        'seen': seen, 'account': str(player.pk)}
