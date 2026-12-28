@@ -1,4 +1,5 @@
 """Battle of schools (D54)."""
+import uuid
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -8,6 +9,8 @@ from django.urls import reverse
 from django.utils import timezone
 
 from academics.models import Student
+from gamification.models import CoinEntry
+from gamification.services import reverse_award
 
 from . import battle
 from .models import DailyQuiz, Player, Round, School
@@ -54,7 +57,8 @@ class BattleTests(PortalMixin, TestCase):
             self.player(name, 1, 10, start)
         with patch('portal.battle.tashkent_today', return_value=start + timedelta(days=7)):
             self.assertEqual(battle.table()['rows'], [])
-            self.assertEqual(battle.table(last=True)['podium'][0]['name'], '1-maktab')
+            self.assertEqual([(row['score'], row['rank']) for row in battle.table(period='all')['rows']], [(30, 1)])  # in all nothing is lost
+            self.assertEqual(battle.table(period='last')['podium'][0]['name'], '1-maktab')
 
     def test_nobody_jumps_to_the_winner(self):
         player = self.player('Laylo', 1, 40)
@@ -79,7 +83,10 @@ class BattleTests(PortalMixin, TestCase):
         DailyQuiz.objects.create(student=self.student, course=self.course, day=battle.tashkent_today(), xp=20)
         self.earn(player, 15)
         table = battle.table(player.school)
-        self.assertEqual((table['mine']['score'], table['mine']['people']), (35, 1))
+        self.assertEqual([table['mine'][name] for name in ('score', 'xp', 'coins', 'people')], [135, 35, 100, 1])  # 100 coins of a lesson
+        self.assertEqual(battle.heroes(player)[0]['score'], 135)
+        reverse_award(actor=self.admin, entry_id=CoinEntry.objects.get(kind='earn').pk, reason='Xato berilgan', key=uuid.uuid4())
+        self.assertEqual(battle.table(player.school)['mine']['score'], 35)  # taken back
         Player.objects.update(hidden_at=timezone.now())
         self.assertEqual(battle.table(player.school)['mine']['score'], 0)
         Student.objects.filter(pk=self.student.pk).update(status='left', left_on=self.today)
@@ -109,7 +116,9 @@ class BattleTests(PortalMixin, TestCase):
         self.assertEqual(self.client.post(url, {'school': 'xato'}).status_code, 400)
         self.assertRedirects(self.client.post(url, {'number': '12'}), reverse('portal:battle'))
         self.assertContains(self.client.get(url), 'almashtirish mumkin')
-        self.assertContains(self.client.get(reverse('portal:rating')), reverse('portal:battle'))
+        self.assertNotContains(self.client.get(reverse('portal:rating')), reverse('portal:battle'))  # schools are ranked only in the battle
+        self.assertContains(self.client.get(reverse('portal:home')), reverse('portal:battle'))
+        self.assertContains(self.client.get(reverse('portal:battle') + '?by=all'), 'Boshidan beri')
 
     def test_only_management_names_and_removes_schools(self):
         url = reverse('portal:schools')

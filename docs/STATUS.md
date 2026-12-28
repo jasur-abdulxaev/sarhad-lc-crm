@@ -31,6 +31,7 @@ Qarorlar D75–D77. Tizim hostingga qo‘yilmagan, lokal sayt o‘chiq.
 
 - **Nishonlar:** Bronza, Kumush, Oltin, Yoqut, Olmos, Afsona. Har birida o‘z rangli, harakatli rasmi bor, yangi bosqich tabrik bilan chiqadi. Mehmonlarga 5 ta, Sarhad o‘quvchisiga 9 ta nishon.
 - **Umumiy toifa (D77):** faol kun, javob, o‘yin, vazifa, dars, imtihon, coin va do‘st bitta mehnat baliga yig‘iladi. Eng yuqorisiga eng tirishqoq bola ham kamida 10 oyda yetadi. Olmos va Afsona faqat Sarhad o‘quvchisiga.
+- **Maktablar jangi (D88):** XP va coin birga, hafta va umumiy reyting, faqat jang ichida.
 - **Faqat XP va coin (D87):** mehnat bali yashirildi, toifada foiz ko‘rinadi.
 - **Do‘stlar nishoni (D86):** 5, 10, 20, 50 ta do‘st; o‘quvchi bo‘lgan do‘st uchun +2 coin.
 - **Do‘stga yuborish (D85):** Telegram chatlar ro‘yxati ochiladi, havola nusxalanmaydi.

@@ -41,10 +41,11 @@ def _own(player):
 def index(request):
     player = request.player
     school = _own(player)
+    period = 'all' if request.GET.get('by') == 'all' else 'week'
     left = (battle.week()[1] - tashkent_today()).days
-    champion = battle.table(last=True)['podium'][:1]
-    return render(request, 'portal/battle.html', context(player, tab='rating', school=school, table=battle.table(school), left=left,
-        champion=champion[0] if champion else None, heroes=battle.heroes(player) if school else [], minimum=battle.MIN_PLAYERS))
+    champion = battle.table(period='last')['podium'][:1] if period == 'week' else []
+    return render(request, 'portal/battle.html', context(player, tab='home', school=school, table=battle.table(school, period), left=left, period=period,
+        champion=champion[0] if champion else None, heroes=battle.heroes(player, period) if school else [], minimum=battle.MIN_PLAYERS))
 
 
 @player_required
@@ -58,7 +59,7 @@ def choose(request):
         except ValidationError as exc:
             error = ' '.join(exc.messages)
     named = School.objects.filter(hidden_at__isnull=True).exclude(name__endswith='-maktab')[:NAMED]
-    return render(request, 'portal/battle_choose.html', context(player, tab='rating', school=_own(player), named=named, error=error,
+    return render(request, 'portal/battle_choose.html', context(player, tab='home', school=_own(player), named=named, error=error,
         until=battle.locked_until(player), days=battle.LOCK.days), status=400 if error else 200)
 
 

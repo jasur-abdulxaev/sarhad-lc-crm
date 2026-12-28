@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D88 — Maktablar jangi: XP va coin birga, hafta va umumiy, 2026-12-29
+
+Egasi qarori. Maktab bali – shu maktabdagi hamma o‘yinchining XP va darsda olingan coinlari yig‘indisi, 1 coin 1 XP ga teng (agent tanladi: tushunarli bo‘lsin). Qaytarib olingan coin ayriladi, sovg‘aga sarflangani ayrilmaydi. Ikki ko‘rinish bor: «Hafta» dushanbada noldan boshlanadi, «Umumiy» o‘yinchi maktabini tanlagan haftadan beri yig‘iladi. Maktablar reytingi faqat Maktablar jangi ichida ko‘rinadi: «Reyting» sahifasidan havolasi olib tashlandi, kirish Bosh sahifadan. Qolgan qoidalar D54 dagidek.
+
 ## D87 — Mini App: faqat XP va coin ko‘rinadi, 2026-12-29
 
 Egasi qarori. XP – ilovadagi faollik, coin – sovg‘a. Uchinchi hisob, «mehnat bali», endi ko‘rsatilmaydi: toifa sahifasida keyingi toifagacha necha foiz qolgani turadi. Toifa qoidalari (D77) o‘zgarmadi, ball faqat ichkarida hisoblanadi. Foiz hamma shartning o‘rtachasi, toifa olinmaguncha 100% ko‘rinmaydi. Maktablar jangidagi «ball» so‘zi ham XP bo‘ldi.
