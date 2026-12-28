@@ -132,31 +132,35 @@ GROUPS = {
         Jahl iboralari: tepa sochi tikka bo‘ldi; jon-poni chiqdi; qoni qaynadi; zardasi qaynadi
         """),
     'Matematika': ("""
-        Uzunlik birliklari: metr; santimetr; kilometr; millimetr; detsimetr
-        Vaqt birliklari: soat; daqiqa; soniya; hafta; asr
-        Massa birliklari: gramm; kilogramm; tonna; sentner; milligramm
-        Fazoviy jismlar: kub; shar; konus; silindr; piramida
-        To‘rtburchaklar: kvadrat; romb; trapetsiya; parallelogramm; to‘g‘ri to‘rtburchak
-        Amal natijasi: yig‘indi; ayirma; ko‘paytma; bo‘linma
-        = 12: 3 × 4; 24 : 2; 7 + 5; 20 − 8; 60 : 5
-        = 15: 3 × 5; 30 : 2; 8 + 7; 21 − 6; 45 : 3
-        = 18: 3 × 6; 36 : 2; 9 + 9; 25 − 7; 90 : 5
-        = 24: 3 × 8; 48 : 2; 15 + 9; 31 − 7; 72 : 3
-        = 36: 4 × 9; 72 : 2; 17 + 19; 50 − 14; 108 : 3
+        uzunlik|Uzunlik o‘lchovlari: metr; santimetr; kilometr; millimetr; detsimetr
+        uzunlik|1 metrga teng: 100 sm; 10 dm; 1000 mm; 2 ta yarim metr
+        vaqt|Vaqt o‘lchovlari: soat; daqiqa; soniya; hafta; asr
+        vaqt|1 soatga teng: 60 daqiqa; 3600 soniya; 4 ta chorak soat; 2 ta yarim soat
+        vazn|Og‘irlik o‘lchovlari: gramm; kilogramm; tonna; sentner; milligramm
+        vazn|1 kilogrammga teng: 1000 gramm; 2 ta yarim kilo; 4 ta 250 gramm; 5 ta 200 gramm
+        shakl|Shakllar: uchburchak; kvadrat; doira; romb; trapetsiya
+        shakl|Hajmli jismlar: kub; shar; konus; silindr; piramida
+        10 000 so‘mga teng: 2 ta 5000 so‘m; 5 ta 2000 so‘m; 10 ta 1000 so‘m; 20 ta 500 so‘m
+        20 000 so‘mga teng: 2 ta 10000 so‘m; 4 ta 5000 so‘m; 10 ta 2000 so‘m; 20 ta 1000 so‘m
+        12 ga teng: 3 × 4; 24 : 2; 7 + 5; 20 − 8; 60 : 5
+        15 ga teng: 3 × 5; 30 : 2; 8 + 7; 21 − 6; 45 : 3
+        18 ga teng: 3 × 6; 36 : 2; 9 + 9; 25 − 7; 90 : 5
+        24 ga teng: 3 × 8; 48 : 2; 15 + 9; 31 − 7; 72 : 3
+        36 ga teng: 4 × 9; 72 : 2; 17 + 19; 50 − 14; 108 : 3
         """, """
-        = 1/2: 0,5; 50%; 3/6; 7/14; 5 : 10
-        = 1/4: 0,25; 25%; 2/8; 5/20; 3 : 12
-        = 3/4: 0,75; 75%; 6/8; 9/12; 15 : 20
-        = 1/5: 0,2; 20%; 2/10; 3/15; 4 : 20
-        = 2/5: 0,4; 40%; 4/10; 6/15; 8 : 20
-        = 64: 2⁶; 4³; 8²; 128 : 2; 16 × 4
-        = 81: 3⁴; 9²; 27 × 3; 162 : 2; 100 − 19
-        = 16: 2⁴; 4²; √256; 32 : 2; 80 : 5
-        = 1: 7⁰; √1; 1³; 5 : 5; 100%
-        = 5: √25; 5¹; 45 : 9; 2² + 1; 3² − 4
+        1/2 ga teng: 0,5; 50%; 3/6; 7/14; 5 : 10
+        1/4 ga teng: 0,25; 25%; 2/8; 5/20; 3 : 12
+        3/4 ga teng: 0,75; 75%; 6/8; 9/12; 15 : 20
+        1/5 ga teng: 0,2; 20%; 2/10; 3/15; 4 : 20
+        2/5 ga teng: 0,4; 40%; 4/10; 6/15; 8 : 20
+        64 ga teng: 2⁶; 4³; 8²; 128 : 2; 16 × 4
+        81 ga teng: 3⁴; 9²; 27 × 3; 162 : 2; 100 − 19
+        16 ga teng: 2⁴; 4²; √256; 32 : 2; 80 : 5
+        1 ga teng: 7⁰; √1; 1³; 5 : 5; 100%
+        5 ga teng: √25; 5¹; 45 : 9; 2² + 1; 3² − 4
         Aylana va doira: radius; diametr; vatar; yoy; sektor
-        Uchburchakda: mediana; bissektrisa; gipotenuza; katet; o‘rta chiziq
-        Funksiya va tenglama: koordinata; argument; ildiz; diskriminant; koeffitsiyent
+        Uchburchakka oid: mediana; bissektrisa; gipotenuza; katet; o‘rta chiziq
+        Tenglama va funksiya: koordinata; argument; ildiz; diskriminant; koeffitsiyent
         """),
     'Ingliz tili': ("""
         Ranglar: red; blue; green; yellow; purple

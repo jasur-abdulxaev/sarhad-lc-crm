@@ -15,6 +15,7 @@ urlpatterns = [
     path('trial/<uuid:pk>/', play_views.trial, name='trial'),
     path('games/', game_views.index, name='games'),
     path('games/<uuid:pk>/<str:kind>/', game_views.begin, name='game-begin'),
+    path('games/<uuid:pk>/<str:kind>/how/', game_views.how, name='game-how'),
     path('games/<uuid:pk>/<str:kind>/levels/', game_views.levels, name='game-levels'),
     path('game/<uuid:pk>/', game_views.game, name='game'),
     path('game/<uuid:pk>/answer/', game_views.answer, name='game-answer'),

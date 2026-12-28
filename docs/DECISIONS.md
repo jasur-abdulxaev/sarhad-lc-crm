@@ -1,5 +1,14 @@
 # Qarorlar va ochiq savollar
 
+## D83 — Mini App: o‘yinlar tushunarli bo‘ldi, 2026-12-29
+
+Egasi matematikadagi «To‘rt guruh» va «Nishon son» tushunarsizligini aytdi.
+
+- **Qanday o‘ynaladi** sahifasi 11 ta o‘yinning hammasida: 3 ta qisqa qadam va bitta yechilgan misol. O‘yinchi shu o‘yinda hali birorta to‘g‘ri javob topmagan bo‘lsa, o‘yindan oldin o‘zi chiqadi, keyin levellar sahifasidagi havoladan ochiladi. Vaqt va jon faqat «Tushundim, boshlash» bosilganda ketadi. Matnlar `portal/howto.py` da.
+- **To‘rt guruh:** qaysi guruh kerakligi yoziladi («Toping: 12 ga teng»). Matematikada har doim, boshqa fanlarda 1–3-levelda va musobaqaning birinchi doskasida. Qiyinida guruhni o‘yinchi o‘zi topadi.
+- **Matematika guruhlari** hayotiy bo‘ldi: 10 000 so‘mga teng, 1 soatga teng, 1 kilogrammga teng. «= 12» o‘rniga «12 ga teng».
+- **Nishon son → Misol tuzish.** Tuzilayotgan misol tepada ko‘rinadi, navbatdagi qadam yoziladi («Endi amalni bosing»), bajarilgan amallar qolib turadi. Faqat shu levelga kerakli amallar chiqadi (1-levelda + va −).
+
 ## D82 — Mini App: o‘yinlar levellarga bo‘lindi, 2026-12-29
 
 Egasi so‘radi: o‘yinlar levellarga bo‘linsin.
