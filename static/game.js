@@ -1,4 +1,4 @@
-// Small games (D55, D80). The server judges every answer and keeps the real clock; this page only shows them.
+// Small games (D55, D80, D81). The server judges every answer and keeps the real clock; this page only shows them.
 (function () {
   var box = document.querySelector('[data-game]'), data = JSON.parse(document.getElementById('game-data').textContent);
   var stage = box.querySelector('[data-stage]'), clock = box.querySelector('[data-clock]'), bar = box.querySelector('[data-bar]');
@@ -83,12 +83,14 @@
         if (!result) return;
         busy = true;
         mark(result);
-        if (!result.over) setTimeout(function () { ask(position + 1); }, result.right ? (item.events ? 900 : 260) : item.events || item.goal ? 2200 : 900);
+        if (!result.over) setTimeout(function () { ask(position + 1); }, result.right ? (item.events ? 900 : 260) : item.events || item.goal || item.words || item.mixed ? 2200 : 900);
       });
     }
     if (item.letters) { spell(item, give); return; }
     if (item.goal) { target(item, give); return; }
     if (item.events) { order(item, give); return; }
+    if (item.words) { find(item, give); return; }
+    if (item.mixed) { build(item, give); return; }
     if (item.claim) stage.appendChild(make('p', 'claim', item.claim));
     (item.options || ['Rost', 'Yolg‘on']).forEach(function (text, index) {
       buttons.push(choice(text, item.options ? 'ABCD'[index] : '', function () {
@@ -233,6 +235,112 @@
     stage.appendChild(list);
     draw();
   }
+  // One word of the sentence is wrong: tap it.
+  function find(item, give) {
+    var line = make('p', 'sentence'), buttons = item.words.map(function (text, index) {
+      return plain(text, 'quiet token', function () {
+        give(index, function (result) {
+          buttons[index].classList.add(result.right ? 'is-right' : 'is-wrong');
+          buttons[result.correct.place].classList.add('is-right');
+          buttons[result.correct.place].textContent = result.correct.mend;
+        });
+      });
+    });
+    stage.appendChild(make('h1', 'ask', 'Xato so‘zni bosing'));
+    buttons.forEach(function (button) { line.appendChild(button); });
+    stage.appendChild(line);
+  }
+  // Put the words in order; a word in the line goes back when it is tapped.
+  function build(item, give) {
+    var chosen = [], sent = false, line = make('div', 'built'), pool = make('div', 'options tiles');
+    function draw() {
+      line.textContent = pool.textContent = '';
+      chosen.forEach(function (index, place) {
+        line.appendChild(plain(item.mixed[index], 'option word chip', function () { if (!sent) { chosen.splice(place, 1); draw(); } }));
+      });
+      item.mixed.forEach(function (text, index) {
+        var button = plain(text, 'option word chip', function () {
+          if (sent) return;
+          chosen.push(index);
+          draw();
+          if (chosen.length === item.mixed.length) finish(chosen);
+        });
+        button.disabled = chosen.indexOf(index) !== -1;
+        pool.appendChild(button);
+      });
+    }
+    function finish(answer) {
+      sent = true;
+      give(answer, function (result) {
+        line.classList.add(result.right ? 'is-right' : 'is-wrong');
+        if (!result.right) line.textContent = result.correct;
+      });
+      setTimeout(function () { sent = false; }, 1500);  // the network may have failed: let the player try again
+    }
+    [line, pool, plain('Bilmayman', 'quiet', function () { finish([]); })].forEach(function (part) { stage.appendChild(part); });
+    draw();
+  }
+  // The word of the day: no clock, six tries.
+  function word() {
+    var rows = data.rows, guess = '', busy = false, grid = make('div', 'guesses'), keys = make('div', 'keys'), note = make('p', 'hint'), known = {};
+    function draw() {
+      grid.textContent = '';
+      for (var row = 0; row < data.tries; row += 1) {
+        for (var place = 0; place < data.size; place += 1) {
+          var done = rows[row], text = done ? done[0][place] : row === rows.length ? guess[place] || '' : '';
+          grid.appendChild(make('b', done ? 'mark-' + done[1][place] : text ? 'is-typed' : '', text));
+        }
+      }
+      rows.forEach(function (row) {
+        row[0].split('').forEach(function (letter, place) { if ('xyg'.indexOf(row[1][place]) > 'xyg'.indexOf(known[letter] || '')) known[letter] = row[1][place]; });
+      });
+      Array.prototype.forEach.call(keys.querySelectorAll('[data-key]'), function (key) {
+        if (known[key.dataset.key]) key.classList.add('mark-' + known[key.dataset.key]);
+      });
+      note.textContent = data.hint ? 'Yordam: ' + data.hint : 'Yashil – joyida, sariq – bor, lekin boshqa joyda.';
+    }
+    function type(letter) { if (!busy && guess.length < data.size) { guess += letter; draw(); } }
+    function back() { if (!busy) { guess = guess.slice(0, -1); draw(); } }
+    function enter() {
+      if (busy) return;
+      if (guess.length < data.size) { note.textContent = data.size + ' ta harf kerak.'; return; }
+      busy = true;
+      post({first: rows.length, second: guess}).then(function (result) {
+        rows.push([guess, result.correct.marks]);
+        data.hint = result.correct.hint;
+        guess = '';
+        known = {};
+        draw();
+        feel(result.right);
+        if (result.over) setTimeout(done, 1200); else busy = false;
+      }).catch(function () { busy = false; note.textContent = 'Internet uzildi, yana bosing.'; });
+    }
+    data.keys.forEach(function (letters, index) {
+      var row = make('div', '');
+      if (index === 2) row.appendChild(plain('OK', 'quiet key wide', enter));
+      letters.split('').forEach(function (letter) {
+        var key = plain(letter, 'quiet key', function () { type(letter); });
+        key.dataset.key = letter;
+        row.appendChild(key);
+      });
+      if (index === 2) {
+        var erase = plain('⌫', 'quiet key wide', back);
+        erase.setAttribute('aria-label', 'O‘chirish');
+        row.appendChild(erase);
+      }
+      keys.appendChild(row);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === 'Backspace') back();
+      else if (event.key === 'Enter') { event.preventDefault(); enter(); }
+      else if (data.keys.join('').indexOf(event.key) !== -1 && event.key.length === 1) type(event.key);
+    });
+    box.classList.add('is-calm');
+    stage.textContent = '';
+    [grid, note, keys].forEach(function (part) { stage.appendChild(part); });
+    draw();
+  }
   // Two boards of sixteen words: pick four that belong together.
   function groups() {
     var done = data.done, picked = [], busy = false;
@@ -339,6 +447,7 @@
     board();
   }
 
+  if (data.kind === 'word') { word(); return; }
   if (data.kind === 'match') match(); else if (data.kind === 'groups') groups(); else ask(data.position);
   lives();
   timer = setInterval(tick, 200);

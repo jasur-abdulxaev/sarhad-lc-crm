@@ -1,4 +1,4 @@
-"""Small games on time (D55, D56, D80).
+"""Small games on time (D55, D56, D80, D81).
 
 One game takes half a life; for a Sarhad pupil games are free. A game is a Round, so its XP
 counts in the open rating, the battle of schools and the streak like any other. The server keeps the clock and the answers.
@@ -13,26 +13,28 @@ from django.db.models import Sum
 from django.utils import timezone
 
 from academics.lessons import tashkent_today
-from . import play, puzzles, quests
+from . import play, puzzles, quests, sentences
 from .models import Question, Round
 from .rating import OPEN_TOP, _shown, short_name
 from .words import pairs
 
 MATH, SPRINT, TRUTH, MATCH, SPELL = 'math', 'sprint', 'truth', 'match', 'spell'
 TARGET, ORDER, GROUPS = 'target', 'order', 'groups'
-NAMES = {GROUPS: 'To‘rt guruh', TARGET: 'Nishon son', ORDER: 'Vaqt chizig‘i', MATH: 'Tez hisob', SPRINT: '60 soniya', TRUTH: 'Rost yoki yolg‘on',
-    MATCH: 'So‘z juftlash', SPELL: 'So‘z yig‘ish'}
-SECONDS = {MATH: 60, SPRINT: 60, TRUTH: 45, MATCH: 90, SPELL: 90, TARGET: 120, ORDER: 120, GROUPS: 180}
+WORD, FIND, BUILDING = 'word', 'find', 'build'
+NAMES = {WORD: 'Kun so‘zi', GROUPS: 'To‘rt guruh', TARGET: 'Nishon son', ORDER: 'Vaqt chizig‘i', MATH: 'Tez hisob', SPRINT: '60 soniya', TRUTH: 'Rost yoki yolg‘on',
+    FIND: 'Xatoni top', BUILDING: 'Gap tuzish', MATCH: 'So‘z juftlash', SPELL: 'So‘z yig‘ish'}
+SECONDS = {MATH: 60, SPRINT: 60, TRUTH: 45, MATCH: 90, SPELL: 90, TARGET: 120, ORDER: 120, GROUPS: 180, FIND: 90, BUILDING: 120,
+    WORD: 24 * 60 * 60}  # the word of the day has no clock
 GRACE = 8  # opening the page and a slow connection must not eat the player's time
-LIMITS = {MATH: 3, SPRINT: 3, TRUTH: 3, ORDER: 3, GROUPS: 4}  # so many mistakes end the game: tapping at random does not pay
+LIMITS = {MATH: 3, SPRINT: 3, TRUTH: 3, ORDER: 3, FIND: 3, BUILDING: 3, GROUPS: 4}  # so many mistakes end the game: tapping at random does not pay
 HALF = (MATH, TRUTH)  # quick answers: two of them make 1 XP
-DOUBLE = (TARGET, ORDER, GROUPS)  # these need thinking: 2 XP each
+DOUBLE = (TARGET, ORDER, GROUPS, BUILDING, WORD)  # these need thinking: 2 XP each
 PER_STEP = 6  # questions of each of the five steps
 SHORT = 90  # long questions are for practice, not for a race
 WORDS, BOARD = 10, 5
 SUMS = 60
 MATH_SUBJECT, HISTORY = 'Matematika', 'Tarix'
-MOST = {MATCH: WORDS, SPELL: WORDS, TARGET: 10, ORDER: 10, GROUPS: 8}  # everything found
+MOST = {MATCH: WORDS, SPELL: WORDS, TARGET: 10, ORDER: 10, GROUPS: 8, FIND: 10, BUILDING: 10}  # everything found
 XP_DAY = 50  # the rest of play.XP_DAY comes from practice
 
 
@@ -40,14 +42,17 @@ def _spellable(subject):
     return {word: row for word, row in pairs(subject).items() if word.isalpha() and 3 <= len(word) <= 9}
 
 
-def subjects(kind):
-    rows = play.subjects()
+def subjects(kind, rows=None):
+    rows = play.subjects() if rows is None else rows
     if kind in (MATH, TARGET):
         return [row for row in rows if row.name == MATH_SUBJECT]
     if kind == ORDER:
         return [row for row in rows if row.name == HISTORY]
     if kind == GROUPS:
         return [row for row in rows if row.name in puzzles.GROUPS]
+    if kind in (FIND, BUILDING, WORD):
+        known = {FIND: sentences.ERRORS, BUILDING: sentences.SENTENCES, WORD: sentences.DAILY}[kind]
+        return [row for row in rows if row.name in known]
     if kind in (MATCH, SPELL):
         return [row for row in rows if pairs(row.name)]
     return list(rows)
@@ -157,19 +162,25 @@ def _spell(course):
 
 
 BUILD = {MATH: _math, SPRINT: _sprint, TRUTH: _truth, MATCH: _match, SPELL: _spell, TARGET: lambda course: puzzles.targets(),
-    ORDER: lambda course: puzzles.lines(), GROUPS: lambda course: puzzles.boards(course.name)}
+    ORDER: lambda course: puzzles.lines(), GROUPS: lambda course: puzzles.boards(course.name),
+    FIND: lambda course: sentences.errors(course.name), BUILDING: lambda course: sentences.sentences(course.name),
+    WORD: lambda course: [sentences.word_of(course.name, tashkent_today())]}
 
 
 @transaction.atomic
 def start(player, course, kind):
     player = play._lock(player)
     for row in Round.objects.filter(player=player, kind=kind, finished_at__isnull=True).select_related('course'):
-        if row.course_id == course.pk and left(row):
+        if row.course_id == course.pk and left(row) and (kind != WORD or row.day == tashkent_today()):
             return row
         _close(player, row)
     if course not in subjects(kind):
         raise ValidationError('Bu fan uchun o‘yin hali tayyor emas.')
-    hearts = play.hearts(player)
+    if kind == WORD:  # once a day, so it costs no life; coming back shows the result
+        old = Round.objects.filter(player=player, course=course, kind=WORD, day=tashkent_today()).first()
+        if old:
+            return old
+    hearts = play.hearts(player) if kind != WORD else None
     if hearts:
         if not hearts['count']:
             raise ValidationError('Jonlaringiz tugadi.', code='lives')
@@ -186,7 +197,7 @@ def _answer_of(row, position):
         return 1 if Question.objects.get(pk=item[0]).answer == item[1] else 2
     if row.kind == ORDER:
         return {'order': sorted(range(len(item)), key=lambda place: item[place][1]), 'years': [puzzles.year_name(year) for _, year in item]}
-    return item[2] if row.kind in (MATH, TARGET) else item[0]
+    return item[2] if row.kind in (MATH, TARGET) else item[1] if row.kind in (FIND, BUILDING) else item[0]
 
 
 def _places(given, size):
@@ -209,6 +220,10 @@ def _judge_next(row, position, given):
         fits = isinstance(given, str) and len(given) <= 20
     elif row.kind == ORDER:
         fits = item and _places(given, len(item)) and set(given) == set(range(len(item)))
+    elif row.kind == FIND:
+        fits = item and type(given) is int and 0 <= given < len(item[0])
+    elif row.kind == BUILDING:
+        fits = item and (given == [] or _places(given, len(item[0])) and set(given) == set(range(len(item[0]))))
     elif row.kind == TARGET:
         fits = item and _steps(given, len(item[0]))
     else:
@@ -217,6 +232,8 @@ def _judge_next(row, position, given):
         raise ValidationError('Sahifani yangilang.')
     if row.kind == TARGET:
         right = puzzles.solves(item[0], item[1], given)
+    elif row.kind == BUILDING:
+        right = ' '.join(item[0][place] for place in given) == item[1]
     else:
         right = given == (_answer_of(row, position)['order'] if row.kind == ORDER else _answer_of(row, position))
     row.answers.append([given, right])
@@ -234,6 +251,20 @@ def _judge_match(row, word, meaning):
     row.answers.append([word, meaning, right])
     row.right += right and not tries  # a pair found after a mistake gives no point
     return right
+
+
+def _judge_word(row, number, guess):
+    """(right, what to show). Fewer tries give more points: from 6 to 1."""
+    word, meaning = row.questions[0]
+    if number == len(row.answers):
+        if not isinstance(guess, str) or len(guess) != len(word) or not set(guess) <= set(''.join(sentences.KEYS[row.course.name])):
+            raise ValidationError('Sahifani yangilang.')
+        row.answers.append([guess, guess == word, sentences.marks(guess, word)])
+        row.right = sentences.TRIES - number if guess == word else 0
+    elif number > len(row.answers):
+        raise ValidationError('Sahifani yangilang.')
+    _, right, marks = row.answers[number]
+    return right, {'marks': marks, 'hint': meaning if len(row.answers) >= sentences.HINT else None}
 
 
 def _judge_groups(row, number, given):
@@ -267,11 +298,16 @@ def answer(player, pk, first, second):
     if row.kind == MATCH:
         right, correct = _judge_match(row, first, second), None
         over = sum(item[2] for item in row.answers) == WORDS
+    elif row.kind == WORD:
+        right, correct = _judge_word(row, first, second)
+        over = right or len(row.answers) == sentences.TRIES
     elif row.kind == GROUPS:
         right, correct = _judge_groups(row, first, second)
         over = row.right == MOST[GROUPS] or mistakes(row) >= LIMITS[GROUPS]
     else:
         right, correct = _judge_next(row, first, second), _answer_of(row, first)
+        if row.kind == FIND:
+            correct = {'place': correct, 'mend': row.questions[first][2]}
         over = len(row.answers) == len(row.questions) or mistakes(row) >= LIMITS.get(row.kind, len(row.questions))
     if over:
         _close(player, row)
@@ -304,8 +340,15 @@ def shown(row):
         names = [{tuple(places): name for name, places in board['groups']} for board in row.questions]
         return {'boards': [board['tiles'] for board in row.questions],
             'done': [[number, places, names[number][tuple(places)]] for number, places, right in row.answers if right]}
+    if row.kind == WORD:
+        return {'rows': [[guess, marks] for guess, _, marks in row.answers], 'size': len(row.questions[0][0]), 'tries': sentences.TRIES,
+            'keys': sentences.KEYS[row.course.name], 'hint': row.questions[0][1] if len(row.answers) >= sentences.HINT else None}
     if row.kind == MATH:
         items = [{'text': f'{text} = ?', 'options': [str(option) for option in options]} for text, options, _ in row.questions]
+    elif row.kind == FIND:
+        items = [{'words': words} for words, *_ in row.questions]
+    elif row.kind == BUILDING:
+        items = [{'mixed': words, 'text': meaning or 'Maqolni yig‘ing'} for words, _, meaning in row.questions]
     elif row.kind == TARGET:
         items = [{'numbers': numbers, 'goal': goal} for numbers, goal, _ in row.questions]
     elif row.kind == ORDER:
@@ -328,11 +371,17 @@ def review(row):
         words = pairs(row.course.name)
         clean = {item[0] for item in row.answers if item[2]} - {item[0] for item in row.answers if not item[2]}
         return [(word, words[word][0]) for index, word in enumerate(row.questions['left']) if index not in clean and word in words]
+    if row.kind == WORD:
+        return [tuple(row.questions[0])]
     if row.kind == GROUPS:
         found = {(number, tuple(places)) for number, places, right in row.answers if right}
         return [(name, ', '.join(board['tiles'][place] for place in places)) for number, board in enumerate(row.questions)
             if number <= len(found) // puzzles.SIDE for name, places in board['groups'] if (number, tuple(places)) not in found]
     wrong = [item for item, given in zip(row.questions, row.answers) if not given[1]]
+    if row.kind == FIND:
+        return [(' '.join(words), f'{words[place]} → {mend}') for words, place, mend in wrong]
+    if row.kind == BUILDING:
+        return [(sentence, meaning) for _, sentence, meaning in wrong]
     if row.kind == TARGET:
         return [(f'{", ".join(map(str, numbers))} → {goal}', text) for numbers, goal, text in wrong]
     if row.kind == ORDER:

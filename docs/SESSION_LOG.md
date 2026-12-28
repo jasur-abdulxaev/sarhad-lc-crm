@@ -2,7 +2,7 @@
 
 ## 2026-12-28 (kechqurun) — Nishonlar va ilova tekshiruvi
 
-- **Natija:** nishonlar qayta tuzildi, rangli va jonli rasmlar (PR #148, #149, #151), kartalar orasi va coin xatosi (PR #152), olti bosqich (PR #153), umumiy toifa va sekin o‘sadigan chegaralar (D77, PR #155), mehmon jonlari muvozanati (D78, PR #156), bo‘lakchali yurak va batafsil holat oynasi (D79, PR #157). 2026-12-29: uchta yangi o‘yin (D80).
+- **Natija:** nishonlar qayta tuzildi, rangli va jonli rasmlar (PR #148, #149, #151), kartalar orasi va coin xatosi (PR #152), olti bosqich (PR #153), umumiy toifa va sekin o‘sadigan chegaralar (D77, PR #155), mehmon jonlari muvozanati (D78, PR #156), bo‘lakchali yurak va batafsil holat oynasi (D79, PR #157). 2026-12-29: uchta yangi o‘yin (D80, PR #158), uchta til o‘yini va ixcham ro‘yxat (D81).
 - **Sabab:** D75–D77. Egasi nishonlar ajralib turishini, jonli bo‘lishini va bosqichma-bosqich kuchayishini so‘radi.
 - **Tekshiruv:** 82 ta sahifa o‘quvchi, mehmon va o‘qituvchi sifatida xatosiz ochildi. Kunlik savollar, o‘yin, davomat va coin brauzerda telefon o‘lchamida sinaldi. Har PR’da CI yashil.
 - **Sinalmagan:** haqiqiy telefon va Telegram.

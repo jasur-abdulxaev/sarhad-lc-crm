@@ -203,6 +203,10 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.chips').forEach(function (row) {
+      var on = row.querySelector('[aria-current]');
+      if (on) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+    });
     var heart = document.querySelector('[data-life]');
     if (heart) life(heart);
     var register = document.querySelector('[data-attendance]');

@@ -1,7 +1,7 @@
 """Small games (D55), their rating, the tasks of the day and half lives (D56)."""
 import json
 import re
-from datetime import timedelta
+from datetime import date, timedelta
 from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from academics.models import Course
 
-from . import battle, games, play, puzzles, quests, rating, words
+from . import battle, games, play, puzzles, quests, rating, sentences, words
 from .models import Player, Question, Round
 from .test_play import ANSWERS
 from .tests import PortalMixin
@@ -64,6 +64,34 @@ class PuzzleTests(TestCase):
                             self.assertAlmostEqual(eval(text), eval(name[2:]), msg=word)  # noqa: S307 - written by us
             for board in puzzles.boards(subject):
                 self.assertEqual((len(board['tiles']), sorted(sum((places for _, places in board['groups']), []))), (16, list(range(16))))
+
+
+class SentenceTests(TestCase):
+    def test_every_line_is_whole(self):
+        for subject, text in sentences.ERRORS.items():
+            rows = [line.split('|') for line in text.split('\n') if line]
+            self.assertEqual([sum(row[0] == step for row in rows) for step in '12345'], [5] * 5, subject)
+            for _, line in rows:
+                found, place, mend = sentences._mend(line)
+                self.assertNotEqual(found[place].rstrip('.,?'), mend, line)
+                self.assertEqual((line.count('['), ' ' in line.split('[')[1].split('>')[0]), (1, False), line)
+        for subject, text in sentences.SENTENCES.items():
+            rows = [line.split('|') for line in text.split('\n') if line]
+            self.assertEqual([sum(row[0] == step for row in rows) for step in '12345'], [4] * 5, subject)
+            for row in rows:
+                self.assertEqual(len(row), 2 if subject == 'Ona tili' else 3, row)
+                self.assertTrue(3 <= len(row[1].split()) <= 10 and max(map(len, row[1].split())) <= 14, row)
+
+    def test_words_of_the_day(self):
+        for subject in sentences.DAILY:
+            rows = sentences.daily(subject)
+            self.assertEqual(len({word for word, _ in rows}), len(rows))
+            for word, meaning in rows:
+                self.assertTrue(len(word) == sentences.LETTERS and set(word) <= set(''.join(sentences.KEYS[subject])) and meaning, word)
+            first = date.fromordinal(len(rows) * 7000)
+            self.assertEqual(len({sentences.word_of(subject, first + timedelta(days=number))[0] for number in range(len(rows))}), len(rows))
+        self.assertEqual([sentences.marks(*pair) for pair in (('apple', 'apple'), ('sheep', 'speed'), ('llama', 'hello'), ('eerie', 'green'))],
+            ['ggggg', 'gxggy', 'yyxxx', 'yyyxx'])
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
@@ -272,6 +300,58 @@ class GameTests(PortalMixin, TestCase):
             self.assertEqual((right, len(correct['years'])), (place < 2, 4))
         self.assertEqual((row.right, row.xp, row.finished_at is not None), (2, 4, True))
         self.assertEqual(self.client.get(reverse('portal:games')).status_code, 200)
+
+    def test_find_and_build_from_start_to_end(self):
+        row = games.start(self.player, self.english, 'find')
+        self.assertEqual(set(games.shown(row)['items'][0]), {'words'})
+        for bad in (-1, 99, True, 'a', None):
+            with self.assertRaises(ValidationError):
+                games.answer(self.player, row.pk, 0, bad)
+        for place, (found, wrong, mend) in enumerate(row.questions[:5]):
+            row, right, told = games.answer(self.player, row.pk, place, wrong if place < 2 else (wrong + 1) % len(found))
+            self.assertEqual((right, told), (place < 2, {'place': wrong, 'mend': mend}))
+        self.assertEqual((row.right, row.xp, row.finished_at is not None, len(games.review(row))), (2, 2, True, 3))
+        row = games.start(self.player, self.english, 'build')
+        self.assertEqual(set(games.shown(row)['items'][0]), {'mixed', 'text'})
+        for bad in ([0], [0, 0, 1], 'abc', None):
+            with self.assertRaises(ValidationError):
+                games.answer(self.player, row.pk, 0, bad)
+        for place, (mixed, sentence, _) in enumerate(row.questions):
+            left, order = list(mixed), []
+            for word in sentence.split():
+                order.append(left.index(word))
+                left[order[-1]] = None
+            row, right, told = games.answer(self.player, row.pk, place, order if place < 9 else [])
+            self.assertEqual((right, told), (place < 9, sentence))
+        self.assertEqual((row.right, row.xp, row.finished_at is not None, len(games.review(row))), (9, 18, True, 1))
+
+    def test_word_of_the_day_is_free_and_once_a_day(self):
+        Player.objects.filter(pk=self.player.pk).update(lives=0, lives_at=timezone.now())
+        row = games.start(self.player, self.english, 'word')
+        word, meaning = row.questions[0]
+        self.assertNotIn(word, json.dumps(games.shown(row)))
+        for bad in ('abc', 'ab1de', 5, None, 'абвгд'):
+            with self.assertRaises(ValidationError):
+                games.answer(self.player, row.pk, 0, bad)
+        for place in range(4):
+            for _ in range(2):  # a repeated tap is one try
+                row, right, told = games.answer(self.player, row.pk, place, 'zzzzz')
+                self.assertEqual((right, len(row.answers), told['hint']), (False, place + 1, meaning if place >= 2 else None))
+        row, right, told = games.answer(self.player, row.pk, 4, word)
+        self.assertEqual((right, told['marks'], row.right, row.xp, row.finished_at is not None), (True, 'ggggg', 2, 4, True))
+        self.assertEqual(games.start(self.player, self.english, 'word').pk, row.pk)
+        with patch('portal.games.tashkent_today', return_value=play.tashkent_today() + timedelta(days=1)):
+            self.assertNotEqual(games.start(self.player, self.english, 'word').questions, row.questions)
+        self.client.post(reverse('portal:join'), ANSWERS)
+        page = self.client.post(reverse('portal:game-begin', args=[self.english.pk, 'word']), follow=True)
+        self.assertEqual((page.status_code, page.context['data']['size'], page.context['data']['tries']), (200, 5, 6))
+        self.player = Player.objects.exclude(pk=self.player.pk).get()
+        for place in range(6):
+            row, *_ = games.answer(self.player, page.context['row'].pk, place, 'zzzzz')
+        page = self.client.get(reverse('portal:game', args=[row.pk]))
+        self.assertContains(page, 'Topilmadi')
+        self.assertContains(page, word)
+        self.assertNotContains(page, 'Yana o‘ynash')
 
     def test_groups_from_start_to_end(self):
         row = games.start(self.player, self.english, 'groups')

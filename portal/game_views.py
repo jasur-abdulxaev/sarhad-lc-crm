@@ -13,7 +13,13 @@ from . import games, play, quests
 from .models import Round
 from .play_views import context, current_player, player_required
 
-ABOUT = {games.GROUPS: '16 ta so‘z ichida 4 ta guruh yashiringan. Bir-biriga mos to‘rttasini toping. 4 ta xato o‘yinni tugatadi.',
+# The small sign of each game on the list.
+SIGN = {games.WORD: 'A?', games.FIND: 'a×', games.BUILDING: 'a b', games.GROUPS: '4×4', games.TARGET: '24', games.ORDER: '1→4',
+    games.MATH: '+−', games.SPRINT: '60', games.TRUTH: '✓×', games.MATCH: 'a=b', games.SPELL: 'abc'}
+ABOUT = {games.WORD: '5 harfli yashirin so‘z, 6 ta urinish. Hammaga kuniga bitta, jon olmaydi.',
+    games.FIND: 'Gapdagi bitta xato so‘zni topib bosing. 3 ta xato o‘yinni tugatadi.',
+    games.BUILDING: 'Aralash so‘zlardan to‘g‘ri gap yig‘ing. 3 ta xato o‘yinni tugatadi.',
+    games.GROUPS: '16 ta so‘z ichida 4 ta guruh yashiringan. Bir-biriga mos to‘rttasini toping. 4 ta xato o‘yinni tugatadi.',
     games.TARGET: 'Hamma sonni ishlatib, nishondagi sonni hosil qiling. Osondan qiyinga 10 ta masala.',
     games.ORDER: 'Voqealarni eskisidan yangisiga tartiblang. 3 ta xato o‘yinni tugatadi.',
     games.MATH: 'Bir daqiqada nechta misol yechasiz? 3 ta xato o‘yinni tugatadi.',
@@ -36,13 +42,14 @@ def index(request):
     """Open to anybody; only playing asks for the short first launch."""
     player = current_player(request)
     boards = games.best_of_week()
-    rows = []
-    for kind, name in games.NAMES.items():
-        subjects = [{'course': course, 'mine': next((row for row in boards.get((kind, course.pk), []) if player and row['player'] == player.pk), None)}
-            for course in games.subjects(kind)]
-        if subjects:
-            rows.append({'kind': kind, 'name': name, 'about': ABOUT[kind], 'subjects': subjects})
-    data = {'tab': 'games', 'rows': rows, 'limit': games.XP_DAY, 'quests': quests.today(player) if player else None}
+    courses = list(play.subjects())
+    asked = _uuid(request.GET.get('fan')) or (player and Round.objects.filter(player=player, kind__in=games.NAMES).order_by('-created_at')
+        .values_list('course', flat=True).first())
+    course = next((row for row in courses if row.pk == asked), courses[0] if courses else None)
+    rows = [{'kind': kind, 'name': name, 'about': ABOUT[kind], 'sign': SIGN[kind],
+        'mine': next((row for row in boards.get((kind, course.pk), []) if player and row['player'] == player.pk), None)}
+        for kind, name in games.NAMES.items() if course and course in games.subjects(kind, courses)]
+    data = {'tab': 'games', 'rows': rows, 'courses': courses, 'course': course, 'limit': games.XP_DAY, 'quests': quests.today(player) if player else None}
     return render(request, 'portal/games.html', context(player, **data) if player else {'student': None, **data})
 
 
