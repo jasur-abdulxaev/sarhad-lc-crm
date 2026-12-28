@@ -1,5 +1,16 @@
 # Qarorlar va ochiq savollar
 
+## D74 — Tekshiruvning ikkinchi qismi: nishon, coin jami, maosh, himoya, 2026-12-28
+
+Egasi 6–11-kamchiliklarni tuzatishni so‘radi. Yechim agentniki.
+
+- **Foizsiz o‘qituvchi:** foizi yo‘q dars uchun ulush 0 yoziladi, boshqalarning maoshi to‘xtamaydi. Foiz kiritilgach, yetishmagan ulush shu oyga qo‘shiladi. Hisobotda «Foizi kiritilmagan» belgisi turadi.
+- **Maosh hisobi** faqat yangi to‘lovlarni o‘qiydi, butun tarixni emas.
+- **Coin:** oylik hisobotda har kim jami qancha coin bergani va qanchasi qaytarilgani ko‘rinadi, CSV’da ham.
+- **«Intizomli» nishoni** belgilangan davomatdan sanaladi. Bekor bo‘lgan dars hisobga kirmaydi.
+- **GitHub:** `main` himoyalangan. `test`, `cloudflare-schema` va `advisory-scan` yashil bo‘lmasa, hech kim, egasi ham, qo‘sha olmaydi. Repo yopilganda bepul tarifda himoya ishlamay qolishi mumkin, o‘shanda qayta tekshiriladi.
+- **Eski server kodi** (`deploy/`, `scripts/`) Cloudflare haqiqiy sinovdan o‘tguncha zaxira bo‘lib qoladi, keyin o‘chiriladi.
+
 ## D73 — 6 raqamli parol va Cloudflare’da birinchi ishga tushirish, 2026-12-28
 
 Tekshiruvdan keyingi tuzatish, yechim agentniki.

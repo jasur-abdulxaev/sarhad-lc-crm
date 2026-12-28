@@ -7,17 +7,17 @@ from zoneinfo import ZoneInfo
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
-from django.db.models import Count, Max, Q, Sum
+from django.db.models import Count, Exists, Max, OuterRef, Q, Sum
 from django.utils import timezone
 
 from accounts.models import User
 from academics.lessons import tashkent_today
-from academics.models import SessionRoster
+from academics.models import LessonSession, SessionRoster
 from academics.services import Conflict
 from billing import services as billing
 from billing.models import Allocation, AllocationReversal, Invoice, InvoiceAdjustment, Payment, Refund
 from gamification.models import CoinEntry
-from .models import CashEntry, PayrollLine, ReportSnapshot
+from .models import CashEntry, PayrollLine, ReportSnapshot, SalaryAgreement
 from .payroll import lock_reporting, pending_sources
 
 FORMULA = 'management-month-v2'
@@ -107,6 +107,10 @@ def collect(month):
     paid_by_teacher = {row['teacher_id']: row for row in CashEntry.objects.filter(
         kind='payout', paid_at__lt=cutoff).values('teacher_id').annotate(
             to_date=Sum('amount'), period=Sum('amount', filter=Q(paid_at__gte=start)))}
+    agreed = SalaryAgreement.objects.filter(teacher=OuterRef('teacher'), start_date__lte=OuterRef('local_date')).filter(
+        Q(end_date__isnull=True) | Q(end_date__gte=OuterRef('local_date')))
+    no_rate = set(LessonSession.objects.filter(local_date__gte=month, local_date__lt=end.date()).exclude(status='cancelled').exclude(
+        Exists(agreed)).order_by().values_list('teacher', flat=True))
     for teacher in User.objects.filter(role='TEACHER').order_by('username'):
         accrued_totals = accrued_by_teacher.get(teacher.pk, {})
         paid_totals = paid_by_teacher.get(teacher.pk, {})
@@ -115,7 +119,8 @@ def collect(month):
         accrued_to_date = accrued_totals.get('to_date') or 0
         paid_to_date = paid_totals.get('to_date') or 0
         payroll.append({'id': str(teacher.pk), 'name': teacher.get_full_name() or teacher.username,
-            'accrued': accrued, 'paid': paid, 'payable': accrued_to_date - paid_to_date})
+            'accrued': accrued, 'paid': paid, 'payable': accrued_to_date - paid_to_date,
+            'no_rate': teacher.pk in no_rate})
     roster = SessionRoster.objects.filter(session__local_date__gte=month,
         session__local_date__lt=end.date(), session__local_date__lte=timezone.localtime(cutoff, ZoneInfo('Asia/Tashkent')).date()).exclude(session__status='cancelled')
     marks = {row['mark']: row['count'] for row in roster.order_by().values('mark').annotate(count=Count('pk'))}
@@ -126,13 +131,19 @@ def collect(month):
     entries = CoinEntry.objects.filter(created_at__gte=start, created_at__lt=cutoff)
     coin_totals = {row['kind']: row['amount'] for row in entries.order_by().values('kind').annotate(amount=Sum('amount'))}
     coins = {kind: coin_totals.get(kind, 0) for kind in CoinEntry.Kind.values}
+    # Coins buy real gifts, so many small awards must be as visible as one big one (D74).
+    kept = Q(reversal__isnull=True) | Q(reversal__created_at__gte=cutoff)
+    givers = [{'name': f"{row['actor__first_name']} {row['actor__last_name']}".strip() or row['actor__username'],
+        'times': row['times'], 'given': row['given'] or 0, 'returned': row['total'] - (row['given'] or 0)}
+        for row in entries.filter(kind='earn').order_by().values('actor', 'actor__username', 'actor__first_name', 'actor__last_name').annotate(
+            times=Count('pk'), total=Sum('amount'), given=Sum('amount', filter=kept)).order_by('-total', 'actor__username')]
     largest = list(entries.filter(kind='earn').order_by('-amount', 'id').values(
         'amount', 'actor__username', 'wallet__student__full_name', 'group__name')[:10])
     pending = pending_sources()
     body = {'month': str(month), 'formula': FORMULA, 'generated_at': now.isoformat(), 'as_of': cutoff.isoformat(),
         'summary': summary, 'students': sorted(students.values(), key=lambda row: (row['name'], row['id'])),
         'groups': sorted(groups.values(), key=lambda row: (row['name'], row['id'])), 'payroll': payroll,
-        'attendance': attendance, 'coins': coins, 'largest_awards': largest, 'payroll_pending': pending}
+        'attendance': attendance, 'coins': coins, 'coin_givers': givers, 'largest_awards': largest, 'payroll_pending': pending}
     body['fingerprint'] = report_hash(body)
     return body
 
@@ -199,6 +210,8 @@ def export_csv(body):
     rows.extend(['Davomat', key, value, ''] for key, value in body['attendance'].items())
     rows.extend(['Coin', key, value, ''] for key, value in body['coins'].items())
     rows.append(['Maosh', 'Kutilayotgan manbalar', body['payroll_pending'], ''])
+    for row in body.get('coin_givers', []):  # saved copies from before D74 have none
+        rows.extend([['Coin bergan', row['name'], row[key], key] for key in ('given', 'returned', 'times')])
     for row in body['largest_awards']:
         rows.append(['Yirik award', row['wallet__student__full_name'], row['amount'],
             row['actor__username'] + ' · ' + (row['group__name'] or '')])

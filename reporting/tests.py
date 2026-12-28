@@ -170,13 +170,43 @@ class ReportingTests(ReportingMixin, TestCase):
         for pk, amount in before.items():
             self.assertEqual(PayrollLine.objects.get(pk=pk).amount, amount)
 
-    def test_missing_rate_rolls_back_all_sources(self):
-        invoice = self.issue()
-        self.pay(invoice_id=invoice.pk)
+    def test_missing_rate_stops_only_that_teacher(self):
+        lessons = LessonSession.objects.filter(group=self.group)
+        LessonSession.objects.filter(pk__in=list(lessons.values_list('pk', flat=True)[:lessons.count() // 2])).update(teacher=self.other)
+        self.setup_payment()  # only one of the two teachers has a percentage
+        payroll.sync_payroll(actor=self.admin)
+        mine = billing.total(PayrollLine.objects.filter(teacher=self.teacher))
+        self.assertGreater(mine, 0)
+        self.assertFalse(PayrollLine.objects.filter(teacher=self.other).exists())
+        no_rate = {row['id']: row['no_rate'] for row in self.report()['payroll']}
+        self.assertEqual((no_rate[str(self.teacher.pk)], no_rate[str(self.other.pk)]), (False, True))
         with self.assertRaises(ValidationError):
-            payroll.sync_payroll(actor=self.admin)
-        self.assertEqual(PayrollSource.objects.count(), 0)
-        self.assertEqual(PayrollPosition.objects.count(), 0)
+            self.cash(kind='payout', teacher_id=self.other.pk, amount=1)
+        self.cash(kind='payout', teacher_id=self.teacher.pk, amount=mine)
+        self.agreement(teacher_id=self.other.pk)
+        payroll.sync_payroll(actor=self.admin)  # the late percentage brings the whole share
+        self.assertEqual(billing.total(PayrollLine.objects.all()), 60000)
+        self.assertEqual(billing.total(PayrollLine.objects.filter(teacher=self.teacher)), mine)
+        self.assertFalse(any(row['no_rate'] for row in self.report()['payroll']))
+
+    def test_old_history_is_not_read_again(self):
+        self.setup_payment()
+        self.assertEqual(self.report()['payroll_pending'], 2)
+        payroll.sync_payroll(actor=self.admin)
+        self.assertEqual(self.report()['payroll_pending'], 0)
+        with patch('reporting.payroll.weights_for', side_effect=AssertionError('read again')):
+            self.assertEqual(payroll.sync_payroll(actor=self.admin), 0)
+
+    def test_report_shows_how_many_coins_each_person_gave(self):
+        from gamification import services as coins
+        rows = [coins.award(actor=self.teacher, group_id=self.group.pk, student_id=self.student.pk, amount=amount, reason='Sinov',
+            key=uuid.uuid4()) for amount in (5, 7, 9)]
+        coins.reverse_award(actor=self.admin, entry_id=rows[0].pk, reason='Xato', key=uuid.uuid4())
+        body = self.report()
+        self.assertEqual([(row['times'], row['given'], row['returned']) for row in body['coin_givers']], [(3, 16, 5)])
+        self.assertIn('Coin bergan', reports.export_csv(body))
+        self.login_as(self.admin)
+        self.assertContains(self.client.get('/reports/'), 'Kim qancha coin berdi')
 
     def test_rounding_total_and_partial_refund_no_drift(self):
         shares = payroll.shares_for(1, [{'teacher': 'a', 'rate': '100'}, {'teacher': 'b', 'rate': '100'}])
