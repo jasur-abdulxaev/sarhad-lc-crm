@@ -1,5 +1,15 @@
 # Qarorlar va ochiq savollar
 
+## D72 — Ketgan o‘quvchi va yopilgan guruh, 2026-12-28
+
+Egasi tekshiruv natijasidan keyin tuzatishni so‘radi. Yechim agentniki.
+
+- «Markazdan ketdi» bitta amal: bugun oxirgi kun, barcha guruhlardan chiqadi, coin 1 oyga muzlaydi. Holatni tahrirlash yoki arxivlash ham shunday ishlaydi.
+- Guruh yopilsa, ertadan keyingi darslar bekor bo‘ladi, xona bo‘shaydi, o‘quvchilar guruhdan chiqadi.
+- Chiqqan hisob o‘qilgan darslarga qarab kamayadi, keyingi oylarniki 0 bo‘ladi. Ortiqcha to‘langan pul o‘quvchining bo‘sh puliga qaytadi. Hisob hech qachon ko‘paymaydi.
+- Qo‘lda tuzatilgan yoki narxi o‘zgargan hisobga tegilmaydi, administratorga xabar chiqadi.
+- O‘tgan sana bilan chiqarib bo‘lmaydi, avvalgi qoida saqlanadi.
+
 ## D71 — Birinchi parol takrorlanmaydi, 2026-12-28
 
 Egasi so‘rovi. Markaz bergan parol (`sarhad` va 4 raqam) bir vaqtda faqat bitta o‘quvchida bo‘ladi, yangisi yaratilganda ham. Parolning o‘zi saqlanmaydi: bazada server kaliti bilan olingan belgisi turadi (`given_mark`), solishtirish shu orqali. O‘quvchi o‘zi parol tanlaganda bu ko‘rinishdagi parol qabul qilinmaydi. O‘quvchilarning o‘zi tanlagan parollari solishtirilmaydi: «bu parol band» deyish boshqaning parolini oshkor qilardi, login esa baribir har kimda boshqa.

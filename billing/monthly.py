@@ -75,7 +75,9 @@ def collect(month):
     timetables, bills, free, held = {}, [], [], []
     for enrollment in enrollments:
         group = enrollment.group
-        if group.pk not in with_lessons and group.status in (Group.Status.COMPLETED, Group.Status.ARCHIVED):
+        # A closed group's last month is billed until the day it closed, and nothing after that (D72).
+        if group.status in (Group.Status.COMPLETED, Group.Status.ARCHIVED) and (
+                group.pk not in with_lessons or enrollment.leave_date is None):
             continue
         row = {'enrollment': enrollment, 'student': enrollment.student, 'group': group}
         if group.pk not in with_lessons:
