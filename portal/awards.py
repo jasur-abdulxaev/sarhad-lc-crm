@@ -36,11 +36,11 @@ def _lessons_in_a_row(student):
 def _played(player):
     student = player.student if player.student_id else None
     found = Round.objects.filter(player=player, finished_at__isnull=False).aggregate(
-        right=Sum('right', filter=Q(kind='practice')), perfect=Count('pk', filter=Q(kind='practice', right=play.SIZE)),
+        correct=Sum('right', filter=Q(kind='practice')), perfect=Count('pk', filter=Q(kind='practice', right=play.SIZE)),
         games=Count('pk', filter=Q(kind__in=games.NAMES, right__gt=0)), quests=Count('pk', filter=Q(kind=quests.QUEST)))
-    daily = DailyQuiz.objects.filter(student=student).aggregate(right=Sum('right'),
-        perfect=Count('pk', filter=Q(finished_at__isnull=False, right=practice.SIZE))) if student else {'right': 0, 'perfect': 0}
-    return ((practice.streak(student) if student else play.streak(player))['best'], (found['right'] or 0) + (daily['right'] or 0),
+    daily = DailyQuiz.objects.filter(student=student).aggregate(correct=Sum('right'),
+        perfect=Count('pk', filter=Q(finished_at__isnull=False, right=practice.SIZE))) if student else {'correct': 0, 'perfect': 0}
+    return ((practice.streak(student) if student else play.streak(player))['best'], (found['correct'] or 0) + (daily['correct'] or 0),
         found['perfect'] + daily['perfect'], found['games'], found['quests'])
 
 
