@@ -75,7 +75,7 @@ class PracticeTests(PortalMixin, TestCase):
             Round.objects.bulk_create([Round(player=player, course=self.course, kind=kind, day=self.today, right=right, finished_at=now)
                 for _ in range(count)])
         found = awards.of(guest)
-        self.assertEqual((found['done'], found['all'], found['locked'], found['centre']), (0, 15, 4, []))
+        self.assertEqual((found['done'], found['all'], found['locked'], found['centre']), (0, 30, 4, []))
         rounds(guest, 'practice', 10, 5)
         rounds(guest, 'sprint', 4, 3)
         rounds(guest, 'spell', 3, 0)  # a game without one right answer does not count
@@ -85,14 +85,14 @@ class PracticeTests(PortalMixin, TestCase):
         self.assertEqual([(row['name'], row['level'], row['have'], row['goal']) for row in found['play']],
             [('Olov', 0, 1, 3), ('Bilimdon', 1, 50, 250), ('Bexato', 2, 10, 50), ('O‘yinchi', 0, 4, 5), ('Vazifachi', 1, 1, 10)])
         self.assertEqual((found['done'], found['near']['name']), (4, 'O‘yinchi'))
-        rounds(guest, 'practice', 40, 5)
+        rounds(guest, 'practice', 490, 5)
         self.assertTrue(awards.of(guest)['play'][2]['full'])
 
         player = Player.objects.create(student=self.student, name='Imrona')  # has 100 coins from a lesson
         DailyQuiz.objects.create(student=self.student, course=self.course, day=self.today, right=5, finished_at=now)
         found = awards.of(player)
         self.assertEqual([row['level'] for row in found['play'] + found['centre']], [0, 0, 1, 0, 0, 0, 0, 1, 0])
-        self.assertEqual((found['all'], found['locked']), (27, 0))
+        self.assertEqual((found['all'], found['locked']), (54, 0))
         friend = Player.objects.create(name='Islom')
         invite = Invite.objects.create(friend=friend, inviter=self.student, amount=1)
         self.assertEqual(awards.of(player)['centre'][3]['level'], 0)  # joined the app, does not study here yet

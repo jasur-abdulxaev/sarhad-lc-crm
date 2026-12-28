@@ -1,5 +1,14 @@
 # Qarorlar va ochiq savollar
 
+## D76 — Nishonlarda olti bosqich, 2026-12-28
+
+Egasi bosqichlar ko‘payib, har biri kuchliroq rang va harakat bilan chiqishini so‘radi. Chegaralar agentniki.
+
+- Bosqichlar: Bronza, Kumush, Oltin, Yoqut, Olmos, Afsona. Birinchi uchtasining chegarasi o‘zgarmadi, olingan nishon yo‘qolmaydi.
+- Yangi uch bosqich chegarasi: Olov 60/120/365, Bilimdon 2500/5000/10000, Bexato 100/250/500, O‘yinchi 250/500/1000, Vazifachi 100/200/365, Intizomli 60/100/150, A’lochi 15/20/25, Faol o‘quvchi 3000/5000/8000, Do‘st 15/20/30.
+- Yoqut dafna shoxli, Olmos muz kristalli, Afsona tojli va qanotli. Karta hoshiyasi va tabrik ham bosqichga qarab kuchayadi. Nishonlar sahifasida olti bosqich qatorda ko‘rinadi.
+- Ramkalar `static/miniapp/awards/frame-4…6.svg` va `ribbon-4…6.svg`, o‘zimiz chizganmiz. Telefonda harakat o‘chirilgan bo‘lsa, tinch turadi.
+
 ## D75 — Nishonlar uch darajali va hammaga, 2026-12-28
 
 Egasi nishonlarni qayta ko‘rib, takomillashtirishni so‘radi. Yechim agentniki.

@@ -164,15 +164,15 @@
     before.split(',').forEach(function (pair) { var bits = pair.split(':'); old[bits[0]] = Number(bits[1]); });
     fresh = part.dataset.awards.split(',').map(function (pair) { return pair.split(':'); }).filter(function (bits) { return Number(bits[1]) > (old[bits[0]] || 0); });
     if (!fresh.length) return;
-    var best = fresh.sort(function (one, two) { return two[1] - one[1]; })[0][0], said = document.createElement('div');
-    var ready = Array.prototype.filter.call(part.querySelectorAll('[data-badge]'), function (item) { return item.dataset.badge === best; })[0];
+    var best = fresh.sort(function (one, two) { return two[1] - one[1]; })[0], stage = Number(best[1]), said = document.createElement('div');
+    var ready = Array.prototype.filter.call(part.querySelectorAll('[data-badge]'), function (item) { return item.dataset.badge === best[0]; })[0];
     if (!ready) return;
-    said.className = 'cheer';
+    said.className = 'cheer up-' + stage;
     said.setAttribute('role', 'status');
     said.appendChild(ready.content.cloneNode(true));
     if (fresh.length > 1) said.querySelector('span').textContent += ' Yana ' + (fresh.length - 1) + ' ta yangi';
     ['#ff5fc4', '#ffd23f', '#45d5ff', '#5ff0a0', '#b04dff', '#ff7a3f'].forEach(function (color, number) {
-      for (var piece = 0; piece < 6; piece += 1) {
+      for (var piece = 0; piece < 4 + 2 * stage; piece += 1) {
         var paper = document.createElement('b');
         paper.style.background = color;
         paper.style.left = (number * 17 + piece * 31) % 100 + '%';
@@ -183,7 +183,7 @@
     // It goes away by itself; a tap closes it at once.
     var close = function () { said.remove(); };
     said.addEventListener('click', close);
-    setTimeout(close, 3400);
+    setTimeout(close, stage > 4 ? 5000 : 3400);
     document.body.appendChild(said);
   }
 
