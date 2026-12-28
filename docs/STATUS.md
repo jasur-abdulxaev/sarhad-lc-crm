@@ -25,6 +25,19 @@
 - Boshqa tumandagi maktablar qo‘shiladimi: egasi hal qiladi.
 - 2027-yil yanvar: repo yana yopiladi.
 
+## 2026-12-28 — To‘liq tekshiruv va 11 ta tuzatish
+
+Butun loyiha tanqidiy tekshirildi, topilgan 11 ta kamchilik tuzatildi. Qarorlar D71–D74. Tizim hostingga qo‘yilmagan, lokal sayt hozir o‘chiq.
+
+- **Ketgan o‘quvchi va yopilgan guruh (D72):** «Markazdan ketdi» bitta amal, hisob o‘qilgan darslarga qarab kamayadi, keyingi oylarniki 0.
+- **Parol (D71, D73):** `sarhad` va 6 raqam, o‘quvchilar orasida takrorlanmaydi.
+- **Hisobot va maosh (D74):** «Kim qancha coin berdi» jadvali, foizi yo‘q o‘qituvchi boshqalarning maoshini to‘xtatmaydi.
+- **Cloudflare (D73):** birinchi ega, nusxadan tiklash va nusxa olinmaganda ogohlantirish kodi tayyor.
+- **GitHub:** `main` himoyalangan, uchta tekshiruv yashil bo‘lmasa birlashtirib bo‘lmaydi.
+- **Sinalmagan:** haqiqiy Cloudflare va Telegram. Guruhni yopish brauzerda oxirigacha bosilmagan, yangi sahifalar tungi rejim va telefon o‘lchamida ko‘rilmagan.
+- **Docker’dagi lokal sayt** keyingi safar yoqilganda avval `migrate` kerak (`portal` 0011).
+- **Keyin:** eski server kodi (`deploy/`, `scripts/`) Cloudflare sinovdan o‘tgach o‘chiriladi. Repo yopilganda `main` himoyasi qayta tekshiriladi.
+
 ## 2026-12-25 (kechqurun) — Telegram ilovada o‘qituvchi bo‘limi
 
 Qarorlar D65–D67. Tizim lokal ishlaydi, hostingga qo‘yilmagan.
