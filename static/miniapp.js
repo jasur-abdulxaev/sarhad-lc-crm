@@ -119,13 +119,16 @@
 
   // The line below the field says what the balance will be.
   function coinBox(form) {
-    var amount = form.elements.amount, hint = form.querySelector('[data-coin-hint]');
+    var amount = form.elements.amount, hint = form.querySelector('[data-coin-hint]'), error = form.querySelector('.note-bad');
     function show() {
       var number = Number(amount.value) || 0, balance = Number(form.dataset.balance), after = balance + number;
       hint.textContent = !number ? '' : Math.abs(number) > 100 ? 'Bir martada ko‘pi bilan 100 coin' : after < 0 ? 'Mumkin emas: ' + balance + ' coin bor' : 'Bo‘ladi: ' + after + ' coin';
     }
-    form.addEventListener('input', show);
-    show();
+    form.addEventListener('input', function () {
+      if (error) error.hidden = true;
+      show();
+    });
+    if (!error) show();
   }
 
   // The Telegram photo becomes the profile photo: asked once per start for each account.
