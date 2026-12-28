@@ -1,5 +1,15 @@
 # Qarorlar va ochiq savollar
 
+## D81 — Mini App: uchta til o‘yini va ixcham o‘yinlar ro‘yxati, 2026-12-29
+
+D80 dagi taklifning ikkinchi yarmi, egasi tasdiqladi.
+
+- **Kun so‘zi** (ingliz, turk): 5 harfli so‘z, 6 ta urinish, hammaga kuniga bitta. Soat ham, jon ham yo‘q. Uchinchi xatodan keyin o‘zbekcha ma’nosi yordam bo‘lib chiqadi. Qancha tez topilsa, shuncha ball (6 dan 1 gacha). So‘z tartibi maxfiy kalitdan olinadi, chunki ro‘yxat GitHub’da ochiq.
+- **Xatoni top** (ona tili, ingliz, turk): gapdagi bitta xato so‘z bosiladi, to‘g‘risi ko‘rsatiladi. 10 ta gap, 90 soniya, 3 ta xato tugatadi, 1 XP dan.
+- **Gap tuzish** (ona tili, ingliz, turk): aralash so‘zlardan gap yig‘iladi, tarjimasi yordam beradi. Ona tilida maqollar. 10 ta gap, 120 soniya, 3 ta xato tugatadi, 2 XP dan.
+- **O‘yinlar sahifasi:** o‘yin 11 ta bo‘lgani uchun avval fan tanlanadi, keyin shu fandagi o‘yinlar bitta ro‘yxatda chiqadi.
+- **Matnlar** `portal/sentences.py` da: 75 ta xatoli gap, 60 ta gap va maqol, kun so‘zlari. Agent tuzgan, o‘qituvchilar ko‘rib chiqadi.
+
 ## D80 — Mini App: hamma yoshga mos uchta yangi o‘yin, 2026-12-29
 
 Egasi o‘yinlar ko‘paysin, fanlarga tegishli va istalgan yoshga mos bo‘lsin, faqat kichkinalarniki bo‘lib qolmasin dedi. New York Times o‘yinlari, Duolingo, Elevate va Blooket ko‘rib chiqildi, oltita o‘yin taklif qilindi, birinchi uchtasi tasdiqlandi.
