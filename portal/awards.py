@@ -55,7 +55,7 @@ def _row(plan, have):
     name, icon, about, goals = plan
     level = sum(have >= goal for goal in goals)
     goal = goals[min(level, len(goals) - 1)]
-    return {'name': name, 'icon': icon, 'level': level, 'title': LEVELS[level], 'medal': 4 - level, 'full': level == len(goals),
+    return {'name': name, 'icon': icon, 'level': level, 'title': LEVELS[level], 'full': level == len(goals),
         'next': LEVELS[min(level + 1, len(goals))], 'about': about.format(goal), 'have': min(have, goal), 'goal': goal}
 
 
