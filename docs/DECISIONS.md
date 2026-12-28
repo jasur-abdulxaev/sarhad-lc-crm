@@ -1,5 +1,17 @@
 # Qarorlar va ochiq savollar
 
+## D77 — Umumiy toifa: vaqt va har tomonlama mehnat, 2026-12-28
+
+Egasi eng yuqori daraja oson olinmasin, o‘yin, faollik, coin va mehnat birga hisoblansin dedi. Raqamlar agentniki, bitta joyda turadi: `portal/awards.py`.
+
+- **Bitta manba:** `portal/effort.py` hamma mehnatni yozuvlardan sanaydi, nishon ham, toifa ham shundan chiqadi. Bazada saqlanmaydi: baho yoki coin tuzatilsa, toifa ham tuzaladi.
+- **Mehnat bali:** faol kun 10, to‘g‘ri javob 1, o‘yin 3, kunlik vazifalar 15, kelgan dars 20, imtihondan 90+ 50, darsda olingan coin 2, o‘quvchi bo‘lgan do‘st 50. Bu ball sarflanmaydi, XP va coindan alohida.
+- **Kunlik chegara:** kuniga 30 ta javob, 5 ta o‘yin, 3 ta xatosiz mashq sanaladi. Bir kechada yig‘ib bo‘lmaydi.
+- **Toifa shartlari (hammasi kerak):** Bronza 150 ball va 5 faol kun, Kumush 700/20, Oltin 2500/50, Yoqut 6000/100, Olmos 12000/180 hamda 60 dars va 500 coin, Afsona 20000/300 hamda 120 dars va 1000 coin.
+- **Olmos va Afsona faqat Sarhad o‘quvchisiga:** ular dars va coin talab qiladi. Mehmon Yoqutgacha chiqadi.
+- **Hisob-kitob:** Afsonaga har kuni to‘liq ishlagan bola 43 haftada, haftada 6 kun ishlagani 50, 4 kun ishlagani 94 haftada yetadi.
+- **Nishon chegaralari (D76 o‘rniga):** Bilimdon 50/250/1000/3000/6000/10000, Bexato 1/10/50/150/400/900, O‘yinchi 5/30/150/500/1000/1800, Vazifachi 1/10/50/100/200/300, Faol o‘quvchi 100/300/600/1000/1800/3000. Qolganlari o‘zgarmadi.
+
 ## D76 — Nishonlarda olti bosqich, 2026-12-28
 
 Egasi bosqichlar ko‘payib, har biri kuchliroq rang va harakat bilan chiqishini so‘radi. Chegaralar agentniki.
