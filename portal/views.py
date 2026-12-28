@@ -9,6 +9,7 @@ from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.core.signing import BadSignature
 from django.http import Http404, HttpResponse, JsonResponse
+from django.db.models import Case, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -315,8 +316,16 @@ def feedback(request):
 @management_required
 @require_GET
 def feedback_list(request):
-    return render(request, 'portal/messages.html', {'page': Paginator(
-        Feedback.objects.select_related('student'), 30).get_page(request.GET.get('page'))})
+    rows = Feedback.objects.select_related('student').order_by(Case(When(seen_at__isnull=True, then=0), default=1), '-created_at', '-pk')
+    return render(request, 'portal/messages.html', {'page': Paginator(rows, 30).get_page(request.GET.get('page'))})
+
+
+@management_required
+@require_POST
+def feedback_seen(request, pk):
+    get_object_or_404(Feedback, pk=pk)
+    Feedback.objects.filter(pk=pk, seen_at__isnull=True).update(seen_at=timezone.now())
+    return redirect('portal:messages')
 
 
 @student_required

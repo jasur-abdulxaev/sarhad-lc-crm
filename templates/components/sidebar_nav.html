@@ -7,6 +7,7 @@
        {% if item.active %}aria-current="page"{% endif %}>
       <svg class="icon" aria-hidden="true"><use href="#i-{{ item.icon }}"/></svg>
       <span>{{ item.label }}</span>
+      {% if item.count %}<b class="nav-count"><span class="sr-only">Yangi: </span>{{ item.count }}</b>{% endif %}
       {% if item.active %}<span class="active-dot" aria-hidden="true"></span>{% endif %}
     </a>
     {% if item.groups %}
