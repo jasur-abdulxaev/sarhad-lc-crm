@@ -1,0 +1,1 @@
+{% for row in awards.rows %}{% if row.level %}<template data-badge="{{ row.name }}">{% include 'portal/emblem.html' %}<strong>{{ row.name }}</strong><span>{{ row.title }} nishon!</span></template>{% endif %}{% endfor %}

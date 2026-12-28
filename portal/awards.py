@@ -66,6 +66,6 @@ def of(player):
     both = rows + centre
     # The phone compares this with what it saw last time and tells about a new level (miniapp.js).
     seen = ','.join(f"{row['name']}:{row['level']}" for row in both)
-    return {'play': rows, 'centre': centre, 'locked': 0 if centre else len(CENTRE), 'done': sum(row['level'] for row in both),
+    return {'play': rows, 'centre': centre, 'rows': both, 'best': max(both, key=lambda row: row['level']), 'locked': 0 if centre else len(CENTRE), 'done': sum(row['level'] for row in both),
         'all': 3 * len(both), 'near': max((row for row in both if not row['full']), key=lambda row: row['have'] / row['goal'], default=None),
         'seen': seen, 'account': str(player.pk)}
