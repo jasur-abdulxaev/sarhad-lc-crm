@@ -1,4 +1,4 @@
-// Small games (D55). The server judges every answer and keeps the real clock; this page only shows them.
+// Small games (D55, D80). The server judges every answer and keeps the real clock; this page only shows them.
 (function () {
   var box = document.querySelector('[data-game]'), data = JSON.parse(document.getElementById('game-data').textContent);
   var stage = box.querySelector('[data-stage]'), clock = box.querySelector('[data-clock]'), bar = box.querySelector('[data-bar]');
@@ -74,7 +74,7 @@
     var item = data.items[position], options = make('div', 'options'), busy = false, buttons = [];
     if (!item || over) return;
     stage.textContent = '';
-    stage.appendChild(make('h1', data.kind === 'math' ? 'ask ask-big' : 'ask', item.text));
+    if (item.text) stage.appendChild(make('h1', data.kind === 'math' ? 'ask ask-big' : 'ask', item.text));
     function give(answer, mark) {
       if (busy) return;
       busy = true;
@@ -83,10 +83,12 @@
         if (!result) return;
         busy = true;
         mark(result);
-        if (!result.over) setTimeout(function () { ask(position + 1); }, result.right ? 160 : 900);
+        if (!result.over) setTimeout(function () { ask(position + 1); }, result.right ? (item.events ? 900 : 260) : item.events || item.goal ? 2200 : 900);
       });
     }
     if (item.letters) { spell(item, give); return; }
+    if (item.goal) { target(item, give); return; }
+    if (item.events) { order(item, give); return; }
     if (item.claim) stage.appendChild(make('p', 'claim', item.claim));
     (item.options || ['Rost', 'Yolg‘on']).forEach(function (text, index) {
       buttons.push(choice(text, item.options ? 'ABCD'[index] : '', function () {
@@ -127,6 +129,163 @@
     tiles.className = 'options tiles';
     draw();
     [word, tiles, skip].forEach(function (part) { stage.appendChild(part); });
+  }
+
+  function plain(text, name, act) {
+    var button = make('button', name, text);
+    button.type = 'button';
+    button.addEventListener('click', act);
+    return button;
+  }
+  // Join two numbers into one until a single number is left. A step can always be taken back.
+  function target(item, give) {
+    var tiles = [], steps = [], first = null, sign = null, board = make('div', 'options tiles'), signs = make('div', 'signs'), note = make('p', 'hint');
+    var tools = make('div', 'pair'), goal = make('p', 'goal');
+    goal.appendChild(make('small', '', 'Nishon'));
+    goal.appendChild(make('strong', '', String(item.goal)));
+    function count(a, b) {
+      if (sign === '+') return a + b;
+      if (sign === '−') return a >= b ? a - b : null;
+      if (sign === '×') return a * b;
+      return b && a % b === 0 ? a / b : null;
+    }
+    function start() {
+      tiles = item.numbers.map(function (value) { return {value: value, used: false}; });
+      steps = []; first = sign = null;
+      note.textContent = 'Son, amal, yana son. Hamma son bir marta ishlatiladi.';
+      draw();
+    }
+    function draw() {
+      board.textContent = signs.textContent = '';
+      tiles.forEach(function (tile, index) {
+        if (tile.used) return;
+        var button = plain(String(tile.value), 'option word tile' + (first === index ? ' is-picked' : ''), function () { pick(index); });
+        board.appendChild(button);
+      });
+      ['+', '−', '×', ':'].forEach(function (text) {
+        var button = plain(text, 'option word tile' + (sign === text ? ' is-picked' : ''), function () { sign = text; draw(); });
+        button.disabled = first === null;
+        signs.appendChild(button);
+      });
+      undo.disabled = !steps.length;
+    }
+    function pick(index) {
+      if (first === index) { first = sign = null; draw(); return; }
+      if (first === null || !sign) { first = index; draw(); return; }
+      var value = count(tiles[first].value, tiles[index].value);
+      if (value === null) { note.textContent = sign === ':' ? 'Butun bo‘linmaydi.' : 'Noldan kichik chiqadi.'; sign = null; draw(); return; }
+      steps.push([first, sign, index]);
+      tiles[first].used = tiles[index].used = true;
+      tiles.push({value: value, used: false});
+      first = tiles.length - 1; sign = null; note.textContent = '';
+      draw();
+      if (steps.length < item.numbers.length - 1) return;
+      if (value === item.goal) give(steps, mark);
+      else note.textContent = value + ' chiqdi, kerak edi ' + item.goal + '. Qaytarib ko‘ring.';
+    }
+    function mark(result) {
+      Array.prototype.forEach.call(stage.querySelectorAll('button'), function (button) { button.disabled = true; });
+      goal.classList.add(result.right ? 'is-right' : 'is-wrong');
+      if (!result.right) note.textContent = result.correct + ' = ' + item.goal;
+    }
+    var undo = plain('Qaytarish', 'soft', function () {
+      var step = steps.pop();
+      tiles.pop();
+      tiles[step[0]].used = tiles[step[2]].used = false;
+      first = sign = null; note.textContent = '';
+      draw();
+    });
+    tools.appendChild(undo);
+    tools.appendChild(plain('Bilmayman', 'soft', function () { give([], mark); }));
+    [goal, board, signs, note, tools].forEach(function (part) { stage.appendChild(part); });
+    start();
+  }
+  // Tap the events from the oldest to the newest; the fourth tap sends the line.
+  function order(item, give) {
+    var chosen = [], list = make('div', 'options line-up'), buttons = item.events.map(function (text, index) {
+      return choice(text, ' ', function () {
+        var at = chosen.indexOf(index);
+        if (at === -1) chosen.push(index); else chosen.splice(at, 1);
+        draw();
+        if (chosen.length === buttons.length) give(chosen, mark);
+      });
+    });
+    function draw() {
+      buttons.forEach(function (button, index) {
+        var at = chosen.indexOf(index);
+        button.firstChild.textContent = at === -1 ? '' : at + 1;
+        button.classList.toggle('is-picked', at !== -1);
+      });
+    }
+    function mark(result) {
+      result.correct.order.forEach(function (index, place) {
+        var button = buttons[index];
+        button.disabled = true;
+        button.classList.add(chosen[place] === index ? 'is-right' : 'is-wrong');
+        button.classList.remove('is-picked');
+        button.firstChild.textContent = place + 1;
+        button.lastChild.appendChild(make('small', '', result.correct.years[index]));
+        list.appendChild(button);
+      });
+    }
+    stage.appendChild(make('h1', 'ask', 'Eskisidan yangisiga bosing'));
+    buttons.forEach(function (button) { list.appendChild(button); });
+    stage.appendChild(list);
+    draw();
+  }
+  // Two boards of sixteen words: pick four that belong together.
+  function groups() {
+    var done = data.done, picked = [], busy = false;
+    function board() {
+      var number = Math.floor(done.length / 4), tiles = data.boards[number], here = done.filter(function (item) { return item[0] === number; });
+      if (!tiles || over) return;
+      var grid = make('div', 'options match-grid group-grid'), taken = [].concat.apply([], here.map(function (item) { return item[1]; }));
+      var check = plain('Tekshirish', 'group-send', send4), short = tiles.every(function (text) { return text.length < 10 || (text.length < 17 && text.indexOf(' ') > 0); });
+      picked = [];
+      stage.textContent = '';
+      stage.appendChild(make('h1', 'ask', (number + 1) + '-doska: mos 4 tasini toping'));
+      here.forEach(function (item) {
+        var row = make('p', 'group-found');
+        row.appendChild(make('strong', '', item[2]));
+        row.appendChild(make('span', '', item[1].map(function (place) { return tiles[place]; }).join(', ')));
+        stage.appendChild(row);
+      });
+      if (short) grid.classList.add('is-small');
+      tiles.forEach(function (text, place) {
+        if (taken.indexOf(place) !== -1) return;
+        var button = plain(text, 'option word', function () {
+          var at = picked.indexOf(place);
+          if (busy || (at === -1 && picked.length === 4)) return;
+          if (at === -1) picked.push(place); else picked.splice(at, 1);
+          button.classList.toggle('is-picked', at === -1);
+          check.disabled = picked.length !== 4;
+        });
+        button.dataset.place = place;
+        grid.appendChild(button);
+      });
+      check.disabled = true;
+      stage.appendChild(grid);
+      stage.appendChild(check);
+      function send4() {
+        if (busy) return;
+        busy = true;
+        check.disabled = true;
+        send(number, picked.slice(), function (result) {
+          var tapped = Array.prototype.filter.call(grid.children, function (button) { return picked.indexOf(Number(button.dataset.place)) !== -1; });
+          if (!result) { busy = false; check.disabled = false; return; }
+          tapped.forEach(function (button) { button.classList.add(result.right ? 'is-right' : 'is-wrong'); });
+          if (result.right) done.push([number, picked.slice(), result.correct.name]);
+          else if (result.correct.near) miss.textContent += ' · Yaqin: 3 tasi mos';
+          setTimeout(function () {
+            busy = false;
+            if (result.right) { if (!result.over) board(); return; }
+            tapped.forEach(function (button) { button.classList.remove('is-wrong'); });
+            check.disabled = picked.length !== 4;
+          }, result.right ? 350 : 600);
+        });
+      }
+    }
+    board();
   }
 
   function match() {
@@ -180,7 +339,7 @@
     board();
   }
 
-  if (data.kind === 'match') match(); else ask(data.position);
+  if (data.kind === 'match') match(); else if (data.kind === 'groups') groups(); else ask(data.position);
   lives();
   timer = setInterval(tick, 200);
   tick();
