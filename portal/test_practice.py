@@ -68,28 +68,28 @@ class PracticeTests(PortalMixin, TestCase):
         LessonSession.objects.filter(pk=rows[5].pk).update(status='cancelled')  # a lesson that was not held breaks nothing
         self.assertEqual((have()['level'], have()['have'], have()['goal']), (2, 10, 30))
 
-    def test_badge_levels_of_a_guest_and_a_pupil(self):
-        guest, now = Player.objects.create(name='Laylo'), timezone.now()
+    def rounds(self, player, kind, right, days=1, each=1):
+        now = timezone.now()
+        Round.objects.bulk_create([Round(player=player, course=self.course, kind=kind, day=self.today - timedelta(days=day), right=right,
+            finished_at=now) for day in range(days) for _ in range(each)])
 
-        def rounds(player, kind, count, right):
-            Round.objects.bulk_create([Round(player=player, course=self.course, kind=kind, day=self.today, right=right, finished_at=now)
-                for _ in range(count)])
+    def test_badge_levels_of_a_guest_and_a_pupil(self):
+        guest = Player.objects.create(name='Laylo')
         found = awards.of(guest)
-        self.assertEqual((found['done'], found['all'], found['locked'], found['centre']), (0, 30, 4, []))
-        rounds(guest, 'practice', 10, 5)
-        rounds(guest, 'sprint', 4, 3)
-        rounds(guest, 'spell', 3, 0)  # a game without one right answer does not count
-        rounds(guest, quests.QUEST, 1, 0)
+        self.assertEqual((found['done'], found['all'], found['locked'], found['centre'], found['rank']['level']), (0, 30, 4, [], 0))
+        self.rounds(guest, 'practice', 5, days=2, each=10)  # a day counts up to 30 answers and 3 perfect rounds
+        self.rounds(guest, 'sprint', 3, each=4)
+        self.rounds(guest, 'spell', 0, each=3)  # a game without one right answer does not count
+        self.rounds(guest, quests.QUEST, 0)
         Round.objects.create(player=guest, course=self.course, kind='practice', day=self.today, right=5)  # not finished
         found = awards.of(guest)
         self.assertEqual([(row['name'], row['level'], row['have'], row['goal']) for row in found['play']],
-            [('Olov', 0, 1, 3), ('Bilimdon', 1, 50, 250), ('Bexato', 2, 10, 50), ('O‘yinchi', 0, 4, 5), ('Vazifachi', 1, 1, 10)])
-        self.assertEqual((found['done'], found['near']['name']), (4, 'O‘yinchi'))
-        rounds(guest, 'practice', 490, 5)
-        self.assertTrue(awards.of(guest)['play'][2]['full'])
+            [('Olov', 0, 2, 3), ('Bilimdon', 1, 60, 250), ('Bexato', 1, 6, 10), ('O‘yinchi', 0, 4, 5), ('Vazifachi', 1, 1, 10)])
+        self.assertEqual((found['done'], found['near']['name']), (3, 'O‘yinchi'))
+        self.assertEqual(found['rank']['points'], 2 * 10 + 60 + 4 * 3 + 15)
 
         player = Player.objects.create(student=self.student, name='Imrona')  # has 100 coins from a lesson
-        DailyQuiz.objects.create(student=self.student, course=self.course, day=self.today, right=5, finished_at=now)
+        DailyQuiz.objects.create(student=self.student, course=self.course, day=self.today, right=5, finished_at=timezone.now())
         found = awards.of(player)
         self.assertEqual([row['level'] for row in found['play'] + found['centre']], [0, 0, 1, 0, 0, 0, 0, 1, 0])
         self.assertEqual((found['all'], found['locked']), (54, 0))
@@ -98,12 +98,29 @@ class PracticeTests(PortalMixin, TestCase):
         self.assertEqual(awards.of(player)['centre'][3]['level'], 0)  # joined the app, does not study here yet
         Invite.objects.filter(pk=invite.pk).update(student=self.foreign)
         self.assertEqual(awards.of(player)['centre'][3]['level'], 1)
-        self.assertEqual(found['best']['name'], 'Bexato')
         for name in ('home', 'badges'):
             page = self.client.get(reverse(f'portal:{name}'))
             self.assertContains(page, found['account'])
             self.assertContains(page, 'data-badge="Bexato"')
             self.assertNotContains(page, 'data-badge="Olov"')  # not taken yet
+
+    def test_rank_needs_time_and_every_kind_of_work(self):
+        guest = Player.objects.create(name='Laylo')
+        self.rounds(guest, 'practice', 5, each=300)  # one endless day
+        self.assertEqual((awards.of(guest)['rank']['level'], awards.of(guest)['rank']['points']), (0, 40))
+        self.rounds(guest, 'practice', 5, days=20, each=6)
+        found = awards.of(guest)['rank']
+        self.assertEqual((found['level'], found['points']), (2, 800))
+        self.assertEqual([(need['have'], need['goal']) for need in found['needs']], [(800, 2500), (20, 50)])
+
+        # A guest climbs to the fourth stage; the last two ask for lessons and coins.
+        full = {'days': 400, 'right': 12000, 'games': 2000, 'quests': 400, 'lessons': 0, 'exams': 0, 'coins': 0, 'friends': 0}
+        found = awards.rank(full, False)
+        self.assertEqual((found['title'], found['closed'], len(found['parts'])), ('Yoqut', True, 4))
+        self.assertEqual(awards.rank({**full, 'lessons': 120, 'coins': 999}, True)['title'], 'Olmos')
+        top = awards.rank({**full, 'lessons': 120, 'coins': 1000}, True)
+        self.assertEqual((top['title'], top['full'], top['needs']), ('Afsona', True, []))
+        self.assertEqual(awards.rank({**full, 'days': 299, 'lessons': 120, 'coins': 1000}, True)['title'], 'Olmos')  # points alone are not enough
 
     def test_answer_is_not_shown_before_choosing(self):
         self.questions()
