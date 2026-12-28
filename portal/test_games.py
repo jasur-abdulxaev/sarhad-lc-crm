@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from academics.models import Course
 
-from . import battle, games, play, puzzles, quests, rating, sentences, words
+from . import battle, games, howto, play, puzzles, quests, rating, sentences, words
 from .models import Player, Question, Round
 from .test_play import ANSWERS
 from .tests import PortalMixin
@@ -57,12 +57,13 @@ class PuzzleTests(TestCase):
                 for _, name, group in rows:
                     self.assertGreaterEqual(len(group), 4, name)
                     self.assertLessEqual(max(map(len, group)), 26)
-                    if name.startswith('= '):
-                        for word in [name[2:], *group]:
+                    if re.fullmatch(r'[0-9/]+ ga teng', name):
+                        value = name.removesuffix(' ga teng')
+                        for word in [value, *group]:
                             text = re.sub(r'√(\d+)', r'\1**0.5', word)
                             for sign, code in values.items():
                                 text = text.replace(sign, code)
-                            self.assertAlmostEqual(eval(text), eval(name[2:]), msg=word)  # noqa: S307 - written by us
+                            self.assertAlmostEqual(eval(text), eval(value), msg=word)  # noqa: S307 - written by us
             for board in puzzles.boards(subject):
                 self.assertEqual((len(board['tiles']), sorted(sum((places for _, places in board['groups']), []))), (16, list(range(16))))
 
@@ -205,7 +206,12 @@ class GameTests(PortalMixin, TestCase):
         self.assertContains(self.client.get(reverse('portal:join') + '?to=games'), 'name="to"')
         self.assertRedirects(self.client.post(reverse('portal:join'), {**ANSWERS, 'to': 'games'}), reverse('portal:games'))
         self.assertContains(self.client.get(reverse('portal:games')), 'So‘z juftlash')
-        page = self.client.post(reverse('portal:game-begin', args=[self.english.pk, 'sprint']), follow=True)
+        begin = reverse('portal:game-begin', args=[self.english.pk, 'sprint'])
+        page = self.client.post(begin, follow=True)  # the first time it is explained, and no game has started yet
+        self.assertEqual(page.redirect_chain, [(reverse('portal:game-how', args=[self.english.pk, 'sprint']), 302)])
+        self.assertContains(page, 'name="ready"')
+        self.assertFalse(Round.objects.exclude(player=self.player).exists())
+        page = self.client.post(begin, {'ready': '1'}, follow=True)
         path = page.request['PATH_INFO']
         self.assertEqual(set(page.context['data']['items'][0]), {'text', 'options'})  # no answers in the page
 
@@ -396,6 +402,34 @@ class GameTests(PortalMixin, TestCase):
         for kind in ('word', 'bad', 'order'):
             self.assertEqual(self.client.get(reverse('portal:game-levels', args=[self.english.pk, kind])).status_code, 404)
 
+    def test_every_game_is_explained(self):
+        self.client.post(reverse('portal:join'), ANSWERS)
+        player, maths = Player.objects.exclude(pk=self.player.pk).get(), self.maths()
+        for kind in games.NAMES:
+            told = howto.how(kind, self.english)
+            self.assertEqual((len(told['steps']), {tile['state'] for tile in told['tiles']} <= {'ok', 'bad', 'near', ''}), (3, True), kind)
+            for course in (self.english, maths):
+                page = self.client.get(reverse('portal:game-how', args=[course.pk, kind]) + '?level=1')
+                self.assertEqual(page.status_code, 200 if course in games.subjects(kind) else 404)
+        self.assertNotEqual(howto.how('groups', maths), howto.how('groups', self.english))
+        begin = reverse('portal:game-begin', args=[self.english.pk, 'groups'])
+        self.assertTrue(self.client.post(begin, {'level': '1'}).url.endswith('/how/?level=1'))
+        for course, known in ((maths, False), (self.english, True)):  # sums in groups are a game of their own
+            Round.objects.create(player=player, course=course, kind='groups', day=play.tashkent_today(), right=1, finished_at=timezone.now())
+            self.assertEqual(games.known(player, self.english, 'groups'), known)
+        self.assertIn('/game/', self.client.post(begin, {'level': '1'}).url)
+
+    def test_the_page_names_the_group_on_easy_boards(self):
+        maths, self.player = self.maths(), Player.objects.create(name='O‘quvchi', student=self.student)
+        Round.objects.create(player=self.player, course=self.english, kind='level', day=play.tashkent_today(), grade=5, finished_at=timezone.now())
+        Round.objects.create(player=self.player, course=maths, kind='level', day=play.tashkent_today(), grade=5, finished_at=timezone.now())
+        for level in games.LEVELS:
+            for course, named in ((self.english, level <= 3), (maths, True)):
+                asks = games.shown(games.start(self.player, course, 'groups', level))['asks']
+                self.assertEqual([bool(ask) for ask in asks], [named] * len(asks))
+            signs = games.shown(games.start(self.player, maths, 'target', level))['items'][0]['signs']
+            self.assertEqual(''.join(signs), puzzles.TARGETS[level - 1][2])
+
     def test_another_right_order_of_a_sentence(self):
         for subject, text in sentences.SENTENCES.items():
             for line in filter(None, text.split('\n')):
@@ -454,7 +488,7 @@ class GameTests(PortalMixin, TestCase):
         with patch('portal.games.tashkent_today', return_value=play.tashkent_today() + timedelta(days=1)):
             self.assertNotEqual(games.start(self.player, self.english, 'word').questions, row.questions)
         self.client.post(reverse('portal:join'), ANSWERS)
-        page = self.client.post(reverse('portal:game-begin', args=[self.english.pk, 'word']), follow=True)
+        page = self.client.post(reverse('portal:game-begin', args=[self.english.pk, 'word']), {'ready': '1'}, follow=True)
         self.assertEqual((page.status_code, page.context['data']['size'], page.context['data']['tries']), (200, 5, 6))
         self.player = Player.objects.exclude(pk=self.player.pk).get()
         for place in range(6):
@@ -466,8 +500,9 @@ class GameTests(PortalMixin, TestCase):
 
     def test_groups_from_start_to_end(self):
         row = games.start(self.player, self.english, 'groups')
-        self.assertEqual(set(games.shown(row)), {'boards', 'done'})
-        self.assertNotIn(row.questions[0]['groups'][0][0], json.dumps(games.shown(row), ensure_ascii=False))
+        self.assertEqual(set(games.shown(row)), {'boards', 'done', 'asks'})
+        self.assertEqual(games.shown(row)['asks'], [[name for name, _ in row.questions[0]['groups']], None])
+        self.assertNotIn(row.questions[1]['groups'][0][0], json.dumps(games.shown(row), ensure_ascii=False))
         first, second = (row.questions[0]['groups'][number][1] for number in (0, 1))
         close = first[:3] + second[:1]
         for _ in range(2):  # the same four again is not a second mistake

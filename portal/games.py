@@ -1,4 +1,4 @@
-"""Small games on time (D55, D56, D80, D81, D82).
+"""Small games on time (D55, D56, D80-D83).
 
 One game takes half a life; for a Sarhad pupil games are free. A game is a Round, so its XP
 counts in the open rating, the battle of schools and the streak like any other. The server keeps the clock and the answers.
@@ -11,7 +11,7 @@ from datetime import timedelta
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Max, Sum
+from django.db.models import Max, Q, Sum
 from django.utils import timezone
 
 from academics.lessons import tashkent_today
@@ -23,7 +23,7 @@ from .words import pairs
 MATH, SPRINT, TRUTH, MATCH, SPELL = 'math', 'sprint', 'truth', 'match', 'spell'
 TARGET, ORDER, GROUPS = 'target', 'order', 'groups'
 WORD, FIND, BUILDING = 'word', 'find', 'build'
-NAMES = {WORD: 'Kun so‘zi', GROUPS: 'To‘rt guruh', TARGET: 'Nishon son', ORDER: 'Vaqt chizig‘i', MATH: 'Tez hisob', SPRINT: '60 soniya', TRUTH: 'Rost yoki yolg‘on',
+NAMES = {WORD: 'Kun so‘zi', GROUPS: 'To‘rt guruh', TARGET: 'Misol tuzish', ORDER: 'Vaqt chizig‘i', MATH: 'Tez hisob', SPRINT: '60 soniya', TRUTH: 'Rost yoki yolg‘on',
     FIND: 'Xatoni top', BUILDING: 'Gap tuzish', MATCH: 'So‘z juftlash', SPELL: 'So‘z yig‘ish'}
 SECONDS = {MATH: 60, SPRINT: 60, TRUTH: 45, MATCH: 90, SPELL: 90, TARGET: 120, ORDER: 120, GROUPS: 180, FIND: 90, BUILDING: 120,
     WORD: 24 * 60 * 60}  # the word of the day has no clock
@@ -39,6 +39,7 @@ LEVELS = (1, 2, 3, 4, 5)
 LEVEL_LIMIT = 3  # mistakes that end a level; none is three stars, one is two, two is one
 LEVEL_SECONDS = {TARGET: 180, GROUPS: 180, MATCH: 90}  # the rest have the usual time for half the work
 LEVEL_BOARDS = {1: (0,), 2: (0, 0), 3: (1,), 4: (1, 1), 5: (1, 1)}  # in the last one no "three of them fit" is told
+NAMED_LEVELS = 3  # up to this level the page says which group to look for
 MATH_SUBJECT, HISTORY = 'Matematika', 'Tarix'
 MOST = {MATCH: WORDS, SPELL: WORDS, TARGET: 10, ORDER: 10, GROUPS: 8, FIND: 10, BUILDING: 10}  # everything found
 XP_DAY = 50  # the rest of play.XP_DAY comes from practice
@@ -380,13 +381,25 @@ def seconds(row):
     return min(clock(row), round((row.finished_at - row.created_at).total_seconds()))
 
 
+def known(player, course, kind):
+    """Has this player already managed the game once? Until then it is explained first. Sums in groups are a game of their own."""
+    rows = Round.objects.filter(player=player, kind=kind).filter(Q(right__gt=0) | Q(finished_at__isnull=True))
+    return (rows.filter(course=course) if kind == GROUPS else rows).exists()
+
+
+def _asks(row):
+    """For each board the names to look for, or None where finding the idea is the game. Sums are always named."""
+    return [[name for name, _ in board['groups']] if row.course.name == MATH_SUBJECT or (row.grade <= NAMED_LEVELS if row.grade else number == 0) else None
+        for number, board in enumerate(row.questions)]
+
+
 def shown(row):
     """What the page may know: everything except the answers."""
     if row.kind == MATCH:
         return {'words': row.questions, 'done': [item[:2] for item in row.answers if item[2]]}
     if row.kind == GROUPS:
         names = [{tuple(places): name for name, places in board['groups']} for board in row.questions]
-        return {'boards': [board['tiles'] for board in row.questions],
+        return {'boards': [board['tiles'] for board in row.questions], 'asks': _asks(row),
             'done': [[number, places, names[number][tuple(places)]] for number, places, right in row.answers if right]}
     if row.kind == WORD:
         return {'rows': [[guess, marks] for guess, _, marks in row.answers], 'size': len(row.questions[0][0]), 'tries': sentences.TRIES,
@@ -398,7 +411,8 @@ def shown(row):
     elif row.kind == BUILDING:
         items = [{'mixed': words, 'text': meaning or 'Maqolni yig‘ing'} for words, _, meaning in row.questions]
     elif row.kind == TARGET:
-        items = [{'numbers': numbers, 'goal': goal} for numbers, goal, _ in row.questions]
+        items = [{'numbers': numbers, 'goal': goal, 'signs': list(puzzles.TARGETS[(row.grade or min(place // 2 + 1, 5)) - 1][2])}
+            for place, (numbers, goal, _) in enumerate(row.questions)]
     elif row.kind == ORDER:
         items = [{'events': [text for text, _ in line]} for line in row.questions]
     elif row.kind == SPELL:

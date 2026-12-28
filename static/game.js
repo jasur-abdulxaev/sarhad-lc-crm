@@ -1,4 +1,4 @@
-// Small games (D55, D80, D81). The server judges every answer and keeps the real clock; this page only shows them.
+// Small games (D55, D80-D83). The server judges every answer and keeps the real clock; this page only shows them.
 (function () {
   var box = document.querySelector('[data-game]'), data = JSON.parse(document.getElementById('game-data').textContent);
   var stage = box.querySelector('[data-stage]'), clock = box.querySelector('[data-clock]'), bar = box.querySelector('[data-bar]');
@@ -139,11 +139,12 @@
     button.addEventListener('click', act);
     return button;
   }
-  // Join two numbers into one until a single number is left. A step can always be taken back.
+  // Make a sum with the wanted answer: number, sign, number; the result goes on as a new number. The line on top always
+  // shows what is chosen and what to tap next.
   function target(item, give) {
     var tiles = [], steps = [], first = null, sign = null, board = make('div', 'options tiles'), signs = make('div', 'signs'), note = make('p', 'hint');
-    var tools = make('div', 'pair'), goal = make('p', 'goal');
-    goal.appendChild(make('small', '', 'Nishon'));
+    var tools = make('div', 'pair'), goal = make('p', 'goal'), line = make('p', 'sum-line'), made = make('div', 'sum-made');
+    goal.appendChild(make('small', '', 'Javobi shu chiqsin'));
     goal.appendChild(make('strong', '', String(item.goal)));
     function count(a, b) {
       if (sign === '+') return a + b;
@@ -151,56 +152,62 @@
       if (sign === '×') return a * b;
       return b && a % b === 0 ? a / b : null;
     }
-    function start() {
-      tiles = item.numbers.map(function (value) { return {value: value, used: false}; });
-      steps = []; first = sign = null;
-      note.textContent = 'Son, amal, yana son. Hamma son bir marta ishlatiladi.';
-      draw();
+    function tell(text, bad) {
+      note.textContent = text || (first === null ? 'Birinchi sonni bosing' : sign === null ? 'Endi amalni bosing' : 'Endi ikkinchi sonni bosing');
+      note.classList.toggle('is-bad', Boolean(bad));
     }
-    function draw() {
-      board.textContent = signs.textContent = '';
+    function draw(text, bad) {
+      board.textContent = signs.textContent = line.textContent = made.textContent = '';
+      steps.forEach(function (step) { made.appendChild(make('span', '', step.text)); });
+      [first === null ? '' : String(tiles[first].value), sign || '', ''].forEach(function (value, place) {
+        var next = place === (first === null ? 0 : sign === null ? 1 : 2);
+        line.appendChild(make('b', value ? '' : next ? 'is-next' : 'is-empty', value));
+      });
       tiles.forEach(function (tile, index) {
         if (tile.used) return;
-        var button = plain(String(tile.value), 'option word tile' + (first === index ? ' is-picked' : ''), function () { pick(index); });
-        board.appendChild(button);
+        board.appendChild(plain(String(tile.value), 'option word tile' + (first === index ? ' is-picked' : '') + (tile.made ? ' is-made' : ''), function () { pick(index); }));
       });
-      ['+', '−', '×', ':'].forEach(function (text) {
+      item.signs.forEach(function (text) {
         var button = plain(text, 'option word tile' + (sign === text ? ' is-picked' : ''), function () { sign = text; draw(); });
         button.disabled = first === null;
         signs.appendChild(button);
       });
-      undo.disabled = !steps.length;
+      undo.disabled = !steps.length && first === null;
+      tell(text, bad);
     }
     function pick(index) {
       if (first === index) { first = sign = null; draw(); return; }
       if (first === null || !sign) { first = index; draw(); return; }
-      var value = count(tiles[first].value, tiles[index].value);
-      if (value === null) { note.textContent = sign === ':' ? 'Butun bo‘linmaydi.' : 'Noldan kichik chiqadi.'; sign = null; draw(); return; }
-      steps.push([first, sign, index]);
+      var a = tiles[first].value, b = tiles[index].value, value = count(a, b);
+      if (value === null) {
+        var why = sign === ':' ? a + ' soni ' + b + ' ga bo‘linmaydi. Boshqa amalni bosing' : a + ' dan ' + b + ' ayrilmaydi. Boshqa amalni bosing';
+        sign = null; draw(why, true); return;
+      }
+      steps.push({move: [first, sign, index], text: a + ' ' + sign + ' ' + b + ' = ' + value});
       tiles[first].used = tiles[index].used = true;
-      tiles.push({value: value, used: false});
-      first = tiles.length - 1; sign = null; note.textContent = '';
-      draw();
-      if (steps.length < item.numbers.length - 1) return;
-      if (value === item.goal) give(steps, mark);
-      else note.textContent = value + ' chiqdi, kerak edi ' + item.goal + '. Qaytarib ko‘ring.';
+      tiles.push({value: value, used: false, made: true});
+      first = sign = null;
+      if (steps.length < item.numbers.length - 1) { first = tiles.length - 1; draw(value + ' chiqdi. Endi amalni bosing'); return; }
+      if (value === item.goal) { draw('Barakalla!'); give(steps.map(function (step) { return step.move; }), mark); }
+      else draw(value + ' chiqdi, ' + item.goal + ' kerak. Orqaga qayting', true);
     }
     function mark(result) {
       Array.prototype.forEach.call(stage.querySelectorAll('button'), function (button) { button.disabled = true; });
       goal.classList.add(result.right ? 'is-right' : 'is-wrong');
-      if (!result.right) note.textContent = result.correct + ' = ' + item.goal;
+      if (!result.right) tell('Javobi: ' + result.correct + ' = ' + item.goal);
     }
-    var undo = plain('Qaytarish', 'soft', function () {
+    var undo = plain('Orqaga', 'soft', function () {
+      if (first !== null && !(steps.length && first === tiles.length - 1 && !sign)) { first = sign = null; draw(); return; }
       var step = steps.pop();
-      tiles.pop();
-      tiles[step[0]].used = tiles[step[2]].used = false;
-      first = sign = null; note.textContent = '';
+      if (step) { tiles.pop(); tiles[step.move[0]].used = tiles[step.move[2]].used = false; }
+      first = sign = null;
       draw();
     });
     tools.appendChild(undo);
     tools.appendChild(plain('Bilmayman', 'soft', function () { give([], mark); }));
-    [goal, board, signs, note, tools].forEach(function (part) { stage.appendChild(part); });
-    start();
+    [goal, made, line, note, board, signs, tools].forEach(function (part) { stage.appendChild(part); });
+    tiles = item.numbers.map(function (value) { return {value: value, used: false}; });
+    draw();
   }
   // Tap the events from the oldest to the newest; the fourth tap sends the line.
   function order(item, give) {
@@ -341,7 +348,7 @@
     [grid, note, keys].forEach(function (part) { stage.appendChild(part); });
     draw();
   }
-  // Two boards of sixteen words: pick four that belong together.
+  // Boards of sixteen: pick four that belong together. On the easier ones the page says which group to look for.
   function groups() {
     var done = data.done, picked = [], busy = false;
     function board() {
@@ -351,7 +358,12 @@
       var check = plain('Tekshirish', 'group-send', send4), short = tiles.every(function (text) { return text.length < 10 || (text.length < 17 && text.indexOf(' ') > 0); });
       picked = [];
       stage.textContent = '';
-      stage.appendChild(make('h1', 'ask', (number + 1) + '-doska: mos 4 tasini toping'));
+      var names = here.map(function (item) { return item[2]; });
+      var wanted = data.asks[number] && data.asks[number].filter(function (name) { return names.indexOf(name) === -1; })[0];
+      var head = make('div', 'group-ask');
+      head.appendChild(make('small', '', (here.length + 1) + '-guruh, jami 4 ta' + (data.boards.length > 1 ? ' · ' + (number + 1) + '-doska' : '')));
+      head.appendChild(make('h1', '', wanted ? 'Toping: ' + wanted : 'Bir guruhga kiradigan 4 tasini bosing'));
+      stage.appendChild(head);
       here.forEach(function (item) {
         var row = make('p', 'group-found');
         row.appendChild(make('strong', '', item[2]));
@@ -366,12 +378,16 @@
           if (busy || (at === -1 && picked.length === 4)) return;
           if (at === -1) picked.push(place); else picked.splice(at, 1);
           button.classList.toggle('is-picked', at === -1);
-          check.disabled = picked.length !== 4;
+          count();
         });
         button.dataset.place = place;
         grid.appendChild(button);
       });
-      check.disabled = true;
+      function count() {
+        check.disabled = picked.length !== 4;
+        check.textContent = picked.length === 4 ? 'Tekshirish' : 'Tanlandi: ' + picked.length + '/4';
+      }
+      count();
       stage.appendChild(grid);
       stage.appendChild(check);
       function send4() {
@@ -383,7 +399,7 @@
           if (!result) { busy = false; check.disabled = false; return; }
           tapped.forEach(function (button) { button.classList.add(result.right ? 'is-right' : 'is-wrong'); });
           if (result.right) done.push([number, picked.slice(), result.correct.name]);
-          else if (result.correct.near) miss.textContent += ' · Yaqin: 3 tasi mos';
+          else if (result.correct.near) miss.textContent += ' · 3 tasi to‘g‘ri, bittasi ortiqcha';
           setTimeout(function () {
             busy = false;
             if (result.right) { if (!result.over) board(); return; }

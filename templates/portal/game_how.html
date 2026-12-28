@@ -1,0 +1,6 @@
+{% extends 'portal/base.html' %}{% block title %}Qanday o‘ynaladi{% endblock %}{% block content %}
+<a class="back" href="{% if kind == 'word' %}{% url 'portal:games' %}?fan={{ course.pk }}{% else %}{% url 'portal:game-levels' course.pk kind %}{% endif %}">{% if kind == 'word' %}O‘yinlar{% else %}{{ name }}{% endif %}</a>
+<section class="panel how"><div class="how-top"><i class="sign sign-{{ kind }}" aria-hidden="true">{{ sign }}</i><div><h1>{{ name }}</h1><p>Qanday o‘ynaladi?</p></div></div>
+<ol>{% for step in steps %}<li>{{ step }}</li>{% endfor %}</ol>
+<div class="how-example"><small>Masalan</small><strong>{{ task }}</strong><div class="how-tiles how-{{ kind }}">{% for tile in tiles %}<span class="{% if tile.state %}is-{{ tile.state }}{% endif %}">{% if tile.mark %}<b>{{ tile.mark }}</b>{% endif %}{{ tile.text }}</span>{% endfor %}</div><p>{{ answer }}</p></div>
+<form method="post" action="{% url 'portal:game-begin' course.pk kind %}">{% csrf_token %}<input type="hidden" name="ready" value="1">{% if level %}<input type="hidden" name="level" value="{{ level }}">{% endif %}<button>Tushundim, boshlash</button></form>{% if kind != 'word' %}<p class="hint">Vaqt tugmani bosganingizda boshlanadi.</p>{% endif %}</section>{% endblock %}

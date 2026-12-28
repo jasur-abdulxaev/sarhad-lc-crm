@@ -5,22 +5,23 @@ import uuid
 from django.core.exceptions import ValidationError
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from academics.models import Course
-from . import games, play, quests
+from . import games, howto, play, quests
 from .models import Question, Round
 from .play_views import context, current_player, player_required
 
 # The small sign of each game on the list.
-SIGN = {games.WORD: 'A?', games.FIND: 'a×', games.BUILDING: 'a b', games.GROUPS: '4×4', games.TARGET: '24', games.ORDER: '1→4',
+SIGN = {games.WORD: 'A?', games.FIND: 'a×', games.BUILDING: 'a b', games.GROUPS: '4×4', games.TARGET: '=20', games.ORDER: '1→4',
     games.MATH: '+−', games.SPRINT: '60', games.TRUTH: '✓×', games.MATCH: 'a=b', games.SPELL: 'abc'}
 ABOUT = {games.WORD: '5 harfli yashirin so‘z, 6 ta urinish. Hammaga kuniga bitta, jon olmaydi.',
     games.FIND: 'Gapdagi bitta xato so‘zni topib bosing. 3 ta xato o‘yinni tugatadi.',
     games.BUILDING: 'Aralash so‘zlardan to‘g‘ri gap yig‘ing. 3 ta xato o‘yinni tugatadi.',
-    games.GROUPS: '16 ta so‘z ichida 4 ta guruh yashiringan. Bir-biriga mos to‘rttasini toping. 4 ta xato o‘yinni tugatadi.',
-    games.TARGET: 'Hamma sonni ishlatib, nishondagi sonni hosil qiling. Osondan qiyinga 10 ta masala.',
+    games.GROUPS: 'Bir guruhga kiradigan 4 tasini toping. Hammasi bo‘lib 4 ta guruh.',
+    games.TARGET: 'Berilgan sonlardan misol tuzing, kerakli javob chiqsin.',
     games.ORDER: 'Voqealarni eskisidan yangisiga tartiblang. 3 ta xato o‘yinni tugatadi.',
     games.MATH: 'Bir daqiqada nechta misol yechasiz? 3 ta xato o‘yinni tugatadi.',
     games.SPRINT: 'Bir daqiqada iloji boricha ko‘p savol yeching. 3 ta xato o‘yinni tugatadi.',
@@ -74,13 +75,31 @@ def levels(request, pk, kind):
 
 
 @player_required
+@require_GET
+def how(request, pk, kind):
+    """How the game is played, with an example. The clock starts only after the button."""
+    course = get_object_or_404(Course, pk=pk, is_active=True)
+    if kind not in games.NAMES or course not in games.subjects(kind):
+        raise Http404
+    return render(request, 'portal/game_how.html', context(request.player, tab='games', course=course, kind=kind, name=games.NAMES[kind],
+        sign=SIGN[kind], level=_level(request.GET), **howto.how(kind, course)))
+
+
+def _level(data):
+    return int(data['level']) if data.get('level') in ('1', '2', '3', '4', '5') else None
+
+
+@player_required
 @require_POST
 def begin(request, pk, kind):
     if kind not in games.NAMES:
         raise Http404
-    level = request.POST.get('level', '')
+    course, level, hearts = get_object_or_404(Course, pk=pk, is_active=True), _level(request.POST), play.hearts(request.player)
+    fits = course in games.subjects(kind) and (not level or level <= games.top_level(request.player, course, kind)) and (not hearts or hearts['count'] or kind == games.WORD)
+    if fits and 'ready' not in request.POST and not games.known(request.player, course, kind):
+        return redirect(reverse('portal:game-how', args=[pk, kind]) + (f'?level={level}' if level else ''))
     try:
-        row = games.start(request.player, get_object_or_404(Course, pk=pk, is_active=True), kind, int(level) if level in ('1', '2', '3', '4', '5') else None)
+        row = games.start(request.player, course, kind, level)
     except ValidationError as exc:
         code = getattr(exc, 'code', '')
         return redirect('portal:game-levels', pk=pk, kind=kind) if code == 'level' else redirect('portal:premium' if code == 'lives' else 'portal:games')
