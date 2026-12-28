@@ -9,8 +9,10 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
+from django.utils.crypto import salted_hmac
 
 from accounts.services import throttled_attempt
+from cloudflare.compat import advisory_lock
 from academics.models import AuditEvent, Group, Student
 from academics.services import STUDENT_CODE_PREFIX, _actor
 from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
@@ -22,6 +24,7 @@ from .models import Invite, Player, RewardOrder, Round, StudentAccess, TrialRequ
 # or every pupil could open a classmate's account. Wrong guesses are limited below.
 LOGIN_WORD, PASSWORD_WORD = 'student', 'sarhad'
 PASSWORD_MIN = 6
+PASSWORD_LOCK = 51002  # fixed advisory-lock key: two administrators never give out the same password
 # A whole class may sign in from the centre's one Wi-Fi address.
 LOGIN_LIMITS = {'pair': 5, 'account': 10, 'ip': 100}
 
@@ -45,11 +48,20 @@ def _typed(password):
     return password.lower() if re.fullmatch(PASSWORD_WORD + r'[0-9]{4}', password, re.I) else password
 
 
+def _mark(password):
+    """Tells equal passwords apart from different ones without storing them; useless without the server's key."""
+    return salted_hmac('portal.given-password', password, algorithm='sha256').hexdigest()
+
+
 def _first_password(student):
-    while True:
-        digits = f'{secrets.randbelow(10_000):04d}'
-        if not login_of(student).endswith(digits) and len(set(digits)) > 1:
-            return PASSWORD_WORD + digits
+    """(password, mark) that no other pupil holds now. The caller has the PASSWORD_LOCK."""
+    taken = set(StudentAccess.objects.filter(given_mark__isnull=False).values_list('given_mark', flat=True))
+    for number in secrets.SystemRandom().sample(range(10_000), 10_000):
+        digits = f'{number:04d}'
+        mark = _mark(PASSWORD_WORD + digits)
+        if mark not in taken and not login_of(student).endswith(digits) and len(set(digits)) > 1:
+            return PASSWORD_WORD + digits, mark
+    raise ValidationError('Bo‘sh parol qolmadi. Dasturchiga murojaat qiling.')
 
 
 def month_after(day):
@@ -66,12 +78,13 @@ def freeze_ends(student):
 def give_access(*, actor, student_id):
     """Create or reset a pupil's Mini App password. The plain password is returned once and never stored."""
     actor = _actor(actor)
+    advisory_lock(PASSWORD_LOCK)  # before the pupil's row, always in this order
     student = Student.objects.select_for_update().get(pk=student_id)
     if student.has_left:
         raise ValidationError('Ketgan o‘quvchiga kirish paroli berilmaydi.')
-    password = _first_password(student)
+    password, mark = _first_password(student)
     StudentAccess.objects.update_or_create(student=student, defaults={
-        'password': make_password(password), 'session_key': uuid.uuid4(), 'telegram_id': None})
+        'password': make_password(password), 'given_mark': mark, 'session_key': uuid.uuid4(), 'telegram_id': None})
     AuditEvent.objects.create(actor=actor, action='student.access', entity='student', entity_id=student.pk)
     return student, password
 
@@ -95,17 +108,19 @@ def change_password(*, student, old, new, ip):
     new = _typed(new)
     if len(new) < PASSWORD_MIN or len(set(new)) < 3:
         raise ValidationError(f'Yangi parol kamida {PASSWORD_MIN} ta belgi va har xil harf yoki raqam bo‘lsin.')
-    if new.casefold() in (login_of(student).casefold(), student.internal_code.casefold(), PASSWORD_WORD + login_of(student)[-4:]):
+    if new.casefold() in (login_of(student).casefold(), student.internal_code.casefold()):
         raise ValidationError('Yangi parol loginingizga o‘xshamasin.')
     if new == _typed(old):
         raise ValidationError('Yangi parol eskisidan boshqacha bo‘lsin.')
+    if re.fullmatch(PASSWORD_WORD + r'[0-9]{4}', new):  # it may be another pupil's, and saying so would give it away
+        raise ValidationError('«sarhad» va 4 ta raqam bo‘lmasin, o‘zingiz boshqa parol o‘ylab toping.')
 
     def check(now):
         access = StudentAccess.objects.select_for_update().get(pk=student.pk)
         if not check_password(_typed(old), access.password):
             return None
-        access.password, access.session_key = make_password(new), uuid.uuid4()
-        access.save(update_fields=['password', 'session_key', 'updated_at'])
+        access.password, access.given_mark, access.session_key = make_password(new), None, uuid.uuid4()
+        access.save(update_fields=['password', 'given_mark', 'session_key', 'updated_at'])
         return access
     return throttled_attempt(student.internal_code, ip, check, scope='student:', limits=LOGIN_LIMITS)
 

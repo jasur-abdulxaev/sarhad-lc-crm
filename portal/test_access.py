@@ -32,8 +32,26 @@ class AccessTests(DataMixin, TestCase):
         for typed in ('student0012', ' Student12', 'STUDENT 0012', 'slc-00012', 'student00012'):
             self.assertEqual(services.code_of(typed), 'SLC-00012')
         self.assertEqual(services.code_of('ali-7'), 'ALI-7')
-        with patch.object(services.secrets, 'randbelow', side_effect=[12, 1111, 4827]):  # its own number and 1111 are skipped
+        with patch.object(services.secrets.SystemRandom, 'sample', return_value=[12, 1111, 4827]):  # its own number and 1111 are skipped
             self.assertEqual(services.give_access(actor=self.admin, student_id=self.student.pk)[1], 'sarhad4827')
+
+    def test_no_two_pupils_hold_the_same_password(self):
+        third = Student.objects.create(full_name='Islom Namuna', internal_code='SLC-00014')
+        with patch.object(services.secrets.SystemRandom, 'sample', return_value=[4827, 5075, 6339]):
+            def give(student):
+                return services.give_access(actor=self.admin, student_id=student.pk)[1]
+            self.assertEqual([give(self.student), give(self.friend)], ['sarhad4827', 'sarhad5075'])
+            self.assertEqual(give(self.student), 'sarhad6339')  # a reset is a different one too
+            self.assertEqual(give(third), 'sarhad4827')  # nobody holds it any more
+            with self.assertRaisesMessage(ValidationError, 'Bo‘sh parol qolmadi'):
+                give(Student.objects.create(full_name='Doniyor Namuna', internal_code='SLC-00015'))
+            services.change_password(student=self.friend, old='sarhad5075', new='olma2026', ip=IP)
+            self.assertIsNone(StudentAccess.objects.get(pk=self.friend.pk).given_mark)
+        for row in StudentAccess.objects.all():
+            self.assertNotIn('sarhad', f'{row.password}{row.given_mark}')
+        # A pupil cannot take a password of the centre's kind, which could be someone else's.
+        with self.assertRaisesMessage(ValidationError, 'boshqa parol'):
+            services.change_password(student=self.friend, old='olma2026', new='Sarhad6339', ip=IP)
 
     def test_pupil_enters_with_any_spelling_of_the_same_login(self):
         _, password = services.give_access(actor=self.admin, student_id=self.student.pk)
@@ -82,7 +100,7 @@ class AccessTests(DataMixin, TestCase):
         other_phone.post(reverse('portal:login'), {'code': 'student0012', 'password': first})
         self.assertContains(self.client.get(reverse('portal:profile')), url)
         self.assertContains(self.client.post(url, {'old': 'xato', 'new': 'olma2026'}), 'Hozirgi parol noto‘g‘ri')
-        for bad, text in (('abc', 'kamida 6'), ('111111', 'har xil'), ('student0012', 'o‘xshamasin'), ('Sarhad0012', 'o‘xshamasin'), (first, 'boshqacha')):
+        for bad, text in (('abc', 'kamida 6'), ('111111', 'har xil'), ('student0012', 'o‘xshamasin'), ('Sarhad0012', 'boshqa parol'), (first, 'boshqacha')):
             self.assertContains(self.client.post(url, {'old': first, 'new': bad}), text)
         self.assertRedirects(self.client.post(url, {'old': first, 'new': 'olma2026'}), reverse('portal:profile'))
         self.assertEqual(other_phone.get(reverse('portal:profile')).status_code, 302)
