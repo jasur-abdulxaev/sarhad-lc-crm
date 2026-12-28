@@ -17,8 +17,8 @@ PLAY = (  # open to everybody: name, icon, what to do, how many for bronze, silv
 )
 CENTRE = (  # only for pupils of Sarhad
     ('Intizomli', 'calendar', '{} ta darsga ketma-ket keling', (5, 10, 30)),
-    ('A’lochi', 'cap', '{} marta imtihondan 90 va undan yuqori oling', (1, 3, 10)),
-    ('Faol o‘quvchi', 'coin', 'Darslarda {} coin yig‘ing', (100, 500, 2000)),
+    ('A’lochi', 'cap', 'imtihondan {} marta 90 yoki undan ko‘p ball oling', (1, 3, 10)),
+    ('Faol o‘quvchi', 'coin', 'darslarda {} coin yig‘ing', (100, 500, 2000)),
     ('Do‘st', 'friends', '{} ta do‘stingiz Sarhad o‘quvchisi bo‘lsin', (1, 3, 10)),
 )
 
