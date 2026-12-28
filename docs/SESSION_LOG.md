@@ -1,5 +1,14 @@
 # Sessiyalar
 
+## 2026-12-28 — To‘liq tekshiruv va tuzatishlar
+
+- **Natija:** takrorlanmaydigan parol (PR #143), ketgan o‘quvchi va yopilgan guruh hisobi (PR #144), 6 raqamli parol va Cloudflare tayyorgarligi (PR #145), nishon, coin jami va maosh (PR #146). GitHub’da `main` himoyasi yoqildi.
+- **Sabab:** D71–D74. Egasi loyihani 0 dan 100 gacha tanqidiy tekshirishni, keyin topilgan 11 ta kamchilikni tuzatishni so‘radi.
+- **Tekshiruv:** CI’da 429 ta test PostgreSQL va SQLite’da o‘tdi. Lokal brauzerda namuna o‘quvchi chiqarildi: 550 000 so‘mlik hisob 13 darsdan 12 tasi uchun 507 692 bo‘ldi, yanvarniki 0. Hisobotdagi maosh va coin jadvali ko‘rildi.
+- **Sinalmagan:** haqiqiy Cloudflare va Telegram, guruhni yopish tugmasi brauzerda, tungi rejim va telefon o‘lchami.
+- **To‘siq:** Workers Paid (egasi: hali yo‘q), bot tokeni, domen, haqiqiy ma’lumotlar, huquqiy tekshiruv.
+- **Keyingi qadam:** egasi guruhlar, narxlar, jadval, o‘qituvchi foizlari va o‘quvchilar ro‘yxatini tayyorlaydi.
+
 ## 2026-12-26 — O‘quvchilarni kiritish, oylik hisob, sodda parol
 
 - **Natija:** Excel ro‘yxatidan kiritish (PR #140), oylik hisob hammaga birdaniga (PR #141), sodda login va guruhga parol (PR #142).
