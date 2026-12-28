@@ -125,15 +125,16 @@ class PracticeTests(PortalMixin, TestCase):
         self.assertEqual([row['level'] for row in best], sorted((row['level'] for row in best), reverse=True))
         found = awards.of(guest)['rank']
         self.assertEqual((found['level'], found['points']), (2, 800))
-        self.assertEqual([(need['have'], need['goal']) for need in found['needs']], [(800, 2500), (20, 50)])
+        self.assertEqual(found['ready'], 36)  # 800 of 2500 points and 20 of 50 days
 
         # A guest climbs to the fourth stage; the last two ask for lessons and coins.
         full = {'days': 400, 'right': 12000, 'games': 2000, 'quests': 400, 'lessons': 0, 'exams': 0, 'coins': 0, 'friends': 0}
         found = awards.rank(full, False)
-        self.assertEqual((found['title'], found['closed'], len(found['parts'])), ('Yoqut', True, 4))
-        self.assertEqual(awards.rank({**full, 'lessons': 120, 'coins': 999}, True)['title'], 'Olmos')
+        self.assertEqual((found['title'], found['closed'], found['ready']), ('Yoqut', True, 50))
+        near = awards.rank({**full, 'lessons': 120, 'coins': 999}, True)
+        self.assertEqual((near['title'], near['ready']), ('Olmos', 99))  # never 100 before the stage is taken
         top = awards.rank({**full, 'lessons': 120, 'coins': 1000}, True)
-        self.assertEqual((top['title'], top['full'], top['needs']), ('Afsona', True, []))
+        self.assertEqual((top['title'], top['full'], top['ready']), ('Afsona', True, 100))
         self.assertEqual(awards.rank({**full, 'days': 299, 'lessons': 120, 'coins': 1000}, True)['title'], 'Olmos')  # points alone are not enough
 
     def test_answer_is_not_shown_before_choosing(self):

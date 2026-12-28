@@ -16,17 +16,14 @@ CENTRE = (  # only for pupils of Sarhad
     ('Do‘stlar', 'friends', 'joined', '{} ta do‘stingiz havolangizdan kirib, o‘ynasin', (5, 10, 20, 50)),
 )
 LOOKS = {4: (0, 1, 3, 5, 6)}  # a badge of four stages takes bigger steps, so its last one is also Afsona (D86)
-# Points of effort for one of each. The first four can be earned by everybody, the rest only by a pupil.
-POINTS = (('days', 'Faol kun', 10), ('right', 'To‘g‘ri javob', 1), ('games', 'O‘yin', 3), ('quests', 'Kunlik vazifalar', 15),
-    ('lessons', 'Darsga kelish', 20), ('exams', 'Imtihondan 90+', 50), ('coins', 'Darsda olingan coin', 2), ('friends', 'O‘quvchi bo‘lgan do‘st', 50))
-FOR_ALL = 4
+# Points of effort for one of each. Only the climb uses them: people see XP and coins, and here a percentage (D87).
+POINTS = {'days': 10, 'right': 1, 'games': 3, 'quests': 15, 'lessons': 20, 'exams': 50, 'coins': 2, 'friends': 50}
 SHOWN = 4  # so many badges fit in one row of the profile
 # Every line of a stage must be reached. The last two stages need lessons and coins, so they belong to pupils.
 RANKS = (
     {'points': 150, 'days': 5}, {'points': 700, 'days': 20}, {'points': 2500, 'days': 50}, {'points': 6000, 'days': 100},
     {'points': 12000, 'days': 180, 'lessons': 60, 'coins': 500}, {'points': 20000, 'days': 300, 'lessons': 120, 'coins': 1000},
 )
-NEEDS = {'points': 'Mehnat bali', 'days': 'Faol kun', 'lessons': 'Kelgan dars', 'coins': 'Darsda olingan coin'}
 
 
 def _row(plan, found):
@@ -40,16 +37,15 @@ def _row(plan, found):
 
 def rank(found, pupil):
     """The overall rank. Stages are climbed one by one: a missing line stops the climb, however many points there are."""
-    points = sum(found[what] * worth for what, _, worth in POINTS)
+    points = sum(found[what] * worth for what, worth in POINTS.items())
     have, level = {**found, 'points': points}, 0
     while level < len(RANKS) and all(have[what] >= goal for what, goal in RANKS[level].items()):
         level += 1
     goals = RANKS[level] if level < len(RANKS) else {}
+    # Every condition weighs the same. Whole percents are rounded down, so 100 is never shown before the stage is taken.
+    ready = sum(100 * min(have[what], goal) // goal for what, goal in goals.items()) // len(goals) if goals else 100
     return {'name': 'Toifa', 'icon': 'peak', 'level': level, 'title': LEVELS[level], 'full': not goals, 'next': LEVELS[level + 1] if goals else '',
-        'points': points, 'needs': [{'text': NEEDS[what], 'have': min(have[what], goal), 'goal': goal, 'ready': have[what] >= goal} for what, goal in goals.items()],
-        'closed': not pupil and 'lessons' in goals,
-        'parts': [{'text': text, 'worth': worth, 'most': effort.A_DAY.get(what), 'points': found[what] * worth}
-            for what, text, worth in (POINTS if pupil else POINTS[:FOR_ALL])]}
+        'points': points, 'ready': ready, 'closed': not pupil and 'lessons' in goals}
 
 
 def of(player):

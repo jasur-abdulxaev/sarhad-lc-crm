@@ -31,7 +31,7 @@ PLAIN = (
     '🧠 Miyaga qisqa mashq: 5 ta savol, tamom.',
     '⚡ O‘yinda o‘z rekordingizni yangilay olasizmi?',
     '💡 Kuniga 5 ta savol, bir oyda 150 ta. Bugungisi tayyor.',
-    '🏫 Maktablar jangi ketyapti. Jamoangizga ball qo‘shing!',
+    '🏫 Maktablar jangi ketyapti. Jamoangizga XP qo‘shing!',
     '🎯 Kecha bilmaganingizni bugun bilib oling.',
     '👥 Do‘stingiz bilan bellashing: kim ko‘proq topadi?',
     '🌟 Bir daqiqangiz bormi? Bugun yangi olov yoqamiz.',
