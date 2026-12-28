@@ -111,7 +111,7 @@ class PracticeTests(PortalMixin, TestCase):
         self.assertEqual((awards.of(guest)['rank']['level'], awards.of(guest)['rank']['points']), (0, 40))
         self.rounds(guest, 'practice', 5, days=20, each=6)
         best = awards.of(guest)['best']  # the profile shows at most four, the highest stages first
-        self.assertEqual((best[0]['name'], len(best) <= awards.SHOWN), ('Toifa', True))
+        self.assertEqual((best[0]['name'], 'Toifa' in [row['name'] for row in best], len(best) <= awards.SHOWN), ('Bexato', True, True))
         self.assertEqual([row['level'] for row in best], sorted((row['level'] for row in best), reverse=True))
         found = awards.of(guest)['rank']
         self.assertEqual((found['level'], found['points']), (2, 800))

@@ -269,7 +269,7 @@ def guest_friends(request, player):
 
 
 def guest_badges(request, player):
-    return render(request, 'portal/badges.html', context(player, tab='home', awards=awards.of(player)))
+    return render(request, 'portal/badges.html', context(player, tab='profile', awards=awards.of(player)))
 
 
 def guest_streak(request, player):
