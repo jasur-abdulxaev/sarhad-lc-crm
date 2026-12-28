@@ -1,5 +1,17 @@
 # Qarorlar va ochiq savollar
 
+## D80 — Mini App: hamma yoshga mos uchta yangi o‘yin, 2026-12-29
+
+Egasi o‘yinlar ko‘paysin, fanlarga tegishli va istalgan yoshga mos bo‘lsin, faqat kichkinalarniki bo‘lib qolmasin dedi. New York Times o‘yinlari, Duolingo, Elevate va Blooket ko‘rib chiqildi, oltita o‘yin taklif qilindi, birinchi uchtasi tasdiqlandi.
+
+- **To‘rt guruh** (hamma fan): 16 ta so‘zdan 4 tadan 4 guruh. Avval oson, keyin qiyin doska. 180 soniya, 4 ta xato tugatadi, 3 tasi mos kelsa «Yaqin» deyiladi.
+- **Nishon son** (matematika): hamma sonni bir martadan ishlatib nishonni hosil qilish, 10 ta masala, 120 soniya. Masalani server tuzadi, har qanday to‘g‘ri yo‘l qabul qilinadi. Manfiy va kasr oraliq natija yo‘q.
+- **Vaqt chizig‘i** (tarix): 4 voqeani eskisidan yangisiga tartiblash, 10 ta qator, 120 soniya, 3 ta xato tugatadi.
+- **Yosh:** hammaga bir xil yo‘l, osondan juda qiyingacha. Shunda reyting adolatli bo‘ladi va kattalar ham oxirida qiynaladi.
+- **Ball:** bitta topilgani 2 XP, chunki o‘ylash kerak. Kunlik 50 XP chegarasi va yarim jon o‘zgarmadi.
+- **Savollar** `portal/puzzles.py` da: 70 ta voqea, 113 ta guruh. Agent tuzgan, bolalarga ochishdan oldin o‘qituvchilar ko‘rib chiqadi.
+- **Keyingi uchtasi:** Xatoni top, Gap tuzish, Kun so‘zi.
+
 ## D79 — Jon: bo‘lakchali bitta yurak, 2026-12-28
 
 Egasi jon kamaysa yurakcha ichidagi bo‘lakchalar ham kamayib borsin, yurakni bossa batafsil holat chiqsin dedi. Oldingi beshta yurakcha o‘rniga bitta katta yurak turadi.

@@ -1,5 +1,6 @@
 """Small games (D55), their rating, the tasks of the day and half lives (D56)."""
 import json
+import re
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -10,7 +11,7 @@ from django.utils import timezone
 
 from academics.models import Course
 
-from . import battle, games, play, quests, rating, words
+from . import battle, games, play, puzzles, quests, rating, words
 from .models import Player, Question, Round
 from .test_play import ANSWERS
 from .tests import PortalMixin
@@ -25,6 +26,44 @@ class WordTests(TestCase):
             for step in range(1, 6):
                 self.assertGreaterEqual(sum(row[1] == step for row in found.values()), 12)
             self.assertLessEqual(max(len(text) for word, row in found.items() for text in (word, row[0])), 20)
+
+
+class PuzzleTests(TestCase):
+    def test_target_numbers_have_a_solution(self):
+        for step in range(1, 6):
+            for _ in range(200):
+                numbers, goal, text = puzzles.target(step)
+                self.assertEqual(eval(text.replace('−', '-').replace('×', '*').replace(':', '/')), goal, text)  # noqa: S307 - made by us
+                self.assertEqual(sorted(re.findall(r'\d+', text), key=int), [str(number) for number in sorted(numbers)])
+        self.assertTrue(puzzles.solves([8, 3, 4], 20, [[0, '×', 1], [3, '−', 2]]))
+        for bad in ([[0, '×', 1]], [[0, '×', 0], [3, '−', 2]], [[0, '×', 1], [0, '−', 2]], [[2, '−', 0], [3, '+', 1]], [[0, ':', 1], [3, '+', 2]]):
+            self.assertFalse(puzzles.solves([8, 3, 4], 20, bad), bad)
+
+    def test_lines_have_one_order(self):
+        texts = [text for _, _, text in puzzles.events()]
+        self.assertEqual(len(set(texts)), len(texts))
+        for _ in range(50):
+            made = puzzles.lines()
+            self.assertEqual([len({year for _, year in line}) for line in made], [4] * 10)
+
+    def test_no_word_fits_two_groups_of_one_board(self):
+        values = {'²': '**2', '³': '**3', '⁴': '**4', '⁶': '**6', '⁰': '**0', '¹': '**1', '−': '-', '×': '*', ':': '/', ',': '.', '%': '/100'}
+        for subject in puzzles.GROUPS:
+            for rows in puzzles.groups(subject):
+                words_here = [(tag, word) for tag, _, group in rows for word in group]
+                self.assertEqual(len({word for _, word in words_here}), len(words_here), subject)
+                self.assertGreaterEqual(len({tag for tag, *_ in rows}), 8)
+                for _, name, group in rows:
+                    self.assertGreaterEqual(len(group), 4, name)
+                    self.assertLessEqual(max(map(len, group)), 26)
+                    if name.startswith('= '):
+                        for word in [name[2:], *group]:
+                            text = re.sub(r'√(\d+)', r'\1**0.5', word)
+                            for sign, code in values.items():
+                                text = text.replace(sign, code)
+                            self.assertAlmostEqual(eval(text), eval(name[2:]), msg=word)  # noqa: S307 - written by us
+            for board in puzzles.boards(subject):
+                self.assertEqual((len(board['tiles']), sorted(sum((places for _, places in board['groups']), []))), (16, list(range(16))))
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
@@ -207,6 +246,56 @@ class GameTests(PortalMixin, TestCase):
         for subject in words.WORDS:
             found = games._spellable(subject)
             self.assertGreaterEqual(min(sum(item[1] == step for item in found.values()) for step in range(1, 6)), 2, subject)
+
+    def test_target_and_order_from_start_to_end(self):
+        maths = self.maths()
+        row = games.start(self.player, maths, 'target')
+        Round.objects.filter(pk=row.pk).update(questions=[[[8, 3, 4], 20, '(8 × 3) − 4']] * 10)
+        for bad in (None, 5, [[0, '×', 1]], [[0, '^', 1], [3, '−', 2]], [['0', '×', 1], [3, '−', 2]]):
+            with self.assertRaises(ValidationError):
+                games.answer(self.player, row.pk, 0, bad)
+        for place in range(10):
+            row, right, correct = games.answer(self.player, row.pk, place, [[0, '×', 1], [3, '−', 2]] if place < 8 else [])
+            self.assertEqual(right, place < 8)
+        self.assertEqual((row.right, row.xp, row.finished_at is not None, correct), (8, 16, True, '(8 × 3) − 4'))
+        self.assertEqual(games.review(row)[0], ('8, 3, 4 → 20', '(8 × 3) − 4'))
+        history = Course.objects.filter(name='Tarix').first() or Course.objects.create(name='Tarix', monthly_price=1)
+        Question.objects.filter(course=maths).update(course=history)
+        row = games.start(self.player, history, 'order')
+        self.assertEqual(set(games.shown(row)['items'][0]), {'events'})
+        for bad in ([0, 1, 2], [0, 1, 2, 2], [0, 1, 2, 4], 'abcd', [True, 0, 2, 3]):
+            with self.assertRaises(ValidationError):
+                games.answer(self.player, row.pk, 0, bad)
+        for place in range(5):
+            good = games._answer_of(row, place)['order']
+            row, right, correct = games.answer(self.player, row.pk, place, good if place < 2 else good[::-1])
+            self.assertEqual((right, len(correct['years'])), (place < 2, 4))
+        self.assertEqual((row.right, row.xp, row.finished_at is not None), (2, 4, True))
+        self.assertEqual(self.client.get(reverse('portal:games')).status_code, 200)
+
+    def test_groups_from_start_to_end(self):
+        row = games.start(self.player, self.english, 'groups')
+        self.assertEqual(set(games.shown(row)), {'boards', 'done'})
+        self.assertNotIn(row.questions[0]['groups'][0][0], json.dumps(games.shown(row), ensure_ascii=False))
+        first, second = (row.questions[0]['groups'][number][1] for number in (0, 1))
+        close = first[:3] + second[:1]
+        for _ in range(2):  # the same four again is not a second mistake
+            row, right, told = games.answer(self.player, row.pk, 0, close)
+            self.assertEqual((right, told, games.mistakes(row)), (False, {'name': None, 'near': True}, 1))
+        for bad in ((1, first), (0, first[:3]), (0, [0, 1, 2, 16]), (9, first), (0, 'abcd')):
+            with self.assertRaises(ValidationError):
+                games.answer(self.player, row.pk, *bad)
+        for number, board in enumerate(row.questions):
+            for name, places in board['groups']:
+                for _ in range(2):
+                    row, right, told = games.answer(self.player, row.pk, number, places[::-1])
+                    self.assertTrue(right or row.finished_at)
+        self.assertEqual((row.right, row.xp, row.finished_at is not None, games.review(row)), (8, 16, True, []))
+        row = games.start(self.player, self.english, 'groups')
+        parts = [places for _, places in row.questions[0]['groups']]
+        for number in range(4):
+            row, *_ = games.answer(self.player, row.pk, 0, [part[number] for part in parts])
+        self.assertEqual((row.right, row.finished_at is not None, len(games.review(row))), (0, True, 4))
 
     def test_pages_do_not_tell_the_answer(self):
         course = self.maths()

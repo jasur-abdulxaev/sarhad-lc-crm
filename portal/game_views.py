@@ -13,7 +13,10 @@ from . import games, play, quests
 from .models import Round
 from .play_views import context, current_player, player_required
 
-ABOUT = {games.MATH: 'Bir daqiqada nechta misol yechasiz? 3 ta xato o‘yinni tugatadi.',
+ABOUT = {games.GROUPS: '16 ta so‘z ichida 4 ta guruh yashiringan. Bir-biriga mos to‘rttasini toping. 4 ta xato o‘yinni tugatadi.',
+    games.TARGET: 'Hamma sonni ishlatib, nishondagi sonni hosil qiling. Osondan qiyinga 10 ta masala.',
+    games.ORDER: 'Voqealarni eskisidan yangisiga tartiblang. 3 ta xato o‘yinni tugatadi.',
+    games.MATH: 'Bir daqiqada nechta misol yechasiz? 3 ta xato o‘yinni tugatadi.',
     games.SPRINT: 'Bir daqiqada iloji boricha ko‘p savol yeching. 3 ta xato o‘yinni tugatadi.',
     games.TRUTH: 'Javob to‘g‘rimi? 45 soniyada tez qaror qiling. 3 ta xato o‘yinni tugatadi.',
     games.MATCH: 'So‘zni tarjimasi bilan juftlang. Birinchi urinishda topilgan juft hisobga o‘tadi.',
@@ -64,9 +67,9 @@ def game(request, pk):
         request.player.refresh_from_db()  # the reward of the day fills the lives
         return render(request, 'portal/game_done.html', context(request.player, tab='games', row=row, name=games.NAMES[row.kind],
             seconds=games.seconds(row), review=games.review(row), xp=play.total_xp(request.player), place=games.progress(request.player, row),
-            quests=quests.today(request.player), full=row.kind in (games.MATCH, games.SPELL) and row.right == games.WORDS))
+            quests=quests.today(request.player), full=row.right == games.MOST.get(row.kind) and not games.mistakes(row)))
     data = {'kind': row.kind, 'left': games.left(row), 'total': games.SECONDS[row.kind], 'mistakes': games.mistakes(row),
-        'limit': games.MISTAKES if row.kind in games.LIMITED else 0, 'board': games.BOARD, **games.shown(row)}
+        'limit': games.LIMITS.get(row.kind, 0), 'board': games.BOARD, **games.shown(row)}
     return render(request, 'portal/game.html', context(request.player, tab='games', row=row, name=games.NAMES[row.kind], data=data))
 
 
