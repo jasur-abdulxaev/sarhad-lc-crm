@@ -86,6 +86,7 @@ class PracticeTests(PortalMixin, TestCase):
         self.assertEqual([(row['name'], row['level'], row['have'], row['goal']) for row in found['play']],
             [('Olov', 0, 2, 3), ('Bilimdon', 1, 60, 250), ('Bexato', 1, 6, 10), ('O‘yinchi', 0, 4, 5), ('Vazifachi', 1, 1, 10)])
         self.assertEqual((found['done'], found['near']['name']), (3, 'O‘yinchi'))
+        self.assertEqual(([row['name'] for row in found['best']], found['more']), (['Bilimdon', 'Bexato', 'Vazifachi'], 0))
         self.assertEqual(found['rank']['points'], 2 * 10 + 60 + 4 * 3 + 15)
 
         player = Player.objects.create(student=self.student, name='Imrona')  # has 100 coins from a lesson
@@ -109,6 +110,9 @@ class PracticeTests(PortalMixin, TestCase):
         self.rounds(guest, 'practice', 5, each=300)  # one endless day
         self.assertEqual((awards.of(guest)['rank']['level'], awards.of(guest)['rank']['points']), (0, 40))
         self.rounds(guest, 'practice', 5, days=20, each=6)
+        best = awards.of(guest)['best']  # the profile shows at most four, the highest stages first
+        self.assertEqual((best[0]['name'], 'Toifa' in [row['name'] for row in best], len(best) <= awards.SHOWN), ('Bexato', True, True))
+        self.assertEqual([row['level'] for row in best], sorted((row['level'] for row in best), reverse=True))
         found = awards.of(guest)['rank']
         self.assertEqual((found['level'], found['points']), (2, 800))
         self.assertEqual([(need['have'], need['goal']) for need in found['needs']], [(800, 2500), (20, 50)])

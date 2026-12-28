@@ -125,7 +125,7 @@ def quiz(request):
 @student_required
 def badges(request):
     from .play_views import current_player
-    return render(request, 'portal/badges.html', _context(request.student, tab='home', awards=awards.of(current_player(request))))
+    return render(request, 'portal/badges.html', _context(request.student, tab='profile', awards=awards.of(current_player(request))))
 
 
 @never_cache

@@ -48,18 +48,16 @@
     show(Math.max(now, 0), false);
   }
 
-  // Invite schoolmates: the phone's own share sheet, or the link is copied.
+  // Invite friends: Telegram opens its own list of chats, as when a message is forwarded. Nothing is only copied.
   document.addEventListener('click', function (event) {
     var button = event.target.closest('[data-share]');
     if (!button) return;
-    var link = button.dataset.share, text = button.dataset.shareText, done = document.querySelector('[data-share-done]');
-    function copy() {
-      var said = function () { done.textContent = 'Havola nusxalandi. Uni do‘stlaringizga yuboring.'; };
-      var show = function () { done.textContent = link; };
-      if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + link).then(said, show); else show();
-    }
-    if (navigator.share) navigator.share({text: text, url: link}).catch(function (error) { if (error.name !== 'AbortError') copy(); });
-    else copy();
+    var link = 'https://t.me/share/url?url=' + encodeURIComponent(button.dataset.share) + '&text=' + encodeURIComponent(button.dataset.shareText);
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.initData && tg.openTelegramLink) { tg.openTelegramLink(link); return; }
+    // Outside Telegram the same address opens the app and its list; a blocked new window falls back to this one.
+    var opened = window.open(link, '_blank');
+    if (opened) opened.opener = null; else location.href = link;
   });
 
   // The teacher's register: every tap is saved at once, one after another, because each save moves the lesson's version.

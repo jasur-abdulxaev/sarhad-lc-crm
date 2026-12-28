@@ -19,6 +19,7 @@ CENTRE = (  # only for pupils of Sarhad
 POINTS = (('days', 'Faol kun', 10), ('right', 'To‘g‘ri javob', 1), ('games', 'O‘yin', 3), ('quests', 'Kunlik vazifalar', 15),
     ('lessons', 'Darsga kelish', 20), ('exams', 'Imtihondan 90+', 50), ('coins', 'Darsda olingan coin', 2), ('friends', 'O‘quvchi bo‘lgan do‘st', 50))
 FOR_ALL = 4
+SHOWN = 4  # so many badges fit in one row of the profile
 # Every line of a stage must be reached. The last two stages need lessons and coins, so they belong to pupils.
 RANKS = (
     {'points': 150, 'days': 5}, {'points': 700, 'days': 20}, {'points': 2500, 'days': 50}, {'points': 6000, 'days': 100},
@@ -56,9 +57,10 @@ def of(player):
     rows = [_row(plan, found) for plan in PLAY]
     centre = [_row(plan, found) for plan in CENTRE] if player.student_id else []
     both, top = rows + centre, rank(found, bool(player.student_id))
+    earned = sorted((row for row in [top, *both] if row['level']), key=lambda row: -row['level'])  # the rank goes first among equals
     # The phone compares this with what it saw last time and tells about a new stage (miniapp.js).
     seen = ','.join(f"{row['name']}:{row['level']}" for row in [top, *both])
     return {'rank': top, 'stages': [{'level': level, 'title': title, 'icon': top['icon']} for level, title in enumerate(LEVELS) if level],
         'play': rows, 'centre': centre, 'rows': [top, *both], 'locked': 0 if centre else len(CENTRE), 'done': sum(row['level'] for row in both),
         'all': len(RANKS) * len(both), 'near': max((row for row in both if not row['full']), key=lambda row: row['have'] / row['goal'], default=None),
-        'seen': seen, 'account': str(player.pk)}
+        'best': earned[:SHOWN], 'more': len(earned[SHOWN:]), 'seen': seen, 'account': str(player.pk)}
