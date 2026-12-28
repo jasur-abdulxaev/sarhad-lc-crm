@@ -395,6 +395,22 @@ class GameTests(PortalMixin, TestCase):
         for kind in ('word', 'bad', 'order'):
             self.assertEqual(self.client.get(reverse('portal:game-levels', args=[self.english.pk, kind])).status_code, 404)
 
+    def test_another_right_order_of_a_sentence(self):
+        for subject, text in sentences.SENTENCES.items():
+            for line in filter(None, text.split('\n')):
+                first, *others = line.split('|')[1].split(' / ')
+                for other in others:
+                    self.assertEqual(sorted(other.casefold().split()), sorted(first.casefold().split()), other)
+                    self.assertTrue(sentences.fits(subject, first, other.split()), other)
+        row = games.start(self.player, self.english, 'build')
+        item = ['rains home we If at it stay will'.split(), 'If it rains we will stay at home', '']
+        row.questions[0] = row.questions[1] = item
+        row.save(update_fields=['questions'])
+        for place, order, right in ((0, 'we will stay at home If it rains', 1), (1, 'we will stay If it rains at home', 0)):
+            row, *_ = games.answer(self.player, row.pk, place, [item[0].index(word) for word in order.split()])
+            self.assertEqual(row.answers[place][1], right)
+        self.assertEqual(row.right, 1)
+
     def test_find_and_build_from_start_to_end(self):
         row = games.start(self.player, self.english, 'find')
         self.assertEqual(set(games.shown(row)['items'][0]), {'words'})

@@ -91,7 +91,7 @@ ERRORS = {
 5|Size bir [süpriz>sürpriz] hazırladık.
 """,
 }
-# step|sentence without commas|what it means in Uzbek. For the native language these are proverbs.
+# step|sentence without commas / another right order of the same words|what it means in Uzbek. For the native language these are proverbs.
 SENTENCES = {
     'Ona tili': """
 1|Kitob bilim manbai
@@ -120,40 +120,40 @@ SENTENCES = {
 1|This is my school|Bu mening maktabim
 1|She has two brothers|Uning ikkita aka-ukasi bor
 1|We are good friends|Biz yaxshi do‘stmiz
-2|Where do you live now|Hozir qayerda yashaysiz?
+2|Where do you live now / Now where do you live|Hozir qayerda yashaysiz?
 2|He does not drink coffee|U qahva ichmaydi
 2|My father works in a hospital|Otam shifoxonada ishlaydi
-2|They are playing football outside|Ular tashqarida futbol o‘ynashyapti
-3|What did you do yesterday evening|Kecha kechqurun nima qildingiz?
+2|They are playing football outside / Outside they are playing football|Ular tashqarida futbol o‘ynashyapti
+3|What did you do yesterday evening / Yesterday evening what did you do|Kecha kechqurun nima qildingiz?
 3|Winter is much colder than autumn|Qish kuzdan ancha sovuq
-3|I have never been to London|Men Londonda hech qachon bo‘lmaganman
+3|I have never been to London / Never have I been to London|Men Londonda hech qachon bo‘lmaganman
 3|You should drink more water|Siz ko‘proq suv ichishingiz kerak
-4|If it rains we will stay at home|Yomg‘ir yog‘sa, uyda qolamiz
-4|The bridge was built last year|Ko‘prik o‘tgan yili qurilgan
+4|If it rains we will stay at home / We will stay at home if it rains|Yomg‘ir yog‘sa, uyda qolamiz
+4|The bridge was built last year / Last year the bridge was built|Ko‘prik o‘tgan yili qurilgan
 4|She told me that she was tired|U menga charchaganini aytdi
-4|I used to play chess every day|Ilgari har kuni shaxmat o‘ynardim
+4|I used to play chess every day / Every day I used to play chess|Ilgari har kuni shaxmat o‘ynardim
 5|He asked me where I had been|U mendan qayerda bo‘lganimni so‘radi
 5|I wish I had more free time|Qaniydi, bo‘sh vaqtim ko‘proq bo‘lsa
 5|The harder you work the more you learn|Qancha qattiq mehnat qilsang, shuncha ko‘p o‘rganasan
-5|Not only is he clever but he is also kind|U nafaqat aqlli, balki mehribon hamdir
+5|Not only is he clever but he is also kind / Not only is he clever but he also is kind|U nafaqat aqlli, balki mehribon hamdir
 """,
     'Turk tili': """
 1|Benim adım Laylo|Mening ismim Laylo
 1|Bu çok güzel bir ev|Bu juda chiroyli uy
 1|Ben çay içiyorum|Men choy ichyapman
 1|Kitap masanın üstünde|Kitob stol ustida
-2|Bugün hava çok sıcak|Bugun havo juda issiq
-2|Annem mutfakta yemek yapıyor|Onam oshxonada ovqat pishiryapti
+2|Bugün hava çok sıcak / Hava bugün çok sıcak|Bugun havo juda issiq
+2|Annem mutfakta yemek yapıyor / Mutfakta annem yemek yapıyor|Onam oshxonada ovqat pishiryapti
 2|Kardeşim yeni okula gidiyor|Ukam yangi maktabga boryapti
-2|Siz nerede yaşıyorsunuz|Siz qayerda yashaysiz?
-3|Dün akşam çok yağmur yağdı|Kecha kechqurun ko‘p yomg‘ir yog‘di
-3|Bana bir bardak su verir misin|Menga bir stakan suv bera olasanmi?
-3|Türkçe öğrenmek çok kolay|Turk tilini o‘rganish juda oson
-3|Bu kitap ondan daha ilginç|Bu kitob unisidan qiziqroq
-4|Yağmur yağarsa evde kalacağız|Yomg‘ir yog‘sa, uyda qolamiz
-4|Onu görünce çok sevindim|Uni ko‘rib, juda xursand bo‘ldim
-4|Hasta olduğu için okula gelmedi|Kasal bo‘lgani uchun maktabga kelmadi
-4|Ne zaman geleceğini bana söylemedi|Qachon kelishini menga aytmadi
+2|Siz nerede yaşıyorsunuz / Nerede yaşıyorsunuz siz|Siz qayerda yashaysiz?
+3|Dün akşam çok yağmur yağdı / Dün akşam yağmur çok yağdı / Çok yağmur yağdı dün akşam|Kecha kechqurun ko‘p yomg‘ir yog‘di
+3|Bana bir bardak su verir misin / Bir bardak su verir misin bana / Bir bardak su bana verir misin|Menga bir stakan suv bera olasanmi?
+3|Türkçe öğrenmek çok kolay / Çok kolay Türkçe öğrenmek|Turk tilini o‘rganish juda oson
+3|Bu kitap ondan daha ilginç / Ondan daha ilginç bu kitap|Bu kitob unisidan qiziqroq
+4|Yağmur yağarsa evde kalacağız / Evde kalacağız yağmur yağarsa|Yomg‘ir yog‘sa, uyda qolamiz
+4|Onu görünce çok sevindim / Çok sevindim onu görünce|Uni ko‘rib, juda xursand bo‘ldim
+4|Hasta olduğu için okula gelmedi / Okula hasta olduğu için gelmedi / Okula gelmedi hasta olduğu için|Kasal bo‘lgani uchun maktabga kelmadi
+4|Ne zaman geleceğini bana söylemedi / Bana ne zaman geleceğini söylemedi / Ne zaman geleceğini söylemedi bana|Qachon kelishini menga aytmadi
 5|Damlaya damlaya göl olur|Toma-toma ko‘l bo‘lur
 5|Sakla samanı gelir zamanı|Asragan narsang bir kun asqotadi
 5|Bugünün işini yarına bırakma|Bugungi ishni ertaga qo‘yma
@@ -209,11 +209,19 @@ def sentences(subject, level=None):
     """[mixed words, the sentence, its meaning]."""
     made = []
     for _, sentence, *meaning in _climb(SENTENCES[subject], level):
+        sentence = sentence.split(' / ')[0]
         words = sentence.split()
         while ' '.join(words) == sentence:
             random.shuffle(words)
         made.append([words, sentence, meaning[0] if meaning else ''])
     return made
+
+
+def fits(subject, sentence, words):
+    """Is this one of the right orders of the sentence? Capital letters do not matter: another word may come first."""
+    known = (line.split('|')[1].split(' / ') for line in SENTENCES[subject].split('\n') if line)
+    orders = next((orders for orders in known if orders[0] == sentence), [sentence])
+    return ' '.join(words).casefold() in [order.casefold() for order in orders]
 
 
 def daily(subject):

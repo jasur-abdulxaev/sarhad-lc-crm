@@ -19,6 +19,7 @@ D80 dagi taklifning ikkinchi yarmi, egasi tasdiqladi.
 - **Kun so‘zi** (ingliz, turk): 5 harfli so‘z, 6 ta urinish, hammaga kuniga bitta. Soat ham, jon ham yo‘q. Uchinchi xatodan keyin o‘zbekcha ma’nosi yordam bo‘lib chiqadi. Qancha tez topilsa, shuncha ball (6 dan 1 gacha). So‘z tartibi maxfiy kalitdan olinadi, chunki ro‘yxat GitHub’da ochiq.
 - **Xatoni top** (ona tili, ingliz, turk): gapdagi bitta xato so‘z bosiladi, to‘g‘risi ko‘rsatiladi. 10 ta gap, 90 soniya, 3 ta xato tugatadi, 1 XP dan.
 - **Gap tuzish** (ona tili, ingliz, turk): aralash so‘zlardan gap yig‘iladi, tarjimasi yordam beradi. Ona tilida maqollar. 10 ta gap, 120 soniya, 3 ta xato tugatadi, 2 XP dan.
+- **Boshqa tartib (2026-12-29):** Gap tuzishda bir gapning boshqa to‘g‘ri so‘z tartibi ham qabul qilinadi. Ular `SENTENCES` da ` / ` bilan yoziladi, o‘qituvchilar aytganlari ham shu yerga qo‘shiladi. Maqollarda tartib bitta.
 - **O‘yinlar sahifasi:** o‘yin 11 ta bo‘lgani uchun avval fan tanlanadi, keyin shu fandagi o‘yinlar bitta ro‘yxatda chiqadi.
 - **Matnlar** `portal/sentences.py` da: 75 ta xatoli gap, 60 ta gap va maqol, kun so‘zlari. Agent tuzgan, o‘qituvchilar ko‘rib chiqadi.
 
