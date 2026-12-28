@@ -156,14 +156,9 @@ def dashboard(request):
     # Explicit role projection: never serialize a User or a finance model for teachers.
     if request.user.role == User.Role.TEACHER:
         return profile(request)  # teacher home is the profile: groups, roster, today's lessons
-    teacher_lessons = []
     management = is_management(request.user)
     overview = None
-    if request.user.role == User.Role.TEACHER:
-        from academics.lessons import tashkent_today, visible_sessions
-        teacher_lessons = list(visible_sessions(request.user).filter(local_date=tashkent_today()).values(
-            'id', 'group_id', 'group__name', 'room__name', 'starts_at', 'ends_at', 'status'))
-    elif management:
+    if management:
         from academics.lessons import tashkent_today
         from academics.models import LessonSession, SessionRoster
         today = tashkent_today()
@@ -177,7 +172,6 @@ def dashboard(request):
         }
         overview.update(management_numbers(today))
     return render(request, 'accounts/dashboard.html', {
-        'teacher_lessons': teacher_lessons,
         'overview': overview,
         'management': management,
         'display_name': request.user.first_name or request.user.username,

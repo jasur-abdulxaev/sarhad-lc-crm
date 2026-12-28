@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import time, timedelta
 from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
@@ -9,7 +9,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from academics.models import AuditEvent, Course, Enrollment, Group
+from academics.models import AuditEvent, Course, Enrollment, Group, LessonSession, Room, SessionRoster
 from gamification.models import CoinEntry
 from . import practice, quests
 from .models import DailyQuiz, Player, Question, QuizAnswer, Round
@@ -55,6 +55,17 @@ class PracticeTests(PortalMixin, TestCase):
         self.assertContains(self.client.get(reverse('portal:home')), 'Bugun 4/5')
         self.assertContains(self.client.get(reverse('portal:badges')), 'Birinchi qadam')
         self.assertEqual(CoinEntry.objects.count(), coins)  # XP never becomes coins
+
+    def test_ten_marked_lessons_in_a_row_earn_the_badge(self):
+        room = Room.objects.create(name='Nishon xonasi', capacity=20)
+        rows = [LessonSession.objects.create(group=self.group, teacher=self.teacher, room=room, starts_at=time(9), ends_at=time(10),
+            local_date=self.today - timedelta(days=11 - number)) for number in range(11)]
+        SessionRoster.objects.bulk_create([SessionRoster(session=row, student=self.student, mark='present') for row in rows])
+        have = lambda: next(row for row in practice.badges(self.student) if row['name'] == 'Intizomli')  # noqa: E731
+        SessionRoster.objects.filter(session=rows[5]).update(mark='absent')
+        self.assertEqual((have()['have'], have()['done']), (5, False))
+        LessonSession.objects.filter(pk=rows[5].pk).update(status='cancelled')  # a lesson that was not held breaks nothing
+        self.assertEqual((have()['have'], have()['done']), (10, True))
 
     def test_answer_is_not_shown_before_choosing(self):
         self.questions()

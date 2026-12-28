@@ -8,7 +8,7 @@ from uuid import UUID, uuid5
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Max, Min, Q, Sum
+from django.db.models import Exists, Max, Min, OuterRef, Q, Sum
 from django.utils import timezone
 
 from accounts.models import User
@@ -106,28 +106,23 @@ def current_rates(teacher_ids):
 
 
 def weights_for(calculation):
+    """A lesson without an agreed percentage gives its teacher nothing yet and holds nobody else's pay (D74).
+
+    Entering the percentage is a source of its own, and it brings the missing share.
+    """
     ids = calculation.get('eligible_ids')
     if ids is None:
         raise ValidationError('Invoice dars snapshoti yo‘q; payrollni qo‘lda tekshirish kerak.')
     lookup = _batch_lookup.get()
-    lessons = ({key: lookup['lessons'][key] for key in ids if key in lookup['lessons']} if lookup else
-        {str(row.pk): row for row in LessonSession.objects.filter(pk__in=ids).select_related('teacher')})
-    if len(lessons) != len(ids):
+    if any(key not in lookup['lessons'] for key in ids):
         raise ValidationError('Payroll dars tarixi to‘liq emas.')
     result = []
     for lesson_id in ids:
-        lesson = lessons[lesson_id]
-        if lookup:
-            agreement = next((item for item in lookup['agreements'].get(lesson.teacher_id, [])
-                if item.start_date <= lesson.local_date and (item.end_date is None or item.end_date >= lesson.local_date)), None)
-        else:
-            agreement = SalaryAgreement.objects.filter(teacher_id=lesson.teacher_id, start_date__lte=lesson.local_date).filter(
-                Q(end_date__isnull=True) | Q(end_date__gte=lesson.local_date)).first()
-        if agreement is None:
-            name = lesson.teacher.get_full_name() or lesson.teacher.username
-            raise ValidationError(f'{lesson.local_date} sanasi uchun {name} foizi kiritilmagan.')
-        result.append({'lesson': lesson_id, 'teacher': str(lesson.teacher_id), 'rate': str(agreement.percentage),
-            'agreement': str(agreement.pk)})
+        teacher_id, day = lookup['lessons'][lesson_id]
+        agreement = next((item for item in lookup['agreements'].get(teacher_id, [])
+            if item.start_date <= day and (item.end_date is None or item.end_date >= day)), None)
+        result.append({'lesson': lesson_id, 'teacher': str(teacher_id), 'rate': str(agreement.percentage) if agreement else '0',
+            'agreement': str(agreement.pk) if agreement else ''})
     return result
 
 
@@ -165,34 +160,44 @@ def sync_locked(actor):
     agreements = defaultdict(list)
     for agreement in SalaryAgreement.objects.all():
         agreements[agreement.teacher_id].append(agreement)
-    token = _batch_lookup.set({'lessons': {str(row.pk): row for row in LessonSession.objects.select_related('teacher')},
-        'agreements': agreements})
+    allocations, _, reprices = (rows.filter(created_at__lte=cutoff) for rows in _new_money().values())
+    lessons = LessonSession.objects.all()
+    if not _new_policies():  # a new percentage may touch any lesson, a payment only its own group's
+        lessons = lessons.filter(Q(group__in=allocations.values('invoice__enrollment__group'))
+            | Q(group__in=reprices.values('invoice__enrollment__group')))
+    token = _batch_lookup.set({'agreements': agreements,
+        'lessons': {str(pk): (teacher, day) for pk, teacher, day in lessons.values_list('pk', 'teacher', 'local_date')}})
     try:
         return sync_events(actor, cutoff)
     finally:
         _batch_lookup.reset(token)
 
 
+def _new_money():
+    """What has no payroll source yet. The database picks it, so the work does not grow with the history."""
+    rows = {'allocation': Allocation.objects.all(), 'reversal': AllocationReversal.objects.all(),
+        'reprice': InvoiceAdjustment.objects.exclude(calculation={})}
+    return {kind: query.exclude(Exists(PayrollSource.objects.filter(kind=kind, source_id=OuterRef('pk'))))
+        for kind, query in rows.items()}
+
+
+def _new_policies():
+    done = set(PayrollSource.objects.filter(kind='policy').values_list('source_id', flat=True))
+    return [(key, row) for row in SalaryAgreement.objects.all() if (key := uuid5(row.pk, str(row.version))) not in done]
+
+
 def sync_events(actor, cutoff):
-    events = []
-    done = set(PayrollSource.objects.values_list('kind', 'source_id'))
+    allocations, reversals, reprices = (rows.filter(created_at__lte=cutoff) for rows in _new_money().values())
     amendments = defaultdict(list)
-    for allocation in Allocation.objects.select_related('invoice').filter(created_at__lte=cutoff):
-        events.append((allocation.created_at, 0, 'allocation', allocation.pk, allocation))
-    for reversal in AllocationReversal.objects.select_related('refund', 'adjustment').filter(created_at__lte=cutoff):
-        events.append((reversal.created_at, 1, 'reversal', reversal.pk, reversal))
-    for adjustment in InvoiceAdjustment.objects.filter(created_at__lte=cutoff).exclude(calculation={}):
+    for adjustment in InvoiceAdjustment.objects.filter(created_at__lte=cutoff, invoice__in=allocations.values('invoice')).exclude(
+            calculation={}).order_by('-created_at'):
         amendments[adjustment.invoice_id].append(adjustment)
-        last = adjustment.reversals.aggregate(value=Max('created_at'))['value']
-        events.append((last or adjustment.created_at, 2, 'reprice', adjustment.pk, adjustment))
-    for agreement in SalaryAgreement.objects.filter(created_at__lte=cutoff):
-        events.append((agreement.updated_at, 3, 'policy', uuid5(agreement.pk, str(agreement.version)), agreement))
+    events = [(row.created_at, 0, 'allocation', row.pk, row) for row in allocations.select_related('invoice')]
+    events += [(row.created_at, 1, 'reversal', row.pk, row) for row in reversals.select_related('refund', 'adjustment')]
+    events += [(row.last or row.created_at, 2, 'reprice', row.pk, row) for row in reprices.annotate(last=Max('reversals__created_at'))]
+    events += [(row.updated_at, 3, 'policy', key, row) for key, row in _new_policies() if row.created_at <= cutoff]
     count = 0
-    for rows in amendments.values():
-        rows.sort(key=lambda row: row.created_at, reverse=True)
     for _, _, kind, source_id, obj in sorted(events, key=lambda item: (item[0], item[1], str(item[3]))):
-        if (kind, source_id) in done:
-            continue
         if kind == 'allocation' and obj.effective_at is None:
             raise ValidationError('Allocation sanasining tasdiqlangan manbasi yo‘q; importni tekshiring.')
         effective = obj.effective_at if kind == 'allocation' else (
@@ -218,6 +223,8 @@ def sync_events(actor, cutoff):
                 updates.append((position, position.remaining, weights_for(obj.calculation)))
         elif kind == 'policy':
             for position in PayrollPosition.objects.filter(remaining__gt=0):
+                if all(weight['teacher'] != str(obj.teacher_id) for weight in position.weights):
+                    continue
                 weights = weights_for({'eligible_ids': [weight['lesson'] for weight in position.weights]})
                 if weights != position.weights:
                     updates.append((position, position.remaining, weights))
@@ -240,12 +247,7 @@ def sync_payroll(*, actor):
 
 
 def pending_sources():
-    done = set(PayrollSource.objects.values_list('kind', 'source_id'))
-    ids = [('allocation', pk) for pk in Allocation.objects.values_list('pk', flat=True)]
-    ids += [('reversal', pk) for pk in AllocationReversal.objects.values_list('pk', flat=True)]
-    ids += [('reprice', pk) for pk in InvoiceAdjustment.objects.exclude(calculation={}).values_list('pk', flat=True)]
-    ids += [('policy', uuid5(obj.pk, str(obj.version))) for obj in SalaryAgreement.objects.all()]
-    return sum(item not in done for item in ids)
+    return sum(rows.count() for rows in _new_money().values()) + len(_new_policies())
 
 
 @transaction.atomic

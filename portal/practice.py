@@ -147,7 +147,7 @@ def next_lesson(student):
 
 def _lessons_in_a_row(student):
     best = run = 0
-    marks = SessionRoster.objects.filter(student=student, session__status='completed').exclude(
+    marks = SessionRoster.objects.filter(student=student).exclude(session__status='cancelled').exclude(
         mark__in=['unmarked', 'excused']).order_by('session__local_date', 'session__starts_at').values_list('mark', flat=True)
     for mark in marks:
         run = run + 1 if mark in ('present', 'late') else 0
