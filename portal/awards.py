@@ -1,4 +1,4 @@
-"""Badges with three levels (D75). They come straight from the records, so a corrected mark corrects the badge too."""
+"""Badges with six stages (D75, D76). They come straight from the records, so a corrected mark corrects the badge too."""
 from django.db.models import Count, F, Q, Sum, Value
 from django.db.models.functions import Coalesce
 
@@ -7,19 +7,19 @@ from gamification.models import CoinEntry
 from . import games, play, practice, quests
 from .models import DailyQuiz, Invite, Round
 
-LEVELS = ('', 'Bronza', 'Kumush', 'Oltin')
-PLAY = (  # open to everybody: name, icon, what to do, how many for bronze, silver and gold
-    ('Olov', 'flame', '{} kun ketma-ket savol yeching', (3, 7, 30)),
-    ('Bilimdon', 'book', '{} ta to‘g‘ri javob toping', (50, 250, 1000)),
-    ('Bexato', 'star', '{} marta 5 savolni xatosiz yeching', (1, 10, 50)),
-    ('O‘yinchi', 'game', '{} ta o‘yinni tugating', (5, 30, 100)),
-    ('Vazifachi', 'check', '{} kun hamma vazifani bajaring', (1, 10, 50)),
+LEVELS = ('', 'Bronza', 'Kumush', 'Oltin', 'Yoqut', 'Olmos', 'Afsona')
+PLAY = (  # open to everybody: name, icon, what to do, how many for each stage
+    ('Olov', 'flame', '{} kun ketma-ket savol yeching', (3, 7, 30, 60, 120, 365)),
+    ('Bilimdon', 'book', '{} ta to‘g‘ri javob toping', (50, 250, 1000, 2500, 5000, 10000)),
+    ('Bexato', 'star', '{} marta 5 savolni xatosiz yeching', (1, 10, 50, 100, 250, 500)),
+    ('O‘yinchi', 'game', '{} ta o‘yinni tugating', (5, 30, 100, 250, 500, 1000)),
+    ('Vazifachi', 'check', '{} kun hamma vazifani bajaring', (1, 10, 50, 100, 200, 365)),
 )
 CENTRE = (  # only for pupils of Sarhad
-    ('Intizomli', 'calendar', '{} ta darsga ketma-ket keling', (5, 10, 30)),
-    ('A’lochi', 'cap', 'imtihondan {} marta 90 yoki undan ko‘p ball oling', (1, 3, 10)),
-    ('Faol o‘quvchi', 'coin', 'darslarda {} coin yig‘ing', (100, 500, 2000)),
-    ('Do‘st', 'friends', '{} ta do‘stingiz Sarhad o‘quvchisi bo‘lsin', (1, 3, 10)),
+    ('Intizomli', 'calendar', '{} ta darsga ketma-ket keling', (5, 10, 30, 60, 100, 150)),
+    ('A’lochi', 'cap', 'imtihondan {} marta 90 yoki undan ko‘p ball oling', (1, 3, 10, 15, 20, 25)),
+    ('Faol o‘quvchi', 'coin', 'darslarda {} coin yig‘ing', (100, 500, 2000, 3000, 5000, 8000)),
+    ('Do‘st', 'friends', '{} ta do‘stingiz Sarhad o‘quvchisi bo‘lsin', (1, 3, 10, 15, 20, 30)),
 )
 
 
@@ -66,6 +66,8 @@ def of(player):
     both = rows + centre
     # The phone compares this with what it saw last time and tells about a new level (miniapp.js).
     seen = ','.join(f"{row['name']}:{row['level']}" for row in both)
-    return {'play': rows, 'centre': centre, 'rows': both, 'best': max(both, key=lambda row: row['level']), 'locked': 0 if centre else len(CENTRE), 'done': sum(row['level'] for row in both),
-        'all': 3 * len(both), 'near': max((row for row in both if not row['full']), key=lambda row: row['have'] / row['goal'], default=None),
+    best = max(both, key=lambda row: row['level'])
+    stages = [{'level': level, 'title': title, 'icon': best['icon']} for level, title in enumerate(LEVELS) if level]
+    return {'stages': stages, 'play': rows, 'centre': centre, 'rows': both, 'best': best, 'locked': 0 if centre else len(CENTRE), 'done': sum(row['level'] for row in both),
+        'all': len(stages) * len(both), 'near': max((row for row in both if not row['full']), key=lambda row: row['have'] / row['goal'], default=None),
         'seen': seen, 'account': str(player.pk)}
