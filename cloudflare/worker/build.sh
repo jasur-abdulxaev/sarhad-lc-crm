@@ -12,6 +12,8 @@ for app in accounts academics billing gamification portal reporting; do rm -rf "
 find "$out/src" \( -name 'test*.py' -o -name '__pycache__' \) -prune -exec rm -rf {} +
 SARHAD_DB=durable DJANGO_DEBUG=0 DJANGO_SECRET_KEY=build-only DJANGO_STATIC_ROOT="$(cd "$out" && pwd)/public/static" \
   python manage.py collectstatic --noinput -v0
+# Every name holds a mark of the content, so a phone may keep the file and never ask again.
+printf '/static/*\n  Cache-Control: public, max-age=31536000, immutable\n' > "$out/public/_headers"
 mkdir "$out/src/staticfiles"; cp "$out/public/static/staticfiles.json" "$out/src/staticfiles/"
 # Without this list every page answers 500, so the bundle itself is asked for one file.
 (cd "$out/src" && SARHAD_DB=durable DJANGO_DEBUG=0 DJANGO_SECRET_KEY=build-only DJANGO_SETTINGS_MODULE=config.settings \
