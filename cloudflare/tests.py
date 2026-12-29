@@ -120,6 +120,12 @@ class FirstRunTests(TestCase):
         self.assertFalse(first_run.first_owner('boshqa', 'Sinov-uchun-parol-2'))
         self.assertEqual(User.objects.count(), 1)
 
+    def test_the_first_administrator_comes_with_the_owner(self):
+        first_run.first_owner('ega', 'Sinov-uchun-parol-1', 'Sinov-uchun-parol-3')
+        admin = User.objects.get(role='ADMIN')
+        self.assertEqual((admin.username, admin.must_change_password), ('admin', True))
+        self.assertTrue(admin.check_password('Sinov-uchun-parol-3'))
+
     @override_settings(OWNER_MFA_KEYS={})
     def test_no_owner_without_a_phone_code(self):
         self.assertRaises(ValueError, first_run.first_owner, 'ega', 'Sinov-uchun-parol-1')

@@ -7,7 +7,7 @@ Egasi Workers Paid’ni yoqdi, sinov sayti haqiqiy Cloudflare’da ishga tushdi 
 - **Joylashuv:** asosiy baza va D1 Sharqiy Yevropada (`eeur`), Toshkentga eng yaqini. Asosiy bazaning joyi birinchi ochilishda tanlanadi va keyin o‘zgarmaydi.
 - **Xatolar:** Workers Logs’ga faqat xato turi va kod qatorlari yoziladi, matni yozilmaydi (D38).
 - **Bot:** token qo‘yilgach, sayt har ishga tushganda webhook va «Ilova» tugmasini o‘zi ulaydi. Domen almashsa ham qo‘lda ish yo‘q.
-- **Sirlar:** `cloudflare/worker/setup.py` ni egasi o‘zi ishga tushiradi. Parol, telefon kodi va token chatga ham, faylga ham tushmaydi.
+- **Sirlar:** `cloudflare/worker/setup.py` superadmin va administrator uchun tasodifiy vaqtinchalik parol yaratadi (egasi so‘radi), ular faqat mahalliy `.local/kirish.html` da, birinchi kirishda almashadi. Bot tokenini egasi o‘zi kiritadi. Hech biri chatga tushmaydi.
 
 ## D89 — Sayt: administratorda «Fikrlar», 2026-12-29
 

@@ -1,6 +1,7 @@
-"""The owner runs this at their own computer. Passwords, codes and the bot token go straight to Cloudflare, never into a file or chat.
+"""The owner runs this at their own computer. The bot token goes straight to Cloudflare; the first passwords and
+the phone code also land on one local page, to be deleted after the first login. Nothing is printed.
 
-    python cloudflare/worker/setup.py egasi    first owner of an empty site
+    python cloudflare/worker/setup.py egasi    first owner and administrator of an empty site
     python cloudflare/worker/setup.py bot      token from @BotFather
 """
 import getpass
@@ -11,9 +12,10 @@ import shutil
 import subprocess
 import sys
 import uuid
-from urllib.parse import quote
+from pathlib import Path
 
 WORKER = 'sarhad-staging'
+PAGE = Path(__file__).resolve().parents[2] / '.local' / 'kirish.html'  # git-ignored, needs `pip install segno`
 WRANGLER = [shutil.which('npx') or 'npx', '-y', 'wrangler@4.176.2']
 
 
@@ -30,22 +32,20 @@ def owner():
     print('Tekshirilmoqda...')
     if 'SARHAD_OWNER_MFA_KEYS' in wrangler('secret', 'list'):
         sys.exit('Egasi hisobi allaqachon tayyorlangan. Hech narsa o‘zgarmadi.')
-    login = 'egasi'
-    password = 'Sarhad-' + secrets.token_hex(5)
+    import segno
     seed = ''.join(secrets.choice('ABCDEFGHIJKLMNOPQRSTUVWXYZ234567') for _ in range(32))
-    print('\n1. Telefonda Google Authenticator’ni oching, + ni bosib shu kodni skanerlang:\n')
-    try:
-        import segno
-        segno.make(f'otpauth://totp/{quote("Sarhad LC:" + login)}?secret={seed}&issuer=Sarhad%20LC').terminal(compact=True)
-    except ImportError:
-        pass
-    print('Skaner ishlamasa, «Kalitni kiritish» orqali qo‘lda yozing:', seed)
-    print(f'\n2. Yozib oling.  Login: {login}   Vaqtinchalik parol: {password}\n')
-    input('Ikkalasini qilib bo‘lgach, Enter bosing (bekor qilish: Ctrl+C): ')
-    print('Saqlanmoqda, 10–20 soniya kuting...')
+    password, admin_password = ('Sarhad-' + secrets.token_hex(5) for _ in range(2))
+    code = segno.make('otpauth://totp/Sarhad%20LC:egasi?secret=' + seed + '&issuer=Sarhad%20LC').svg_inline(scale=5)
+    PAGE.parent.mkdir(exist_ok=True)
+    PAGE.write_text(f'''<!doctype html><html lang="uz"><meta charset="utf-8"><title>Sarhad LC kirish</title>
+<style>body{{font:18px/1.6 system-ui;max-width:640px;margin:32px auto;padding:0 16px}}code{{font-size:20px;background:#eee;padding:2px 8px;overflow-wrap:anywhere}}</style>
+<h1>Sarhad LC: birinchi kirish</h1><p>Bu sahifani hech kimga yubormang. Parollar bir martalik: sayt birinchi kirishda yangisini so‘raydi.</p>
+<h2>1. Telefon kodi</h2><p>Google Authenticator’da + ni bosib skanerlang:</p>{code}<p>Skaner ishlamasa, kalit: <code>{seed}</code></p>
+<h2>2. Superadmin (siz)</h2><p>Login: <code>egasi</code><br>Parol: <code>{password}</code><br>Tasdiqlash kodi: telefondagi 6 raqam</p>
+<h2>3. Administrator</h2><p>Login: <code>admin</code><br>Parol: <code>{admin_password}</code><br>Tasdiqlash kodi: bo‘sh qoladi</p></html>''', encoding='utf-8')
     wrangler('secret', 'bulk', text=json.dumps({'SARHAD_OWNER_MFA_KEYS': json.dumps({str(uuid.uuid4()): seed}),
-        'SARHAD_FIRST_OWNER': login, 'SARHAD_FIRST_PASSWORD': password}))
-    print('TAYYOR. 1 daqiqadan keyin saytga kiring. Sayt yangi parol so‘raydi.')
+        'SARHAD_FIRST_OWNER': 'egasi', 'SARHAD_FIRST_PASSWORD': password, 'SARHAD_FIRST_ADMIN_PASSWORD': admin_password}))
+    print('TAYYOR. Login va parollar shu sahifada, kirib bo‘lgach uni o‘chiring:', PAGE)
 
 
 def bot():
