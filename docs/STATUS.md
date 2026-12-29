@@ -19,7 +19,7 @@
 - Haqiqiy telefonda sinaladi: kirish, profil rasmi, raqam yuborish, eslatma, do‘st havolasi (`startapp`), qo‘ng‘iroq tugmasi, minusli klaviatura, orqaga tugmasi.
 
 **4. Ishga tushirishdan oldingi tekshiruvlar**
-- Bolalarning raqami va rasmi, ota-ona roziligi bo‘yicha huquqiy tekshiruv.
+- Ota-onalar rozilik bergan (egasining so‘zi, 2026-12-29; hujjat ko‘rilmagan).
 - Savol va o‘yin matnlari agent tomonidan to‘liq o‘qildi va tuzatildi (2026-12-30, D96). O‘qituvchi ko‘rigi tavsiya, e’longa to‘siq emas. «Guruhlar darajasi» to‘ldiriladi.
 - Sinov: avval bitta o‘qituvchi va bitta guruh bir hafta ishlatadi, keyin butun markaz (taklif).
 
