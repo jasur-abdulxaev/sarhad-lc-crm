@@ -12,7 +12,10 @@
 - Bajarildi (2026-12-29): egasi hisobi va bot tokeni.
 - Egasi: `.com` domen. Keyin sayt, bot va BotFather’dagi Main App manzili almashtiriladi.
 - Bajarildi (2026-12-29): haqiqiy Cloudflare’da coin poygasi (bir paytdagi 10 xariddan bittasi o‘tdi), nusxa va tiklash mashqi, tez parol usuli (D91)
-- Ishlab chiqish: jadval bo‘yicha birinchi tungi nusxa olinganini tekshirish, kunlik ishlar jadvali (eslatma, muzlagan coinlar).
+- Bajarildi (2026-12-30): jadval bo‘yicha birinchi tungi nusxa 01:00 da to‘liq olindi (2 qism, 1,67 MB).
+- Bajarildi (2026-12-30): sahifalar yengillashdi. Logotip 5,6 MB o‘rniga 31 KB, dizayn fayllari va sovg‘a rasmlari telefonda 1 yil saqlanadi. Do‘kon birinchi ochilishda 0,7 MB, keyingi sahifalar uchun fayl qayta yuklanmaydi.
+- Ishlab chiqish: ko‘p o‘quvchi bir vaqtda kirgandagi tezlikni butun markaz kirishidan oldin o‘lchash.
+- Joylashdan oldin `main` yangilanadi: ikki sessiya bir vaqtda joylasa, keyingisi oldingisini bosib ketadi.
 
 **3. Telegram botni ulash**
 - Bajarildi (2026-12-29): bot ulandi, chatlar ro‘yxatida OPEN tugmasi bor, egasi Telegram xabarlarini uladi.
