@@ -1,10 +1,13 @@
 """Staff side of open play (D53): who wants to study here, and which group suits which level."""
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, F, Q
+from django.db.models import Count, F, Q, Sum
+from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -15,22 +18,48 @@ from academics.models import AuditEvent, Group
 from accounts.policies import is_management, management_required
 from . import enrol, invites
 from .forms import GuideForm
-from .models import GroupGuide, Invite, Player, Question, TrialRequest
+from .models import GroupGuide, Invite, Player, Question, Round, TrialRequest
 from .questions import taught_courses
 
 PAGE = 30
+
+
+def by_activity(guests, newest=False):
+    """Who plays most this week comes first: these people are worth the first call."""
+    today = tashkent_today()
+    done = Q(rounds__finished_at__isnull=False)
+    rows = guests.annotate(played=Count('rounds', filter=done), xp=Coalesce(Sum('rounds__xp', filter=done), 0),
+        week=Coalesce(Sum('rounds__xp', filter=done & Q(rounds__day__gte=today - timedelta(days=today.weekday()))), 0))
+    return rows.order_by('-created_at') if newest else rows.order_by('-week', F('seen_on').desc(nulls_last=True), '-xp', '-created_at')
+
+
+def with_subject(rows):
+    """The subject each guest plays most, the result of its last level test, and how long ago the guest came."""
+    today, best, tests = tashkent_today(), {}, {}
+    rounds = Round.objects.filter(player__in=rows, finished_at__isnull=False)
+    for player, course, name, _ in rounds.order_by().values_list('player', 'course', 'course__name').annotate(n=Count('pk')).order_by('n', 'course__name'):
+        best[player] = course, name
+    for player, course, grade in rounds.filter(kind='level').order_by('created_at').values_list('player', 'course', 'grade'):
+        tests[player, course] = grade
+    for row in rows:
+        course, row.subject = best.get(row.pk, (None, ''))
+        row.level = dict(Question.GRADES).get(tests.get((row.pk, course)), '')
+        ago = (today - row.seen_on).days if row.seen_on else None
+        row.seen = '—' if ago is None else 'Bugun' if ago <= 0 else 'Kecha' if ago == 1 else f'{ago} kun oldin'
+    return rows
 
 
 @management_required
 @require_GET
 def index(request):
     show = request.GET.get('show') if request.GET.get('show') in ('all', 'guests', 'invites') else 'open'
+    newest = request.GET.get('sort') == 'new'
     trials = TrialRequest.objects.select_related('player__student', 'course', 'group')
     guests = Player.objects.filter(student__isnull=True)
     counts = {'open': trials.filter(status__in=['new', 'called']).count(), 'all': trials.count(), 'guests': guests.count(),
         'invites': invites.ready_count()}
     if show == 'guests':
-        rows = guests.annotate(played=Count('rounds', filter=Q(rounds__finished_at__isnull=False))).order_by('-created_at')
+        rows = by_activity(guests, newest)
     elif show == 'invites':
         rows = Invite.objects.select_related('friend', 'inviter', 'student').order_by(F('paid_at').desc(nulls_first=True), '-created_at')
     else:
@@ -40,8 +69,10 @@ def index(request):
         page.object_list = invites.with_matches(page.object_list)
     else:
         page.object_list = list(page.object_list)
+        if show == 'guests':
+            with_subject(page.object_list)
         enrol.with_matches(page.object_list if show == 'guests' else [row.player for row in page.object_list])
-    return render(request, 'portal/leads.html', {'show': show, 'counts': counts, 'statuses': TrialRequest.STATUSES, 'page': page,
+    return render(request, 'portal/leads.html', {'show': show, 'newest': newest, 'counts': counts, 'statuses': TrialRequest.STATUSES, 'page': page,
         'amount': invites.amount(), 'most': invites.MAX})
 
 
