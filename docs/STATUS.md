@@ -10,7 +10,8 @@
 **2. Internetga chiqarish** (D48)
 - Bajarildi (2026-12-29, D90): Workers Paid, D1 baza, sinov sayti haqiqiy Cloudflare’da ochildi, bazasi bo‘sh.
 - Egasi: egasi hisobini ochish va bot tokeni (`cloudflare/worker/setup.py`), `.com` domen.
-- Ishlab chiqish: haqiqiy Cloudflare’da coin poygasi, tungi nusxa va uni tiklash sinovi, kunlik ishlar jadvali (eslatma, muzlagan coinlar).
+- Bajarildi (2026-12-29): haqiqiy Cloudflare’da coin poygasi (bir paytdagi 10 xariddan bittasi o‘tdi), nusxa va tiklash mashqi, tez parol usuli (D91)
+- Ishlab chiqish: jadval bo‘yicha birinchi tungi nusxa olinganini tekshirish, kunlik ishlar jadvali (eslatma, muzlagan coinlar).
 
 **3. Telegram botni ulash**
 - Egasi: BotFather’da bot ochadi. Token chatga yozilmaydi, to‘g‘ridan-to‘g‘ri server sirlariga kiritiladi.
