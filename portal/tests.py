@@ -182,7 +182,10 @@ class PortalTests(PortalMixin, TestCase):
         self.client.logout()
         response = self.client.get(reverse('portal:photo', args=[photo.pk]))
         self.assertEqual(Image.open(BytesIO(response.content)).size, (480, 480))
-        self.assertContains(self.client.get(reverse('portal:shop')), response.request['PATH_INFO'])
+        self.assertNotIn('immutable', response['Cache-Control'])
+        page = self.client.get(reverse('portal:shop')).content.decode()
+        address = next(part for part in page.split('"') if part.startswith(response.request['PATH_INFO'] + '?v='))
+        self.assertIn('immutable', self.client.get(address)['Cache-Control'])  # the phone keeps this photo
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)

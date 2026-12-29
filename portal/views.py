@@ -13,7 +13,7 @@ from django.db.models import Case, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.cache import cache_control, never_cache
+from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
@@ -351,11 +351,14 @@ def order(request, pk):
         'can_order': left >= 0 and request.student.status == Student.Status.ACTIVE}, status=status)
 
 
-@cache_control(public=True, max_age=86400)
 @require_GET
 def photo(request, pk):
     row = get_object_or_404(RewardPhoto.objects.filter(reward__is_active=True), pk=pk)
-    return HttpResponse(bytes(row.image), content_type='image/jpeg')
+    response = HttpResponse(bytes(row.image), content_type='image/jpeg')
+    # The address carries the time of the last change, so a new photo gets a new address.
+    known = request.GET.get('v') == str(int(row.updated_at.timestamp()))
+    response['Cache-Control'] = 'public, max-age=31536000, immutable' if known else 'public, max-age=86400'
+    return response
 
 
 @management_required
