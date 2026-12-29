@@ -49,4 +49,4 @@ KV, Hyperdrive, Containers, Vectorize, Stream, Realtime, Load Balancing, Argo, W
 1. `wrangler.jsonc` da `SARHAD_OBJECT` yangi nom oladi (masalan `centre-2`), `SARHAD_RESTORE_DAY` ga nusxa kuni yoziladi (`2027-01-15`).
 2. Deploy qilinadi va sayt ochiladi: yangi bo‘sh bazaga o‘sha kunning nusxasi yuklanadi. Eski baza o‘zgarmaydi.
 3. O‘quvchilar soni va pul tekshiriladi, keyin `SARHAD_RESTORE_DAY` olib tashlanadi.
-4. Ishga tushirishdan oldin bir marta mashq qilinadi: haqiqiy Cloudflare’da hali sinalmagan.
+4. Mashq qilindi (2026-12-29, haqiqiy Cloudflare, alohida vaqtinchalik nusxa, namuna ma’lumot): 835 yozuv 2,7 s da nusxalandi, yangi bazaga 11 s da tiklandi. Tiklangan 832 yozuv nusxa bilan SHA-256 bo‘yicha aynan bir xil, qolgan 3 tasi ataylab ko‘chirilmaydigan kirish hisoblagichi (`accounts.loginthrottle`).
