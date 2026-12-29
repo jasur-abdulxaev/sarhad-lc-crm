@@ -141,7 +141,7 @@ GROUPS = {
         shakl|Shakllar: uchburchak; kvadrat; doira; romb; trapetsiya
         shakl|Hajmli jismlar: kub; shar; konus; silindr; piramida
         10 000 so‘mga teng: 2 ta 5000 so‘m; 5 ta 2000 so‘m; 10 ta 1000 so‘m; 20 ta 500 so‘m
-        20 000 so‘mga teng: 2 ta 10000 so‘m; 4 ta 5000 so‘m; 10 ta 2000 so‘m; 20 ta 1000 so‘m
+        20 000 so‘mga teng: 2 ta 10 000 so‘m; 4 ta 5000 so‘m; 10 ta 2000 so‘m; 20 ta 1000 so‘m
         12 ga teng: 3 × 4; 24 : 2; 7 + 5; 20 − 8; 60 : 5
         15 ga teng: 3 × 5; 30 : 2; 8 + 7; 21 − 6; 45 : 3
         18 ga teng: 3 × 6; 36 : 2; 9 + 9; 25 − 7; 90 : 5

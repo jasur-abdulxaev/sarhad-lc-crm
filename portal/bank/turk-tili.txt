@@ -25,7 +25,7 @@
 2 | Yarın Ankara’ya ___. (ben) | gideceğim | gittim | gidiyordum | gitmişim | Yarın – ertaga; kelasi zamon: gideceğim.
 2 | Kitap masanın ___. | üstünde | üstüne | üstünden | üstü | Qayerda? – üstünde (ustida).
 2 | Ben okul___ geliyorum. (maktabdan) | dan | da | a | un | Chiqish kelishigi: okuldan.
-2 | İbrohim ev___ . (uyda) | de | den | e | in | O‘rin-payt kelishigi: evde.
+2 | İbrohim ev___. (uyda) | de | den | e | in | O‘rin-payt kelishigi: evde.
 2 | Bu ___ mi? – Evet, benim kitabım. | senin kitabın | benim kitabım | onun kitabı | bizim kitabımız | "Mening kitobim" degan javobga "sening kitobingmi?" savoli mos.
 2 | "Büyük" so‘zining antonimi qaysi? | küçük | uzun | geniş | yeni | Büyük – katta, küçük – kichik.
 2 | "Eski" so‘zining antonimi qaysi? | yeni | kötü | kısa | pahalı | Eski – eski, yeni – yangi.
@@ -48,7 +48,7 @@
 3 | Ben kahve ___. (umuman ichmayman) | içmem | içmez | içmesin | içmedim | Geniş zaman, inkor, ben: içmem.
 3 | O her sabah süt ___. | içer | içerim | içersin | içeriz | Geniş zaman, o: içer.
 3 | Bu ev o evden ___ büyük. | daha | en | hiç | pek | Qiyoslashda "daha" ishlatiladi.
-3 | Sınıfın ___ çalışkan öğrencisi Islom. | en | daha | çok | hiç | "En" – eng.
+3 | Sınıfın ___ çalışkan öğrencisi İslom. | en | daha | gibi | hiç | "En" – eng.
 3 | Dün akşam televizyon ___. (ben) | izledim | izledi | izledin | izledik | O‘tgan zamon, ben: izledim.
 3 | Ankara’ya tren___ gittik. | le | de | den | e | Trenle – poyezdda (vosita).
 3 | Arkadaşım___ sinemaya gittim. (birga) | la | da | dan | a | Arkadaşımla – do‘stim bilan.
@@ -63,7 +63,7 @@
 4 | Doniyor çok yorgun olduğu ___ erken yattı. | için | gibi | kadar | rağmen | Olduğu için – bo‘lgani uchun.
 4 | Hava soğuk olmasına ___ dışarı çıktık. | rağmen | için | göre | kadar | -masına rağmen – bo‘lishiga qaramay.
 4 | Mektup dün ___. (yozildi) | yazıldı | yazdı | yazıyor | yazdırdı | Majhul nisbat: yaz-ıl-dı.
-4 | "Göz atmak" iborasi nimani bildiradi? | tez ko‘z yugurtirmoq | yig‘lamoq | uxlamoq | qidirmoq | Göz atmak – qisqa ko‘rib chiqmoq.
+4 | "Göz atmak" iborasi nimani bildiradi? | tez ko‘z yugurtirmoq | uzoq vaqt yig‘lamoq | ko‘zini yumib uxlamoq | yo‘qolgan narsani qidirmoq | Göz atmak – qisqa ko‘rib chiqmoq.
 4 | O, kitap ___ müzik dinler. (o‘qib turib) | okurken | okuyunca | okumadan | okuduktan | -(r)ken – biror ish davomida.
 4 | Kitabı ___ sonra uyudu. | okuduktan | okuyan | okumak | okuyunca | -dıktan sonra – ...gandan keyin.
 4 | Eve ___ önce markete uğradım. | gitmeden | gidince | giderken | gittikten | -madan önce – ...ishdan oldin.
@@ -90,7 +90,7 @@
 5 | Beni hiç ___ gibi davrandı. | tanımıyormuş | tanıyıp | tanıdı | tanıyacak | -mıyormuş gibi – ...maydigandek.
 5 | Yarın bu saatte uçakta ___. (men) | oturuyor olacağım | oturdum | oturmuştum | oturuyordum | Kelajakda davom etayotgan ish.
 5 | Ben geldiğimde film çoktan ___. | başlamıştı | başlayacak | başlar | başlasın | -mıştı – o‘tmishdagi ishdan oldin bo‘lgan ish.
-5 | "İğneyle kuyu kazmak" iborasi nimani bildiradi? | juda sabr bilan qiyin ish qilmoq | tez ishlamoq | igna yo‘qotmoq | bekor o‘tirmoq | Igna bilan quduq qazimoq.
+5 | "İğneyle kuyu kazmak" iborasi nimani bildiradi? | juda sabr bilan qiyin ish qilmoq | ishni tez va oson bitirmoq | mayda narsani yo‘qotib qo‘ymoq | hech ish qilmay bekor o‘tirmoq | Igna bilan quduq qazimoq.
 5 | "Etekleri zil çalmak" iborasi nimani bildiradi? | juda xursand bo‘lmoq | qo‘rqmoq | kechikmoq | jahli chiqmoq | Qattiq quvonmoq.
 5 | "Pabucu dama atılmak" iborasi nimani bildiradi? | e’tibordan qolmoq | boyib ketmoq | uydan chiqmoq | mashhur bo‘lmoq | O‘rnini boshqa odam egallaydi.
 5 | "Damlaya damlaya göl olur" maqolining ma’nosi qaysi? | oz-ozdan yig‘ilib ko‘p bo‘ladi | yomg‘ir ko‘p yog‘adi | shoshgan adashadi | do‘st kulfatda bilinadi | Toma-toma ko‘l bo‘lur.

@@ -26,14 +26,14 @@
 2 | "Maktabga" so‘zi qaysi kelishikda? | jo‘nalish kelishigi | o‘rin-payt kelishigi | chiqish kelishigi | tushum kelishigi | Jo‘nalish kelishigi qo‘shimchasi – -ga (-ka, -qa).
 2 | "Uydan" so‘zi qaysi kelishikda? | chiqish kelishigi | jo‘nalish kelishigi | qaratqich kelishigi | o‘rin-payt kelishigi | Chiqish kelishigi qo‘shimchasi – -dan.
 2 | Qaratqich kelishigi qo‘shimchasi qaysi? | -ning | -ni | -ga | -da | Qaratqich – -ning, tushum – -ni.
-2 | Nuqta o‘rniga mos qo‘shimchani toping: Islom... daftari yangi. | ning | ni | ga | dan | Kimning daftari? – Islomning.
-2 | Nuqta o‘rniga mos qo‘shimchani toping: Men kitob... o‘qib bo‘ldim. | ni | ning | da | dan | Nimani? – kitobni, tushum kelishigi.
+2 | Nuqtalar o‘rniga mos qo‘shimchani toping: Islom... daftari yangi. | ning | ni | ga | dan | Kimning daftari? – Islomning.
+2 | Nuqtalar o‘rniga mos qo‘shimchani toping: Men kitob... o‘qib bo‘ldim. | ni | ning | da | dan | Nimani? – kitobni, tushum kelishigi.
 2 | "Eng baland" sifatning qaysi darajasida? | orttirma daraja | oddiy daraja | qiyosiy daraja | ozaytirma daraja | "Eng" orttirma darajani hosil qiladi.
 2 | "Balandroq" sifatning qaysi darajasida? | qiyosiy daraja | oddiy daraja | orttirma daraja | daraja bildirmaydi | -roq qo‘shimchasi qiyosiy darajani hosil qiladi.
 2 | "O‘qiyapman" fe’li qaysi zamonda? | hozirgi zamon | o‘tgan zamon | kelasi zamon | zamon bildirmaydi | -yap qo‘shimchasi ish hozir bo‘layotganini bildiradi.
 2 | Qaysi so‘z yasama ot? | gulchi | gul | daftar | suv | Gul + -chi: yasovchi qo‘shimcha qo‘shilgan.
 2 | Qaysi so‘z ravish? | tez | qizil | olma | sakkiz | "Tez yugurdi" – qanday yugurdi? Ravish harakat belgisini bildiradi.
-2 | "Qo‘l uchida" iborasining ma’nosi qaysi? | sifatsiz, e’tiborsiz | juda tez | mehr bilan | yashirincha | Qo‘l uchida qilmoq – chala, e’tiborsiz bajarmoq.
+2 | "Qo‘l uchida" iborasining ma’nosi qaysi? | sifatsiz, e’tiborsiz | juda tez, shoshib | mehr bilan, astoydil | yashirin, bildirmay | Qo‘l uchida qilmoq – chala, e’tiborsiz bajarmoq.
 2 | "Og‘zi qulog‘ida" iborasi nimani bildiradi? | juda xursand | juda charchagan | juda xafa | juda och | Og‘zi qulog‘ida – sevinchi ichiga sig‘maydi.
 2 | "Kitobni" so‘zi qaysi kelishikda? | tushum kelishigi | qaratqich kelishigi | jo‘nalish kelishigi | bosh kelishik | Tushum kelishigi qo‘shimchasi – -ni.
 2 | "Maktabda" so‘zi qaysi kelishikda? | o‘rin-payt kelishigi | chiqish kelishigi | jo‘nalish kelishigi | tushum kelishigi | O‘rin-payt kelishigi qo‘shimchasi – -da.
@@ -55,7 +55,7 @@
 3 | "Bu, shu, o‘sha" qanday olmoshlar? | ko‘rsatish olmoshlari | kishilik olmoshlari | so‘roq olmoshlari | bo‘lishsizlik olmoshlari | Ular narsani ko‘rsatadi.
 3 | "Men, sen, u" qanday olmoshlar? | kishilik olmoshlari | ko‘rsatish olmoshlari | so‘roq olmoshlari | belgilash olmoshlari | Ular shaxsni bildiradi.
 3 | "Beshinchi" qanday son? | tartib son | sanoq son | jamlovchi son | taqsim son | -inchi qo‘shimchasi tartib sonni yasaydi.
-3 | "Uchovi" qanday son? | jamlovchi son | tartib son | taqsim son | sanoq son | -ov, -ovlon qo‘shimchalari jamlovchi sonni yasaydi.
+3 | "Uchovi" qanday son? | jamlovchi son | tartib son | taqsim son | sanoq son | -ov, -ovlon, -ala qo‘shimchalari jamlovchi sonni yasaydi.
 3 | "O‘qisa" fe’li qaysi maylda? | shart mayli | buyruq-istak mayli | aniqlik mayli | maqsad mayli | -sa qo‘shimchasi shart maylini yasaydi.
 3 | Qaysi gapda uyushiq kesim bor? | Bolalar kuldi va o‘ynadi. | Bolalar va kattalar kuldi. | Bolalar baland kuldi. | Quvnoq bolalar kuldi. | Kuldi va o‘ynadi – ikkala kesim bir egaga tegishli.
 3 | "Qip-qizil" sifatning qaysi darajasida? | orttirma daraja | oddiy daraja | qiyosiy daraja | ozaytirma daraja | Belgi juda kuchli ekanini bildiradi.

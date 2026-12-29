@@ -113,7 +113,7 @@ SENTENCES = {
 5|Bir kun tuz ichgan joyga qirq kun salom
 5|Daryo suvini bahor toshirar odam qadrini mehnat oshirar
 5|Ilm olish igna bilan quduq qazish bilan barobar
-5|Birovga choh qazisang unga o‘zing yiqilasan
+5|Birovga choh qazisang unga o‘zing yiqilasan / Birovga choh qazisang o‘zing unga yiqilasan
 """,
     'Ingliz tili': """
 1|I like green apples|Men yashil olmani yaxshi ko‘raman
@@ -140,11 +140,11 @@ SENTENCES = {
     'Turk tili': """
 1|Benim adım Laylo|Mening ismim Laylo
 1|Bu çok güzel bir ev|Bu juda chiroyli uy
-1|Ben çay içiyorum|Men choy ichyapman
+1|Ben çay içiyorum / Çay içiyorum ben|Men choy ichyapman
 1|Kitap masanın üstünde|Kitob stol ustida
-2|Bugün hava çok sıcak / Hava bugün çok sıcak|Bugun havo juda issiq
-2|Annem mutfakta yemek yapıyor / Mutfakta annem yemek yapıyor|Onam oshxonada ovqat pishiryapti
-2|Kardeşim yeni okula gidiyor|Ukam yangi maktabga boryapti
+2|Bugün hava çok sıcak / Hava bugün çok sıcak / Hava çok sıcak bugün|Bugun havo juda issiq
+2|Annem mutfakta yemek yapıyor / Mutfakta annem yemek yapıyor / Annem yemek yapıyor mutfakta|Onam oshxonada ovqat pishiryapti
+2|Kardeşim yeni okula gidiyor / Yeni okula gidiyor kardeşim / Yeni okula kardeşim gidiyor|Ukam yangi maktabga boryapti
 2|Siz nerede yaşıyorsunuz / Nerede yaşıyorsunuz siz|Siz qayerda yashaysiz?
 3|Dün akşam çok yağmur yağdı / Dün akşam yağmur çok yağdı / Çok yağmur yağdı dün akşam|Kecha kechqurun ko‘p yomg‘ir yog‘di
 3|Bana bir bardak su verir misin / Bir bardak su verir misin bana / Bir bardak su bana verir misin|Menga bir stakan suv bera olasanmi?
@@ -167,17 +167,17 @@ DAILY = {
         beach=sohil; cloud=bulut; storm=bo‘ron; earth=yer; world=dunyo; money=pul; price=narx; phone=telefon; clock=devor soati;
         watch=qo‘l soati; music=musiqa; dance=raqs; paper=qog‘oz; story=hikoya; dream=orzu; smile=tabassum; laugh=kulmoq; sleep=uxlamoq;
         drink=ichmoq; speak=gapirmoq; write=yozmoq; learn=o‘rganmoq; teach=o‘rgatmoq; think=o‘ylamoq; begin=boshlamoq; bring=olib kelmoq;
-        carry=ko‘tarib yurmoq; build=qurmoq; climb=tirmashib chiqmoq; clean=toza; quick=tez; happy=baxtli; angry=jahldor; brave=jasur;
+        carry=ko‘tarib yurmoq; build=qurmoq; climb=tirmashib chiqmoq; clean=toza; quick=tez; happy=baxtli; angry=jahli chiqqan; brave=jasur;
         smart=aqlli; sweet=shirin; early=erta; never=hech qachon; today=bugun; month=oy (30 kun); field=dala; grass=o‘t-o‘lan; plant=o‘simlik;
-        fruit=meva; lemon=limon; grape=uzum; honey=asal; sugar=shakar; knife=pichoq; spoon=qoshiq; plate=likopcha; glass=shisha; floor=pol;
+        fruit=meva; lemon=limon; grape=uzum; honey=asal; sugar=shakar; knife=pichoq; spoon=qoshiq; plate=likop, tarelka; glass=shisha; floor=pol;
         guest=mehmon; child=bola; queen=qirolicha; peace=tinchlik; truth=haqiqat; power=kuch; voice=ovoz; train=poyezd; plane=samolyot;
         wheel=g‘ildirak; stone=tosh; metal=metall; north=shimol; south=janub""",
     'Turk tili': """kalem=qalam; kitap=kitob; sabah=ertalab; akşam=kechqurun; deniz=dengiz; nehir=daryo; orman=o‘rmon; yemek=ovqat; ekmek=non;
         çorba=sho‘rva; şeker=shakar; tavuk=tovuq; balık=baliq; koyun=qo‘y; aslan=sher; yılan=ilon; köpek=it; çocuk=bola; kadın=ayol;
         erkek=erkak; insan=inson; dünya=dunyo; güneş=quyosh; çiçek=gul; beyaz=oq; siyah=qora; kolay=oson; güzel=chiroyli; küçük=kichik;
         büyük=katta; hızlı=tez; yavaş=sekin; temiz=toza; sıcak=issiq; soğuk=sovuq; cesur=jasur; mutlu=baxtli; üzgün=xafa; bugün=bugun;
-        yarın=ertaga; zaman=vaqt; sınıf=sinf; cevap=javob; bilgi=bilim; müzik=musiqa; resim=rasm; araba=mashina; sokak=ko‘cha; şehir=shahar;
-        bahçe=bog‘; duvar=devor; dolap=shkaf; bıçak=pichoq; kaşık=qoshiq; tabak=likopcha; kavun=qovun; armut=nok; kiraz=gilos; çilek=qulupnay;
+        yarın=ertaga; zaman=vaqt; sınıf=sinf; cevap=javob; bilgi=bilim, ma’lumot; müzik=musiqa; resim=rasm; araba=mashina; sokak=ko‘cha; şehir=shahar;
+        bahçe=bog‘; duvar=devor; dolap=shkaf; bıçak=pichoq; kaşık=qoshiq; tabak=likop, tarelka; kavun=qovun; armut=nok; kiraz=gilos; çilek=qulupnay;
         kulak=quloq; bacak=oyoq; vücut=tana; sevgi=muhabbat; barış=tinchlik; hayal=orzu""",
 }
 KEYS = {'Ingliz tili': ('qwertyuiop', 'asdfghjkl', 'zxcvbnm'), 'Turk tili': ('ertyuıopğü', 'asdfghjklşi', 'zcvbnmöç')}
