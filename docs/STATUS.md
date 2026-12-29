@@ -8,8 +8,9 @@
 - Sayt tomoni tayyor: ro‘yxatdan kiritish (D68), oylik hisob hammaga birdaniga (D69), guruhga login va takrorlanmaydigan parol (D70, D71).
 
 **2. Internetga chiqarish** (D48)
-- Egasi: Cloudflare Workers Paid ($5/oy), `.com` domen.
-- Ishlab chiqish: D1 baza, sirlar, sinov muhiti, tungi nusxa va uni tiklash sinovi, kunlik ishlar jadvali (eslatma, muzlagan coinlar).
+- Bajarildi (2026-12-29, D90): Workers Paid, D1 baza, sinov sayti haqiqiy Cloudflare’da ochildi, bazasi bo‘sh.
+- Egasi: egasi hisobini ochish va bot tokeni (`cloudflare/worker/setup.py`), `.com` domen.
+- Ishlab chiqish: haqiqiy Cloudflare’da coin poygasi, tungi nusxa va uni tiklash sinovi, kunlik ishlar jadvali (eslatma, muzlagan coinlar).
 
 **3. Telegram botni ulash**
 - Egasi: BotFather’da bot ochadi. Token chatga yozilmaydi, to‘g‘ridan-to‘g‘ri server sirlariga kiritiladi.

@@ -14,19 +14,25 @@ from . import backup, transfer
 
 
 @transaction.atomic
-def first_owner(username, password):
+def first_owner(username, password, admin_password=None):
     """The owner's code from the phone is tied to the account's id, so the id is the one in SARHAD_OWNER_MFA_KEYS."""
     if User.objects.exists():
         return False
     ids = list(settings.OWNER_MFA_KEYS)
     if len(ids) != 1:
         raise ValueError('SARHAD_OWNER_MFA_KEYS da bitta ega bo‘lsin.')
-    user = User(pk=ids[0], username=username, role=User.Role.SUPERADMIN, must_change_password=True)
+    _add(User(pk=ids[0], username=username, role=User.Role.SUPERADMIN), password)
+    if admin_password:
+        _add(User(username='admin', role=User.Role.ADMIN), admin_password)
+    return True
+
+
+def _add(user, password):
+    user.must_change_password = True
     user.full_clean(exclude=['password'])
     validate_password(password, user)
     user.set_password(password)
     user.save()
-    return True
 
 
 async def prepare(env):
@@ -38,4 +44,5 @@ async def prepare(env):
         return
     username, password = getattr(env, 'SARHAD_FIRST_OWNER', None), getattr(env, 'SARHAD_FIRST_PASSWORD', None)
     if username and password:
-        first_owner(str(username), str(password))
+        admin_password = getattr(env, 'SARHAD_FIRST_ADMIN_PASSWORD', None)
+        first_owner(str(username), str(password), str(admin_password) if admin_password else None)

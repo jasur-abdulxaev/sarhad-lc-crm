@@ -7,7 +7,7 @@ from portal import telegram
 
 
 class Command(BaseCommand):
-    help = 'Telegram botni saytga ulaydi: webhook va «Do‘kon» menyu tugmasi.'
+    help = 'Telegram botni saytga ulaydi: webhook va «Ilova» menyu tugmasi.'
 
     def add_arguments(self, parser):
         parser.add_argument('--url', required=True, help='Saytning HTTPS manzili, masalan https://example.com')
@@ -20,10 +20,8 @@ class Command(BaseCommand):
             raise CommandError('HTTPS manzil kerak.')
         origin = f'https://{parts.netloc}'
         try:
-            telegram.call('setWebhook', {'url': origin + '/telegram/webhook/', 'secret_token': telegram.webhook_secret(),
-                'allowed_updates': ['message']})
-            telegram.call('setChatMenuButton', {'menu_button': {'type': 'web_app', 'text': 'Do‘kon',
-                'web_app': {'url': origin + '/app/'}}})
+            for method, payload in telegram.setup_calls(origin):
+                telegram.call(method, payload)
         except Exception:
             raise CommandError('Telegram so‘rovni qabul qilmadi. Token va manzilni tekshiring.') from None
         self.stdout.write('Telegram bot ulandi.')

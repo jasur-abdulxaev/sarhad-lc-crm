@@ -95,6 +95,24 @@ class ReminderTests(PortalMixin, TestCase):
         self.assertEqual(only_contest, '<b>🌙 Xayrli kech, Imrona!</b>\n\n🏆 Kontest')
 
 
+class BotSetupTests(TestCase):
+    @override_settings(TELEGRAM_BOT_TOKEN='1:test', CSRF_TRUSTED_ORIGINS=['https://sarhad.example'])
+    def test_the_site_ties_the_bot_to_its_own_address(self):
+        with patch('cloudflare.runtime.background') as background, patch('portal.telegram._call_from_worker') as call:
+            telegram.connect()
+        self.assertEqual(background.call_count, 2)
+        hook, button = [item.args for item in call.call_args_list]
+        self.assertEqual(hook[1]['url'], 'https://sarhad.example/telegram/webhook/')
+        self.assertEqual(hook[1]['secret_token'], telegram.webhook_secret())
+        self.assertEqual(button[1]['menu_button']['web_app']['url'], 'https://sarhad.example/app/')
+
+    @override_settings(TELEGRAM_BOT_TOKEN='')
+    def test_without_a_token_nothing_is_sent(self):
+        with patch('cloudflare.runtime.background') as background:
+            telegram.connect()
+        background.assert_not_called()
+
+
 @override_settings(SECURE_SSL_REDIRECT=False, TELEGRAM_BOT_TOKEN=TOKEN)
 class LeaveTests(PortalMixin, TestCase):
     url = '/app/profile/delete/'

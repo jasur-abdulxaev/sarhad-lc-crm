@@ -3,6 +3,7 @@ import asyncio
 import io
 import os
 import sys
+import traceback
 from urllib.parse import unquote, urlsplit
 
 from workers import DurableObject, Response, WorkerEntrypoint
@@ -12,6 +13,14 @@ REMINDERS = '0 4-16 * * *'  # every hour from 09:00 to 21:00 in Tashkent
 MAX_BODY = 12 * 1024 * 1024
 SETTINGS = ('DJANGO_SECRET_KEY', 'DJANGO_ALLOWED_HOSTS', 'DJANGO_CSRF_TRUSTED_ORIGINS', 'DJANGO_DEBUG',
             'SARHAD_OWNER_MFA_KEYS', 'TELEGRAM_BOT_TOKEN')
+
+
+def report(**_):
+    """Workers Logs gets the kind of the error and the lines of code, never its text: that may hold a pupil's data (D38)."""
+    kind, error, _ = sys.exc_info()
+    if error:
+        steps = traceback.extract_tb(error.__traceback__)[-12:]
+        print('ERROR', kind.__name__, ' < '.join(f'{os.path.basename(s.filename)}:{s.lineno} {s.name}' for s in reversed(steps)))
 
 
 class SarhadObject(DurableObject):
@@ -39,6 +48,8 @@ class SarhadObject(DurableObject):
         executor = MigrationExecutor(connection)
         if executor.migration_plan(executor.loader.graph.leaf_nodes()):
             call_command('migrate', interactive=False, verbosity=0)
+        from django.core.signals import got_request_exception
+        got_request_exception.connect(report, dispatch_uid='workers-logs')
         self.app = get_wsgi_application()
 
     async def ready(self):
@@ -52,6 +63,8 @@ class SarhadObject(DurableObject):
             except BaseException:
                 self.app = None  # tried again, and never a half-prepared site
                 raise
+            from portal import telegram
+            telegram.connect()
 
     async def fetch(self, request):
         body = await request.bytes() if request.body else b''
@@ -134,7 +147,9 @@ class SarhadObject(DurableObject):
 class Default(WorkerEntrypoint):
     def object(self):
         # A copy is put back into a new, empty object under another name; the old one stays as it was.
-        return self.env.SARHAD.get(self.env.SARHAD.idFromName(str(getattr(self.env, 'SARHAD_OBJECT', None) or 'centre')))
+        # The hint counts only at the first call, when the place is chosen for good: Eastern Europe is the nearest to Tashkent.
+        key = self.env.SARHAD.idFromName(str(getattr(self.env, 'SARHAD_OBJECT', None) or 'centre'))
+        return self.env.SARHAD.get(key, locationHint='eeur')
 
     async def fetch(self, request):
         return await self.object().fetch(request)
