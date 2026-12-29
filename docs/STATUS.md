@@ -1,24 +1,25 @@
 # Joriy holat
 
-## Keyingi asosiy ishlar (2026-12-28 holatiga)
+## Keyingi asosiy ishlar (2026-12-30 holatiga)
 
 **1. Haqiqiy ma’lumotni tayyorlash**
-- Egasi: guruhlar, narxlar, dars jadvali, o‘qituvchilar foizi, sovg‘alarning haqiqiy soni. O‘quvchilar ro‘yxati Excel’da (ism familiya, guruh, ota-ona ismi, raqami, oylik narx, qachongacha to‘lagan). GitHub’ga va chatga emas.
+- Egasi: guruhlar, narxlar, dars jadvali, o‘qituvchilar foizi. O‘quvchilar ro‘yxati Excel’da (ism familiya, guruh, ota-ona ismi, raqami, oylik narx, qachongacha to‘lagan). GitHub’ga va chatga emas.
 - Lokal bazaga kiritilmaydi, u yerda namuna ma’lumot bor. Haqiqiy baza internetga chiqqanda bo‘sh ochiladi, shu payt kiritiladi.
 - Sayt tomoni tayyor: ro‘yxatdan kiritish (D68), oylik hisob hammaga birdaniga (D69), guruhga login va takrorlanmaydigan parol (D70, D71).
 
 **2. Internetga chiqarish** (D48)
 - Bajarildi (2026-12-29, D90): Workers Paid, D1 baza, sinov sayti haqiqiy Cloudflare’da ochildi, bazasi bo‘sh.
-- Egasi: egasi hisobini ochish va bot tokeni (`cloudflare/worker/setup.py`), `.com` domen.
+- Bajarildi (2026-12-29): egasi hisobi va bot tokeni.
+- Egasi: `.com` domen. Keyin sayt, bot va BotFather’dagi Main App manzili almashtiriladi.
 - Bajarildi (2026-12-29): haqiqiy Cloudflare’da coin poygasi (bir paytdagi 10 xariddan bittasi o‘tdi), nusxa va tiklash mashqi, tez parol usuli (D91)
 - Ishlab chiqish: jadval bo‘yicha birinchi tungi nusxa olinganini tekshirish, kunlik ishlar jadvali (eslatma, muzlagan coinlar).
 
 **3. Telegram botni ulash**
-- Egasi: BotFather’da bot ochadi. Token chatga yozilmaydi, to‘g‘ridan-to‘g‘ri server sirlariga kiritiladi.
+- Bajarildi (2026-12-29): bot ulandi, chatlar ro‘yxatida OPEN tugmasi bor, egasi Telegram xabarlarini uladi.
 - Haqiqiy telefonda sinaladi: kirish, profil rasmi, raqam yuborish, eslatma, do‘st havolasi (`startapp`), qo‘ng‘iroq tugmasi, minusli klaviatura, orqaga tugmasi.
 
 **4. Ishga tushirishdan oldingi tekshiruvlar**
-- Bolalarning raqami va rasmi, ota-ona roziligi bo‘yicha huquqiy tekshiruv.
+- Ota-onalar rozilik bergan (egasining so‘zi, 2026-12-29; hujjat ko‘rilmagan).
 - Savol va o‘yin matnlari agent tomonidan to‘liq o‘qildi va tuzatildi (2026-12-30, D96). O‘qituvchi ko‘rigi tavsiya, e’longa to‘siq emas. «Guruhlar darajasi» to‘ldiriladi.
 - Sinov: avval bitta o‘qituvchi va bitta guruh bir hafta ishlatadi, keyin butun markaz (taklif).
 
@@ -26,6 +27,16 @@
 - Duel (D49), administrator qo‘ng‘iroq qilishi uchun faol mehmonlar ro‘yxati, markazda oylik ochiq musobaqa (oxirgi ikkitasi taklif, egasi hali tasdiqlamagan).
 - Boshqa tumandagi maktablar qo‘shiladimi: egasi hal qiladi.
 - 2027-yil yanvar: repo yana yopiladi.
+
+## 2026-12-29 — Internetdagi ilova to‘ldirildi
+
+Qarorlar D92–D95, PR 172–176.
+
+- **To‘ldirish (D92):** bitta tugma 5 ta fan, savollar va 30 ta sovg‘ani kiritadi. Egasi bosdi, 11 ta o‘yinning hammasi ochildi.
+- **Sovg‘a (D93):** soni yozilmaydi, buyurtma «Buyurtmalar» bo‘limiga tushadi. Rasm mualliflari ko‘rsatilmaydi, egasi rasmlarni keyin bittadan almashtiradi.
+- **Telegram xabari (D94):** administrator va egasi profilidan ulanadi, har bir buyurtma ularga boradi. Haqiqiy buyurtma bilan hali sinalmagan, chunki o‘quvchi kiritilmagan.
+- **Eslatma (D95):** kuniga ikki mahal.
+- **Mehmonlar:** ro‘yxatda faollik, fan, daraja va oxirgi kirish. Ilova tepasi Telegram tugmalaridan pastda turadi.
 
 ## 2026-12-28 (kechqurun) — Nishonlar olti bosqichli
 
