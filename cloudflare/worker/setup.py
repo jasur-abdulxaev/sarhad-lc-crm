@@ -20,7 +20,9 @@ WRANGLER = [shutil.which('npx') or 'npx', '-y', 'wrangler@4.176.2']
 def wrangler(*args, text=None):
     done = subprocess.run([*WRANGLER, *args, '--name', WORKER], input=text, capture_output=True, encoding='utf-8')
     if done.returncode:
-        sys.exit('Cloudflare qabul qilmadi. Internetni tekshirib, qayta urinib ko‘ring.')
+        # Wrangler names what went wrong but never prints the values it was given.
+        reason = [line for line in done.stderr.splitlines() if 'ERROR' in line][:2]
+        sys.exit('\n'.join(['Cloudflare qabul qilmadi. Internetni tekshirib, qayta urinib ko‘ring.', *reason]))
     return done.stdout
 
 
@@ -28,9 +30,7 @@ def owner():
     print('Tekshirilmoqda...')
     if 'SARHAD_OWNER_MFA_KEYS' in wrangler('secret', 'list'):
         sys.exit('Egasi hisobi allaqachon tayyorlangan. Hech narsa o‘zgarmadi.')
-    login = input('Yangi login (lotin harflari, masalan egasi): ').strip()
-    if not re.fullmatch(r'[A-Za-z0-9_.-]{3,30}', login):
-        sys.exit('Login 3–30 ta lotin harfi yoki raqam bo‘lsin.')
+    login = 'egasi'
     password = 'Sarhad-' + secrets.token_hex(5)
     seed = ''.join(secrets.choice('ABCDEFGHIJKLMNOPQRSTUVWXYZ234567') for _ in range(32))
     print('\n1. Telefonda Google Authenticator’ni oching, + ni bosib shu kodni skanerlang:\n')
@@ -41,11 +41,11 @@ def owner():
         pass
     print('Skaner ishlamasa, «Kalitni kiritish» orqali qo‘lda yozing:', seed)
     print(f'\n2. Yozib oling.  Login: {login}   Vaqtinchalik parol: {password}\n')
-    if input('Ikkalasi tayyormi? (ha): ').strip().lower() != 'ha':
-        sys.exit('Bekor qilindi. Hech narsa o‘zgarmadi.')
+    input('Ikkalasini qilib bo‘lgach, Enter bosing (bekor qilish: Ctrl+C): ')
+    print('Saqlanmoqda, 10–20 soniya kuting...')
     wrangler('secret', 'bulk', text=json.dumps({'SARHAD_OWNER_MFA_KEYS': json.dumps({str(uuid.uuid4()): seed}),
         'SARHAD_FIRST_OWNER': login, 'SARHAD_FIRST_PASSWORD': password}))
-    print('Tayyor. 1 daqiqadan keyin saytga kiring. Sayt yangi parol so‘raydi.')
+    print('TAYYOR. 1 daqiqadan keyin saytga kiring. Sayt yangi parol so‘raydi.')
 
 
 def bot():
@@ -61,4 +61,7 @@ if __name__ == '__main__':
     if len(sys.argv) != 2 or sys.argv[1] not in actions:
         sys.exit(__doc__)
     sys.stdout.reconfigure(encoding='utf-8')
-    actions[sys.argv[1]]()
+    try:
+        actions[sys.argv[1]]()
+    except (KeyboardInterrupt, EOFError):
+        sys.exit('\nBekor qilindi. Hech narsa o‘zgarmadi.')
