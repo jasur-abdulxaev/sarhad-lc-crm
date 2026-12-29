@@ -67,6 +67,7 @@ def workspace(request):
             ('Guruhlar', 'academics:list', ['groups'], 'groups', ['/center/groups/', '/center/periods/', '/app/access/group/']),
             ('O‘quvchilar', 'academics:list', ['students'], 'users', ['/center/students/', '/billing/import/']),
             ('Qiziqqanlar', 'portal:leads', None, 'plus', ['/app/leads/', '/app/levels/']),
+            ('Buyurtmalar', 'coins:redemptions', None, 'gift', ['/coins/redemptions/']),
             ('Fikrlar', 'portal:messages', None, 'chat', ['/app/messages/']),
         ]), ('Pul', [
             ('To‘lovlar', 'billing:index', None, 'wallet', ['/billing/']),
@@ -92,6 +93,9 @@ def workspace(request):
             if route == 'portal:messages':
                 from portal.models import Feedback
                 link['count'] = Feedback.objects.filter(seen_at__isnull=True).count()
+            elif route == 'coins:redemptions':
+                from portal.services import pending_orders
+                link['count'] = pending_orders().count()
             links.append(link)
             if route == 'academics:teaching-groups':
                 from academics.selectors import current_groups

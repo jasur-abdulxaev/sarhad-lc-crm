@@ -165,7 +165,7 @@ def guest_home(request, player):
     return render(request, 'portal/guest_home.html', context(player, tab='home', streak=play.streak(player), xp=play.total_xp(player),
         quests=quests.today(player), awards=awards.of(player), board=board, subjects=play.subjects(),
         tested=Round.objects.filter(player=player, kind='level', finished_at__isnull=False).exists(),
-        rewards=Reward.objects.filter(is_active=True, stock__gt=0).order_by('coin_price')[:2]))
+        rewards=Reward.objects.filter(is_active=True).order_by('coin_price')[:2]))
 
 
 @player_required

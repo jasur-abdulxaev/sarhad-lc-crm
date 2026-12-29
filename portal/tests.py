@@ -36,7 +36,7 @@ def init_data(user_id=77, token=TOKEN, age=0):
 class PortalMixin(CoinMixin):
     def setUp(self):
         self.fixture()
-        self.award()  # 100 coins; the reward costs 80 and has one in stock
+        self.award()  # 100 coins; the reward costs 80
 
     def sign_in(self, **extra):
         student, password = services.give_access(actor=self.admin, student_id=self.student.pk)
@@ -74,16 +74,20 @@ class PortalTests(PortalMixin, TestCase):
         for _ in range(2):  # a double tap spends once
             self.assertEqual(self.client.post(reverse('portal:order', args=[self.reward.pk]), {'key': key}).status_code, 302)
         self.assertEqual(self.reconcile(), 20)
-        self.reward.refresh_from_db()
-        self.assertEqual(self.reward.stock, 0)
         self.assertContains(self.client.get(reverse('portal:coins')), 'Kutilmoqda')
         order = RewardOrder.objects.get()
+        self.login_as(self.owner)
+        self.assertContains(self.client.get('/'), '1 ta sovg‘a buyurtmasi')
         self.login_as(self.admin)
+        page = self.client.get('/')
+        self.assertContains(page, '1 ta sovg‘a buyurtmasi')
+        self.assertEqual([link['count'] for part in page.context['workspace']['navigation'] for link in part['items'] if link['label'] == 'Buyurtmalar'], [1])
         self.assertContains(self.client.get(reverse('coins:redemptions')), 'Topshirilishi kerak')
         self.client.post(reverse('portal:deliver', args=[order.pk]))
         order.refresh_from_db()
         self.assertEqual(order.delivered_by, self.admin)
         self.assertNotContains(self.client.get(reverse('coins:redemptions')), 'Topshirilishi kerak')
+        self.assertNotContains(self.client.get('/'), 'sovg‘a buyurtmasi')
 
     def test_cancel_returns_coins_and_blocks_delivery(self):
         order = self.order()
@@ -93,11 +97,11 @@ class PortalTests(PortalMixin, TestCase):
         with self.assertRaises(ValidationError):
             services.deliver(actor=self.admin, order_id=order.pk)
 
-    def test_not_enough_coins_or_stock(self):
+    def test_not_enough_coins_or_hidden_gift(self):
         self.order()
-        with self.assertRaisesMessage(ValidationError, 'tugagan'):
-            self.order()
-        costly = Reward.objects.create(name='Qimmat', coin_price=50, stock=3)
+        with self.assertRaisesMessage(ValidationError, 'endi yo‘q'):
+            self.order(reward_id=Reward.objects.create(name='Arxiv', coin_price=5, is_active=False).pk)
+        costly = Reward.objects.create(name='Qimmat', coin_price=50)
         with self.assertRaisesMessage(ValidationError, 'yana 30 coin'):
             self.order(reward_id=costly.pk)
         self.assertEqual(self.reconcile(), 20)
@@ -168,11 +172,11 @@ class PortalTests(PortalMixin, TestCase):
         Image.new('RGB', (900, 600), 'red').save(data, 'PNG')
         self.login_as(self.admin)
         response = self.client.post(reverse('coins:reward-new'), {'key': uuid.uuid4(), 'name': 'Koptok', 'coin_price': 10,
-            'stock': 2, 'is_active': 'on', 'reason': 'Yangi', 'photo': SimpleUploadedFile('k.png', data.getvalue(), 'image/png')})
+            'is_active': 'on', 'reason': 'Yangi', 'photo': SimpleUploadedFile('k.png', data.getvalue(), 'image/png')})
         self.assertEqual(response.status_code, 302)
         photo = RewardPhoto.objects.get()
         ready = self.client.post(reverse('coins:reward-new'), {'key': uuid.uuid4(), 'name': 'Termos', 'coin_price': 10,
-            'stock': 2, 'is_active': 'on', 'reason': 'Yangi', 'ready_photo': 'termos'})
+            'is_active': 'on', 'reason': 'Yangi', 'ready_photo': 'termos'})
         self.assertEqual(ready.status_code, 302)
         self.assertEqual(RewardPhoto.objects.count(), 2)
         self.client.logout()

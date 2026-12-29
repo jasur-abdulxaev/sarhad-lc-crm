@@ -50,7 +50,7 @@ def entries_for(actor):
 
 
 def catalog_rows():
-    return Reward.objects.filter(is_active=True).values('id', 'name', 'coin_price', 'stock')
+    return Reward.objects.filter(is_active=True).values('id', 'name', 'coin_price')
 
 
 def category_rows():

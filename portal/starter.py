@@ -45,13 +45,13 @@ def add_questions(course, bank, approver=None):
     return len(new), len(rows) - len(new)
 
 
-def add_gifts(actor, stock=0):
+def add_gifts(actor):
     added = 0
     for slug, name, coins, _, _ in GIFTS:
         if Reward.objects.filter(name=name).exists():
             continue
         row = save_catalog(actor=actor, model=Reward, key=uuid.uuid4(), reason=GIFT_REASON,
-            data={'name': name, 'coin_price': coins, 'stock': stock, 'is_active': True})
+            data={'name': name, 'coin_price': coins, 'is_active': True})
         RewardPhoto.objects.create(reward=row, image=(settings.BASE_DIR / 'static' / 'gifts' / f'{slug}.jpg').read_bytes())
         added += 1
     return added

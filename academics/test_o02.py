@@ -113,16 +113,14 @@ class O02RehearsalTests(TestCase):
 
     def check_reward(self, admin, student):
         reward = coins.save_catalog(actor=admin, model=Reward, data={
-            'name': 'UAT notebook', 'coin_price': 80, 'stock': 1, 'is_active': True}, key=uuid4(), reason='Synthetic O02')
+            'name': 'UAT notebook', 'coin_price': 80, 'is_active': True}, key=uuid4(), reason='Synthetic O02')
         redemption = coins.redeem(actor=admin, student_id=student.pk, reward_id=reward.pk,
                                   quantity=1, reason='Synthetic O02', key=uuid4())
-        reward.refresh_from_db()
-        self.assertEqual((CoinWallet.objects.get(student=student).balance, reward.stock), (20, 0))
+        self.assertEqual(CoinWallet.objects.get(student=student).balance, 20)
         key = uuid4()
         for _ in range(2):
             coins.cancel_redemption(actor=admin, redemption_id=redemption.pk, reason='Synthetic O02', key=key)
-        reward.refresh_from_db()
-        self.assertEqual((CoinWallet.objects.get(student=student).balance, reward.stock), (100, 1))
+        self.assertEqual(CoinWallet.objects.get(student=student).balance, 100)
 
     def check_reporting(self, admin, teacher, today, month, before):
         payroll.create_agreement(actor=admin, teacher_id=teacher.pk, percentage=Decimal(30),

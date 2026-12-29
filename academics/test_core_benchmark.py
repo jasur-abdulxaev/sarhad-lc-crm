@@ -35,7 +35,7 @@ class CoreBenchmarkSafetyTests(TestCase):
         self.check_existing_record_refused(Room, name='Synthetic existing room', capacity=24)
 
     def test_reward_only_database_is_refused_without_seeding(self):
-        self.check_existing_record_refused(Reward, name='Synthetic existing reward', coin_price=80, stock=1)
+        self.check_existing_record_refused(Reward, name='Synthetic existing reward', coin_price=80)
 
     def test_category_only_database_is_refused_without_seeding(self):
         self.check_existing_record_refused(CoinCategory, name='Synthetic existing category')

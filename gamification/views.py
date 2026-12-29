@@ -48,7 +48,7 @@ def index(request):
         context['month_earn'] = totals['earn'] or 0
         context['month_redeem'] = abs(totals['redeem'] or 0)
         context['pending_orders'] = pending_orders().count()
-        context['in_stock'] = Reward.objects.filter(is_active=True, stock__gt=0).count()
+        context['active_rewards'] = Reward.objects.filter(is_active=True).count()
         # Top recent awards are a review signal, never a hidden daily limit.
         context['largest'] = CoinEntry.objects.filter(kind='earn').order_by('-amount', '-created_at').values(
             'id', 'amount', 'created_at', 'actor__username', 'actor__first_name', 'actor__last_name',

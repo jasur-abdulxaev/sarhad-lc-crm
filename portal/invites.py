@@ -134,7 +134,7 @@ def index(request):
     """The pupil's own link and what became of the friends."""
     player = Player.objects.get_or_create(student=request.student, defaults={'name': request.student.full_name})[0]
     rows = request.student.invites.select_related('friend')
-    gift = Reward.objects.filter(is_active=True, stock__gt=0, coin_price__lte=amount()).order_by('-coin_price', 'name').first()
+    gift = Reward.objects.filter(is_active=True, coin_price__lte=amount()).order_by('-coin_price', 'name').first()
     return render(request, 'portal/friends.html', _context(request.student, tab='profile', amount=amount(), badge=next(row for row in awards.of(player)['centre'] if row['what'] == 'joined'), rows=rows[:SHOWN], gift=gift,
         link=link_of(request, player)))
 

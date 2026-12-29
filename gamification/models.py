@@ -28,7 +28,7 @@ class CoinWallet(models.Model):
 class Reward(Record):
     name = models.CharField('Sovg‘a nomi', max_length=120, unique=True)
     coin_price = models.PositiveIntegerField('Coin narxi')
-    stock = models.PositiveIntegerField('Qoldiq', default=0)
+    stock = models.PositiveIntegerField('Qoldiq', default=0)  # not used since D93: gifts are bought after the order
     is_active = models.BooleanField('Faol', default=True)
 
     class Meta:

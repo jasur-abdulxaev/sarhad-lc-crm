@@ -72,12 +72,12 @@ class RewardForm(RequestForm, forms.ModelForm):
     ready_photo = forms.ChoiceField(label='Tayyor rasm', required=False,
         choices=[('', 'Tanlanmagan'), *READY_PHOTOS.items()], help_text='O‘z rasmingiz bo‘lsa, uni pastda yuklang.')
     photo = PhotoField(label='O‘z rasmingiz', required=False, help_text='O‘quvchilar do‘konida ko‘rinadi. JPG, PNG yoki WebP, 4 MB gacha.')
-    reason = forms.CharField(label='O‘zgarish/qoldiq sababi', max_length=300)
+    reason = forms.CharField(label='O‘zgarish sababi', max_length=300)
     expected_version = forms.IntegerField(widget=forms.HiddenInput, required=False)
 
     class Meta:
         model = Reward
-        fields = ['name', 'coin_price', 'stock', 'is_active']
+        fields = ['name', 'coin_price', 'is_active']
 
     def clean_photo(self):
         upload = self.cleaned_data['photo']

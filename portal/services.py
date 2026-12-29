@@ -155,14 +155,11 @@ def order_reward(*, student_id, reward_id, key):
     student = Student.objects.get(pk=student_id)
     if student.status != Student.Status.ACTIVE:
         raise ValidationError('Coinlaringiz hozir muzlatilgan. Markaz administratoriga murojaat qiling.')
-    reward = Reward.objects.select_for_update().get(pk=reward_id)
-    if not reward.is_active or reward.stock < 1:
-        raise ValidationError('Bu sovg‘a tugagan. Boshqasini tanlang.')
+    reward = Reward.objects.get(pk=reward_id)
+    if not reward.is_active:
+        raise ValidationError('Bu sovg‘a endi yo‘q. Boshqasini tanlang.')
     if wallet.balance < reward.coin_price:
         raise ValidationError(f'Coin yetarli emas: yana {reward.coin_price - wallet.balance} coin kerak.')
-    reward.stock -= 1
-    reward.version += 1
-    reward.save(update_fields=['stock', 'version', 'updated_at'])
     entry, _ = post(wallet, actor=None, amount=-reward.coin_price, kind=CoinEntry.Kind.REDEEM,
         reason='Mini App orqali buyurtma')
     redemption = Redemption.objects.create(reward=reward, entry=entry, quantity=1,

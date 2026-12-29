@@ -4,6 +4,25 @@
   try { saved = localStorage.getItem(KEY); } catch (e) { /* storage may be blocked */ }
   root.dataset.theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
+  // On the full screen the phone's clock and Telegram's own buttons lie over the page: everything starts below them.
+  // Telegram tells the size a moment after the start, so the last one is kept: the next page must not jump.
+  var above = 0;
+  function space(size) {
+    above = size;
+    root.style.setProperty('--above', size + 'px');
+    try { sessionStorage.setItem('sarhad-above', size); } catch (e) { /* the page jumps once */ }
+  }
+  try { space(Number(sessionStorage.getItem('sarhad-above')) || 0); } catch (e) { /* storage may be blocked */ }
+  function keepClear(tg) {
+    function measure() {
+      var size = ((tg.safeAreaInset || {}).top || 0) + ((tg.contentSafeAreaInset || {}).top || 0);
+      if (size !== above) space(size);
+    }
+    tg.onEvent('safeAreaChanged', measure);
+    tg.onEvent('contentSafeAreaChanged', measure);
+    setTimeout(measure, 1000);  // no event comes when nothing lies over the page any more
+  }
+
   document.addEventListener('click', function (event) {
     if (!event.target.closest('[data-theme-toggle]')) return;
     saved = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -245,6 +264,7 @@
     if (!tg || !tg.initData) return;
     tg.ready();
     tg.expand();
+    keepClear(tg);
     if (!saved) root.dataset.theme = tg.colorScheme;
     keepPhoto(tg);
     // Telegram's own back button does the same as the one on the page.

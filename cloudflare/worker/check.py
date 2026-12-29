@@ -70,7 +70,7 @@ class SarhadObject(SiteObject):
         from portal import services
         owner = User.objects.filter(role='SUPERADMIN', is_active=True).first() or User.objects.get(username='local-admin')
         wallet = CoinWallet.objects.filter(student__status='active').order_by('-balance').first()
-        reward = Reward.objects.create(name='poyga ' + uuid.uuid4().hex[:6], coin_price=wallet.balance // 2 + 1, stock=9)
+        reward = Reward.objects.create(name='poyga ' + uuid.uuid4().hex[:6], coin_price=wallet.balance // 2 + 1)
         Student.objects.filter(pk=wallet.pk).update(internal_code='CHECK-1')
         student, password = services.give_access(actor=owner, student_id=wallet.pk)
         return {'code': student.internal_code, 'password': password, 'reward': str(reward.pk), 'balance': wallet.balance,
