@@ -35,28 +35,31 @@ class ReminderTests(PortalMixin, TestCase):
     def hours_of(self, chat):
         return [hour for hour in range(24) if chat in [to for to, _ in reminders.due(hour)]]
 
-    def test_everybody_has_one_hour_of_their_own(self):
+    def test_everybody_has_an_own_hour_and_one_in_the_other_half_of_the_day(self):
         self.guest(1)
         self.guest(2, [16, 16, 20])
         self.guest(3, [23, 23])
         self.guest(4, [6, 6])
         self.guest(5, [14])  # one day is not a habit
-        self.assertEqual([self.hours_of(chat) for chat in range(1, 6)], [[19], [16], [21], [9], [19]])
+        self.assertEqual([self.hours_of(chat) for chat in range(1, 6)], [[10, 19], [10, 16], [10, 21], [9, 19], [10, 19]])
 
     def test_many_rounds_in_one_evening_are_one_visit(self):
         player = self.guest(1, [15, 15, None, 20])
         for _ in range(5):
             self.play(player, self.today - timedelta(days=4), 20)
-        self.assertEqual(self.hours_of(1), [15])
+        self.assertEqual(self.hours_of(1), [10, 15])
 
     def test_todays_unfinished_play_does_not_move_the_hour(self):
         player = self.guest(1, [16, 16])
         for _ in range(4):
             self.play(player, self.today, 10)
         Round.objects.filter(day=self.today).update(finished_at=None)
-        self.assertEqual(self.hours_of(1), [16])
+        self.assertEqual(self.hours_of(1), [10, 16])
         Round.objects.filter(day=self.today).update(finished_at=timezone.now())
-        self.assertEqual(self.hours_of(1), [])
+        self.assertEqual(self.hours_of(1), [10, 16])
+        text = dict(reminders.due(16))[1]  # nobody is asked to do what is already done
+        self.assertNotIn('Bugungi mashq tayyor', text)
+        self.assertIn('bugun ham joyida', text)
 
     def test_words_change_every_day(self):
         player = self.guest(1)
@@ -66,6 +69,10 @@ class ReminderTests(PortalMixin, TestCase):
             self.assertEqual(len(set(texts)), len(reminders.STREAK if days else reminders.PLAIN))
             self.assertFalse([text for text in texts if '{' in text])
         self.assertFalse(set(reminders.STREAK) & set(reminders.PLAIN))
+        for days, done in ((0, False), (3, False), (3, True)):
+            both = [reminders.text_for(player.pk, days, self.today + timedelta(days=number), second, done)
+                for number in range(40) for second in (False, True)]
+            self.assertTrue(all(first != second for first, second in zip(both, both[1:])))
 
     def test_message_has_a_greeting_the_streak_and_a_button(self):
         player = self.guest(1, [10, 10])

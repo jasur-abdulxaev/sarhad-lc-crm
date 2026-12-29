@@ -63,7 +63,7 @@ class ProfileTests(PortalMixin, TestCase):
         self.assertEqual(data['gap'], min(above) - data['mine']['score'] + 1 if above else 0)
         self.assertEqual(len(data['podium']) + len(data['rest']), len(data['rows']))
 
-    def test_reminder_reaches_only_those_who_still_have_questions(self):
+    def test_reminder_reaches_everybody_who_wants_it(self):
         self.bank()
         self.sign_in()
         access = StudentAccess.objects.filter(student=self.student)
@@ -78,7 +78,7 @@ class ProfileTests(PortalMixin, TestCase):
         self.assertEqual(call.call_args.args[1]['chat_id'], 77)
         self.client.get(reverse('portal:quiz'))
         self.assertEqual(DailyQuiz.objects.filter(student=self.student).update(finished_at=timezone.now()), 1)
-        self.assertEqual(reminders.due(19), [])
+        self.assertNotIn('Bugungi mashq tayyor', dict(reminders.due(19))[77])
 
     def test_blocked_bot_does_not_stop_the_command(self):
         self.bank()

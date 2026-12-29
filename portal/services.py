@@ -164,7 +164,10 @@ def order_reward(*, student_id, reward_id, key):
         reason='Mini App orqali buyurtma')
     redemption = Redemption.objects.create(reward=reward, entry=entry, quantity=1,
         unit_price=reward.coin_price, reward_name=reward.name)
-    return RewardOrder.objects.create(redemption=redemption, key=key)
+    order = RewardOrder.objects.create(redemption=redemption, key=key)
+    from .alerts import new_order
+    new_order(student, reward)
+    return order
 
 
 def pending_orders():

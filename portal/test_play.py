@@ -257,7 +257,7 @@ class PlayTests(PortalMixin, TestCase):
         player = self.guest(telegram_id=9)
         self.assertEqual([chat for chat, _ in reminders.due(19)], [9])
         self.run_round(player)
-        self.assertEqual(reminders.due(19), [])
+        self.assertIn('bugun ham joyida', dict(reminders.due(19))[9])
 
     def test_bank_gives_old_questions_their_new_step(self):
         subject = Course.objects.create(name='Matematika', monthly_price=1)

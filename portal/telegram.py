@@ -90,12 +90,20 @@ def profile_photo(user_id, known=None):
         return None
 
 
-def app_button(text):
-    """A button under a message that opens the Mini App. Telegram takes only HTTPS, so a local site sends no button."""
+def _button(text, path, wrap):
+    """Telegram takes only HTTPS, so a local site sends no button."""
     origin = next((item for item in settings.CSRF_TRUSTED_ORIGINS if item.startswith('https://') and '*' not in item), None)
-    if not origin:
-        return {}
-    return {'reply_markup': {'inline_keyboard': [[{'text': text, 'web_app': {'url': origin.rstrip('/') + reverse('portal:home')}}]]}}
+    return {'reply_markup': {'inline_keyboard': [[{'text': text, **wrap(origin.rstrip('/') + path)}]]}} if origin else {}
+
+
+def app_button(text):
+    """A button under a message that opens the Mini App."""
+    return _button(text, reverse('portal:home'), lambda url: {'web_app': {'url': url}})
+
+
+def site_button(text, path):
+    """The same for a page of the site, in the person's own browser, where staff are signed in."""
+    return _button(text, path, lambda url: {'url': url})
 
 
 def _send(chat_id, text, extra):

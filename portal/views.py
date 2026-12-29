@@ -20,7 +20,6 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from accounts.policies import management_required
 from academics.lessons import tashkent_today
 from academics.models import Group, Student
-from gamification.gifts import CREDITS
 from gamification.models import CoinEntry, CoinWallet, Redemption, Reward
 from . import awards, contests, leave, practice, quests, rating as ratings, services, teach, telegram
 from .forms import FeedbackForm, OrderForm, PasswordForm, SignInForm, TeacherSignInForm
@@ -142,7 +141,7 @@ def shop(request):
     for reward in rewards:
         reward['missing'] = max(reward['coin_price'] - context['balance'], 0) if student else None
         reward['percent'] = min(context['balance'] * 100 // reward['coin_price'], 100) if student else 0
-    return render(request, 'portal/shop.html', {**context, 'rewards': rewards, 'credits': CREDITS})
+    return render(request, 'portal/shop.html', {**context, 'rewards': rewards})
 
 
 def _remember(response, access):
@@ -415,7 +414,8 @@ def webhook(request):
     if chat.get('type') != 'private':
         return JsonResponse({})
     # Telegram accepts the reply as the webhook response, so no extra request is needed.
-    reply = leave.bot_reply(message)
+    from .alerts import bot_reply
+    reply = bot_reply(message) or leave.bot_reply(message)
     if reply:
         return JsonResponse({'method': 'sendMessage', 'chat_id': chat.get('id'), **reply})
     return JsonResponse({'method': 'sendMessage', 'chat_id': chat.get('id'),
