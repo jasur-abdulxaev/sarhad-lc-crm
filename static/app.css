@@ -178,7 +178,7 @@ dd{margin-bottom:12px}
 .icon{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .active-dot{margin-left:auto;width:5px;height:5px;border-radius:50%;background:currentColor}
 
-.onboarding-banner{display:flex;gap:32px;align-items:center;justify-content:space-between;border-color:var(--accent-line,#ecc3c8)}
+.onboarding-banner{display:flex;gap:32px;align-items:center;justify-content:space-between;margin-bottom:16px;border-color:var(--accent-line,#ecc3c8)}
 .onboarding-banner h2{margin-top:8px}
 .onboarding-banner p{font-size:13px;color:var(--muted);max-width:640px;margin-bottom:0}
 .onboarding-banner .button{flex-shrink:0}
@@ -400,7 +400,7 @@ html[data-theme=dark] .register-error{color:#ff9aa2}
 /* Teacher profile home: account card, group list, selected group roster. */
 .teacher-home{display:grid;gap:20px;align-items:start}
 .teacher-card{padding:22px}
-.teacher-card .profile-heading{margin-bottom:18px}
+.teacher-card .profile-heading{margin-bottom:18px}.group-facts+.teacher-card-actions{margin-top:16px}form>textarea+button{margin-top:16px}
 .teacher-card-note{font-size:12px;margin:16px 0}
 .teacher-groups{display:grid;gap:10px;align-content:start}
 .teacher-groups h2{font-size:20px;margin:0 0 4px}
