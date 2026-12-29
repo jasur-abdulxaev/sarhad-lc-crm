@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D91 — Parol scrypt bilan saqlanadi, 2026-12-29
+
+Cloudflare’da bitta parolni tekshirish 0,7–1,9 s CPU olardi va shu payt butun sayt kutardi. Haqiqiy Cloudflare’da o‘lchandi: Django’ning scrypt usuli 0,3–0,6 s. Kuchi Django’ning standart sozlamasida (N=2¹⁴, r=8, p=5), pasaytirilmagan. Eski parollar ishlayveradi va keyingi kirishda yangi usulga o‘tadi.
+
 ## D90 — Birinchi marta Cloudflare’da, 2026-12-29
 
 Egasi Workers Paid’ni yoqdi, sinov sayti haqiqiy Cloudflare’da ishga tushdi (baza bo‘sh).

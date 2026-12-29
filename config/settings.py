@@ -97,6 +97,9 @@ if isolated_kind and (isolated_kind not in ('training', 'bench') or not re.fullm
 # Student bot and Mini App (D42). Without a token the Mini App still works; only Telegram messages are off.
 TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip()
 AUTH_USER_MODEL = 'accounts.User'
+# D91: on Cloudflare one check holds up everybody, and scrypt takes a third of PBKDF2's time there.
+# An old PBKDF2 password still works and is stored again with scrypt at the next login.
+PASSWORD_HASHERS = ['django.contrib.auth.hashers.ScryptPasswordHasher', 'django.contrib.auth.hashers.PBKDF2PasswordHasher']
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 8}},
