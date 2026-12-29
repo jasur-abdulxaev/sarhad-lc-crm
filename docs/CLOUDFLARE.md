@@ -38,8 +38,9 @@ KV, Hyperdrive, Containers, Vectorize, Stream, Realtime, Load Balancing, Argo, W
 
 1. Egasi Workers Paid’ni yoqadi.
 2. D1 bazasi yaratiladi va uning ID’si `cloudflare/worker/wrangler.jsonc` ga yoziladi.
-3. `sh cloudflare/worker/build.sh`, sirlar `wrangler secret put` bilan, so‘ng staging deploy.
-4. Birinchi ega: `SARHAD_OWNER_MFA_KEYS` da bitta UUID va telefon kodi kaliti bo‘ladi. `SARHAD_FIRST_OWNER` (login) va `SARHAD_FIRST_PASSWORD` sirlari qo‘yiladi. Sayt birinchi ochilganda bo‘sh bazada shu ega yaratiladi, birinchi kirishda parolini almashtiradi. Keyin ikkala sir o‘chiriladi.
+3. `sh cloudflare/worker/build.sh ./build`, `build` ichida kutubxonalar va deploy:
+   `uv pip install --python-platform linux --target python_modules --only-binary :all: django==5.2.20 tzdata pyotp==2.12.1 workers-runtime-sdk==1.9.7`, `touch python_modules/pyvenv.cfg`, `npx wrangler@4.176.2 deploy`. (`pywrangler` ham shuni qiladi, lekin Windows uni bloklaydi.) Sirlar: `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`.
+4. Birinchi ega: egasi o‘zi `python cloudflare/worker/setup.py egasi` ni ishga tushiradi. Bo‘sh bazada shu ega yaratiladi, birinchi kirishda parolini almashtiradi. Keyin `SARHAD_FIRST_OWNER` va `SARHAD_FIRST_PASSWORD` sirlari o‘chiriladi. Bot tokeni: `python cloudflare/worker/setup.py bot`.
 5. `SARHAD_ALERT_CHAT`: egasining Telegram raqamli ID’si. Tungi nusxa olinmasa, bot shu yerga yozadi (egasi avval botni ochgan bo‘lsin).
 6. Tekshiruv: login, coin poygasi, D1 nusxasi, sovuq start, haqiqiy telefon va Telegram.
 

@@ -105,15 +105,35 @@ def _send(chat_id, text, extra):
         logger.warning('telegram_message_failed')
 
 
-async def _send_from_worker(chat_id, text, extra):
+async def _call_from_worker(method, payload, trouble):
     from workers import fetch
     try:
-        response = await fetch(f'https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/sendMessage', method='POST',
-            headers={'Content-Type': 'application/json'}, body=json.dumps({'chat_id': chat_id, 'text': text, **extra}))
+        response = await fetch(f'https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/{method}', method='POST',
+            headers={'Content-Type': 'application/json'}, body=json.dumps(payload))
         if not response.ok:
-            logger.warning('telegram_message_failed')
+            logger.warning(trouble)
     except Exception:
-        logger.warning('telegram_message_failed')
+        logger.warning(trouble)
+
+
+async def _send_from_worker(chat_id, text, extra):
+    await _call_from_worker('sendMessage', {'chat_id': chat_id, 'text': text, **extra}, 'telegram_message_failed')
+
+
+def setup_calls(origin):
+    """What ties the bot to the site: where Telegram sends messages, and the button that opens the app."""
+    return (('setWebhook', {'url': origin + reverse('telegram-webhook'), 'secret_token': webhook_secret(),
+                'allowed_updates': ['message']}),
+            ('setChatMenuButton', {'menu_button': {'type': 'web_app', 'text': 'Ilova',
+                'web_app': {'url': origin + reverse('portal:home')}}}))
+
+
+def connect():
+    """On Cloudflare the site ties the bot to itself at every start: there is no console, and a new token or domain needs nothing else."""
+    if settings.TELEGRAM_BOT_TOKEN and settings.CSRF_TRUSTED_ORIGINS:
+        from cloudflare import runtime
+        for method, payload in setup_calls(settings.CSRF_TRUSTED_ORIGINS[0]):
+            runtime.background(_call_from_worker(method, payload, 'telegram_setup_failed'))
 
 
 def send_and_wait(chat_id, text, **extra):

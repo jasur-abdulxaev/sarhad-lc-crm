@@ -17,3 +17,5 @@ backups/
 .local/
 staticfiles/
 .ruff_cache/
+
+.wrangler/
