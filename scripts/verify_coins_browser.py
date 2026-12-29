@@ -27,7 +27,6 @@ with sync_playwright() as p:
     admin.goto(BASE + '/coins/rewards/new/')
     admin.locator('[name=name]').fill('Demo daftar ' + fixture['suffix'])
     admin.locator('[name=coin_price]').fill('80')
-    admin.locator('[name=stock]').fill('1')
     admin.locator('[name=reason]').fill('Sun’iy katalog sinovi')
     save(admin)
     expect(admin.get_by_role('heading', name='Coin va mukofotlar', exact=True)).to_be_visible()

@@ -183,17 +183,14 @@ def redeem(*, actor, student_id, reward_id, quantity, reason, key):
     wallet = wallet_for(student_id)
     if Student.objects.get(pk=student_id).has_left:
         raise ValidationError('O‘quvchi ketgan: coinlari muzlatilgan. Avval holatini «Faol» qiling.')
-    reward = Reward.objects.select_for_update().get(pk=reward_id)
+    reward = Reward.objects.get(pk=reward_id)
     cost = reward.coin_price * quantity
-    if not reward.is_active or reward.stock < quantity or wallet.balance < cost:
-        raise ValidationError('Sovg‘a faol emas, qoldiq yoki coin yetarli emas.')
-    reward.stock -= quantity
-    reward.version += 1
-    reward.save(update_fields=['stock', 'version', 'updated_at'])
+    if not reward.is_active or wallet.balance < cost:
+        raise ValidationError('Sovg‘a faol emas yoki coin yetarli emas.')
     entry, changes = post(wallet, actor=actor, amount=-cost, kind='redeem', reason=reason)
     redemption = Redemption.objects.create(reward=reward, entry=entry, quantity=quantity,
         unit_price=reward.coin_price, reward_name=reward.name)
-    return finish(actor, 'redeem', key, fingerprint, redemption, {**changes, 'stock_after': reward.stock}, reason)
+    return finish(actor, 'redeem', key, fingerprint, redemption, changes, reason)
 
 
 @transaction.atomic
@@ -206,17 +203,13 @@ def cancel_redemption(*, actor, redemption_id, reason, key):
     reason_check(reason)
     redemption = Redemption.objects.select_related('entry').get(pk=redemption_id)
     wallet = wallet_for(redemption.entry.wallet_id)
-    reward = Reward.objects.select_for_update().get(pk=redemption.reward_id)
     if CoinEntry.objects.filter(reversal_of=redemption.entry).exists():
         raise ValidationError('Bu topshirish allaqachon bekor qilingan.')
-    reward.stock += redemption.quantity
-    reward.version += 1
-    reward.save(update_fields=['stock', 'version', 'updated_at'])
     entry, changes = post(wallet, actor=actor, amount=-redemption.entry.amount, kind='reversal',
         reason=reason, reversal_of=redemption.entry)
     from portal import notify
     notify.order_cancelled(redemption, wallet.balance)
-    return finish(actor, 'cancel', key, fingerprint, entry, {**changes, 'stock_after': reward.stock}, reason)
+    return finish(actor, 'cancel', key, fingerprint, entry, changes, reason)
 
 
 @transaction.atomic
@@ -234,7 +227,7 @@ def save_catalog(*, actor, model, data, key, pk=None, expected_version=None, rea
     obj = model.objects.select_for_update().get(pk=pk) if pk else model()
     if pk:
         _version(obj, expected_version)
-    allowed = {'name', 'is_active', 'stock', 'coin_price'} if model == Reward else {'name', 'is_active', 'suggested_amount'}
+    allowed = {'name', 'is_active', 'coin_price'} if model == Reward else {'name', 'is_active', 'suggested_amount'}
     if set(data) - allowed:
         raise ValidationError('Noma’lum maydon.')
     before = {field: getattr(obj, field) for field in allowed}

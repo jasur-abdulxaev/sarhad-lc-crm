@@ -29,11 +29,11 @@ class GiftListTests(CoinMixin, TestCase):
 
     def test_loading_twice_changes_nothing(self):
         self.fixture()
-        self.assertEqual(self.load('--stock=5', '--hide-others'), 'Added 30, hidden 1.')
-        self.assertEqual(Reward.objects.filter(is_active=True, stock=5).count(), 30)
+        self.assertEqual(self.load('--hide-others'), 'Added 30, hidden 1.')
+        self.assertEqual(Reward.objects.filter(is_active=True).count(), 30)
         self.assertEqual(RewardPhoto.objects.count(), 30)
-        Reward.objects.filter(name=GIFTS[0][1]).update(stock=2)
-        self.assertEqual(self.load('--stock=5'), 'Added 0, hidden 0.')
-        self.assertEqual(Reward.objects.get(name=GIFTS[0][1]).stock, 2)
+        Reward.objects.filter(name=GIFTS[0][1]).update(coin_price=2)
+        self.assertEqual(self.load(), 'Added 0, hidden 0.')
+        self.assertEqual(Reward.objects.get(name=GIFTS[0][1]).coin_price, 2)
         with self.assertRaises(CommandError):
             call_command('load_gifts', f'--username={self.teacher.username}')

@@ -1,5 +1,9 @@
 # Qarorlar va ochiq savollar
 
+## D93 — Sovg‘a soni yozilmaydi, buyurtma administratorga boradi, 2026-12-29
+
+Egasi qarori. Sovg‘alarda qoldiq yo‘q: bola hamma sovg‘ani doim bor deb ko‘radi, coini yetsa buyurtma beradi. Coin darrov yechiladi, buyurtma egasi va administratorning bosh sahifasida chiqadi, administrator menyusida «Buyurtmalar» yonida soni turadi. Sovg‘a tayyor bo‘lgach «Topshirildi» bosiladi, topilmasa bekor qilinadi va coin qaytadi. Vaqtincha olib bo‘lmaydigan sovg‘a arxivga qo‘yiladi. `Reward.stock` ustuni bazada qoldi, lekin ishlatilmaydi. D92 dagi «qoldiq 0» bandi bekor.
+
 ## D92 — Bo‘sh ilova bir bosishda to‘ladi, 2026-12-29
 
 Yangi bazada fan, savol va sovg‘a yo‘q, ularsiz birorta o‘yin ochilmaydi, Cloudflare’da esa buyruq oynasi yo‘q. Rahbariyat bosh sahifasida «Ilovani to‘ldirish» tugmasi chiqadi: 5 ta fan (narxi 0, keyin kiritiladi), bankdagi tayyor savollar va 30 ta sovg‘a rasmlari bilan qo‘shiladi. Borlariga tegmaydi, to‘lgach tugma yo‘qoladi.
@@ -298,7 +302,7 @@ Egasi: ilova va sayt to‘liq bog‘langan bo‘lsin. Ilgari o‘quvchi bo‘lga
 
 Egasi bergan ro‘yxat: 70 dan 600 coingacha 10 bosqich, har birida 3 ta sovg‘a. Ro‘yxat, Uzumdagi narx va havolalar `gamification/gifts.py` da.
 
-- Do‘konga `manage.py load_gifts --username <admin> --stock <son> --hide-others` qo‘yadi. Buyruq qayta ishlatilsa, bor sovg‘aga tegmaydi. Keyingi o‘zgarishlar saytdagi «Coin va sovg‘alar» sahifasida.
+- Do‘konga `manage.py load_gifts --username <admin> --hide-others` qo‘yadi. Buyruq qayta ishlatilsa, bor sovg‘aga tegmaydi. Keyingi o‘zgarishlar saytdagi «Coin va sovg‘alar» sahifasida.
 - Rasmlar erkin litsenziyali, manbalari `static/gifts/CREDITS.md` da. Uzum sahifalaridagi rasmlar olinmadi. Rasm sovg‘aning o‘zi emas, shunga o‘xshash buyum.
 - Hisob: ro‘yxatda 1 coin taxminan 130–260 so‘mga to‘g‘ri keladi. Egasining rejasi: har darsda 5 coin, oyiga 60 coingacha. Coinni o‘qituvchi beradi, avtomatik emas.
 

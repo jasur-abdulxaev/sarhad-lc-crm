@@ -25,7 +25,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-
 
 .panel{padding:20px}.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .item{display:flex;flex-direction:column;gap:4px;height:100%;padding:7px 7px 14px;border-radius:24px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere;transition:transform .25s cubic-bezier(.2,.8,.2,1)}.item:active{transform:scale(.97)}
-.item>:not(.gift){margin-inline:7px}.item progress{width:calc(100% - 14px)}.item.is-out .gift{opacity:.5}
+.item>:not(.gift){margin-inline:7px}.item progress{width:calc(100% - 14px)}
 .gift{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:18px;margin-bottom:6px}
 .gift-empty{display:grid;place-items:center;background:var(--well)}.gift-empty svg{width:42%;stroke:var(--ink);stroke-width:1.2}
 .price{display:flex;align-items:center;gap:7px;font-weight:600;margin:0}.ok{color:var(--ok);font-weight:600}

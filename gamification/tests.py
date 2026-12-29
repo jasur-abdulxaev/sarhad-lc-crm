@@ -21,7 +21,7 @@ from .models import CoinCategory, CoinEntry, CoinRequest, CoinWallet, Redemption
 
 class CoinMixin(DataMixin):
     def fixture(self):
-        self.reward = Reward.objects.create(name='Sinov daftar', coin_price=80, stock=1)
+        self.reward = Reward.objects.create(name='Sinov daftar', coin_price=80)
         self.category = CoinCategory.objects.create(name='Uy vazifa', suggested_amount=5)
 
     def award(self, **kwargs):
@@ -152,13 +152,12 @@ class CoinTests(CoinMixin, TestCase):
         self.login_as(self.teacher)
         self.assertContains(self.client.get(reverse('coins:history')), 'Ayirish administrator tomonidan qaytarildi.')
 
-    def test_redeem_stock_price_snapshot_and_cancel_once(self):
+    def test_redeem_price_snapshot_and_cancel_once(self):
         self.award()
         key = uuid.uuid4()
         redemption = self.redeem(key=key)
         self.assertEqual(self.redeem(key=key).pk, redemption.pk)
-        self.reward.refresh_from_db()
-        self.assertEqual((self.reconcile(), self.reward.stock), (20, 0))
+        self.assertEqual(self.reconcile(), 20)
         self.reward.coin_price = 300
         self.reward.save()
         kwargs = dict(actor=self.admin, redemption_id=redemption.pk, reason='Sovg‘a qaytdi', key=uuid.uuid4())
@@ -166,11 +165,10 @@ class CoinTests(CoinMixin, TestCase):
         services.cancel_redemption(**kwargs)
         with self.assertRaises(ValidationError):
             services.cancel_redemption(**{**kwargs, 'key': uuid.uuid4()})
-        self.reward.refresh_from_db()
-        self.assertEqual((self.reconcile(), self.reward.stock), (100, 1))
+        self.assertEqual(self.reconcile(), 100)
         self.assertEqual(redemption.unit_price, 80)
 
-    def test_http_coin_cycle_retries_preserve_wallet_ranking_and_stock(self):
+    def test_http_coin_cycle_retries_preserve_wallet_and_ranking(self):
         self.login_as(self.teacher)
         group_url = reverse('coins:group', args=[self.group.pk])
         award = {'student_id': str(self.student.pk), 'amount': 100, 'key': str(uuid.uuid4())}
@@ -192,8 +190,7 @@ class CoinTests(CoinMixin, TestCase):
         for _ in range(2):
             self.assertEqual(self.client.post(redeem_url, redemption_data).status_code, 302)
         redemption = Redemption.objects.get()
-        self.reward.refresh_from_db()
-        self.assertEqual((self.reconcile(), self.reward.stock), (15, 0))
+        self.assertEqual(self.reconcile(), 15)
         cancel_url = reverse('coins:cancel', args=[redemption.pk])
         cancellation = {'reason': 'Sovg‘a qaytarildi', 'key': str(uuid.uuid4())}
         self.login_as(self.teacher)
@@ -205,8 +202,7 @@ class CoinTests(CoinMixin, TestCase):
         for _ in range(2):
             self.assertEqual(self.client.post(cancel_url, cancellation).status_code, 302)
         self.assertEqual(self.client.post(cancel_url, {**cancellation, 'key': str(uuid.uuid4())}).status_code, 400)
-        self.reward.refresh_from_db()
-        self.assertEqual((self.reconcile(), self.reward.stock), (95, 1))
+        self.assertEqual(self.reconcile(), 95)
         self.assertEqual(CoinEntry.objects.count(), 4)
         self.assertEqual(CoinRequest.objects.count(), 4)
         self.assertEqual(AuditEvent.objects.filter(action__in=[
@@ -237,7 +233,7 @@ class CoinTests(CoinMixin, TestCase):
             services.reverse_award(**{**kwargs, 'key': uuid.uuid4()})
         self.assertEqual(self.reconcile(), 0)
 
-    def test_shop_no_balance_stock_and_technical_rate(self):
+    def test_shop_no_balance_and_technical_rate(self):
         with self.assertRaises(ValidationError):
             self.redeem()
         self.award()
@@ -272,7 +268,7 @@ class CoinTests(CoinMixin, TestCase):
             self.assertEqual(selectors.leaderboard(self.teacher, self.group.pk), [])
 
     def test_catalog_version_and_teacher_management_denial(self):
-        data = dict(name=self.reward.name, coin_price=90, stock=2, is_active=True)
+        data = dict(name=self.reward.name, coin_price=90, is_active=True)
         services.save_catalog(actor=self.admin, model=Reward, data=data, pk=self.reward.pk,
             expected_version=1, key=uuid.uuid4(), reason='Qoldiq')
         with self.assertRaises(Conflict):
@@ -342,21 +338,9 @@ class ParallelCoinTests(CoinMixin, TransactionTestCase):
 
     def test_same_wallet_two_redemptions_only_one(self):
         self.award()
-        self.reward.stock = 2
-        self.reward.save()
         results = self.parallel(lambda actor: self.redeem(actor=actor).pk, [self.admin, self.owner])
         self.assertEqual(results.count('blocked'), 1)
         self.assertEqual(self.reconcile(), 20)
-
-    def test_last_stock_two_students(self):
-        self.award()
-        services.adjust(actor=self.admin, student_id=self.foreign.pk, amount=100, reason='Sinov', key=uuid.uuid4())
-        results = self.parallel(lambda actor: self.redeem(actor=actor,
-            student_id=self.student.pk if actor.pk == self.admin.pk else self.foreign.pk).pk, [self.admin, self.owner])
-        self.assertEqual(results.count('blocked'), 1)
-        self.assertEqual(Redemption.objects.count(), 1)
-        self.reward.refresh_from_db()
-        self.assertEqual(self.reward.stock, 0)
 
     def test_parallel_duplicate_award(self):
         key = uuid.uuid4()
@@ -370,12 +354,10 @@ class ParallelCoinTests(CoinMixin, TransactionTestCase):
         self.assertEqual(results.count('blocked'), 1)
         self.assertEqual(self.reconcile(), 30)
 
-    def test_parallel_cancel_returns_stock_once(self):
+    def test_parallel_cancel_returns_coins_once(self):
         self.award()
         redemption = self.redeem()
         results = self.parallel(lambda actor: services.cancel_redemption(actor=actor,
             redemption_id=redemption.pk, reason='Qaytdi', key=uuid.uuid4()).pk, [self.admin, self.owner])
         self.assertEqual(results.count('blocked'), 1)
         self.assertEqual(self.reconcile(), 100)
-        self.reward.refresh_from_db()
-        self.assertEqual(self.reward.stock, 1)

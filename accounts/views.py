@@ -191,6 +191,7 @@ def management_numbers(today):
     from billing.selectors import debtors
     from portal import starter
     from portal.models import Feedback
+    from portal.services import pending_orders
 
     tz = timezone.get_current_timezone()
     month_start = timezone.make_aware(datetime.combine(today.replace(day=1), time.min), tz)
@@ -203,8 +204,11 @@ def management_numbers(today):
     ).values('id', 'group_id', 'group__name', 'room__name', 'teacher__first_name', 'teacher__last_name',
              'teacher__username', 'starts_at', 'ends_at', 'status', 'pupils', 'unmarked')
     unread = Feedback.objects.filter(seen_at__isnull=True)
+    orders = pending_orders()
     return {
         'app_empty': starter.needed(),
+        'order': orders.select_related('redemption__entry__wallet__student').order_by('-redemption__created_at').first(),
+        'order_count': orders.count(),
         'feedback': unread.select_related('student').first(),
         'feedback_count': unread.count(),
         'students': Student.objects.filter(status=Student.Status.ACTIVE).count(),

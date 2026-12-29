@@ -138,7 +138,7 @@ def shop(request):
     guest = None if student else current_guest(request)
     context = _context(student, tab='shop', guest=guest, hearts=guest and play.hearts(guest))
     rewards = list(Reward.objects.filter(is_active=True).order_by('coin_price', 'name').values(
-        'id', 'name', 'coin_price', 'stock', 'photo__updated_at'))
+        'id', 'name', 'coin_price', 'photo__updated_at'))
     for reward in rewards:
         reward['missing'] = max(reward['coin_price'] - context['balance'], 0) if student else None
         reward['percent'] = min(context['balance'] * 100 // reward['coin_price'], 100) if student else 0
@@ -349,7 +349,7 @@ def order(request, pk):
     left = context['balance'] - reward.coin_price
     return render(request, 'portal/order.html', {**context, 'reward': reward, 'form': form, 'error': error,
         'left': left, 'missing': -left, 'photo': RewardPhoto.objects.filter(pk=pk).values_list('updated_at', flat=True).first(),
-        'can_order': left >= 0 and reward.stock > 0 and request.student.status == Student.Status.ACTIVE}, status=status)
+        'can_order': left >= 0 and request.student.status == Student.Status.ACTIVE}, status=status)
 
 
 @cache_control(public=True, max_age=86400)
