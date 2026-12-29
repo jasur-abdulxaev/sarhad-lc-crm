@@ -1,5 +1,12 @@
 # Qarorlar va ochiq savollar
 
+## D92 — Bo‘sh ilova bir bosishda to‘ladi, 2026-12-29
+
+Yangi bazada fan, savol va sovg‘a yo‘q, ularsiz birorta o‘yin ochilmaydi, Cloudflare’da esa buyruq oynasi yo‘q. Rahbariyat bosh sahifasida «Ilovani to‘ldirish» tugmasi chiqadi: 5 ta fan (narxi 0, keyin kiritiladi), bankdagi tayyor savollar va 30 ta sovg‘a rasmlari bilan qo‘shiladi. Borlariga tegmaydi, to‘lgach tugma yo‘qoladi.
+
+- **D51 dan istisno:** faqat shu tayyor bank tugmani bosgan rahbar nomidan tasdiqlanadi. O‘qituvchi keyin istalgan savolni tahrirlaydi yoki arxivlaydi. Yangi savollarni avvalgidek o‘qituvchi tasdiqlaydi.
+- **Sovg‘a qoldig‘i 0:** haqiqiy sonini egasi aytadi. «Tugagan» yozuvi faqat o‘quvchiga ko‘rinadi, mehmon baribir buyurtma bera olmaydi.
+
 ## D91 — Parol scrypt bilan saqlanadi, 2026-12-29
 
 Cloudflare’da bitta parolni tekshirish 0,7–1,9 s CPU olardi va shu payt butun sayt kutardi. Haqiqiy Cloudflare’da o‘lchandi: Django’ning scrypt usuli 0,3–0,6 s. Kuchi Django’ning standart sozlamasida (N=2¹⁴, r=8, p=5), pasaytirilmagan. Eski parollar ishlayveradi va keyingi kirishda yangi usulga o‘tadi.

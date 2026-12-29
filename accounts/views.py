@@ -189,6 +189,7 @@ def management_numbers(today):
     from academics.models import Group, LessonSession, SessionRoster, Student
     from billing.models import Payment
     from billing.selectors import debtors
+    from portal import starter
     from portal.models import Feedback
 
     tz = timezone.get_current_timezone()
@@ -203,6 +204,7 @@ def management_numbers(today):
              'teacher__username', 'starts_at', 'ends_at', 'status', 'pupils', 'unmarked')
     unread = Feedback.objects.filter(seen_at__isnull=True)
     return {
+        'app_empty': starter.needed(),
         'feedback': unread.select_related('student').first(),
         'feedback_count': unread.count(),
         'students': Student.objects.filter(status=Student.Status.ACTIVE).count(),
