@@ -1,6 +1,7 @@
 from datetime import timedelta
 from unittest.mock import patch
 
+from django.contrib.auth.hashers import make_password
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import Http404
 from django.db import close_old_connections
@@ -347,6 +348,18 @@ class AccountsTests(TestCase):
 
     def test_database_health(self):
         self.assertEqual(self.client.get('/health/ready/').json(), {'status': 'ready'})
+
+
+class PasswordStorageTests(TestCase):
+    def test_an_old_password_still_works_and_moves_to_scrypt(self):
+        user = User(username='eski', role='TEACHER', password=make_password('Eski-parol-77', hasher='pbkdf2_sha256'))
+        user.save()
+        self.assertFalse(user.check_password('boshqa'))
+        self.assertTrue(user.check_password('Eski-parol-77'))
+        user.refresh_from_db()
+        self.assertTrue(user.password.startswith('scrypt$'))
+        self.assertLessEqual(len(user.password), User._meta.get_field('password').max_length)
+        self.assertTrue(user.check_password('Eski-parol-77'))
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
