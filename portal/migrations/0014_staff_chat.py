@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('accounts', '0002_telegram_photo'),
+        ('accounts', '0004_telegram_photo'),
         ('portal', '0013_feedback_seen'),
     ]
 
