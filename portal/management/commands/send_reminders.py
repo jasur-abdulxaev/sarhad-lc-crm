@@ -9,7 +9,7 @@ from portal import reminders, telegram
 
 
 class Command(BaseCommand):
-    help = 'Shu soat vaqti bo‘lgan va bugun o‘ynamaganlarga Telegram eslatmasi. Har kuni 9 dan 21 gacha har soat boshida bir marta ishga tushiriladi.'
+    help = 'Shu soat vaqti bo‘lganlarga Telegram eslatmasi, har kimga kuniga ikki marta. Har kuni 9 dan 21 gacha har soat boshida bir marta ishga tushiriladi.'
 
     def add_arguments(self, parser):
         parser.add_argument('--hour', type=int, help='Hozirgi soat o‘rniga')

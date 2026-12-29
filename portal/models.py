@@ -208,6 +208,13 @@ class School(Record):
         return self.name
 
 
+class StaffChat(models.Model):
+    """Where the bot writes to an administrator or the owner (D94)."""
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, primary_key=True, on_delete=models.CASCADE, related_name='+')
+    telegram_id = models.BigIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class Player(Record):
     """Someone who plays in the Mini App (D53): a guest from outside, or a pupil's playing side.
 

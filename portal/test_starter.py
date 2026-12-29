@@ -38,6 +38,7 @@ class StarterTests(DataMixin, TestCase):
         page = self.client.get(reverse('portal:shop'))
         self.assertContains(page, 'Rubik kubigi')
         self.assertNotContains(page, 'Tugagan')
+        self.assertNotContains(page, 'mualliflari')
 
     def test_only_management_may_fill(self):
         self.login_as(self.teacher)

@@ -36,7 +36,7 @@ GIFTS = (
     ('simsiz', 'Honor Choice X7 quloqchin', 600, 147000, 'honor-choice-earbuds-3494062?skuId=13070276'),
     ('soat', 'Smart Watch S12 MAX', 600, 129900, 'smart-soat-smart-watch-s12-max-3431781?skuId=12800937'),
 )
-# Free photos of similar things, cropped square. CC BY and CC BY-SA ask us to name the author, so the shop page lists them.
+# Free photos of similar things, cropped square. The app does not name the authors (the owner's decision, D95), which CC BY and CC BY-SA ask for: replace those photos.
 # photo in static/gifts, author, licence, source
 CREDITS = (
     ('ochirgich', 'Pilot Pen', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Frixion.jpg'),

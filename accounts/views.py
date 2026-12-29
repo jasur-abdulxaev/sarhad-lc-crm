@@ -230,6 +230,9 @@ def profile(request):
         'username': request.user.username, 'role': request.user.get_role_display(),
         'joined': request.user.date_joined, 'phone': request.user.phone,
     }}
+    if is_management(request.user) and settings.TELEGRAM_BOT_TOKEN:
+        from portal.models import StaffChat
+        context['alerts'] = 'on' if StaffChat.objects.filter(pk=request.user.pk).exists() else 'off'
     if request.user.role == User.Role.TEACHER:
         # Teacher home: own groups and one selected group's roster; same projections as the journal.
         from academics import selectors

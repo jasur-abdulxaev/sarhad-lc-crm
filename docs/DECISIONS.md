@@ -1,5 +1,15 @@
 # Qarorlar va ochiq savollar
 
+## D95 — Eslatma kuniga ikki mahal, 2026-12-29
+
+Egasi qarori, D62 dagi «kuniga bitta» bekor. Birinchisi odamning o‘z soatida (noma’lum bo‘lsa 19:00), ikkinchisi kunning boshqa yarmida: soati 15:00 dan keyin bo‘lsa 10:00 da, oldin bo‘lsa 19:00 da. Bugun o‘ynaganga ham boradi, lekin boshqa matn bilan: maqtov va o‘yinga taklif (5 ta matn). Bir kunda va ketma-ket kunda bir xil matn chiqmaydi. O‘chirib qo‘yganga bormaydi.
+
+Shu kuni: rasm mualliflari ilovadan butunlay olib tashlandi (egasi qarori). Ro‘yxat `gamification/gifts.py` dagi `CREDITS` da qoladi. CC BY rasmlar muallifni ko‘rsatishni talab qiladi, shuning uchun ularni shartsiz (CC0) rasmlarga yoki o‘z suratlarimizga almashtirish kerak.
+
+## D94 — Buyurtma haqida rahbariyatga Telegram xabari, 2026-12-29
+
+Egasi so‘radi. Administrator yoki egasi profilida «Telegramga ulash» ni bosadi, bot ochiladi, «Start» bosilsa chat ulanadi. Havola 10 daqiqa va bir marta ishlaydi. Yangi buyurtmada bot o‘quvchi ismi, sovg‘a va narxini yozadi, tugmasi saytdagi «Buyurtmalar» ni ochadi. Hisob yopilsa xabar bormaydi. O‘qituvchiga yuborilmaydi.
+
 ## D93 — Sovg‘a soni yozilmaydi, buyurtma administratorga boradi, 2026-12-29
 
 Egasi qarori. Sovg‘alarda qoldiq yo‘q: bola hamma sovg‘ani doim bor deb ko‘radi, coini yetsa buyurtma beradi. Coin darrov yechiladi, buyurtma egasi va administratorning bosh sahifasida chiqadi, administrator menyusida «Buyurtmalar» yonida soni turadi. Sovg‘a tayyor bo‘lgach «Topshirildi» bosiladi, topilmasa bekor qilinadi va coin qaytadi. Vaqtincha olib bo‘lmaydigan sovg‘a arxivga qo‘yiladi. `Reward.stock` ustuni bazada qoldi, lekin ishlatilmaydi. D92 dagi «qoldiq 0» bandi bekor.
