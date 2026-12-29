@@ -22,7 +22,7 @@ WORDS = {
         """to persuade=ishontirmoq; reluctant=istamay turgan; abundant=mo‘l-ko‘l; scarce=taqchil; obstacle=to‘siq; drought=qurg‘oqchilik;
         revenue=daromad; evidence=dalil; consequence=oqibat; assumption=taxmin; inevitable=muqarrar; sustainable=barqaror; to diminish=kamaymoq;
         to enhance=kuchaytirmoq; to postpone=keyinga surmoq; to accomplish=uddalamoq; stubborn=qaysar; humble=kamtar; thorough=puxta;
-        reliable=ishonchli; wisdom=donolik; heritage=meros; prejudice=noto‘g‘ri fikr; negotiation=muzokara""",
+        reliable=ishonchli; wisdom=donolik; heritage=meros; prejudice=asossiz salbiy fikr; negotiation=muzokara""",
     ),
     'Turk tili': (
         """ekmek=non; su=suv; anne=ona; baba=ota; ev=uy; okul=maktab; elma=olma; kedi=mushuk; köpek=it; güneş=quyosh; kapı=eshik; göz=ko‘z""",

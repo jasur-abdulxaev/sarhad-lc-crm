@@ -1,5 +1,14 @@
 # Qarorlar va ochiq savollar
 
+## D96 — Savol va o‘yin matnlari tekshirildi, tuzatish bazaga ham boradi, 2026-12-30
+
+Egasi so‘radi: hamma savol va gap o‘qilsin, xatosi tuzatilsin va yaxshilansin. 533 ta savol, 75 ta xatoli gap, 60 ta gap va maqol, 152 ta kun so‘zi, 180 ta juft so‘z, 70 ta voqea va 117 ta guruhni agent o‘qib chiqdi. Javobi noto‘g‘ri belgilangan savol topilmadi.
+
+- **Savollar (22 ta):** ikkinchi variant ham to‘g‘ri bo‘lib qolishi mumkin bo‘lganlari aniqlashtirildi, to‘g‘ri javob uzunligidan bilinib qoladiganlari tenglashtirildi, ismlar bir xil yozildi (Shohruh, Abulg‘ozi, Forobiy).
+- **O‘yinlar:** 5 ta so‘zning tarjimasi aniqlandi, 5 ta gapda boshqa to‘g‘ri tartib qo‘shildi, Kun so‘zi misolida endi sariq harf ham bor.
+- **Bazaga yetishi:** D92 tugmasi faqat yangi savol qo‘shadi, borini yangilamaydi. Shuning uchun tuzatishlar `portal/bank_fixes.py` da «eski → yangi» juftliklari bilan turadi, `0015` migratsiyasi ularni to‘lgan bazaga qo‘llaydi. O‘qituvchi o‘zgartirgan joyga tegilmaydi.
+- **Qoladi:** bu agent tekshiruvi. Til o‘yinlarini o‘qituvchi ko‘rib chiqsa yaxshi bo‘ladi.
+
 ## D95 — Eslatma kuniga ikki mahal, 2026-12-29
 
 Egasi qarori, D62 dagi «kuniga bitta» bekor. Birinchisi odamning o‘z soatida (noma’lum bo‘lsa 19:00), ikkinchisi kunning boshqa yarmida: soati 15:00 dan keyin bo‘lsa 10:00 da, oldin bo‘lsa 19:00 da. Bugun o‘ynaganga ham boradi, lekin boshqa matn bilan: maqtov va o‘yinga taklif (5 ta matn). Bir kunda va ketma-ket kunda bir xil matn chiqmaydi. O‘chirib qo‘yganga bormaydi.

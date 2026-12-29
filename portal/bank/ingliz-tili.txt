@@ -46,9 +46,9 @@
 2 | This exercise is ___ than the last one. | more difficult | difficulter | most difficult | difficult | Uzun sifatlar "more" bilan qiyoslanadi.
 2 | I have ___ been to London. | never | ever | yet | ago | "Never" – hech qachon.
 2 | She has already ___ lunch. | had | have | has | having | Present Perfect: has + V3. Have – had – had.
-2 | Have you ___ eaten sushi? | ever | never | ago | last | Savolda "ever" – biror marta.
+2 | Have you ___ eaten sushi? | ever | before | ago | last | Savolda "ever" – biror marta.
 2 | I ___ my keys. I can’t open the door now. | have lost | lose | am losing | was lost | Natijasi hozir sezilayotgan ish – Present Perfect.
-2 | We met three years ___. | ago | before | since | for | Three years ago – uch yil oldin.
+2 | We met three years ___. | ago | past | since | for | Three years ago – uch yil oldin.
 2 | I have lived here ___ 2020. | since | for | from | ago | Boshlanish vaqti bilan "since" ishlatiladi.
 2 | She has worked here ___ five years. | for | since | from | during | Davomiylik bilan "for" ishlatiladi.
 2 | You ___ wear a seat belt. It’s the law. | must | can | may | might | Majburiyat – must.
@@ -62,17 +62,17 @@
 2 | She sings very ___. | beautifully | beautiful | beauty | more beautiful | Fe’lni ravish izohlaydi: beautifully.
 2 | He is good ___ maths. | at | in | on | for | Good at – biror narsaga usta.
 2 | I’m interested ___ history. | in | on | at | about | Interested in – qiziqmoq.
-2 | While I ___ dinner, the light went out. | was cooking | cooked | cook | am cooking | O‘tmishda davom etayotgan ish – Past Continuous.
+2 | While I ___ dinner, the light went out. | was cooking | have cooked | cook | am cooking | O‘tmishda davom etayotgan ish – Past Continuous.
 2 | Whose book is this? – It’s ___. | mine | my | me | I | Otsiz "mine" – meniki.
-2 | Turn ___ the light, please. It’s dark. | on | off | up | out | Turn on – yoqmoq.
-2 | What does "borrow" mean? | to take something and give it back later | to buy something | to break something | to give a present | Borrow – qarzga olib turmoq.
+2 | Turn ___ the light, please. It’s dark. | on | off | over | out | Turn on – yoqmoq.
+2 | What does "borrow" mean? | to take something and give it back later | to buy something in a shop | to break something by accident | to give somebody a present | Borrow – qarzga olib turmoq.
 2 | A person who doesn’t tell the truth is ___. | dishonest | honest | generous | brave | Dishonest – rostgo‘y emas.
 2 | Which sentence is correct? | She doesn’t have a car. | She doesn’t has a car. | She don’t has a car. | She not have a car. | "Doesn’t" dan keyin "have" asosiy shaklda keladi.
 2 | I was tired, ___ I went to bed early. | so | because | but | although | "So" natijani bildiradi.
 3 | If it ___ tomorrow, we will stay at home. | rains | will rain | rained | would rain | First Conditional: if + Present Simple, will + fe’l.
 3 | The letter ___ yesterday. | was sent | sent | is sent | has sent | Passive, o‘tgan zamon: was + V3.
 3 | English ___ in many countries. | is spoken | speaks | is speaking | spoke | Passive, hozirgi zamon: is + V3.
-3 | He said that he ___ tired. | was | is | will be | has | O‘zlashtirma gapda zamon bir pog‘ona ortga suriladi.
+3 | He said that he ___ tired and went home. | was | is | will be | has | O‘zlashtirma gapda zamon bir pog‘ona ortga suriladi.
 3 | I’m used to ___ up early. | getting | get | got | gets | "Be used to" dan keyin -ing shakli keladi.
 3 | He used to ___ in a village. | live | living | lived | lives | "Used to" dan keyin fe’lning asosiy shakli keladi.
 3 | This is the man ___ car was stolen. | whose | who | which | whom | Egalik – whose.
@@ -84,13 +84,13 @@
 3 | Choose the word closest in meaning to "huge". | enormous | tiny | narrow | quiet | Huge va enormous – ulkan.
 3 | You ___ have told me! I was worried. | should | must | can | will | Should have + V3 – qilish kerak edi, lekin qilinmagan.
 3 | She made me ___ the room. | clean | to clean | cleaning | cleaned | Make somebody do something: "to" ishlatilmaydi.
-3 | I ___ TV when you called me. | was watching | watched | have watched | am watching | Qo‘ng‘iroq paytida davom etayotgan ish: Past Continuous.
+3 | I ___ TV when you called me. | was watching | watch | have watched | am watching | Qo‘ng‘iroq paytida davom etayotgan ish: Past Continuous.
 3 | She has ___ finished her project. (hozirgina) | just | yet | ago | still | "Just" – hozirgina, have/has va fe’l orasida turadi.
 3 | The news ___ good today. | is | are | were | have been | "News" birlikda ishlatiladi.
 3 | If you heat ice, it ___. | melts | melt | would melt | melted | Doim to‘g‘ri bo‘ladigan holat: if + Present Simple, Present Simple.
 3 | We don’t have ___ money to buy a car. | enough | many | too | few | Enough – yetarli.
 4 | If I ___ rich, I would travel the world. | were | am | will be | have been | Second Conditional: if + o‘tgan zamon, would + fe’l.
-4 | If she had studied, she ___ the exam. | would have passed | will pass | would pass | passed | Third Conditional: would have + V3.
+4 | If she had studied, she ___ last week’s exam. | would have passed | will pass | would pass | passed | Third Conditional: would have + V3.
 4 | The new school will ___ next year. | be opened | open by | been opened | be open up | Passive kelasi zamon: will be + V3.
 4 | She asked me where ___. | I lived | did I live | do I live | I am live | Bilvosita savolda darak gap tartibi saqlanadi.
 4 | By the time we arrived, the film ___. | had started | has started | starts | was start | Undan oldin bo‘lgan ish – Past Perfect.
@@ -125,7 +125,7 @@
 5 | Choose the opposite of "scarce". | plentiful | dangerous | expensive | tiny | Scarce – kam topiladigan, plentiful – mo‘l.
 5 | He turned ___ to be the best player in the team. | out | up | off | down | Turn out – bo‘lib chiqmoq.
 5 | I can’t make ___ what he is saying. | out | up | off | over | Make out – anglab olmoq.
-5 | She came ___ with a great idea. | up | down | over | on | Come up with – o‘ylab topmoq.
+5 | She came ___ with a great idea. | up | down | off | on | Come up with – o‘ylab topmoq.
 5 | Little ___ that his life was about to change. | did he know | he knew | he did know | knew he | Little gap boshida kelsa, savol tartibi ishlatiladi.
 5 | The bridge is thought ___ in the 12th century. | to have been built | to be building | having built | to have built | Ko‘prik qurilgan: majhul nisbat, oldingi ish.
 5 | You needn’t ___ so early; the shop was still closed. | have come | came | come | to come | Needn’t have + V3 – keraksiz qilingan ish.

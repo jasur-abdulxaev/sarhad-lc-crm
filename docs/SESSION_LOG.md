@@ -1,5 +1,13 @@
 # Sessiyalar
 
+## 2026-12-30 — Savol va o‘yin matnlari tekshiruvi
+
+- **Natija:** hamma savol va o‘yin matni o‘qildi, 22 ta savol va 11 ta o‘yin matni yaxshilandi (D96). `0015` migratsiyasi tuzatishni to‘lgan bazaga ham olib boradi.
+- **Sabab:** egasi savollarni tekshirish, tuzatish va yaxshilashni so‘radi.
+- **Tekshiruv:** hisoblar, takrorlar, harf soni va imlo belgilari skript bilan, Ruff lokal. Testlar CI’da: noutbukda bo‘sh xotira yetmadi.
+- **Sinalmagan:** telefonda va haqiqiy saytda ko‘rilmagan. Matnlarni o‘qituvchi hali ko‘rmagan.
+- **Keyingi qadam:** Cloudflare’ga chiqarish, shunda savollar internetda ham yangilanadi.
+
 ## 2026-12-28 (kechqurun) — Nishonlar va ilova tekshiruvi
 
 - **Natija:** nishonlar qayta tuzildi, rangli va jonli rasmlar (PR #148, #149, #151), kartalar orasi va coin xatosi (PR #152), olti bosqich (PR #153), umumiy toifa va sekin o‘sadigan chegaralar (D77, PR #155), mehmon jonlari muvozanati (D78, PR #156), bo‘lakchali yurak va batafsil holat oynasi (D79, PR #157). 2026-12-29: uchta yangi o‘yin (D80, PR #158), uchta til o‘yini va ixcham ro‘yxat (D81, PR #159), o‘yinlarda levellar va yulduzlar (D82, PR #160), o‘yin tushuntirishlari (D83, PR #163), profilda nishonlar (D84), do‘stga Telegram ro‘yxatidan yuborish (D85), PR #164, do‘stlar nishoni va +2 coin (D86, PR #165), faqat XP va coin ko‘rinadi (D87, PR #166), maktablar jangi XP + coin (D88, PR #167), administratorda «Fikrlar» (D89).

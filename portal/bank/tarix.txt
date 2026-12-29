@@ -20,12 +20,12 @@
 1 | Qadimgi odamlar dastlab qurollarini nimadan yasagan? | toshdan | temirdan | oltindan | misdan | Shuning uchun bu davr tosh davri deyiladi.
 1 | Imom al-Buxoriy nima bilan mashhur? | hadislar to‘plami bilan | rasadxona qurgani bilan | tibbiyot kitobi bilan | dostonlari bilan | Uning "Al-jome’ as-sahih" asari mashhur.
 2 | Amir Temur qaysi yilda hokimiyatga kelgan? | 1370-yil | 1336-yil | 1380-yil | 1405-yil | 1370-yilda Balxda hukmdor deb tan olingan.
-2 | Amir Temur 1402-yilda Anqara jangida kimni yenggan? | Boyazid I | To‘xtamish | Chingizxon | Shohrux | Usmonli sultoni Boyazid I Yildirim yengilgan.
+2 | Amir Temur 1402-yilda Anqara jangida kimni yenggan? | Boyazid I | To‘xtamish | Chingizxon | Shohruh | Usmonli sultoni Boyazid I Yildirim yengilgan.
 2 | Jaloliddin Manguberdi kimlarga qarshi kurashgan? | mo‘g‘ullarga | arablarga | yunonlarga | ruslarga | U Chingizxon bosqiniga qarshi kurashgan.
 2 | Chingizxon qo‘shinlari Xorazmshohlar davlatiga qaysi yilda bostirib kirgan? | 1219-yil | 1206-yil | 1227-yil | 1258-yil | Bosqin 1219-yilda boshlangan.
 2 | To‘maris qaysi xalqning hukmdori bo‘lgan? | massagetlar | yunonlar | xitoylar | rimliklar | Rivoyatga ko‘ra u fors shohi Kir II ni yenggan.
 2 | Spitamen kimga qarshi qo‘zg‘olon ko‘targan? | Aleksandr Makedonskiyga | Kir II ga | Doro I ga | Chingizxonga | Qo‘zg‘olon mil. avv. 329–327-yillarda bo‘lgan.
-2 | Muqanna qo‘zg‘oloni kimlarning hukmronligiga qarshi bo‘lgan? | Arab xalifaligiga | mo‘g‘ullarga | Rossiya imperiyasiga | Usmonlilarga | Qo‘zg‘olon VIII asrda bo‘lgan.
+2 | Muqanna qo‘zg‘oloni kimlarning hukmronligiga qarshi bo‘lgan? | arab xalifaligiga | mo‘g‘ullarga | Rossiya imperiyasiga | Usmonlilarga | Qo‘zg‘olon VIII asrda bo‘lgan.
 2 | Al-Xorazmiy qaysi fan asoschilaridan hisoblanadi? | algebra | botanika | geologiya | kimyo | "Algebra" atamasi uning "Al-jabr" asari nomidan olingan.
 2 | "Tib qonunlari" asarini kim yozgan? | Ibn Sino | Beruniy | Forobiy | Farg‘oniy | Asar Yevropada ham asrlar davomida o‘qitilgan.
 2 | Boburiylar davlati qayerda tashkil topgan? | Hindistonda | Eronda | Misrda | Xitoyda | Bobur 1526-yilda Panipat jangidan keyin davlatga asos solgan.
@@ -42,7 +42,7 @@
 3 | Usmonlilar Konstantinopolni qaysi yilda egallagan? | 1453-yil | 1402-yil | 1492-yil | 1526-yil | Shaharni Sulton Mehmed II egallagan.
 3 | Jadidlarning asosiy maqsadi nima edi? | maorif va jamiyatni yangilash | xonlikni kengaytirish | savdoni to‘xtatish | eski maktabni saqlash | Jadidlar yangi usul maktablari, gazeta va teatr ochgan.
 3 | O‘zbekiston SSR qaysi yilda tashkil topgan? | 1924-yil | 1917-yil | 1920-yil | 1936-yil | Milliy-hududiy chegaralanish natijasida 1924-yilda tuzilgan.
-3 | Somoniylar davlatining poytaxti qaysi shahar bo‘lgan? | Buxoro | Samarqand | Marv | Urganch | Ismoil Somoniy davrida Buxoro poytaxt bo‘lgan.
+3 | Somoniylar davlatining poytaxti qaysi shahar bo‘lgan? | Buxoro | Hirot | Marv | Urganch | Ismoil Somoniy davrida Buxoro poytaxt bo‘lgan.
 3 | O‘zbekiston BMTga qaysi yilda a’zo bo‘lgan? | 1992-yil | 1991-yil | 1993-yil | 1995-yil | 1992-yil 2-martda a’zo bo‘lgan.
 3 | AQSH mustaqillik deklaratsiyasi qaysi yilda qabul qilingan? | 1776-yil | 1789-yil | 1783-yil | 1812-yil | 1776-yil 4-iyulda qabul qilingan.
 3 | VIII asr boshida Movarounnahrni bosib olgan arab lashkarboshisi kim? | Qutayba ibn Muslim | Xolid ibn Valid | Horun ar-Rashid | Abu Muslim | U 712-yilda Samarqandni egallagan.
@@ -66,7 +66,7 @@
 4 | Turkiston Muxtoriyati qaysi yilda e’lon qilingan? | 1917-yil | 1916-yil | 1920-yil | 1924-yil | 1917-yil noyabrda Qo‘qonda e’lon qilingan.
 4 | Buyuk fransuz inqilobi qaysi yilda boshlangan? | 1789-yil | 1776-yil | 1804-yil | 1815-yil | 1789-yil 14-iyulda Bastiliya egallangan.
 4 | Xorazm Ma’mun akademiyasi qaysi shaharda faoliyat yuritgan? | Gurganj | Marv | Buxoro | Termiz | XI asr boshida Beruniy va Ibn Sino shu yerda ishlagan.
-4 | "Qadimgi xalqlardan qolgan yodgorliklar" asarining muallifi kim? | Abu Rayhon Beruniy | Ibn Sino | Al-Farg‘oniy | Al-Farobiy | Beruniy uni taxminan 1000-yilda yozgan.
+4 | "Qadimgi xalqlardan qolgan yodgorliklar" asarining muallifi kim? | Abu Rayhon Beruniy | Ibn Sino | Al-Farg‘oniy | Al-Forobiy | Beruniy uni taxminan 1000-yilda yozgan.
 4 | Yulduzlar jadvali "Ziji jadidi Ko‘ragoniy" muallifi kim? | Mirzo Ulug‘bek | Al-Xorazmiy | Al-Farg‘oniy | Umar Xayyom | Unda 1018 ta yulduz o‘rni berilgan.
 4 | Amir Temur To‘xtamishxonni Terek bo‘yida qaysi yilda yenggan? | 1395-yil | 1370-yil | 1402-yil | 1380-yil | Oltin O‘rda shundan keyin kuchsizlangan.
 4 | Buxoro Xalq Sovet Respublikasi qaysi yilda tashkil topgan? | 1920-yil | 1917-yil | 1924-yil | 1918-yil | Amirlik ag‘darilgach tashkil topgan.
@@ -78,7 +78,7 @@
 4 | Rossiyada krepostnoylik huquqi qaysi yilda bekor qilingan? | 1861-yil | 1825-yil | 1905-yil | 1881-yil | Aleksandr II davrida.
 4 | Berlin devori qaysi yilda qulagan? | 1989-yil | 1991-yil | 1985-yil | 1961-yil | 1989-yil 9-noyabrda.
 4 | Birlashgan Millatlar Tashkiloti qaysi yilda tuzilgan? | 1945-yil | 1939-yil | 1948-yil | 1919-yil | Ustavi 1945-yil 24-oktabrda kuchga kirgan.
-4 | "Shajarayi turk" asarini yozgan Xiva xoni kim? | Abulg‘oziy Bahodirxon | Muhammad Rahimxon II | Elbarsxon | Olloqulixon | U ham xon, ham tarixchi bo‘lgan.
+4 | "Shajarayi turk" asarini yozgan Xiva xoni kim? | Abulg‘ozi Bahodirxon | Muhammad Rahimxon II | Elbarsxon | Olloqulixon | U ham xon, ham tarixchi bo‘lgan.
 5 | Kesh shahrining hozirgi nomi qaysi? | Shahrisabz | Qarshi | Termiz | Kattaqo‘rg‘on | Amir Temur Kesh yaqinidagi Xo‘ja Ilg‘or qishlog‘ida tug‘ilgan.
 5 | Yunon-Baqtriya podsholigiga kim asos solgan? | Diodot | Yevtidem | Demetriy | Selevk | Miloddan avvalgi III asr o‘rtalarida.
 5 | Turk xoqonligi qaysi yilda tashkil topgan? | 552-yil | 480-yil | 651-yil | 745-yil | Bumin xoqon jujanlarni yengib asos solgan.

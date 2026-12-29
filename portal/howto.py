@@ -8,7 +8,7 @@ from . import games
 HOW = {
     games.WORD: (('5 harfli so‘z yozing va OK ni bosing.', 'Harflar rangini ko‘ring va keyingi so‘zni shunga qarab tanlang.',
         '6 ta urinishda yashirin so‘zni toping. Vaqt chegarasi yo‘q.'),
-        'Yashirin so‘z: brown. Siz bread deb yozdingiz', (('b', 'ok'), ('r', 'ok'), ('e', ''), ('a', ''), ('d', '')),
+        'Yashirin so‘z: brown. Siz bring deb yozdingiz', (('b', 'ok'), ('r', 'ok'), ('i', ''), ('n', 'near'), ('g', '')),
         'Yashil: harf o‘z joyida. Sariq: harf bor, lekin boshqa joyda. Kulrang: bunday harf yo‘q.'),
     games.GROUPS: (('Yuqorida qaysi guruh kerakligi yoziladi.', 'Shu guruhga kiradigan 4 tasini bosing va Tekshirish ni bosing.',
         'Qiyin levellarda guruh nomi yozilmaydi: bir-biriga o‘xshash 4 tasini o‘zingiz topasiz.'),
