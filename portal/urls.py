@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import battle_views, contest_views, enrol, faces, game_views, invites, leads, leave, play_views, questions, teach, views
+from . import battle_views, contest_views, enrol, faces, game_views, invites, leads, leave, play_views, questions, starter, teach, views
 
 app_name = 'portal'
 urlpatterns = [
@@ -49,6 +49,7 @@ urlpatterns = [
     path('teach/pay/', teach.pay, name='teach-pay'),
     # Staff side
     path('leads/', leads.index, name='leads'),
+    path('starter/', starter.fill, name='starter'),
     path('leads/schools/', battle_views.schools, name='schools'),
     path('leads/schools/<uuid:pk>/', battle_views.hide_school, name='school-hide'),
     path('leads/invites/amount/', invites.offer, name='invite-offer'),

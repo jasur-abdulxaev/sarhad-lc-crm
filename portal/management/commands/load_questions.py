@@ -1,14 +1,8 @@
-from pathlib import Path
-
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
 
 from academics.models import Course
-from portal.models import Question
-from portal.questions import read_bank
-
-BANK = Path(__file__).resolve().parents[2] / 'bank'
+from portal.starter import BANK, add_questions
 
 
 class Command(BaseCommand):
@@ -21,18 +15,9 @@ class Command(BaseCommand):
     def handle(self, *args, bank, course, **options):
         try:
             target = Course.objects.get(name__iexact=course, is_active=True)
-            rows = read_bank((BANK / f'{bank}.txt').read_text(encoding='utf-8').splitlines())
+            added, there = add_questions(target, bank)
         except Course.DoesNotExist:
             raise CommandError('Bu nomdagi faol kurs topilmadi.') from None
         except ValidationError as exc:
             raise CommandError(' '.join(exc.messages)) from None
-        with transaction.atomic():
-            known = {row.text: row for row in Question.objects.filter(course=target)}
-            for row in rows:  # questions loaded before the five steps existed
-                old = known.get(row['text'])
-                if old and old.grade is None:
-                    old.set_grade(row['grade'])
-                    old.save(update_fields=['grade', 'level', 'updated_at'])
-            new = [Question(course=target, **row) for row in rows if row['text'] not in known]
-            Question.objects.bulk_create(new)
-        self.stdout.write(f'added={len(new)} already_there={len(rows) - len(new)}')
+        self.stdout.write(f'added={added} already_there={there}')
