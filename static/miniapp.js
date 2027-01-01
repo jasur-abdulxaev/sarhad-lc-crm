@@ -4,6 +4,32 @@
   try { saved = localStorage.getItem(KEY); } catch (e) { /* storage may be blocked */ }
   root.dataset.theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
+  try { if (sessionStorage.getItem('sarhad-seen')) root.classList.add('seen'); sessionStorage.setItem('sarhad-seen', 1); } catch (e) { /* the photo moves on every page */ }
+
+  // Telegram for Android names the phone's strength at the end of its browser line; other browsers tell only the memory.
+  var strength = /Telegram-Android.*;\s*(LOW|AVERAGE|HIGH)\)/.exec(navigator.userAgent);
+  if (strength ? strength[1] !== 'HIGH' : navigator.deviceMemory <= 2) root.classList.add('plain');
+
+  // A tap answers at once: the tab lights up and a line runs while the next page is on its way.
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || link.target || link.hasAttribute('download')) return;
+    if (link.origin !== location.origin || link.getAttribute('href').charAt(0) === '#') return;
+    if (link.closest('.tabs')) light(link);
+    going();
+  });
+  document.addEventListener('submit', function (event) { if (!event.defaultPrevented) going(); });
+  var tab = null;  // the tab of this page, lit again when the next one does not come
+  function light(link) {
+    var old = document.querySelector('.tabs [aria-current]');
+    tab = tab || old;
+    if (old) old.removeAttribute('aria-current');
+    link.setAttribute('aria-current', 'page');
+  }
+  function rest() { root.classList.remove('going'); if (tab) { light(tab); tab = null; } }
+  function going() { root.classList.add('going'); setTimeout(rest, 8000); }
+  window.addEventListener('pageshow', rest);
+
   // On the full screen the phone's clock and Telegram's own buttons lie over the page: everything starts below them.
   // Telegram tells the size a moment after the start, so the last one is kept: the next page must not jump.
   var above = 0;
