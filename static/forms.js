@@ -50,6 +50,38 @@ document.querySelectorAll('input[type="date"]').forEach((native) => {
   show();
 });
 
+// A native time box of an English browser wants AM or PM. This one is always 24 hours: 1400, 14:00, 9.30 and 9 are all understood.
+document.querySelectorAll('input[type="time"]').forEach((input) => {
+  const {min, max} = input;
+  const saved = input.value.slice(0, 5);
+  input.type = 'text'; input.inputMode = 'numeric'; input.autocomplete = 'off'; input.maxLength = 5;
+  input.placeholder = 'Masalan, 14:00';
+  input.value = saved;
+  const clock = (value) => {
+    const parts = /^(\d{1,2})(?::(\d{2})?)?$/.exec(value);
+    return parts && Number(parts[1]) < 24 && Number(parts[2] || 0) < 60 ? `${parts[1].padStart(2, '0')}:${parts[2] || '00'}` : '';
+  };
+  const check = () => {
+    const time = clock(input.value);
+    let problem = '';
+    if (input.value && !time) problem = 'Vaqtni soat:daqiqa tartibida yozing, masalan 14:00.';
+    else if (time && ((min && time < min) || (max && time > max))) problem = `Markaz ${min} dan ${max} gacha ishlaydi.`;
+    input.setCustomValidity(problem);
+  };
+  input.addEventListener('input', (event) => {
+    let value = input.value.replace(/[^\d]+/g, ':').replace(/^:/, '');
+    if (!(event.inputType || '').startsWith('delete') && input.selectionStart === input.value.length) {
+      value = value.replace(/^(\d{1,2})(\d{2})$/, '$1:$2');
+      if (/^\d{2}$/.test(value)) value = Number(value) < 24 ? value + ':' : `${value[0]}:${value[1]}`;
+    }
+    if (value !== input.value) input.value = value;
+    check();
+  });
+  input.addEventListener('change', () => { input.value = clock(input.value) || input.value; check(); });
+  window.addEventListener('pageshow', check);
+  check();
+});
+
 // Filters without a button: choosing a value shows the result at once.
 document.querySelectorAll('form[data-auto-submit]').forEach((form) => {
   form.addEventListener('change', () => form.requestSubmit());

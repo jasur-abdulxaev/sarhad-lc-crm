@@ -2,7 +2,7 @@
 
 ## 2027-01-01 — Haqiqiy ma’lumotdan oldingi sinov
 
-- **Natija:** sana hamma joyda kun.oy.yil tartibida yoziladi, tahrirlashda saqlangan sana ko‘rinadi. Mehmonlar va kontest jadvalidagi tugmalar orasi ochildi. Egasi login va parol bilan kiradi (D97). Menyu sahifalari bosishdan bir oz oldin yuklanadi.
+- **Natija:** sana hamma joyda kun.oy.yil tartibida yoziladi, tahrirlashda saqlangan sana ko‘rinadi. Dars vaqti ham hamma brauzerda 24 soatlik (14:00) yoziladi. Mehmonlar va kontest jadvalidagi tugmalar orasi ochildi. Egasi login va parol bilan kiradi (D97). Menyu sahifalari bosishdan bir oz oldin yuklanadi.
 - **Sabab:** egasi haqiqiy ma’lumotni kiritishni boshladi; inglizcha brauzer sanani oydan boshlab so‘ragani uchun guruh ochishda adashtirdi.
 - **Tekshiruv:** namuna bazada markaz noldan ochildi, 7 xil kirish bilan 660 sahifa ochildi, xato chiqmadi. Jonli saytdagi 533 savol bank bilan bir xil.
 - **Sinalmagan:** haqiqiy telefondagi Telegram, ko‘p o‘quvchining bir vaqtda kirishi, menyu tezlashuvining aniq raqami.
