@@ -82,7 +82,8 @@ except ValueError:
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 isolated_kind = os.environ.get('SARHAD_ISOLATED_DB_KIND')
 RUNTIME_ENVIRONMENT = isolated_kind or ('development' if DEBUG else 'production')
-OWNER_MFA_REQUIRED = RUNTIME_ENVIRONMENT == 'production' or os.environ.get('SARHAD_OWNER_MFA') == '1'
+# On in production unless the owner turned it off (D97); '1' turns it on again.
+OWNER_MFA_REQUIRED = os.environ.get('SARHAD_OWNER_MFA', '1' if RUNTIME_ENVIRONMENT == 'production' else '0') == '1'
 try:
     OWNER_MFA_KEYS = json.loads(os.environ.get('SARHAD_OWNER_MFA_KEYS', '{}'))
 except ValueError:

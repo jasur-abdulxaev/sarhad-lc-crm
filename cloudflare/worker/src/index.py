@@ -12,7 +12,7 @@ NIGHTLY = '0 20 * * *'  # same text as in wrangler.jsonc
 REMINDERS = '0 4-16 * * *'  # every hour from 09:00 to 21:00 in Tashkent
 MAX_BODY = 12 * 1024 * 1024
 SETTINGS = ('DJANGO_SECRET_KEY', 'DJANGO_ALLOWED_HOSTS', 'DJANGO_CSRF_TRUSTED_ORIGINS', 'DJANGO_DEBUG',
-            'SARHAD_OWNER_MFA_KEYS', 'TELEGRAM_BOT_TOKEN')
+            'SARHAD_OWNER_MFA', 'SARHAD_OWNER_MFA_KEYS', 'TELEGRAM_BOT_TOKEN')
 
 
 def report(**_):

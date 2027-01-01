@@ -33,6 +33,13 @@ class OwnerMfaTests(TestCase):
             new_code = pyotp.TOTP(new_seed).at(timezone.now() + timedelta(seconds=30))
             self.assertEqual(self.client.post('/login/', {**self.login_data, 'mfa_code': new_code}).status_code, 302)
 
+    def test_password_alone_is_enough_when_the_owner_turned_the_code_off(self):
+        with self.settings(OWNER_MFA_REQUIRED=False, OWNER_MFA_KEYS={str(self.owner.pk): self.seed}):
+            self.assertNotContains(self.client.get('/login/'), 'mfa_code')
+            self.assertEqual(Client().post('/login/', {**self.login_data, 'password': 'wrong'}).status_code, 200)
+            self.assertEqual(self.client.post('/login/', self.login_data).status_code, 302)
+            self.assertEqual(self.client.get('/').status_code, 200)
+
     def test_password_only_sessions_do_not_survive_mfa_enforcement(self):
         with self.settings(OWNER_MFA_REQUIRED=False):
             self.assertEqual(self.client.post('/login/', self.login_data).status_code, 302)

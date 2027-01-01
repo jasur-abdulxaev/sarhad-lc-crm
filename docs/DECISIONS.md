@@ -1,5 +1,13 @@
 # Qarorlar va ochiq savollar
 
+## D97 — Egasi faqat login va parol bilan kiradi, 2027-01-01
+
+Egasi qarori: `egasi` hisobidan ikki bosqichli kod olib tashlandi, administratordagi kabi login va parol yetadi.
+
+- **Xavfi egasiga aytildi:** parolni bilgan odam pul, maosh va hamma o‘quvchi ma’lumotiga kira oladi. Parol uzun va boshqa joyda ishlatilmagan bo‘lsin.
+- **Qoladigan himoya:** bitta manzildan 5 ta, bitta hisobga 20 ta noto‘g‘ri urinishdan keyin kirish 15 daqiqaga yopiladi.
+- **Qaytarish:** `wrangler.jsonc` da `SARHAD_OWNER_MFA` ni `"1"` qilib joylash kifoya, kod kaliti o‘chirilmagan.
+
 ## D96 — Savol va o‘yin matnlari tekshirildi, tuzatish bazaga ham boradi, 2026-12-30
 
 Egasi so‘radi: hamma savol va gap o‘qilsin, xatosi tuzatilsin va yaxshilansin. 533 ta savol, 75 ta xatoli gap, 60 ta gap va maqol, 152 ta kun so‘zi, 180 ta juft so‘z, 70 ta voqea va 117 ta guruhni agent o‘qib chiqdi. Javobi noto‘g‘ri belgilangan savol topilmadi.
