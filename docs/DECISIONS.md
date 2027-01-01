@@ -1,5 +1,13 @@
 # Qarorlar va ochiq savollar
 
+## D98 — Nusxa olinmasa rahbariyat Telegramda biladi, 2027-01-01
+
+Egasi so‘radi. D1 ga tungi nusxa (01:00) xato bersa, bot profilida Telegram ulagan administrator va egasiga yozadi. Alohida `SARHAD_ALERT_CHAT` siri bekor: D94 dagi ulangan chat yetadi.
+
+- **Ertalabki tekshiruv:** nusxa umuman ishga tushmasa yoki yarmida uzilsa, xato ham chiqmaydi. Shuning uchun har kuni 09:00 da bugungi nusxa bor-yo‘qligi ko‘riladi, yo‘q bo‘lsa qayta olinadi va natijasi yoziladi.
+- **Sinov:** profildagi «Sinov xabarini yuborish» tugmasi xabar haqiqatan yetib borishini ko‘rsatadi.
+- **Chegarasi:** sayt butunlay ochilmasa, chatlar ro‘yxati ham o‘qilmaydi va xabar bormaydi. Bunday holat saytning o‘zidan darrov ko‘rinadi.
+
 ## D97 — Egasi faqat login va parol bilan kiradi, 2027-01-01
 
 Egasi qarori: `egasi` hisobidan ikki bosqichli kod olib tashlandi, administratordagi kabi login va parol yetadi.

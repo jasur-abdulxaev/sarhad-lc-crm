@@ -41,7 +41,7 @@ KV, Hyperdrive, Containers, Vectorize, Stream, Realtime, Load Balancing, Argo, W
 3. `sh cloudflare/worker/build.sh ./build`, `build` ichida kutubxonalar va deploy:
    `uv pip install --python-platform linux --target python_modules --only-binary :all: django==5.2.20 tzdata pyotp==2.12.1 workers-runtime-sdk==1.9.7`, `touch python_modules/pyvenv.cfg`, `npx wrangler@4.176.2 deploy`. (`pywrangler` ham shuni qiladi, lekin Windows uni bloklaydi.) Sirlar: `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`.
 4. Birinchi ega: egasi o‘zi `python cloudflare/worker/setup.py egasi` ni ishga tushiradi. Bo‘sh bazada superadmin `egasi` va administrator `admin` yaratiladi, ikkalasi birinchi kirishda parolini almashtiradi. Vaqtinchalik parollar `.local/kirish.html` da. Keyin shu fayl va `SARHAD_FIRST_*` sirlari o‘chiriladi. Bot tokeni: `python cloudflare/worker/setup.py bot`.
-5. `SARHAD_ALERT_CHAT`: egasining Telegram raqamli ID’si. Tungi nusxa olinmasa, bot shu yerga yozadi (egasi avval botni ochgan bo‘lsin).
+5. Tungi nusxa ogohlantirishi (D98): egasi saytdagi profilida «Telegramga ulash» ni, keyin «Sinov xabarini yuborish» ni bosadi. Alohida sir kerak emas.
 6. Tekshiruv: login, coin poygasi, D1 nusxasi, sovuq start, haqiqiy telefon va Telegram.
 
 ## Nusxadan tiklash

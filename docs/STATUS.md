@@ -19,7 +19,7 @@
 - Joylashdan oldin `main` yangilanadi: ikki sessiya bir vaqtda joylasa, keyingisi oldingisini bosib ketadi.
 
 **3. Telegram botni ulash**
-- Bajarildi (2026-12-29): bot ulandi, chatlar ro‘yxatida OPEN tugmasi bor, egasi Telegram xabarlarini uladi.
+- Bajarildi (2026-12-29): bot ulandi, chatlar ro‘yxatida OPEN tugmasi bor, botga yozish ishlaydi. Profildagi «Telegramga ulash» hali bosilmagan ko‘rinadi (2027-01-01 dagi nusxada ulangan chat yo‘q).
 - Haqiqiy telefonda sinaladi: kirish, profil rasmi, raqam yuborish, eslatma, do‘st havolasi (`startapp`), qo‘ng‘iroq tugmasi, minusli klaviatura, orqaga tugmasi.
 
 **4. Ishga tushirishdan oldingi tekshiruvlar**
