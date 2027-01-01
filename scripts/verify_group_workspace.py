@@ -51,10 +51,9 @@ with sync_playwright() as p:
     page.get_by_role("link", name="Guruh yaratish", exact=True).click()
     page.locator("[name=name]").fill("UX sinov guruh " + suffix)
     page.locator("[name=capacity]").fill("20")
-    page.locator("[name=start_date]").fill(today.isoformat())
-    expect(page.locator("[data-date-for=id_start_date]")).to_have_text(
-        "Tanlangan sana: " + today.strftime("%d.%m.%Y")
-    )
+    page.locator("#id_start_date").press_sequentially(today.strftime("%d%m%Y"))
+    expect(page.locator("#id_start_date")).to_have_value(today.strftime("%d.%m.%Y"))
+    expect(page.locator("[name=start_date]")).to_have_value(today.isoformat())
     page.locator("[name=status]").select_option("active")
     save()
     group_url = page.url

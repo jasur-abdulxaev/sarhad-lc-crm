@@ -1,14 +1,53 @@
-/* Keep the native calendar and ISO submission; explain the selected day clearly. */
-document.querySelectorAll('output[data-date-for]').forEach((output) => {
-  const input = document.getElementById(output.dataset.dateFor);
-  if (!input) return;
-  const update = () => {
-    const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(input.value);
-    output.textContent = parts ? `Tanlangan sana: ${parts[3]}.${parts[2]}.${parts[1]}` : '';
+/* A native date box follows the browser's language, so an English one wants the month first and "15.01.2027"
+   cannot be typed. The visible box is always day.month.year; the native one keeps the calendar and sends the ISO date. */
+document.querySelectorAll('input[type="date"]').forEach((native) => {
+  const text = document.createElement('input');
+  text.type = 'text'; text.inputMode = 'numeric'; text.autocomplete = 'off'; text.maxLength = 10;
+  text.placeholder = 'kk.oo.yyyy';
+  text.id = native.id; native.removeAttribute('id');  // the label and the error link lead to the visible box
+  text.required = native.required; native.required = false;
+  text.disabled = native.disabled;
+  ['aria-describedby', 'aria-invalid', 'aria-label'].forEach((name) => {
+    if (native.hasAttribute(name)) text.setAttribute(name, native.getAttribute(name));
+  });
+  const button = document.createElement('button');
+  button.type = 'button'; button.className = 'date-open'; button.disabled = native.disabled;
+  button.setAttribute('aria-label', 'Kalendarni ochish');
+  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+  const box = document.createElement('span');
+  box.className = 'date-box';
+  native.before(box); box.append(text, native, button);
+  native.tabIndex = -1; native.setAttribute('aria-hidden', 'true');
+
+  const iso = (value) => {
+    const parts = /^(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})$/.exec(value) || /^(\d{2})(\d{2})(\d{4})$/.exec(value);
+    if (!parts) return '';
+    const [day, month, year] = [Number(parts[1]), Number(parts[2]), Number(parts[3].length === 2 ? '20' + parts[3] : parts[3])];
+    const date = new Date(Date.UTC(year, month - 1, day));
+    const real = year >= 2000 && year <= 2099 && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+    return real ? date.toISOString().slice(0, 10) : '';
   };
-  input.addEventListener('input', update);
-  input.addEventListener('change', update);
-  update();
+  const check = () => text.setCustomValidity(text.value && !native.value
+    ? 'Sanani kun.oy.yil tartibida yozing, masalan 15.01.2027.' : '');
+  const show = () => {
+    if (native.value) text.value = native.value.split('-').reverse().join('.');
+    check();
+  };
+  text.addEventListener('input', (event) => {
+    let value = text.value.replace(/[^\d]+/g, '.');
+    const typing = !(event.inputType || '').startsWith('delete');
+    if (typing && text.selectionStart === text.value.length && /^(\d{2}|\d{1,2}\.\d{2})$/.test(value)) value += '.';
+    if (typing) value = value.replace(/^(\d{2})(\d{2})(\d{4})$/, '$1.$2.$3');
+    if (value !== text.value) text.value = value;
+    native.value = iso(text.value.length < 8 ? '' : text.value);
+    check();
+    native.dispatchEvent(new Event('input', {bubbles: true}));
+  });
+  text.addEventListener('change', () => { native.value = iso(text.value); show(); });
+  native.addEventListener('change', () => { if (!native.value) text.value = ''; show(); });
+  window.addEventListener('pageshow', show);  // the browser puts the old value back after "Orqaga"
+  button.addEventListener('click', () => { try { native.showPicker(); } catch (error) { native.focus(); } });
+  show();
 });
 
 // Filters without a button: choosing a value shows the result at once.

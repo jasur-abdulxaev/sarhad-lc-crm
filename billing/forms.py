@@ -14,8 +14,8 @@ class RequestForm(forms.Form):
 
 class InvoiceForm(forms.Form):
     enrollment_id = forms.ModelChoiceField(label='Guruhdagi o‘quvchi', queryset=Enrollment.objects.select_related('student', 'group'))
-    month = forms.DateField(label='Hisob oyi (birinchi sana)', widget=forms.DateInput(attrs={'type': 'date'}))
-    due_date = forms.DateField(label='To‘lov muddati (ixtiyoriy)', required=False, widget=forms.DateInput(attrs={'type': 'date'}))
+    month = forms.DateField(label='Hisob oyi (birinchi sana)', widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
+    due_date = forms.DateField(label='To‘lov muddati (ixtiyoriy)', required=False, widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -52,8 +52,8 @@ class AdjustmentForm(RequestForm):
 
 
 class TermsForm(RequestForm):
-    start_month = forms.DateField(label='Boshlanish oyi (birinchi sana)', widget=forms.DateInput(attrs={'type': 'date'}))
-    end_month = forms.DateField(label='Oxirgi oy (birinchi sana)', widget=forms.DateInput(attrs={'type': 'date'}))
+    start_month = forms.DateField(label='Boshlanish oyi (birinchi sana)', widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
+    end_month = forms.DateField(label='Oxirgi oy (birinchi sana)', widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
     monthly_price = forms.IntegerField(label='Oylik tarif (so‘m)', min_value=0, max_value=MAX_MONEY)
     discount_kind = forms.ChoiceField(label='Chegirma turi', choices=[('none', 'Yo‘q'), ('percent', 'Foiz'), ('fixed', 'Summa')])
     discount_value = forms.DecimalField(label='Chegirma qiymati', min_value=0, max_digits=16, decimal_places=2, initial=0)
@@ -62,8 +62,8 @@ class TermsForm(RequestForm):
 
 
 class FreezeForm(RequestForm):
-    start_date = forms.DateField(label='Birinchi bepul sana', widget=forms.DateInput(attrs={'type': 'date'}))
-    end_date = forms.DateField(label='Oxirgi bepul sana', widget=forms.DateInput(attrs={'type': 'date'}))
+    start_date = forms.DateField(label='Birinchi bepul sana', widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
+    end_date = forms.DateField(label='Oxirgi bepul sana', widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
     reason = forms.CharField(label='Muzlatish sababi', max_length=300)
 
 

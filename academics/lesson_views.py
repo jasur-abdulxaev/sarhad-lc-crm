@@ -20,7 +20,7 @@ from .timetable import timetable
 class LessonForm(forms.Form):
     group_id = forms.ModelChoiceField(label='Guruh', queryset=Group.objects.filter(status='active'))
     room_id = forms.ModelChoiceField(label='Xona', queryset=Room.objects.filter(is_active=True))
-    local_date = forms.DateField(label='Dars sanasi', widget=forms.DateInput(attrs={'type': 'date'}))
+    local_date = forms.DateField(label='Dars sanasi', widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
     starts_at = forms.TimeField(label='Boshlanish', widget=time_widget())
     ends_at = forms.TimeField(label='Tugash', widget=time_widget())
     makeup_for = forms.ModelChoiceField(label='O‘rniga o‘tiladigan bekor dars (ixtiyoriy)', required=False,
@@ -61,9 +61,9 @@ class ScheduleForm(LessonForm):
         choices=tuple(enumerate(WEEKDAYS)),
         widget=forms.CheckboxSelectMultiple(attrs={'class': 'weekday-options'}),
         help_text='Bir yoki bir nechta kunni tanlang. Tanlangan kunlarda xona va dars vaqti bir xil bo‘ladi.')
-    start_date = forms.DateField(label='Jadval boshlanadigan sana', widget=forms.DateInput(attrs={'type': 'date'}),
+    start_date = forms.DateField(label='Jadval boshlanadigan sana', widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
         help_text='Darslar shu sanadan boshlab tanlangan hafta kunlarida yaratiladi.')
-    end_date = forms.DateField(label='Jadval amal qiladigan oxirgi sana', widget=forms.DateInput(attrs={'type': 'date'}),
+    end_date = forms.DateField(label='Jadval amal qiladigan oxirgi sana', widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
         help_text='Bu sana ham kiradi. Shu kungacha darslar yaratiladi; guruh yopilmaydi. Oraliq ko‘pi bilan 366 kun.')
     expected_version = forms.IntegerField(widget=forms.HiddenInput, required=False)
     reason = forms.CharField(label='Izoh', max_length=300, required=False)

@@ -1,10 +1,11 @@
 # Joriy holat
 
-## Keyingi asosiy ishlar (2026-12-30 holatiga)
+## Keyingi asosiy ishlar (2027-01-01 holatiga)
 
 **1. Haqiqiy ma’lumotni tayyorlash**
 - Egasi: guruhlar, narxlar, dars jadvali, o‘qituvchilar foizi. O‘quvchilar ro‘yxati Excel’da (ism familiya, guruh, ota-ona ismi, raqami, oylik narx, qachongacha to‘lagan). GitHub’ga va chatga emas.
-- Lokal bazaga kiritilmaydi, u yerda namuna ma’lumot bor. Haqiqiy baza internetga chiqqanda bo‘sh ochiladi, shu payt kiritiladi.
+- Boshlandi (2027-01-01): egasi internetdagi saytga kirita boshladi. Lokal bazaga kiritilmaydi, u yerda namuna ma’lumot bor.
+- O‘quvchi o‘sha kungi dars tugagach kiritilsa, u kungi davomatga tushmaydi, lekin birinchi hisobga kiradi. Ro‘yxat darsdan oldin kiritilsin.
 - Sayt tomoni tayyor: ro‘yxatdan kiritish (D68), oylik hisob hammaga birdaniga (D69), guruhga login va takrorlanmaydigan parol (D70, D71).
 
 **2. Internetga chiqarish** (D48)
