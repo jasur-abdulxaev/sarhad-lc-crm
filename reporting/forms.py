@@ -7,14 +7,14 @@ from billing.services import MAX_MONEY
 
 
 class MonthForm(forms.Form):
-    month = forms.DateField(label='Oy (birinchi sana)', widget=forms.DateInput(attrs={'type': 'date'}))
+    month = forms.DateField(label='Oy (birinchi sana)', widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
 
 
 class AgreementForm(RequestForm):
     teacher_id = forms.ModelChoiceField(label='Teacher', queryset=User.objects.filter(role='TEACHER'))
     percentage = forms.DecimalField(label='Kelishilgan foiz', min_value=0, max_value=100, decimal_places=2, max_digits=5)
-    start_date = forms.DateField(label='Birinchi sana', widget=forms.DateInput(attrs={'type': 'date'}))
-    end_date = forms.DateField(label='Oxirgi sana (ixtiyoriy)', required=False, widget=forms.DateInput(attrs={'type': 'date'}))
+    start_date = forms.DateField(label='Birinchi sana', widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
+    end_date = forms.DateField(label='Oxirgi sana (ixtiyoriy)', required=False, widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
     reason = forms.CharField(label='Kelishuv sababi', max_length=300)
 
 
@@ -32,7 +32,7 @@ class RateForm(RequestForm):
 
 class CloseAgreementForm(RequestForm):
     expected_version = forms.IntegerField(widget=forms.HiddenInput)
-    end_date = forms.DateField(label='Oxirgi faol sana', widget=forms.DateInput(attrs={'type': 'date'}))
+    end_date = forms.DateField(label='Oxirgi faol sana', widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
     reason = forms.CharField(label='Sabab', max_length=300)
 
 
