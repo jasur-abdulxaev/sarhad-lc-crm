@@ -7,8 +7,8 @@
 - **Tekshiruv:** namuna bazada markaz noldan ochildi, 7 xil kirish bilan 660 sahifa ochildi, xato chiqmadi. Jonli saytdagi 533 savol bank bilan bir xil.
 - **Sinalmagan:** haqiqiy telefondagi Telegram, ko‘p o‘quvchining bir vaqtda kirishi, menyu tezlashuvining aniq raqami.
 - **Ogohlantirish (D98):** tungi nusxa olinmasa bot yozadi, 09:00 da qayta tekshiriladi.
-- **To‘siq:** 2027-01-01 01:00 dagi nusxada birorta Telegram chati ulanmagan. Egasi profilida ulab, sinov xabarini yuborishi kerak.
-- **Keyingi qadam:** bitta o‘qituvchi va bitta guruh bilan bir hafta sinov.
+- **To‘siq:** yo‘q. Egasi Telegramni uladi, sinov xabari keldi. Jonli sayt `main` bilan bir xil (PR 183–189).
+- **Keyingi qadam:** yuklama sinovi, to‘lov sahifalaridagi inglizcha so‘zlar, bitta o‘qituvchi va bitta guruh bilan bir hafta sinov.
 
 ## 2026-12-30 — Savol va o‘yin matnlari tekshiruvi
 
