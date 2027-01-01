@@ -749,7 +749,7 @@ html[data-theme=dark][data-style=glass] .kpi:hover{border-color:rgba(255,255,255
 .lessons-day th{padding:16px 0 6px;font-size:12px;font-weight:700;color:var(--muted);text-transform:none;letter-spacing:0;border-bottom:1px solid var(--line)}
 .lessons-day th .badge{margin-left:6px;vertical-align:1px}
 .lessons-table tbody tr:not(.lessons-day) td{padding-top:10px;padding-bottom:10px}
-.lessons-actions{text-align:right;white-space:nowrap}.lessons-actions>a{font-size:13px;font-weight:600}
+.lessons-actions{text-align:right;white-space:nowrap}.lessons-actions>a{font-size:13px;font-weight:600}.row-buttons{display:inline-flex;flex-direction:column;align-items:stretch;gap:8px}.row-buttons>a:not(.button){font-size:13px;font-weight:600}.row-buttons form{display:grid}.row-buttons :is(button,.button){width:100%;padding:8px 14px;font-size:13px}
 .row-menu{position:relative;display:inline-block;margin-left:10px}.row-menu summary{list-style:none;cursor:pointer;padding:2px 8px;border-radius:8px;color:var(--muted);font-weight:700}.row-menu summary::-webkit-details-marker{display:none}.row-menu summary:hover{background:rgba(32,38,53,.06)}
 .row-menu .settings-panel{top:30px;text-align:left}.row-menu .settings-panel a{display:block;padding:8px 10px;border-radius:8px;font-size:13px}
 html[data-theme=dark] .segmented{background:rgba(255,255,255,.06)}html[data-theme=dark] .segmented a{color:#c9d0db}html[data-theme=dark] .segmented a[aria-current]{background:#2a323f;color:#ff8a92}
