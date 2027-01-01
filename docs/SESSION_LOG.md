@@ -1,5 +1,14 @@
 # Sessiyalar
 
+## 2027-01-01 — Haqiqiy ma’lumotdan oldingi sinov
+
+- **Natija:** sana hamma joyda kun.oy.yil tartibida yoziladi, tahrirlashda saqlangan sana ko‘rinadi. Mehmonlar va kontest jadvalidagi tugmalar orasi ochildi. Egasi login va parol bilan kiradi (D97). Menyu sahifalari bosishdan bir oz oldin yuklanadi.
+- **Sabab:** egasi haqiqiy ma’lumotni kiritishni boshladi; inglizcha brauzer sanani oydan boshlab so‘ragani uchun guruh ochishda adashtirdi.
+- **Tekshiruv:** namuna bazada markaz noldan ochildi, 7 xil kirish bilan 660 sahifa ochildi, xato chiqmadi. Jonli saytdagi 533 savol bank bilan bir xil.
+- **Sinalmagan:** haqiqiy telefondagi Telegram, ko‘p o‘quvchining bir vaqtda kirishi, menyu tezlashuvining aniq raqami.
+- **To‘siq:** `SARHAD_ALERT_CHAT` kiritilmagan, tungi nusxa olinmasa hech kimga xabar bormaydi.
+- **Keyingi qadam:** bitta o‘qituvchi va bitta guruh bilan bir hafta sinov.
+
 ## 2026-12-30 — Savol va o‘yin matnlari tekshiruvi
 
 - **Natija:** hamma savol va o‘yin matni o‘qildi, 22 ta savol va 11 ta o‘yin matni yaxshilandi (D96). `0015` migratsiyasi tuzatishni to‘lgan bazaga ham olib boradi.
