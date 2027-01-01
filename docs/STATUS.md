@@ -15,11 +15,13 @@
 - Bajarildi (2026-12-29): haqiqiy Cloudflare’da coin poygasi (bir paytdagi 10 xariddan bittasi o‘tdi), nusxa va tiklash mashqi, tez parol usuli (D91)
 - Bajarildi (2026-12-30): jadval bo‘yicha birinchi tungi nusxa 01:00 da to‘liq olindi (2 qism, 1,67 MB).
 - Bajarildi (2026-12-30): sahifalar yengillashdi. Logotip 5,6 MB o‘rniga 31 KB, dizayn fayllari va sovg‘a rasmlari telefonda 1 yil saqlanadi. Do‘kon birinchi ochilishda 0,7 MB, keyingi sahifalar uchun fayl qayta yuklanmaydi.
-- Ishlab chiqish: ko‘p o‘quvchi bir vaqtda kirgandagi tezlikni butun markaz kirishidan oldin o‘lchash.
+- Ishlab chiqish, keyingi ish: ko‘p o‘quvchi bir vaqtda kirgandagi tezlikni alohida sinov saytida o‘lchash. Parol tekshiruvi paytida boshqalar navbat kutadi, shuning uchun butun guruhga parol tarqatishdan oldin qilinadi.
+- Ishlab chiqish: to‘lov sahifalaridagi «Invoice», «reference», «Teacher» so‘zlarini o‘zbekchalash.
 - Joylashdan oldin `main` yangilanadi: ikki sessiya bir vaqtda joylasa, keyingisi oldingisini bosib ketadi.
 
 **3. Telegram botni ulash**
-- Bajarildi (2026-12-29): bot ulandi, chatlar ro‘yxatida OPEN tugmasi bor, botga yozish ishlaydi. Profildagi «Telegramga ulash» hali bosilmagan ko‘rinadi (2027-01-01 dagi nusxada ulangan chat yo‘q).
+- Bajarildi (2026-12-29): bot ulandi, chatlar ro‘yxatida OPEN tugmasi bor, botga yozish ishlaydi.
+- Bajarildi (2027-01-01, D98): egasi profilida Telegramni uladi, sinov xabari keldi. Tungi nusxa olinmasa yoki sovg‘a buyurtma qilinsa, bot yozadi.
 - Haqiqiy telefonda sinaladi: kirish, profil rasmi, raqam yuborish, eslatma, do‘st havolasi (`startapp`), qo‘ng‘iroq tugmasi, minusli klaviatura, orqaga tugmasi.
 
 **4. Ishga tushirishdan oldingi tekshiruvlar**
