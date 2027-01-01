@@ -1,9 +1,20 @@
+// "14:00", "9:30" or just "14" as HH:MM; an empty text when there is no such time.
+const clock = (value) => {
+  const parts = /^(\d{1,2})(?::(\d{2})?)?$/.exec(value);
+  return parts && Number(parts[1]) < 24 && Number(parts[2] || 0) < 60 ? `${parts[1].padStart(2, '0')}:${parts[2] || '00'}` : '';
+};
+// Two typed digits are an hour; "93" can only be the start of 9:3…
+const typedHour = (value) => (Number(value) < 24 ? value + ':' : `${value[0]}:${value[1]}`);
+
 /* A native date box follows the browser's language, so an English one wants the month first and "15.01.2027"
-   cannot be typed. The visible box is always day.month.year; the native one keeps the calendar and sends the ISO date. */
-document.querySelectorAll('input[type="date"]').forEach((native) => {
+   cannot be typed. The visible box is always day.month.year, with 24 hours where a time belongs to it;
+   the native one keeps the calendar and sends the ISO value. */
+document.querySelectorAll('input[type="date"], input[type="datetime-local"]').forEach((native) => {
+  const timed = native.type === 'datetime-local';
+  const first = native.value;
   const text = document.createElement('input');
-  text.type = 'text'; text.inputMode = 'numeric'; text.autocomplete = 'off'; text.maxLength = 10;
-  text.placeholder = 'kk.oo.yyyy';
+  text.type = 'text'; text.inputMode = 'numeric'; text.autocomplete = 'off'; text.maxLength = timed ? 16 : 10;
+  text.placeholder = timed ? 'kk.oo.yyyy 14:00' : 'kk.oo.yyyy';
   text.id = native.id; native.removeAttribute('id');  // the label and the error link lead to the visible box
   text.required = native.required; native.required = false;
   text.disabled = native.disabled;
@@ -20,26 +31,36 @@ document.querySelectorAll('input[type="date"]').forEach((native) => {
   native.tabIndex = -1; native.setAttribute('aria-hidden', 'true');
 
   const iso = (value) => {
-    const parts = /^(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})$/.exec(value) || /^(\d{2})(\d{2})(\d{4})$/.exec(value);
-    if (!parts) return '';
+    const parts = /^(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?: (.*))?$/.exec(value.trim());
+    if (!parts || timed !== Boolean(parts[4])) return '';
     const [day, month, year] = [Number(parts[1]), Number(parts[2]), Number(parts[3].length === 2 ? '20' + parts[3] : parts[3])];
     const date = new Date(Date.UTC(year, month - 1, day));
     const real = year >= 2000 && year <= 2099 && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
-    return real ? date.toISOString().slice(0, 10) : '';
+    if (!real || (timed && !clock(parts[4]))) return '';
+    const result = date.toISOString().slice(0, 10) + (timed ? 'T' + clock(parts[4]) : '');
+    // The seconds filled in by the server decide the order of payments, so the same minute keeps them.
+    return first.slice(0, 16) === result ? first : result;
   };
   const check = () => text.setCustomValidity(text.value && !native.value
-    ? 'Sanani kun.oy.yil tartibida yozing, masalan 15.01.2027.' : '');
+    ? (timed ? 'Sana va vaqtni 15.01.2027 14:00 ko‘rinishida yozing.' : 'Sanani kun.oy.yil tartibida yozing, masalan 15.01.2027.') : '');
   const show = () => {
-    if (native.value) text.value = native.value.split('-').reverse().join('.');
+    if (native.value) {
+      const [day, time] = native.value.split('T');
+      text.value = day.split('-').reverse().join('.') + (time ? ' ' + time.slice(0, 5) : '');
+    }
     check();
   };
   text.addEventListener('input', (event) => {
-    let value = text.value.replace(/[^\d]+/g, '.');
-    const typing = !(event.inputType || '').startsWith('delete');
-    if (typing && text.selectionStart === text.value.length && /^(\d{2}|\d{1,2}\.\d{2})$/.test(value)) value += '.';
-    if (typing) value = value.replace(/^(\d{2})(\d{2})(\d{4})$/, '$1.$2.$3');
+    const parts = text.value.replace(/^\D+/, '').split(/\D+/);
+    let value = parts.slice(0, timed ? 5 : 3).reduce((done, part, index) => done + ['.', '.', ' ', ':'][index - 1] + part);
+    if (!(event.inputType || '').startsWith('delete') && text.selectionStart === text.value.length) {
+      value = value.replace(/^(\d{2})(\d{2})(\d{4})(\d{4})?$/, (_, day, month, year, time) => `${day}.${month}.${year}` + (time ? ` ${time.slice(0, 2)}:${time.slice(2)}` : ''));
+      if (/^(\d{2}|\d{1,2}\.\d{2})$/.test(value)) value += '.';
+      else if (timed && /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(value)) value += ' ';
+      else if (timed) value = value.replace(/^(\S+ )(\d{2})$/, (_, day, hour) => day + typedHour(hour));
+    }
     if (value !== text.value) text.value = value;
-    native.value = iso(text.value.length < 8 ? '' : text.value);
+    native.value = iso(text.value);
     check();
     native.dispatchEvent(new Event('input', {bubbles: true}));
   });
@@ -57,10 +78,6 @@ document.querySelectorAll('input[type="time"]').forEach((input) => {
   input.type = 'text'; input.inputMode = 'numeric'; input.autocomplete = 'off'; input.maxLength = 5;
   input.placeholder = 'Masalan, 14:00';
   input.value = saved;
-  const clock = (value) => {
-    const parts = /^(\d{1,2})(?::(\d{2})?)?$/.exec(value);
-    return parts && Number(parts[1]) < 24 && Number(parts[2] || 0) < 60 ? `${parts[1].padStart(2, '0')}:${parts[2] || '00'}` : '';
-  };
   const check = () => {
     const time = clock(input.value);
     let problem = '';
@@ -72,7 +89,7 @@ document.querySelectorAll('input[type="time"]').forEach((input) => {
     let value = input.value.replace(/[^\d]+/g, ':').replace(/^:/, '');
     if (!(event.inputType || '').startsWith('delete') && input.selectionStart === input.value.length) {
       value = value.replace(/^(\d{1,2})(\d{2})$/, '$1:$2');
-      if (/^\d{2}$/.test(value)) value = Number(value) < 24 ? value + ':' : `${value[0]}:${value[1]}`;
+      if (/^\d{2}$/.test(value)) value = typedHour(value);
     }
     if (value !== input.value) input.value = value;
     check();
