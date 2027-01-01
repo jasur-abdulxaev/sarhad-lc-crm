@@ -1,3 +1,4 @@
+import asyncio
 import json
 import tempfile
 from datetime import date, timedelta
@@ -14,7 +15,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from accounts.models import User
 from academics.models import Course, Enrollment, Group, Student
 from academics.services import next_student_code
-from cloudflare import backup, first_run
+from cloudflare import backup, first_run, nightly
 from cloudflare.backends.common import prepare
 from cloudflare.backup import parts
 from cloudflare.images import is_photo
@@ -37,6 +38,33 @@ class PrepareTests(SimpleTestCase):
     def test_photo_signature(self):
         self.assertTrue(is_photo(b'\xff\xd8\xff\xe0'))
         self.assertFalse(is_photo(b'<svg xmlns='))
+
+
+class NightlyTests(SimpleTestCase):
+    """Who hears about a copy that was not made (D98)."""
+    def morning(self, done, copy_error=None):
+        is_done = AsyncMock(side_effect=done if isinstance(done, Exception) else None, return_value=done)
+        copy, tell = AsyncMock(side_effect=copy_error), AsyncMock()
+        try:
+            asyncio.run(nightly.second_chance(is_done, copy, tell))
+        except OSError:
+            pass
+        return copy.await_count, [call.args[0] for call in tell.await_args_list]
+
+    def test_a_failed_copy_is_told_and_still_raises(self):
+        tell = AsyncMock()
+        with self.assertRaises(OSError):
+            asyncio.run(nightly.guarded(AsyncMock(side_effect=OSError), tell))
+        tell.assert_awaited_once_with(nightly.FAILED)
+        tell = AsyncMock()
+        asyncio.run(nightly.guarded(AsyncMock(), tell))
+        tell.assert_not_awaited()
+
+    def test_the_morning_check_repeats_a_missing_copy(self):
+        self.assertEqual(self.morning(True), (0, []))
+        self.assertEqual(self.morning(False), (1, [nightly.LATE]))
+        self.assertEqual(self.morning(OSError()), (1, [nightly.LATE]))
+        self.assertEqual(self.morning(False, OSError()), (1, [nightly.FAILED]))
 
 
 @skipIf(connection.vendor == 'postgresql', 'SQLite rules')

@@ -109,18 +109,22 @@ class SarhadObject(DurableObject):
             await self.ready()
 
     async def nightly(self):
+        from cloudflare import nightly
+        await nightly.guarded(self.copy, self.tell)
+
+    async def tell(self, text):
+        """To the management chats tied in the profile. Never raises: the caller's own error matters more."""
         try:
-            await self.copy()
+            async with self.lock:
+                await self.ready()
+                from portal.alerts import manager_chats
+                chats = manager_chats()
+            from portal.telegram import _send_from_worker
+            for chat in chats:
+                await _send_from_worker(chat, text, {})
+            print('COPY ALERT', len(chats))
         except Exception:
-            # A copy that fails in silence is found out only on the day it is needed.
-            chat = getattr(self.env, 'SARHAD_ALERT_CHAT', None)
-            if chat:
-                try:
-                    from portal.telegram import _send_from_worker
-                    await _send_from_worker(str(chat), 'Sarhad LC: tungi nusxa olinmadi. Dasturchiga xabar bering.', {})
-                except Exception:
-                    pass  # Django itself did not start; the first error below says why
-            raise
+            report()
 
     async def copy(self):
         async with self.lock:
@@ -142,6 +146,12 @@ class SarhadObject(DurableObject):
             await self.ready()
             from django.core.management import call_command
             call_command('send_reminders')
+            from django.utils import timezone
+
+            from cloudflare import backup, nightly
+            now = timezone.localtime()
+        if now.hour == nightly.CHECK_HOUR:
+            await nightly.second_chance(lambda: backup.is_done(self.env.BACKUP, now.date()), self.copy, self.tell)
 
 
 class Default(WorkerEntrypoint):

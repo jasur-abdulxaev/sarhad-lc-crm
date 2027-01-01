@@ -51,6 +51,7 @@ urlpatterns = [
     path('leads/', leads.index, name='leads'),
     path('alerts/link/', alerts.link, name='alerts-link'),
     path('alerts/unlink/', alerts.unlink, name='alerts-unlink'),
+    path('alerts/trial/', alerts.trial, name='alerts-trial'),
     path('starter/', starter.fill, name='starter'),
     path('leads/schools/', battle_views.schools, name='schools'),
     path('leads/schools/<uuid:pk>/', battle_views.hide_school, name='school-hide'),

@@ -59,9 +59,22 @@ class StaffAlertTests(PortalMixin, TestCase):
         self.admin.save()
         self.assertEqual(self.order_messages(), [])
 
+    def test_trial_message_goes_only_to_the_own_chat(self):
+        self.say(self.link(self.owner), 66)
+        self.say(self.link(self.admin))
+        self.assertEqual(alerts.manager_chats(), {55, 66})
+        with patch('portal.telegram.send') as send:
+            self.assertContains(self.client.post(reverse('portal:alerts-trial'), follow=True), 'Yuborildi')
+        self.assertEqual([call.args[0] for call in send.call_args_list], [55])
+        self.client.post(reverse('portal:alerts-unlink'))
+        with patch('portal.telegram.send') as send:
+            self.assertContains(self.client.post(reverse('portal:alerts-trial'), follow=True), 'Avval Telegramga ulang')
+        send.assert_not_called()
+
     def test_teacher_cannot_link(self):
         self.login_as(self.teacher)
         self.assertEqual(self.client.get(reverse('portal:alerts-link')).status_code, 403)
+        self.assertEqual(self.client.post(reverse('portal:alerts-trial')).status_code, 403)
         self.assertNotContains(self.client.get(reverse('profile')), 'Telegramga ulash')
 
     def test_silent_telegram_is_said_plainly(self):

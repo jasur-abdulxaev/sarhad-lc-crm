@@ -59,6 +59,10 @@ async def save(database, day, texts):
         await database.prepare(f'DELETE FROM {table} WHERE day < ?').bind(oldest).run()
 
 
+async def is_done(database, day):
+    return bool(await database.prepare('SELECT parts FROM complete WHERE day = ?').bind(day.isoformat()).first())
+
+
 async def read(database, day):
     """The records of one complete day, ready for transfer.load()."""
     done = await database.prepare('SELECT parts FROM complete WHERE day = ?').bind(day.isoformat()).first()
