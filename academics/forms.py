@@ -10,7 +10,7 @@ OPENS, CLOSES = time(8), time(20)  # working hours of the centre (D64)
 
 
 def time_widget():
-    return forms.TimeInput(attrs={'type': 'time', 'min': f'{OPENS:%H:%M}', 'max': f'{CLOSES:%H:%M}'})
+    return forms.TimeInput(attrs={'type': 'time', 'min': f'{OPENS:%H:%M}', 'max': f'{CLOSES:%H:%M}'}, format='%H:%M')
 
 
 def check_hours(form, data):
