@@ -2,8 +2,12 @@
 
 Prices are from Uzum Market on that day and show the owner's cost; pupils see only coins.
 """
+from hashlib import sha256
+
+from django.conf import settings
+
 UZUM = 'https://uzum.uz/uz/product/'
-# photo in static/gifts, name, coins, price in so'm, page on Uzum
+# photo in static/gifts/uzum, name, coins, price in so'm, page on Uzum
 GIFTS = (
     ('ochirgich', 'O‘chiriladigan ruchka, 2 dona', 70, 9800, 'ruchka-ochirgichlli-yozochir-719082?skuId=1638092'),
     ('stiker', 'Eslatma stikerlar', 70, 10880, 'readmark-oqish-uchun-qulay-eslatma-stikerlari-1611025?skuId=5360569'),
@@ -36,34 +40,27 @@ GIFTS = (
     ('simsiz', 'Honor Choice X7 quloqchin', 600, 147000, 'honor-choice-earbuds-3494062?skuId=13070276'),
     ('soat', 'Smart Watch S12 MAX', 600, 129900, 'smart-soat-smart-watch-s12-max-3431781?skuId=12800937'),
 )
-# Free photos of similar things, cropped square. The app does not name the authors (the owner's decision, D95), which CC BY and CC BY-SA ask for: replace those photos.
-# photo in static/gifts, author, licence, source
-CREDITS = (
-    ('ochirgich', 'Pilot Pen', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Frixion.jpg'),
-    ('stiker', 'EU2016 NL from The Netherlands', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:160512_Diplohack_Vienna_(26467806454).jpg'),
-    ('gelruchka', 'TylerDignam', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Sakura_Gelly_Roll_08_Pens.jpg'),
-    ('essential', 'Pixabay', 'CC0', 'https://commons.wikimedia.org/wiki/File:Black-and-white-data-definition-267669.jpg'),
-    ('kalkulyator', 'Grzegorz W. Tężycki', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Calculator_Kenko_KB-912-8_~22wwgnpv.jpg'),
-    ('rubik', 'ANBARASU THIRAVIYAM', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:3%C3%973_rubic_toy.jpg'),
-    ('lcd', 'kentstatesms from Kent, USA', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Kent_State_Mini_Maker_Faire_(14337114114).jpg'),
-    ('bloknot', 'Yutaka Fujiki from Tokyo, Japan', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Binder_Ball_(3524333324).jpg'),
-    ('qalamdon', 'pursehappygal', 'CC BY 2.0', 'https://www.flickr.com/photos/8312543@N07/3390835526'),
-    ('marker', 'Creative Tools from Halmstad, Sweden', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:CreativeTools.se_-_PackshotCreator_-_%C3%96verstrykningspennor_01_(5078496726).jpg'),
-    ('shopper', 'QWSTION', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:04-QWSTION-FLAP-TOTE-SMALL-SAND-FRONT.jpg'),
-    ('futbolka', 'Daniel Furon under contract for the Wikimedia Foundation', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:BlueIEditShirt-plainBackground.jpeg'),
-    ('kepka', 'Abdurraxmon Abdumajidov', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:5tashabbus_kepka.jpg'),
-    ('chiroq', 'lambatofa', 'CC BY 2.0', 'https://www.flickr.com/photos/77588404@N00/3275454250'),
-    ('blaster', 'Prefeitura de Olinda', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:19.02.2023_-_Enquanto_Isso_da_Sala_de_Justi%C3%A7a_(Domingo_de_Carnaval)_(52699216888).jpg'),
-    ('kimman', 'Ben Sutherland', 'CC BY 2.0', 'https://www.flickr.com/photos/60179301@N00/205587168'),
-    ('lampa', 'Tbatb', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:A_3M_Desk_Lamp.jpg'),
-    ('krujka', 'Kyu3a', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:3coins%E3%81%AE%E3%83%9E%E3%82%B0%E3%82%AB%E3%83%83%E3%83%97_-_1.jpg'),
-    ('hamyon', 'Nafis Fuad Ayon', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Aarong_leather_wallet.jpg'),
-    ('shahar', 'Eastpack', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:GOLDEN_LABEL.jpg'),
-    ('powerbank', 'GuySie', 'CC BY-SA 2.0', 'https://www.flickr.com/photos/76491533@N00/15351260842'),
-    ('karnay', 'TaurusEmerald', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Ancoon_S01_Bluetooth_Speaker.jpg'),
-    ('smartlampa', 'Gregory Varnum', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Philips_Hue_white_bulb_-_June_2018_(1944).jpg'),
-    ('noutbuk', 'Trongphu', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Backpack1.JPG'),
-    ('hudi', 'Bretwa', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Nexo_white_sweatshirt_-_2022-07-25.jpg'),
-    ('simsiz', 'DYVER', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Bluetooth_Kopfh%C3%B6rer_1.jpg'),
-    ('soat', 'Maurizio Pesce from Milan, Italia', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Audi-LG_WebOS_Smartwatch_Prototype_(16656098547).jpg'),
-)
+# Each photo is the product's own picture from its Uzum page, cut square (the owner's decision, D99). They belong to the sellers.
+PHOTOS = settings.BASE_DIR / 'static' / 'gifts' / 'uzum'
+# The free photos shown until D99, by the start of their SHA-256. Any other photo was uploaded by management.
+FIRST_PHOTOS = frozenset("""
+e20c30c50382 79c25064fa26 5a814219f2ee b343a77c90e6 525634cdc4d9 6fc1986c40ca a76ef9dd07e1 64e57b803871 9e7e5aedecfc eec46dfd67b9
+5ad9743ea5ae dce75b51bfb4 d6595dbcdd8f 144df4f2973d cbee022f5e2b 8f14d561178a de618b1444aa de898cec3093 1c9a7901d2aa caff8007d5b3
+fad4e3c1bb45 18d750d4e45b 58a6742a371d d4bd0d7f2361 5dcb315bb6e6 f0711dc965f1 2cc1fd28fe3c 385d666a87f1 d5bb8db9d953 24e46c382701
+""".split())
+
+
+def photo(slug):
+    return (PHOTOS / f'{slug}.jpg').read_bytes()
+
+
+def renew_photos(model):
+    """Put the Uzum photos into a shop that is already filled. A photo management uploaded stays."""
+    slugs = {name: slug for slug, name, *_ in GIFTS}
+    renewed = 0
+    for row in model.objects.filter(reward__name__in=slugs).select_related('reward'):
+        if sha256(bytes(row.image)).hexdigest()[:12] in FIRST_PHOTOS:
+            row.image = photo(slugs[row.reward.name])
+            row.save()
+            renewed += 1
+    return renewed

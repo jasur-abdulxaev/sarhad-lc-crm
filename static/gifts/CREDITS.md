@@ -13,4 +13,4 @@ Quyidagilar Unsplash’dan, [Unsplash License](https://unsplash.com/license) bo�
 - kitob: https://unsplash.com/photos/RCQ3OFg1hQA
 - shokolad: https://unsplash.com/photos/TzN2odwnesg
 
-Qolganlari Wikimedia Commons va Openverse’dan. Muallif, litsenziya va havola `gamification/gifts.py` dagi `CREDITS` da, do‘kon sahifasida ham ko‘rinadi. Rasmlar kvadrat qilib kesilgan.
+`uzum/` papkasi: sovg‘alarning Uzum Market sahifasidagi rasmlari, kvadrat qilib kesilgan (D99). Sahifa manzillari `gamification/gifts.py` da. Bu rasmlar sotuvchilarniki, erkin litsenziyali emas.

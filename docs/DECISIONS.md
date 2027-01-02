@@ -1,5 +1,13 @@
 # Qarorlar va ochiq savollar
 
+## D99 — Sovg‘a rasmlari Uzum sahifasidan, 2027-01-02
+
+Egasi qarori, D58 dagi «Uzum sahifalaridagi rasmlar olinmadi» bekor. Har bir sovg‘ada o‘sha mahsulotning Uzum’dagi rasmi turadi, avvalgi o‘xshash buyumlar rasmi olib tashlandi. Shu bilan D95 dagi muallif ko‘rsatish masalasi ham yopildi.
+
+- **Bazaga yetishi:** rasmlar bazada turadi, shuning uchun `0016` migratsiyasi almashtiradi. Faqat avvalgi tayyor rasmlar almashadi, rahbariyat o‘zi yuklaganiga tegilmaydi.
+- **Huquqi:** rasmlar sotuvchilarniki, ulardan ruxsat so‘ralmagan. Sotuvchi e’tiroz bildirsa, o‘sha rasm o‘z suratimizga almashtiriladi.
+- «Tayyor rasm» ro‘yxati (daftar, kitob, koptok va boshqalar) o‘zgarmadi.
+
 ## D98 — Nusxa olinmasa rahbariyat Telegramda biladi, 2027-01-01
 
 Egasi so‘radi. D1 ga tungi nusxa (01:00) xato bersa, bot profilida Telegram ulagan administrator va egasiga yozadi. Alohida `SARHAD_ALERT_CHAT` siri bekor: D94 dagi ulangan chat yetadi.
