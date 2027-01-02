@@ -1,5 +1,13 @@
 # Qarorlar va ochiq savollar
 
+## D99 — Sovg‘a rasmlari Uzum sahifasidan, 2027-01-02
+
+Egasi qarori, D58 dagi «Uzum sahifalaridagi rasmlar olinmadi» bekor. Har bir sovg‘ada o‘sha mahsulotning Uzum’dagi rasmi turadi, avvalgi o‘xshash buyumlar rasmi olib tashlandi. Shu bilan D95 dagi muallif ko‘rsatish masalasi ham yopildi.
+
+- **Bazaga yetishi:** rasmlar bazada turadi, shuning uchun `0016` migratsiyasi almashtiradi. Faqat avvalgi tayyor rasmlar almashadi, rahbariyat o‘zi yuklaganiga tegilmaydi.
+- **Huquqi:** rasmlar sotuvchilarniki, ulardan ruxsat so‘ralmagan. Sotuvchi e’tiroz bildirsa, o‘sha rasm o‘z suratimizga almashtiriladi.
+- «Tayyor rasm» ro‘yxati (daftar, kitob, koptok va boshqalar) o‘zgarmadi.
+
 ## D98 — Nusxa olinmasa rahbariyat Telegramda biladi, 2027-01-01
 
 Egasi so‘radi. D1 ga tungi nusxa (01:00) xato bersa, bot profilida Telegram ulagan administrator va egasiga yozadi. Alohida `SARHAD_ALERT_CHAT` siri bekor: D94 dagi ulangan chat yetadi.
@@ -459,7 +467,7 @@ Egasi qarori: fanlar aralashmaydi, ingliz tili o‘quvchisi faqat ingliz tili o�
 Egasi tasdiqladi. Pillow 13.0.0 ning ImageMath qismida xato topilgan, tuzatilgan versiyasi hali yo‘q. Ilova ImageMath’ni ishlatmaydi. Istisno faqat shu CVE uchun, boshqa zaifliklar tekshirilaveradi.
 
 - **Himoya:** `accounts.tests` rasm qayta ishlanganda ImageMath yuklanmasligini tekshiradi. Yuklashda faqat JPEG, PNG va WebP qabul qilinadi, xatoga sabab bo‘ladigan TIFF rad etiladi.
-- **Tugashi:** PyPI’da yangi Pillow chiqishi bilan CI qizaradi. Shunda `requirements.txt` yangilanadi va istisno olib tashlanadi.
+- **Tugashi:** PyPI’da yangi Pillow chiqishi bilan CI qizaradi. Shunda `requirements.txt` yangilanadi va istisno olib tashlanadi. Bajarildi (2027-01-02): Pillow 13.1.0, istisno olib tashlandi.
 
 ## D43 — Sayt va baza Cloudflare orqali, 2026-12-22
 

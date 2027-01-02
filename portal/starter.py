@@ -6,7 +6,6 @@ Running it again adds only what is missing and never changes what is there.
 import uuid
 from pathlib import Path
 
-from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
 from django.shortcuts import redirect
@@ -15,7 +14,7 @@ from django.views.decorators.http import require_POST
 from academics.models import AuditEvent, Course
 from academics.services import save_record
 from accounts.policies import management_required
-from gamification.gifts import GIFTS
+from gamification.gifts import GIFTS, photo
 from gamification.models import Reward
 from gamification.services import save_catalog
 from .models import Question, RewardPhoto
@@ -52,7 +51,7 @@ def add_gifts(actor):
             continue
         row = save_catalog(actor=actor, model=Reward, key=uuid.uuid4(), reason=GIFT_REASON,
             data={'name': name, 'coin_price': coins, 'is_active': True})
-        RewardPhoto.objects.create(reward=row, image=(settings.BASE_DIR / 'static' / 'gifts' / f'{slug}.jpg').read_bytes())
+        RewardPhoto.objects.create(reward=row, image=photo(slug))
         added += 1
     return added
 
