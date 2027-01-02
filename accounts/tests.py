@@ -126,7 +126,7 @@ class AccountsTests(TestCase):
         self.assertEqual(Client().get(url).status_code, 302)
 
     def test_photo_code_stays_clear_of_imagemath(self):
-        # D44: CI ignores CVE-2026-137940 only because crafted TIFFs and ImageMath are out of reach.
+        # D44: crafted TIFFs and ImageMath stay out of reach.
         import sys
         from io import BytesIO
 
